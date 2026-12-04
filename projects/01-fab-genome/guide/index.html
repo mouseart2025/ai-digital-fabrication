@@ -3,27 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>机械含羞草｜交互式图解设计与装配指南</title>
+  <title>机械含羞草｜3D 交互式产品与装配指南</title>
   <style>
     :root {
-      --bg: #f6f4ef;
+      --bg: #f5f3ee;
       --surface: #ffffff;
-      --surface-soft: #faf8f5;
-      --ink: #1c242b;
-      --muted: #5a6772;
+      --surface-soft: #faf8f4;
+      --ink: #182026;
+      --muted: #5a6672;
       --line: #e2ddd3;
       --teal: #0f766e;
       --teal-soft: #e6f4f1;
       --amber: #d97706;
       --amber-soft: #fef3c7;
-      --wood: #d6b287;
-      --wood-stroke: #7c4a1e;
-      --origami: #eef4f7;
-      --origami-stroke: #0f766e;
       --green: #15803d;
-      --danger: #dc2626;
+      --green-soft: #dcfce7;
       --radius: 16px;
-      --shadow: 0 8px 28px rgba(28, 36, 43, 0.06);
+      --shadow: 0 10px 30px rgba(24, 32, 38, 0.07);
     }
     * { box-sizing: border-box; }
     body {
@@ -33,801 +29,934 @@
       color: var(--ink);
       line-height: 1.65;
     }
-    a { color: var(--teal); text-decoration: none; font-weight: 500; }
+    a { color: var(--teal); text-decoration: none; font-weight: 600; }
     a:hover { text-decoration: underline; }
 
-    /* Top Nav */
     .topbar {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(255,255,255,0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--line);
-      padding: 12px 24px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-      flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line); padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; color: var(--ink); }
-    .brand-badge {
-      background: var(--teal); color: #fff; font-size: 11px; padding: 3px 8px; border-radius: 999px; letter-spacing: 0.4px;
-    }
-    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
-    .nav-links a { color: var(--muted); }
-    .nav-links a:hover { color: var(--teal); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .badge { background: var(--teal); color: #fff; font-size: 11px; padding: 3px 9px; border-radius: 999px; }
+    .nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+    .nav a { color: var(--muted); font-weight: 500; }
+    .nav a:hover { color: var(--teal); }
 
-    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 80px; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 24px 20px 80px; }
 
-    /* Hero */
-    .hero {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      padding: 32px;
-      box-shadow: var(--shadow);
-      display: grid;
-      grid-template-columns: 1.05fr 1.15fr;
-      gap: 28px;
-      align-items: center;
+    /* 3D Main Studio Card */
+    .studio {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+      box-shadow: var(--shadow); overflow: hidden;
+      display: grid; grid-template-columns: 1.35fr 0.85fr;
       margin-bottom: 32px;
     }
-    @media (max-width: 860px) {
-      .hero { grid-template-columns: 1fr; padding: 22px; }
-    }
-    .eyebrow {
-      display: inline-block; font-size: 12px; font-weight: 700; color: var(--teal);
-      background: var(--teal-soft); padding: 4px 10px; border-radius: 999px; margin-bottom: 12px;
-    }
-    h1 { margin: 0 0 12px; font-size: 30px; line-height: 1.25; letter-spacing: -0.3px; }
-    .lead { color: var(--muted); font-size: 15.5px; margin: 0 0 20px; }
+    @media (max-width: 920px) { .studio { grid-template-columns: 1fr; } }
 
-    .variant-switch {
-      display: inline-flex; background: var(--bg); padding: 4px; border-radius: 12px;
-      border: 1px solid var(--line); margin-bottom: 18px;
+    .viewport-wrap {
+      position: relative; min-height: 540px; background: radial-gradient(circle at 50% 35%, #232b34 0%, #11161c 100%);
+      display: flex; flex-direction: column;
     }
-    .variant-btn {
-      border: none; background: transparent; padding: 8px 14px; border-radius: 9px;
-      font-size: 13.5px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.2s;
-    }
-    .variant-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    #canvas3d { width: 100%; height: 540px; display: block; cursor: grab; }
+    #canvas3d:active { cursor: grabbing; }
 
-    .sim-controls {
-      background: var(--surface-soft); border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+    .vp-overlay-top {
+      position: absolute; top: 14px; left: 14px; right: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      pointer-events: none;
     }
-    .state-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .vp-chip {
+      pointer-events: auto;
+      background: rgba(17, 22, 28, 0.78); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.16);
+      backdrop-filter: blur(6px); padding: 6px 11px; border-radius: 999px; font-size: 12px;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .vp-chip button {
+      background: transparent; border: none; color: #5eead4; font-weight: 700; cursor: pointer; font-size: 12px; padding: 0;
+    }
+    .vp-overlay-bottom {
+      position: absolute; bottom: 12px; left: 14px; right: 14px;
+      display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .vp-readout {
+      background: rgba(17, 22, 28, 0.82); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.14);
+      padding: 6px 12px; border-radius: 10px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, monospace;
+    }
+    .vp-readout strong { color: #fde68a; }
+    #webglFallback {
+      display: none; position: absolute; inset: 0; padding: 32px; color: #e2e8f0;
+      align-items: center; justify-content: center; text-align: center; flex-direction: column; gap: 12px;
+    }
+
+    .controls-pane {
+      padding: 24px; display: flex; flex-direction: column; gap: 16px; border-left: 1px solid var(--line);
+    }
+    @media (max-width: 920px) { .controls-pane { border-left: none; border-top: 1px solid var(--line); } }
+    .controls-pane h1 { margin: 0; font-size: 22px; line-height: 1.3; }
+    .sub { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+    .seg { display: flex; background: var(--bg); padding: 4px; border-radius: 11px; border: 1px solid var(--line); }
+    .seg button {
+      flex: 1; border: none; background: transparent; padding: 8px 10px; border-radius: 8px;
+      font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; transition: 0.18s;
+    }
+    .seg button.active { background: #fff; color: var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+    .box { background: var(--surface-soft); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+    .box-title { font-size: 12.5px; font-weight: 700; color: var(--teal); margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.4px; }
+
+    .pill-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
     .pill {
-      border: 1px solid var(--line); background: #fff; padding: 6px 12px; border-radius: 999px;
-      font-size: 13px; cursor: pointer; font-weight: 600; color: var(--muted); transition: all 0.18s;
+      border: 1px solid var(--line); background: #fff; padding: 6px 10px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer; transition: 0.15s;
     }
     .pill.active { background: var(--teal); color: #fff; border-color: var(--teal); }
     .pill.shy.active { background: #b45309; border-color: #b45309; }
 
-    .slider-row { margin: 10px 0; }
-    .slider-head { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    .slider-row { margin: 8px 0; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-bottom: 3px; }
     .slider-head strong { color: var(--ink); }
     input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
 
-    .sim-stage {
-      background: radial-gradient(circle at 50% 42%, #fffdf8 0%, #f1ede4 100%);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 14px;
-      position: relative;
-      text-align: center;
-    }
-    .live-readout {
-      display: flex; justify-content: space-around; gap: 8px; flex-wrap: wrap;
-      margin-top: 8px; padding-top: 10px; border-top: 1px dashed var(--line);
-      font-size: 12.5px; color: var(--muted);
-    }
-    .live-readout span strong { color: var(--ink); font-family: ui-monospace, SFMono-Regular, monospace; }
-
-    /* Section */
-    .section { margin-top: 40px; }
-    .section-head { margin-bottom: 18px; }
-    .section-head h2 { margin: 0 0 6px; font-size: 22px; }
-    .section-head p { margin: 0; color: var(--muted); font-size: 14.5px; }
-
-    /* Animated Assembly Stepper */
-    .assembly-card {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
-      box-shadow: var(--shadow); overflow: hidden;
-      display: grid; grid-template-columns: 1.25fr 0.95fr;
-    }
-    @media (max-width: 860px) { .assembly-card { grid-template-columns: 1fr; } }
-    .assembly-visual {
-      background: #fcfbf8; padding: 20px; border-right: 1px solid var(--line);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-    }
-    .assembly-panel { padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
-    .step-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+    /* Stepper inside right pane */
+    .step-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
     .step-tab {
-      width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line);
-      background: var(--surface-soft); font-weight: 700; font-size: 13px; color: var(--muted);
-      cursor: pointer; transition: all 0.2s;
+      flex: 1; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: #fff;
+      font-weight: 700; font-size: 13px; color: var(--muted); cursor: pointer;
     }
     .step-tab.active { background: var(--teal); color: #fff; border-color: var(--teal); }
-    .step-title { font-size: 19px; font-weight: 700; margin: 0 0 10px; }
-    .step-desc { font-size: 14.5px; color: var(--muted); margin: 0 0 16px; }
-    .step-tips {
-      background: var(--amber-soft); border-left: 4px solid var(--amber);
-      padding: 10px 14px; border-radius: 8px; font-size: 13.5px; color: #78350f; margin-bottom: 16px;
-    }
-    .step-files { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
-    .file-chip {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--teal-soft); color: var(--teal); padding: 6px 11px;
-      border-radius: 8px; font-size: 12.5px; font-weight: 600;
-    }
-    .step-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .step-name { font-size: 15px; font-weight: 700; margin: 0 0 6px; }
+    .step-txt { font-size: 13.5px; color: var(--muted); margin: 0 0 10px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn {
       border: 1px solid var(--line); background: #fff; color: var(--ink);
-      padding: 9px 15px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
-      cursor: pointer; transition: all 0.15s;
+      padding: 7px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
     }
     .btn:hover { background: var(--bg); }
     .btn-primary { background: var(--teal); color: #fff; border-color: var(--teal); }
-    .btn-primary:hover { background: #0d5f59; }
+    .btn-primary:hover { background: #0c625b; }
 
-    /* SVG assembly animations */
-    .asm-part { transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease; }
-    .asm-hidden { opacity: 0; transform: translateY(-48px); pointer-events: none; }
-    .asm-visible { opacity: 1; transform: translateY(0); }
-    .asm-highlight { filter: drop-shadow(0 0 8px rgba(15, 118, 110, 0.45)); }
+    /* Section & Cards */
+    .section { margin-top: 38px; }
+    .section h2 { margin: 0 0 6px; font-size: 21px; }
+    .section > p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
 
-    /* Visual cards grid */
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
     @media (max-width: 820px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+
     .card {
       background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-      padding: 20px; box-shadow: var(--shadow);
+      padding: 18px; box-shadow: var(--shadow);
     }
-    .card h3 { margin: 0 0 8px; font-size: 16.5px; }
-    .card p { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
-    .img-frame {
-      border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; margin-bottom: 12px;
-    }
+    .card h3 { margin: 0 0 8px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card p { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+    .tag-ok { background: var(--green-soft); color: var(--green); font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+    .tag-todo { background: var(--amber-soft); color: #92400e; font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+
+    .img-frame { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; margin-bottom: 10px; }
     .img-frame img { width: 100%; height: auto; display: block; }
 
+    .doc-btn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .doc-btn {
+      text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 16px; cursor: pointer; transition: all 0.18s; box-shadow: var(--shadow);
+    }
+    .doc-btn:hover { border-color: var(--teal); transform: translateY(-2px); }
+    .doc-btn strong { display: block; font-size: 15px; color: var(--ink); margin-bottom: 4px; }
+    .doc-btn span { font-size: 12.5px; color: var(--muted); }
+
+    .file-list { list-style: none; padding: 0; margin: 0; }
+    .file-list li {
+      padding: 8px 0; border-bottom: 1px dashed var(--line);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13.5px;
+    }
+    .file-list li:last-child { border-bottom: none; }
+
     /* Interactive Checklist */
-    .checklist-wrap {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
-      padding: 24px; box-shadow: var(--shadow);
+    .checklist-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+      padding: 22px; box-shadow: var(--shadow);
     }
-    .progress-bar-bg {
-      height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; margin: 10px 0 20px;
-    }
-    .progress-bar-fill {
-      height: 100%; width: 0%; background: linear-gradient(90deg, var(--teal), #14b8a6); transition: width 0.3s ease;
-    }
-    .check-group { margin-bottom: 18px; }
-    .check-group h4 { margin: 0 0 8px; font-size: 14.5px; color: var(--teal); }
-    .check-item {
-      display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 10px;
-      cursor: pointer; transition: background 0.15s; font-size: 14px;
-    }
+    .progress-bg { height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; margin: 10px 0 18px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--teal), #14b8a6); transition: width 0.25s; }
+    .check-group h4 { margin: 14px 0 6px; font-size: 14px; color: var(--teal); }
+    .check-item { display: flex; gap: 10px; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13.5px; }
     .check-item:hover { background: var(--surface-soft); }
-    .check-item input { margin-top: 4px; width: 17px; height: 17px; accent-color: var(--teal); cursor: pointer; }
+    .check-item input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--teal); }
     .check-item.done span { text-decoration: line-through; color: #94a3b8; }
 
-    .footer {
-      margin-top: 48px; text-align: center; font-size: 13px; color: var(--muted);
-      border-top: 1px solid var(--line); padding-top: 20px;
+    /* In-Page Human Reader Modal (Zero raw .md ever!) */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px);
+      align-items: center; justify-content: center; padding: 20px;
     }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 780px; max-height: 86vh;
+      border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+    }
+    .modal-head {
+      padding: 16px 22px; border-bottom: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-head h3 { margin: 0; font-size: 18px; }
+    .modal-body { padding: 20px 24px; overflow-y: auto; font-size: 14.5px; }
+    .modal-body table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+    .modal-body th, .modal-body td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; }
+    .modal-body th { background: var(--surface-soft); }
+    .modal-body .callout {
+      background: var(--amber-soft); border-left: 4px solid var(--amber); padding: 10px 14px; border-radius: 8px; margin: 12px 0;
+    }
+    .modal-body code { background: var(--bg); padding: 2px 6px; border-radius: 5px; font-size: 12.5px; }
+    .modal-body pre { background: #1e293b; color: #e2e8f0; padding: 12px 14px; border-radius: 10px; overflow-x: auto; font-size: 12.5px; }
   </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
 
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">Project 01</span>
-      <span>机械含羞草｜交互式图解设计与制造指南</span>
+      <span class="badge">3D 交互指南</span>
+      <span>机械含羞草｜产品 3D 形态、爆炸装配与制造验证</span>
     </div>
-    <nav class="nav-links">
-      <a href="#simulator">原理动画</a>
-      <a href="#assembly">分步装配动画</a>
-      <a href="#drawings">图纸与电路</a>
-      <a href="#files">源文件直达</a>
+    <nav class="nav">
+      <a href="#studio3d">3D 互动模型与装配</a>
+      <a href="#manuals">页内可读手册（告别 .md 源码）</a>
+      <a href="#files">3D STL 与制造文件</a>
+      <a href="#drawings">工程矢量图</a>
       <a href="#checklist">现场验收清单</a>
     </nav>
   </header>
 
   <main class="container">
 
-    <!-- ==================== 1. HERO + LIVE SIMULATOR ==================== -->
-    <section id="simulator" class="hero">
-      <div>
-        <span class="eyebrow">30 秒看懂整个项目</span>
-        <h1>会呼吸、会害羞的桌面折叶小灯</h1>
-        <p class="lead">
-          下部是一个<strong>固定的通用底座</strong>（藏着自制 XIAO 电路板与 1 颗小舵机）；上部是可以随时替换的<strong>折叶花冠</strong>。手突然靠近时它会害羞合拢，安静停留几秒后会慢慢舒展亮起。
-        </p>
-
-        <div class="variant-switch" role="tablist">
-          <button class="variant-btn active" id="btnVarA" onclick="setVariant('A')">方案 A｜木片含羞草（8叶）</button>
-          <button class="variant-btn" id="btnVarB" onclick="setVariant('B')">方案 B｜磨砂折纸莲（6瓣）</button>
+    <!-- ==================== 1. REAL 3D WEBGL STUDIO ==================== -->
+    <section id="studio3d" class="studio">
+      <div class="viewport-wrap">
+        <canvas id="canvas3d"></canvas>
+        <div id="webglFallback">
+          <strong>3D 视口需要联网加载 Three.js</strong>
+          <p style="max-width:420px; font-size:13.5px; color:#94a3b8;">
+            当前处于离线环境或浏览器禁用了 WebGL。下方全部页内手册、矢量工程图、3D STL 下载与验收清单仍可完整使用。
+          </p>
         </div>
 
-        <div class="sim-controls">
-          <div class="state-pills">
-            <button class="pill active" id="pillDormant" onclick="forceState('dormant')">1. 休眠呼吸</button>
-            <button class="pill" id="pillObserving" onclick="forceState('observing')">2. 警觉观察</button>
-            <button class="pill shy" id="pillShy" onclick="forceState('shy')">3. 害羞合拢</button>
-            <button class="pill" id="pillBlooming" onclick="forceState('blooming')">4. 熟悉舒展</button>
+        <div class="vp-overlay-top">
+          <span class="vp-chip">🖱️ 左键旋转 · 滚轮缩放 · 右键平移</span>
+          <div style="display:flex; gap:8px;">
+            <span class="vp-chip"><button id="btnXray" onclick="window.toggleXray()">透视底座外壳：开</button></span>
+            <span class="vp-chip"><button onclick="window.resetCamera()">重置视角</button></span>
           </div>
+        </div>
 
+        <div class="vp-overlay-bottom">
+          <span class="vp-readout">状态：<strong id="roState">休眠呼吸</strong> ｜ 舵机：<strong id="roDeg">45°</strong> ｜ 推杆：<strong id="roStroke">3.3 mm</strong></span>
+          <span class="vp-readout">当前变体：<strong id="roVar">方案 A（8片桦木）</strong></span>
+        </div>
+      </div>
+
+      <div class="controls-pane">
+        <div>
+          <h1>机械含羞草（3D 实时模型）</h1>
+          <p class="sub">下部固定通用底座（Ø92×58 mm）＋上部可替换折叶花冠，所有尺寸直接对应真实制造文件。</p>
+        </div>
+
+        <!-- Variant switcher -->
+        <div class="seg">
+          <button id="btnVarA" class="active" onclick="window.setVariant('A')">方案 A｜木片含羞草 (8叶)</button>
+          <button id="btnVarB" onclick="window.setVariant('B')">方案 B｜磨砂折纸莲 (6瓣)</button>
+        </div>
+
+        <!-- Live interaction controls -->
+        <div class="box">
+          <div class="box-title">1. 实时 3D 开合与“害羞”交互演示</div>
+          <div class="pill-row">
+            <button class="pill active" id="pDormant" onclick="window.setState('dormant')">休眠呼吸</button>
+            <button class="pill" id="pObserving" onclick="window.setState('observing')">警觉观察</button>
+            <button class="pill shy" id="pShy" onclick="window.setState('shy')">害羞合拢</button>
+            <button class="pill" id="pBlooming" onclick="window.setState('blooming')">熟悉舒展</button>
+          </div>
           <div class="slider-row">
-            <div class="slider-head">
-              <span>模拟手掌距离（ToF 传感器）</span>
-              <strong id="distVal">380 mm（舒适区）</strong>
-            </div>
-            <input type="range" id="distSlider" min="80" max="600" value="380" oninput="onSliderInput()" />
+            <div class="slider-head"><span>模拟手掌距离（ToF）</span><strong id="distLbl">380 mm</strong></div>
+            <input type="range" id="distSlider" min="80" max="600" value="380" oninput="window.onDistSlide(this.value)" />
           </div>
           <div class="slider-row">
-            <div class="slider-head">
-              <span>手动拖动舵机测试推杆开合</span>
-              <strong id="angleVal">45°</strong>
-            </div>
-            <input type="range" id="angleSlider" min="25" max="145" value="45" oninput="onManualAngle()" />
+            <div class="slider-head"><span>3D 爆炸视图展开（查看每一层零件）</span><strong id="expLbl">0%</strong></div>
+            <input type="range" id="explodeSlider" min="0" max="100" value="0" oninput="window.onExplodeSlide(this.value)" />
           </div>
         </div>
-      </div>
 
-      <!-- LIVE ANIMATED SVG -->
-      <div class="sim-stage">
-        <svg id="liveSvg" viewBox="0 0 440 350" width="100%" style="max-width:440px;">
-          <defs>
-            <radialGradient id="liveGlow" cx="50%" cy="50%" r="50%">
-              <stop id="glowStop0" offset="0%" stop-color="#fbbf24" stop-opacity="0.85"/>
-              <stop id="glowStop1" offset="60%" stop-color="#f59e0b" stop-opacity="0.25"/>
-              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-
-          <!-- Ambient LED Glow -->
-          <circle id="svgGlow" cx="220" cy="140" r="85" fill="url(#liveGlow)"/>
-
-          <!-- Dynamic Petals Group -->
-          <g id="petalsGroup"></g>
-
-          <!-- Central Pushrod + Hub -->
-          <rect id="svgPushrod" x="216" y="150" width="8" height="115" rx="3" fill="#64748b"/>
-          <rect id="svgHub" x="202" y="165" width="36" height="9" rx="4" fill="#0f766e"/>
-
-          <!-- Central LED Core -->
-          <circle id="svgLedCore" cx="220" cy="145" r="13" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
-          <text x="220" y="149" text-anchor="middle" font-size="8.5" font-weight="700" fill="#92400e">LED</text>
-
-          <!-- Hinge Collar -->
-          <rect x="155" y="210" width="130" height="10" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.3"/>
-
-          <!-- Lower Cylindrical Base (Cutaway) -->
-          <rect x="138" y="220" width="164" height="102" rx="12" fill="rgba(255,255,255,0.85)" stroke="#334155" stroke-width="2"/>
-          <text x="220" y="238" text-anchor="middle" font-size="10" fill="#64748b">通用底座 Ø92×58 mm</text>
-
-          <!-- Sensor Window -->
-          <rect x="138" y="260" width="10" height="24" rx="3" fill="#0f766e"/>
-          <text x="130" y="276" text-anchor="end" font-size="10" fill="#0f766e" font-weight="600">传感器窗</text>
-
-          <!-- Servo + Animated Crank Arm -->
-          <rect x="242" y="248" width="34" height="40" rx="4" fill="#475569"/>
-          <text x="259" y="271" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">Servo</text>
-          <line id="svgCrank" x1="248" y1="268" x2="224" y2="268" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="248" cy="268" r="4" fill="#f59e0b"/>
-
-          <!-- Bottom PCB -->
-          <rect x="160" y="302" width="120" height="12" rx="2.5" fill="#15803d"/>
-          <text x="220" y="311" text-anchor="middle" font-size="8.5" fill="#fff" font-weight="700">自制 2 层 XIAO PCB (60×45)</text>
-        </svg>
-
-        <div class="live-readout">
-          <span>当前状态：<strong id="roState">休眠呼吸</strong></span>
-          <span>舵机角：<strong id="roDeg">45°</strong></span>
-          <span>推杆行程：<strong id="roStroke">3.3 mm</strong></span>
-          <span>灯光亮度：<strong id="roBr">18%</strong></span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 2. ANIMATED STEP-BY-STEP ASSEMBLY ==================== -->
-    <section id="assembly" class="section">
-      <div class="section-head">
-        <h2>分步动画安装说明（6 步装完一台整机）</h2>
-        <p>点击数字步骤或按「自动播放」，直观看到每个零件怎么落位，每一步都直接附上对应的制造与检查文件。</p>
-      </div>
-
-      <div class="assembly-card">
-        <div class="assembly-visual">
-          <svg id="asmSvg" viewBox="0 0 460 340" width="100%" style="max-width:460px;">
-            <!-- Floor shadow -->
-            <ellipse cx="230" cy="308" rx="115" ry="12" fill="#e5e0d5"/>
-
-            <!-- Step 1: 3D Printed Base Shell & Standoffs -->
-            <g id="asmS1" class="asm-part asm-visible">
-              <rect x="135" y="198" width="190" height="106" rx="14" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
-              <rect x="147" y="206" width="166" height="90" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3"/>
-              <!-- 4 Standoffs -->
-              <rect x="166" y="284" width="10" height="12" fill="#d97706"/>
-              <rect x="284" y="284" width="10" height="12" fill="#d97706"/>
-              <text x="230" y="328" text-anchor="middle" font-size="11" fill="#475569">1. 3D 打印底座壳体（Ø92×58 mm）+ M3 螺柱</text>
-            </g>
-
-            <!-- Step 2: Custom 2-Layer XIAO PCB -->
-            <g id="asmS2" class="asm-part asm-hidden">
-              <rect x="160" y="274" width="140" height="13" rx="2" fill="#15803d" stroke="#14532d" stroke-width="1.5"/>
-              <rect x="208" y="262" width="44" height="12" rx="2" fill="#1e293b"/>
-              <text x="230" y="271" text-anchor="middle" font-size="7.5" fill="#fff">XIAO S3</text>
-              <circle cx="171" cy="280" r="3" fill="#facc15"/>
-              <circle cx="289" cy="280" r="3" fill="#facc15"/>
-            </g>
-
-            <!-- Step 3: Sensors + Servo -->
-            <g id="asmS3" class="asm-part asm-hidden">
-              <!-- Front ToF/Light sensor -->
-              <rect x="132" y="232" width="16" height="28" rx="3" fill="#0f766e"/>
-              <line x1="148" y1="246" x2="180" y2="274" stroke="#0f766e" stroke-width="2" stroke-dasharray="3 2"/>
-              <!-- Micro Servo -->
-              <rect x="256" y="220" width="38" height="44" rx="4" fill="#475569" stroke="#1e293b" stroke-width="1.4"/>
-              <text x="275" y="246" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">SG90</text>
-              <line x1="275" y1="264" x2="268" y2="274" stroke="#f59e0b" stroke-width="2"/>
-            </g>
-
-            <!-- Step 4: Central Pushrod + Top Hinge Collar -->
-            <g id="asmS4" class="asm-part asm-hidden">
-              <rect x="150" y="188" width="160" height="12" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
-              <rect x="225" y="128" width="10" height="118" rx="4" fill="#64748b"/>
-              <rect x="206" y="148" width="48" height="10" rx="4" fill="#0f766e"/>
-              <line x1="262" y1="238" x2="235" y2="238" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
-              <circle cx="170" cy="194" r="3.5" fill="#0f172a"/>
-              <circle cx="290" cy="194" r="3.5" fill="#0f172a"/>
-            </g>
-
-            <!-- Step 5: LED Core + Petals & Rigid Links -->
-            <g id="asmS5" class="asm-part asm-hidden">
-              <circle cx="230" cy="118" r="15" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
-              <text x="230" y="122" text-anchor="middle" font-size="9" font-weight="700" fill="#92400e">LED</text>
-              <path d="M170,190 C115,165 82,126 68,84 C112,102 148,136 180,188 Z" fill="#e7d3b7" stroke="#7c4a1e" stroke-width="1.8"/>
-              <path d="M290,190 C345,165 378,126 392,84 C348,102 312,136 280,188 Z" fill="#e7d3b7" stroke="#7c4a1e" stroke-width="1.8"/>
-              <path d="M188,188 C154,142 138,94 140,54 C170,84 190,130 204,188 Z" fill="#f3e5cf" stroke="#7c4a1e" stroke-width="1.8"/>
-              <path d="M272,188 C306,142 322,94 320,54 C290,84 270,130 256,188 Z" fill="#f3e5cf" stroke="#7c4a1e" stroke-width="1.8"/>
-              <line x1="208" y1="154" x2="162" y2="176" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/>
-              <line x1="252" y1="154" x2="298" y2="176" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/>
-            </g>
-
-            <!-- Step 6: Power-on Verification Badge -->
-            <g id="asmS6" class="asm-part asm-hidden">
-              <circle cx="230" cy="118" r="78" fill="#fbbf24" fill-opacity="0.22"/>
-              <rect x="292" y="28" width="152" height="52" rx="10" fill="#ecfdf5" stroke="#15803d" stroke-width="1.6"/>
-              <text x="368" y="50" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">✓ 限流通电 5V/150mA</text>
-              <text x="368" y="68" text-anchor="middle" font-size="10" fill="#166534">30 分钟连续运行验收</text>
-            </g>
-          </svg>
-        </div>
-
-        <div class="assembly-panel">
-          <div>
-            <div class="step-tabs" id="stepTabs"></div>
-            <h3 class="step-title" id="asmTitle"></h3>
-            <p class="step-desc" id="asmDesc"></p>
-            <div class="step-tips" id="asmTip"></div>
-            <div class="step-files" id="asmFiles"></div>
-          </div>
-
-          <div class="step-actions">
-            <button class="btn" onclick="prevStep()">← 上一步</button>
-            <button class="btn btn-primary" onclick="nextStep()">下一步 →</button>
-            <button class="btn" id="playBtn" onclick="toggleAutoPlay()">▶ 自动播放动画</button>
+        <!-- 6-Step 3D Assembly Animation -->
+        <div class="box">
+          <div class="box-title">2. 6 步 3D 装配动画说明书</div>
+          <div class="step-tabs" id="stepTabs"></div>
+          <div class="step-name" id="asmName"></div>
+          <p class="step-txt" id="asmDesc"></p>
+          <div class="btn-row">
+            <button class="btn" onclick="window.prevStep()">← 上一步</button>
+            <button class="btn btn-primary" onclick="window.nextStep()">下一步 →</button>
+            <button class="btn" id="playBtn" onclick="window.toggleAutoPlay()">▶ 自动播放</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 3. VISUAL DRAWINGS & PCB ==================== -->
-    <section id="drawings" class="section">
-      <div class="section-head">
-        <h2>关键工程插图（直接点开可放大看原图）</h2>
-        <p>所有图纸均由仓库中的参数化脚本和 JSON 规格同步生成，改参数即可一键重算。</p>
-      </div>
+    <!-- ==================== 2. IN-PAGE HUMAN MANUALS (NO RAW .MD!) ==================== -->
+    <section id="manuals" class="section">
+      <h2>人类可读操作手册（点击即弹窗阅读，彻底告别 .md 源码）</h2>
+      <p>所有关键制造与测试规范已转为排版清晰的网页阅读视图，本机离线和 GitHub Pages 均可直接阅读。</p>
 
-      <div class="grid-3">
-        <div class="card">
-          <div class="img-frame">
-            <a href="../log/assets/log-00-architecture.svg" target="_blank">
-              <img src="../log/assets/log-00-architecture.svg" alt="上下分体与推杆原理图" />
-            </a>
-          </div>
-          <h3>1. 上下分体与推杆原理</h3>
-          <p>一图看懂下部冻结底座（Platform）与上部可换花冠（Genome）的物理分界。</p>
-          <a href="../log/log-00-ideation-and-precedents.md">阅读 Log 00 创意与先例 →</a>
-        </div>
-
-        <div class="card">
-          <div class="img-frame">
-            <a href="../log/assets/log-03-dual-variant-preview.svg" target="_blank">
-              <img src="../log/assets/log-03-dual-variant-preview.svg" alt="双变体几何对比" />
-            </a>
-          </div>
-          <h3>2. 双变体几何与激光排版</h3>
-          <p>同一套脚本直接输出方案 A 1:1 激光切割图（8 叶 + 8 连杆 + 试片梳）与方案 B 折纸花瓣。</p>
-          <a href="../design/birch-mimosa-01-laser.svg" target="_blank">打开 1:1 激光切割 SVG →</a>
-        </div>
-
-        <div class="card">
-          <div class="img-frame">
-            <a href="../log/assets/log-06-pcb-block-diagram.svg" target="_blank">
-              <img src="../log/assets/log-06-pcb-block-diagram.svg" alt="自制 2 层 PCB 电源树与分区" />
-            </a>
-          </div>
-          <h3>3. 自制 2 层 PCB 电源与布局</h3>
-          <p>60×45 mm 载板隔离 5V 动力轨与 3.3V 传感轨，含 500 mA 保险丝、470 µF 去耦与 6 个测试点。</p>
-          <a href="../electronics/pcb/pcb-design-brief.md">查看 PCB 设计任务书 →</a>
-        </div>
+      <div class="doc-btn-grid">
+        <button class="doc-btn" onclick="window.openDoc('fab')">
+          <strong>🔧 激光切割与 3D 打印手册</strong>
+          <span>先切 5 档 kerf 试片梳 → 回写参数 → 切 8 片木叶与打印底座/折纸瓣</span>
+        </button>
+        <button class="doc-btn" onclick="window.openDoc('pcb')">
+          <strong>⚡ 自制 2 层 PCB 设计任务书</strong>
+          <span>60×45 mm 板框、5V/3.3V 电源隔离、引脚分配与 6 个测试点</span>
+        </button>
+        <button class="doc-btn" onclick="window.openDoc('bom')">
+          <strong>📦 电子物料清单（BOM 表格）</strong>
+          <span>12 项可直接采购的器件规格、封装（0805 手焊友好）与用途</span>
+        </button>
+        <button class="doc-btn" onclick="window.openDoc('poweron')">
+          <strong>🛡️ 投板审查与限流通电安全单</strong>
+          <span>kicad-cli 0 ERC/DRC 门禁、裸板通断与 5.0V/150mA 首次通电步骤</span>
+        </button>
       </div>
     </section>
 
-    <!-- ==================== 4. DIRECT FILE HUB ==================== -->
+    <!-- ==================== 3. DOWNLOADABLE FILES & HONEST STATUS AUDIT ==================== -->
     <section id="files" class="section">
-      <div class="section-head">
-        <h2>制造与验证源文件直达</h2>
-        <p>不用在目录里翻找，直接点击即可检视或下载对应文件。</p>
-      </div>
+      <h2>制造文件包与完整度自查清单</h2>
+      <p>如实标明哪些 3D/2D/固件文件已生成可直接下载，哪些仍需在现场或 KiCad 中人工完成。</p>
 
       <div class="grid-2">
         <div class="card">
-          <h3>结构与加工文件</h3>
-          <p>
-            • <a href="../design/birch-mimosa-01-laser.svg" target="_blank">方案 A 1:1 激光切割图（SVG）</a><br/>
-            • <a href="../design/mimosa_base_and_petals.py" target="_blank">3D 底座与方案 B 花瓣源码（build123d）</a><br/>
-            • <a href="../generators/generate_cad.py" target="_blank">参数化 2D 生成与检查脚本（Python）</a><br/>
-            • <a href="../fabrication/manufacturing-guide.md">激光试片与 3D 打印现场手册</a>
-          </p>
+          <h3>3D 打印（STL）与激光切割（SVG） <span class="tag-ok">已生成可下载</span></h3>
+          <ul class="file-list">
+            <li><span>方案 A 1:1 激光切割图（8木叶+8连杆+试片梳）</span><a href="../design/birch-mimosa-01-laser.svg" target="_blank">打开 SVG</a></li>
+            <li><span>通用底座 3D 打印件（Ø92×58 mm + 4螺柱）</span><a href="../design/exports/mimosa-base-shell.stl" download>下载 STL</a></li>
+            <li><span>顶部铰接环 3D 打印件（R=30 mm）</span><a href="../design/exports/mimosa-hinge-collar.stl" download>下载 STL</a></li>
+            <li><span>中心直推杆与滑套 3D 打印件</span><a href="../design/exports/mimosa-pushrod-hub.stl" download>下载 STL</a></li>
+            <li><span>方案 B 磨砂折纸花瓣（打印 6 片）</span><a href="../design/exports/origami-lotus-02-petal.stl" download>下载 STL</a></li>
+          </ul>
         </div>
 
         <div class="card">
-          <h3>电子、固件与规格文件</h3>
-          <p>
-            • <a href="../electronics/pcb/bom.csv" target="_blank">自制 PCB 物料清单（bom.csv）</a><br/>
-            • <a href="../electronics/pcb/pre-fab-checklist.md">投板前审查与限流通电检查表</a><br/>
-            • <a href="../firmware/src/main.cpp" target="_blank">XIAO ESP32-S3 固件源码（main.cpp）</a> &amp; <a href="../firmware/diagram.json" target="_blank">Wokwi 仿真图</a><br/>
-            • <a href="../genomes/genome-01-birch-mimosa.json" target="_blank">方案 A 基因 JSON</a> / <a href="../genomes/genome-02-origami-lotus.json" target="_blank">方案 B 基因 JSON</a>
-          </p>
+          <h3>固件、仿真与自制 PCB 状态 <span class="tag-todo">KiCad 待人工绘制</span></h3>
+          <ul class="file-list">
+            <li><span>双变体 XIAO ESP32-S3 固件与状态机（已过 C++ 单测）</span><a href="../firmware/src/main.cpp" target="_blank">查看源码</a></li>
+            <li><span>Wokwi 仿真接线图（board-xiao-esp32-s3）</span><a href="../firmware/diagram.json" target="_blank">查看 JSON</a></li>
+            <li><span>电子 BOM 清单（CSV 表格）</span><a href="../electronics/pcb/bom.csv" download>下载 CSV</a></li>
+            <li><span>方案 A / B 正式基因参数 JSON</span><span><a href="../genomes/genome-01-birch-mimosa.json" target="_blank">方案 A</a> · <a href="../genomes/genome-02-origami-lotus.json" target="_blank">方案 B</a></span></li>
+            <li><span>KiCad 10 原理图 / PCB / Gerber</span><span style="color:#b45309; font-weight:600;">需人工导入官方 XIAO 库绘制</span></li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 5. INTERACTIVE VERIFICATION CHECKLIST ==================== -->
-    <section id="checklist" class="section">
-      <div class="section-head">
-        <h2>现场制造与验收进度（可直接勾选，自动保存在本机浏览器）</h2>
-        <p>带到激光切割机、3D 打印机和焊接台旁边，做完一项勾一项。</p>
+    <!-- ==================== 4. VECTOR DIAGRAMS ==================== -->
+    <section id="drawings" class="section">
+      <h2>工程矢量插图（点击查看大图）</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="img-frame"><a href="../log/assets/log-00-architecture.svg" target="_blank"><img src="../log/assets/log-00-architecture.svg" alt="上下分体架构图"/></a></div>
+          <h3>上下分体与推杆原理</h3>
+          <p>一图区分冻结底座（Platform）与可替换花冠（Genome）。</p>
+        </div>
+        <div class="card">
+          <div class="img-frame"><a href="../log/assets/log-03-dual-variant-preview.svg" target="_blank"><img src="../log/assets/log-03-dual-variant-preview.svg" alt="双变体几何对比"/></a></div>
+          <h3>双变体参数化几何对比</h3>
+          <p>由同一份 Python 脚本实时计算的 8 叶木片 vs 6 瓣折纸对比。</p>
+        </div>
+        <div class="card">
+          <div class="img-frame"><a href="../log/assets/log-06-pcb-block-diagram.svg" target="_blank"><img src="../log/assets/log-06-pcb-block-diagram.svg" alt="2层PCB电源树与布局"/></a></div>
+          <h3>2 层 PCB 电源树与分区</h3>
+          <p>5V 动力轨与 3.3V 传感轨隔离、4×M3 安装孔与 6 个测试点。</p>
+        </div>
       </div>
+    </section>
 
-      <div class="checklist-wrap">
+    <!-- ==================== 5. INTERACTIVE CHECKLIST ==================== -->
+    <section id="checklist" class="section">
+      <h2>现场制造与验收进度（自动保存在浏览器）</h2>
+      <div class="checklist-card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <strong id="progressText">已完成 0 / 10 项（0%）</strong>
-          <button class="btn" style="padding:5px 10px; font-size:12px;" onclick="resetChecklist()">重置勾选</button>
+          <button class="btn" onclick="window.resetChecklist()">重置勾选</button>
         </div>
-        <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
-
+        <div class="progress-bg"><div class="progress-fill" id="progressFill"></div></div>
         <div id="checklistBody"></div>
       </div>
     </section>
 
-    <footer class="footer">
-      AI Digital Fabrication · Project 01 机械含羞草（Fab Genome）｜纯静态 HTML5，离线与 GitHub Pages 均可直接打开
-    </footer>
   </main>
 
-  <script>
-    // ==================== 1. LIVE MOTION & STATE SIMULATOR ====================
+  <!-- In-Page Document Modal -->
+  <div class="modal-backdrop" id="docModal" onclick="if(event.target===this) window.closeDoc()">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">文档标题</h3>
+        <button class="btn" onclick="window.closeDoc()">关闭 ✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== THREE.JS 3D SCENE & APP LOGIC ==================== -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const canvas = document.getElementById('canvas3d');
+    let renderer, scene, camera, controls;
+    let curVariant = 'A';
+    let curState = 'dormant';
+    let targetDeg = 45, curDeg = 45;
+    let targetBr = 18;
+    let xrayOn = true;
+    let explodeFactor = 0.0; // 0..1
+    let curStep = 5; // default show complete model (0..5)
+    let autoTimer = null;
+
     const VARIANTS = {
       A: {
-        name: "方案 A｜木片含羞草",
-        petalFill: "#e3c398",
-        petalStroke: "#7c4a1e",
-        maxStroke: 16.0,
+        name: '方案 A（8片桦木）', count: 8, maxStroke: 16.0, petalLen: 72,
         states: {
-          dormant:   { label: "休眠呼吸", deg: 45,  br: 18, color: "#f59e0b" },
-          observing: { label: "警觉观察", deg: 75,  br: 30, color: "#f59e0b" },
-          shy:       { label: "害羞合拢", deg: 25,  br: 10, color: "#b45309" },
-          blooming:  { label: "熟悉舒展", deg: 130, br: 45, color: "#fbbf24" }
+          dormant:   { label: '休眠呼吸', deg: 45,  br: 18, hex: 0xf59e0b },
+          observing: { label: '警觉观察', deg: 75,  br: 30, hex: 0xfbbf24 },
+          shy:       { label: '害羞合拢', deg: 25,  br: 10, hex: 0xb45309 },
+          blooming:  { label: '熟悉舒展', deg: 130, br: 45, hex: 0xfde047 }
         }
       },
       B: {
-        name: "方案 B｜磨砂折纸莲",
-        petalFill: "#f1f5f9",
-        petalStroke: "#0f766e",
-        maxStroke: 18.5,
+        name: '方案 B（6瓣磨砂折纸）', count: 6, maxStroke: 18.5, petalLen: 78,
         states: {
-          dormant:   { label: "微光静息", deg: 55,  br: 22, color: "#fde68a" },
-          observing: { label: "轻度警觉", deg: 95,  br: 36, color: "#fef08a" },
-          shy:       { label: "轻收护光", deg: 30,  br: 14, color: "#d97706" },
-          blooming:  { label: "舒展迎光", deg: 145, br: 48, color: "#fffbeb" }
+          dormant:   { label: '微光静息', deg: 55,  br: 22, hex: 0xfde68a },
+          observing: { label: '轻度警觉', deg: 95,  br: 36, hex: 0xfef08a },
+          shy:       { label: '轻收护光', deg: 30,  br: 14, hex: 0xd97706 },
+          blooming:  { label: '舒展迎光', deg: 145, br: 48, hex: 0xfffbeb }
         }
       }
     };
 
-    let curVariant = "A";
-    let curState = "dormant";
-    let curDeg = 45;
-    let targetDeg = 45;
-    let curBr = 18;
-    let curColor = "#f59e0b";
+    const STEPS = [
+      { name: '第 1 步｜3D 打印通用底座与 M3 螺柱', desc: '打印 Ø92×58 mm 圆柱底座，底部自带 4 颗对齐 60×45 mm 电路板的 M3 铜柱孔。' },
+      { name: '第 2 步｜锁紧自制 2 层 XIAO 底座 PCB', desc: '将焊接并测通断的 60×45 mm 绿板锁在 4 颗螺柱上，XIAO ESP32-S3 插在排母上，USB-C 朝后。' },
+      { name: '第 3 步｜装入前端双传感器与微型舵机', desc: '前端装 Grove ToF 与光感对准窗口，右侧垂直固定 SG90 舵机，插好防呆排线。' },
+      { name: '第 4 步｜安装中心直推杆与顶部铰接环', desc: '12 mm 舵机摇臂连接中心垂直推杆与滑套，扣上 R=30 mm 顶部铰接环，手推确认顺滑。' },
+      { name: '第 5 步｜装中心柔光 LED 与折叶花冠', desc: '杆顶固定 WS2812B 柔光核，用 Ø2 mm 销轴挂装 8 片桦木叶（或 6 片磨砂瓣）与刚性连杆。' },
+      { name: '第 6 步｜限流通电与 30 分钟整机验收', desc: '可调电源设 5.0 V / 150 mA 空载初测后逐步放开，验证 4 状态迟滞与双变体互换。' }
+    ];
 
-    function setVariant(v) {
-      curVariant = v;
-      document.getElementById("btnVarA").classList.toggle("active", v === "A");
-      document.getElementById("btnVarB").classList.toggle("active", v === "B");
-      forceState(curState);
+    // 3D Groups for assembly & explosion
+    let grpBase, grpPcb, grpMechInternals, grpPushrod, grpCollar, grpCrown, grpLed;
+    let baseShellMat, crankPivot, ledLight, ledCoreMat;
+    let petalPivots = [];
+    let linkMeshes = [];
+
+    function init3D() {
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+      } catch (e) {
+        document.getElementById('webglFallback').style.display = 'flex';
+        return;
+      }
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(40, canvas.clientWidth / canvas.clientHeight, 1, 1500);
+      camera.position.set(175, 165, 205);
+
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.target.set(0, 72, 0);
+
+      // Studio lighting
+      scene.add(new THREE.AmbientLight(0xdbeafe, 0.65));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+      keyLight.position.set(120, 220, 140);
+      scene.add(keyLight);
+      const rimLight = new THREE.DirectionalLight(0x5eead4, 0.45);
+      rimLight.position.set(-140, 100, -120);
+      scene.add(rimLight);
+
+      // Subtle desk grid
+      const grid = new THREE.GridHelper(320, 16, 0x334155, 0x1e293b);
+      scene.add(grid);
+
+      // 1. Base group (Ø92x58 mm, Y: 0..58)
+      grpBase = new THREE.Group();
+      baseShellMat = new THREE.MeshPhysicalMaterial({
+        color: 0x475569, roughness: 0.45, metalness: 0.08,
+        transparent: true, opacity: 0.34, side: THREE.DoubleSide
+      });
+      const floorMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(46, 46, 3, 48),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 })
+      );
+      floorMesh.position.y = 1.5;
+      grpBase.add(floorMesh);
+
+      const wallMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(46, 46, 55, 48, 1, true),
+        baseShellMat
+      );
+      wallMesh.position.y = 30.5;
+      grpBase.add(wallMesh);
+
+      const standoffMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.6, roughness: 0.35 });
+      for (const sx of [-26, 26]) {
+        for (const sz of [-18.5, 18.5]) {
+          const st = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 6, 16), standoffMat);
+          st.position.set(sx, 6, sz);
+          grpBase.add(st);
+        }
+      }
+      scene.add(grpBase);
+
+      // 2. PCB + XIAO group
+      grpPcb = new THREE.Group();
+      const pcbMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(60, 2, 45),
+        new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.4, metalness: 0.1 })
+      );
+      pcbMesh.position.y = 10;
+      grpPcb.add(pcbMesh);
+
+      const xiaoMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(18, 5, 21),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 })
+      );
+      xiaoMesh.position.set(0, 14, -10);
+      grpPcb.add(xiaoMesh);
+
+      const usbcMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(9, 3.5, 7),
+        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8, roughness: 0.25 })
+      );
+      usbcMesh.position.set(0, 15, -20);
+      grpPcb.add(usbcMesh);
+      scene.add(grpPcb);
+
+      // 3. Sensors + Servo group
+      grpMechInternals = new THREE.Group();
+      const sensorMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(18, 14, 5),
+        new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.35 })
+      );
+      sensorMesh.position.set(0, 30, 42);
+      grpMechInternals.add(sensorMesh);
+
+      const servoBody = new THREE.Mesh(
+        new THREE.BoxGeometry(12, 23, 22),
+        new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.4 })
+      );
+      servoBody.position.set(16, 30, 6);
+      grpMechInternals.add(servoBody);
+
+      crankPivot = new THREE.Group();
+      crankPivot.position.set(10, 34, 6);
+      const crankArm = new THREE.Mesh(
+        new THREE.BoxGeometry(14, 3.5, 4),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 })
+      );
+      crankArm.position.set(-6, 0, 0);
+      crankPivot.add(crankArm);
+      grpMechInternals.add(crankPivot);
+      scene.add(grpMechInternals);
+
+      // 4. Collar + Central Pushrod
+      grpCollar = new THREE.Group();
+      const collarMesh = new THREE.Mesh(
+        new THREE.TorusGeometry(30, 4.2, 14, 48),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.45, metalness: 0.2 })
+      );
+      collarMesh.rotation.x = Math.PI / 2;
+      collarMesh.position.y = 58;
+      grpCollar.add(collarMesh);
+      scene.add(grpCollar);
+
+      grpPushrod = new THREE.Group();
+      const rodMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(4.5, 4.5, 58, 24),
+        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.5, roughness: 0.35 })
+      );
+      rodMesh.position.y = 60;
+      grpPushrod.add(rodMesh);
+      const hubMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(14, 14, 7, 32),
+        new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.4 })
+      );
+      hubMesh.position.y = 78;
+      grpPushrod.add(hubMesh);
+      scene.add(grpPushrod);
+
+      // 5. LED Core + Dynamic Crown Petals
+      grpLed = new THREE.Group();
+      ledCoreMat = new THREE.MeshStandardMaterial({
+        color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 1.4, roughness: 0.25
+      });
+      const ledBall = new THREE.Mesh(new THREE.SphereGeometry(12, 24, 24), ledCoreMat);
+      ledBall.position.y = 96;
+      grpLed.add(ledBall);
+      ledLight = new THREE.PointLight(0xf59e0b, 180, 260, 1.5);
+      ledLight.position.set(0, 98, 0);
+      grpLed.add(ledLight);
+      scene.add(grpLed);
+
+      grpCrown = new THREE.Group();
+      scene.add(grpCrown);
+      buildPetals('A');
+
+      resize();
+      window.addEventListener('resize', resize);
+      animate();
     }
 
-    function forceState(stKey) {
+    function buildPetals(variant) {
+      while (grpCrown.children.length > 0) grpCrown.remove(grpCrown.children[0]);
+      petalPivots = [];
+      linkMeshes = [];
+
+      const v = VARIANTS[variant];
+      const n = v.count;
+      const rHinge = 30;
+
+      // Custom leaf shape
+      const shape = new THREE.Shape();
+      if (variant === 'A') {
+        shape.moveTo(-6, 0);
+        shape.lineTo(6, 0);
+        shape.bezierCurveTo(14, 24, 13, 52, 0, 72);
+        shape.bezierCurveTo(-13, 52, -14, 24, -6, 0);
+        // Inner diffusion slot hole
+        const hole = new THREE.Path();
+        hole.moveTo(-3.2, 20);
+        hole.lineTo(3.2, 20);
+        hole.lineTo(3.2, 54);
+        hole.lineTo(-3.2, 54);
+        hole.closePath();
+        shape.holes.push(hole);
+      } else {
+        shape.moveTo(-7, 0);
+        shape.lineTo(7, 0);
+        shape.lineTo(17, 40);
+        shape.lineTo(0, 78);
+        shape.lineTo(-17, 40);
+        shape.closePath();
+      }
+
+      const extrudeSettings = { depth: variant === 'A' ? 3.0 : 1.8, bevelEnabled: true, bevelThickness: 0.4, bevelSize: 0.3, bevelSegments: 2 };
+      const petalGeo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+      petalGeo.translate(0, 0, -(extrudeSettings.depth / 2));
+
+      const petalMat = variant === 'A'
+        ? new THREE.MeshStandardMaterial({ color: 0xd8b484, roughness: 0.72, metalness: 0.04 })
+        : new THREE.MeshPhysicalMaterial({
+            color: 0xf8fafc, roughness: 0.25, metalness: 0.0,
+            transmission: 0.48, thickness: 2.0, transparent: true, opacity: 0.88
+          });
+      const linkMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.4 });
+
+      for (let i = 0; i < n; i++) {
+        const theta = (2 * Math.PI * i) / n;
+        const radialHolder = new THREE.Group();
+        radialHolder.rotation.y = theta;
+
+        const pivot = new THREE.Group();
+        pivot.position.set(0, 58, rHinge);
+        const mesh = new THREE.Mesh(petalGeo, petalMat);
+        pivot.add(mesh);
+        radialHolder.add(pivot);
+
+        const link = new THREE.Mesh(new THREE.BoxGeometry(3.2, 22, 2.2), linkMat);
+        link.position.set(0, 68, 22);
+        radialHolder.add(link);
+
+        grpCrown.add(radialHolder);
+        petalPivots.push(pivot);
+        linkMeshes.push(link);
+      }
+    }
+
+    function resize() {
+      if (!renderer) return;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (!renderer) return;
+
+      curDeg += (targetDeg - curDeg) * 0.12;
+      const v = VARIANTS[curVariant];
+      const norm = Math.max(0, Math.min(1, (curDeg - 25) / 120));
+      const strokeMm = norm * v.maxStroke;
+
+      // Breathing modulation
+      const breath = 0.86 + 0.14 * Math.sin(performance.now() * 0.0025);
+      const stHex = v.states[curState].hex;
+      ledCoreMat.emissive.setHex(stHex);
+      ledCoreMat.emissiveIntensity = (0.45 + (targetBr / 50) * 1.8) * breath;
+      ledLight.color.setHex(stHex);
+      ledLight.intensity = (60 + (targetBr / 50) * 240) * breath;
+
+      // Explode + Assembly visibility
+      const e = explodeFactor;
+      const stepY = (idx, baseExp) => (idx <= curStep ? baseExp * e : 180);
+
+      const parts = [
+        [grpBase, 0, 0],
+        [grpPcb, 1, 18],
+        [grpMechInternals, 2, 36],
+        [grpCollar, 3, 56],
+        [grpPushrod, 3, 64 + strokeMm],
+        [grpLed, 4, 84 + strokeMm],
+        [grpCrown, 4, 72]
+      ];
+      for (const [grp, sIdx, yExp] of parts) {
+        const vis = sIdx <= curStep;
+        grp.visible = vis;
+        const targetY = (grp === grpPushrod || grp === grpLed)
+          ? (vis ? (yExp - strokeMm) * e + strokeMm : 180)
+          : stepY(sIdx, yExp);
+        grp.position.y += (targetY - grp.position.y) * 0.15;
+      }
+
+      // Rotate crank & open petals in true 3D
+      crankPivot.rotation.z = ((curDeg - 85) * Math.PI) / 180;
+      const maxOpenRad = ((curVariant === 'A' ? 65 : 78) * Math.PI) / 180;
+      const openRad = 0.12 + norm * maxOpenRad; // 0.12 rad = closed shy posture
+      for (let i = 0; i < petalPivots.length; i++) {
+        petalPivots[i].rotation.x = openRad;
+        linkMeshes[i].position.y = 68 + strokeMm * 0.65;
+        linkMeshes[i].rotation.x = -0.35 + norm * 0.85;
+      }
+
+      document.getElementById('roDeg').textContent = Math.round(curDeg) + '°';
+      document.getElementById('roStroke').textContent = strokeMm.toFixed(1) + ' mm';
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // ==================== EXPOSED UI HANDLERS ====================
+    window.setVariant = (vKey) => {
+      curVariant = vKey;
+      document.getElementById('btnVarA').classList.toggle('active', vKey === 'A');
+      document.getElementById('btnVarB').classList.toggle('active', vKey === 'B');
+      document.getElementById('roVar').textContent = VARIANTS[vKey].name;
+      if (grpCrown) buildPetals(vKey);
+      window.setState(curState);
+    };
+
+    window.setState = (stKey) => {
       curState = stKey;
       const st = VARIANTS[curVariant].states[stKey];
       targetDeg = st.deg;
-      curBr = st.br;
-      curColor = st.color;
-      document.getElementById("angleSlider").value = Math.round(targetDeg);
-      document.getElementById("roState").textContent = st.label;
-      ["dormant", "observing", "shy", "blooming"].forEach(k => {
-        const el = document.getElementById("pill" + k.charAt(0).toUpperCase() + k.slice(1));
-        if (el) el.classList.toggle("active", k === stKey);
+      targetBr = st.br;
+      document.getElementById('roState').textContent = st.label;
+      ['dormant', 'observing', 'shy', 'blooming'].forEach(k => {
+        document.getElementById('p' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('active', k === stKey);
       });
-    }
+    };
 
-    function onSliderInput() {
-      const dist = Number(document.getElementById("distSlider").value);
-      let tag = "远距待机";
-      if (dist < 200) { tag = "太近！触发害羞合拢"; forceState("shy"); }
-      else if (dist <= 450) { tag = "温和停留 → 熟悉舒展"; forceState("blooming"); }
-      else { tag = "安静环境 → 警觉观察"; forceState("observing"); }
-      document.getElementById("distVal").textContent = dist + " mm（" + tag + "）";
-    }
+    window.onDistSlide = (val) => {
+      const d = Number(val);
+      let note = '远距';
+      if (d < 200) { note = '太近 → 害羞合拢'; window.setState('shy'); }
+      else if (d <= 450) { note = '温和停留 → 熟悉舒展'; window.setState('blooming'); }
+      else { note = '安静环境 → 警觉观察'; window.setState('observing'); }
+      document.getElementById('distLbl').textContent = d + ' mm（' + note + '）';
+    };
 
-    function onManualAngle() {
-      targetDeg = Number(document.getElementById("angleSlider").value);
-      document.getElementById("roState").textContent = "手动测试";
-    }
+    window.onExplodeSlide = (val) => {
+      explodeFactor = Number(val) / 100;
+      document.getElementById('expLbl').textContent = val + '%';
+    };
 
-    function renderLiveSvg() {
-      // Smoothly interpolate curDeg toward targetDeg
-      curDeg += (targetDeg - curDeg) * 0.14;
-      const norm = Math.max(0, Math.min(1, (curDeg - 25) / 120)); // 0=closed, 1=open
-      const v = VARIANTS[curVariant];
-      const strokeMm = norm * v.maxStroke;
-      const liftPx = norm * 32; // visual pushrod travel
+    window.toggleXray = () => {
+      xrayOn = !xrayOn;
+      if (baseShellMat) baseShellMat.opacity = xrayOn ? 0.34 : 0.96;
+      document.getElementById('btnXray').textContent = '透视底座外壳：' + (xrayOn ? '开' : '关');
+    };
 
-      // Update pushrod & hub
-      const hubY = 186 - liftPx;
-      document.getElementById("svgHub").setAttribute("y", hubY.toFixed(1));
-      document.getElementById("svgPushrod").setAttribute("y", (hubY - 10).toFixed(1));
-      document.getElementById("svgLedCore").setAttribute("cy", (hubY - 22).toFixed(1));
+    window.resetCamera = () => {
+      if (!camera || !controls) return;
+      camera.position.set(175, 165, 205);
+      controls.target.set(0, 72, 0);
+    };
 
-      // Update crank arm
-      const crankRad = ((curDeg - 85) * Math.PI) / 180;
-      const cx2 = 248 - Math.cos(crankRad) * 24;
-      const cy2 = 268 - Math.sin(crankRad) * 20;
-      document.getElementById("svgCrank").setAttribute("x2", cx2.toFixed(1));
-      document.getElementById("svgCrank").setAttribute("y2", cy2.toFixed(1));
-
-      // Update LED glow
-      const glowR = 48 + norm * 58;
-      document.getElementById("svgGlow").setAttribute("r", glowR.toFixed(1));
-      document.getElementById("svgGlow").setAttribute("cy", (hubY - 22).toFixed(1));
-      document.getElementById("glowStop0").setAttribute("stop-color", curColor);
-      document.getElementById("glowStop0").setAttribute("stop-opacity", (0.25 + (curBr / 50) * 0.65).toFixed(2));
-
-      // Draw 4 symmetric front/back layered petals opening from 12° to 76°
-      const openDeg = 12 + norm * (curVariant === "A" ? 55 : 68);
-      const pg = document.getElementById("petalsGroup");
-      const petalConfigs = [
-        { side: -1, x: 168, scale: 1.0, op: 0.92 },
-        { side:  1, x: 272, scale: 1.0, op: 0.92 },
-        { side: -1, x: 186, scale: 0.92, op: 0.98 },
-        { side:  1, x: 254, scale: 0.92, op: 0.98 }
-      ];
-      let html = "";
-      petalConfigs.forEach(p => {
-        const rot = p.side * openDeg;
-        const w = curVariant === "A" ? 22 : 30;
-        const h = curVariant === "A" ? 96 : 102;
-        const d = `M 0,0 C ${p.side*w},-${h*0.35} ${p.side*w*0.85},-${h*0.75} 0,-${h} C ${-p.side*w*0.5},-${h*0.7} ${-p.side*w*0.4},-${h*0.3} 0,0 Z`;
-        html += `<g transform="translate(${p.x},210) rotate(${rot.toFixed(1)}) scale(${p.scale})">`;
-        html += `<path d="${d}" fill="${v.petalFill}" fill-opacity="${p.op}" stroke="${v.petalStroke}" stroke-width="1.6"/>`;
-        if (curVariant === "A") {
-          html += `<rect x="-3" y="-${h*0.72}" width="6" height="${h*0.44}" rx="3" fill="#fffbeb" fill-opacity="0.75" stroke="${v.petalStroke}" stroke-width="0.9"/>`;
-        }
-        html += `</g>`;
-        // Rigid linkage line
-        const rad = (rot * Math.PI) / 180;
-        const lx = p.x + Math.sin(rad) * 22;
-        const ly = 210 - Math.cos(rad) * 22;
-        if (Math.abs(p.x - 220) > 40) {
-          html += `<line x1="${220 + p.side*16}" y1="${(hubY+4).toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round"/>`;
-        }
-      });
-      pg.innerHTML = html;
-
-      // Update text readouts
-      document.getElementById("angleVal").textContent = Math.round(curDeg) + "°";
-      document.getElementById("roDeg").textContent = Math.round(curDeg) + "°";
-      document.getElementById("roStroke").textContent = strokeMm.toFixed(1) + " mm";
-      document.getElementById("roBr").textContent = curBr + "%";
-
-      requestAnimationFrame(renderLiveSvg);
-    }
-
-    // ==================== 2. STEP-BY-STEP ANIMATED ASSEMBLY ====================
-    const STEPS = [
-      {
-        title: "第 1 步｜打印通用圆柱底座（Ø92×58 mm）",
-        desc: "先 3D 打印共享底座外壳（壁厚 2.4 mm，底部带 4 颗对齐 60×45 mm 电路板的 M3 螺柱），确认前端传感器窗和后置 USB-C 开口通畅。",
-        tip: "💡 实测小贴士：用游标卡尺核对 4 颗螺柱中心距为 52×37 mm，确保电路板能轻松落入。",
-        files: [
-          { label: "3D 底座源码 (build123d)", href: "../design/mimosa_base_and_petals.py" },
-          { label: "切片与打印手册", href: "../fabrication/manufacturing-guide.md" }
-        ]
-      },
-      {
-        title: "第 2 步｜装入自制 2 层 XIAO 底座 PCB",
-        desc: "把焊接并测通断完毕的 60×45 mm 自制 2 层电路板用 4 颗 M3 螺丝锁在底柱上，XIAO ESP32-S3 通过 2×7 排母插接，USB-C 口朝向底座后侧。",
-        tip: "⚠️ 安全红线：装板前必须用万用表测 5V 对 GND、3V3 对 GND 无短路，且严禁把舵机接到 3V3 脚。",
-        files: [
-          { label: "PCB 设计任务书", href: "../electronics/pcb/pcb-design-brief.md" },
-          { label: "物料清单 (bom.csv)", href: "../electronics/pcb/bom.csv" }
-        ]
-      },
-      {
-        title: "第 3 步｜固定前端双传感器与微型舵机",
-        desc: "将 Grove ToF 距离传感器和环境光传感器贴紧前端窗口，插到 J_I2C（D4/D5）和 J_ANA（D0）；垂直固定 SG90/MG90S 微型舵机并接入 J_SERVO（D2）。",
-        tip: "💡 避坑提醒：装摇臂前先通电让舵机回中到 85°，再拧紧摇臂螺丝，避免上电猛撞止挡。",
-        files: [
-          { label: "XIAO 固件源码 (main.cpp)", href: "../firmware/src/main.cpp" },
-          { label: "Wokwi 仿真接线图", href: "../firmware/diagram.json" }
-        ]
-      },
-      {
-        title: "第 4 步｜安装中心直推杆与顶部铰接环",
-        desc: "用 12 mm 摇臂连接中心垂直推杆，扣上顶部铰接环（半径 30 mm）。手推推杆上下移动 16~18.5 mm，检查滑套顺滑不偏磨。",
-        tip: "💡 为什么用直推杆不用拉索：参考先例教训，刚性直推杆不会像不锈钢丝拉索那样时间久了松弛跑偏。",
-        files: [
-          { label: "Log 02 推杆尺寸推导", href: "../log/log-02-spec-and-genome.md" }
-        ]
-      },
-      {
-        title: "第 5 步｜挂接折叶花冠与中心柔光 LED",
-        desc: "在中心杆顶固定 ≤8 颗 WS2812B 柔光灯核；用 Ø2.0 mm 销轴把激光切割的 8 片桦木叶（方案 A）或 6 片磨砂折纸瓣（方案 B）与刚性连杆挂到顶环和推杆滑套上。",
-        tip: "💡 先切试片再切整板：激光切割 SVG 右下角自带 5 档 kerf 试片梳，测准木板厚度再切 8 片木叶。",
-        files: [
-          { label: "方案 A 1:1 激光切割 SVG", href: "../design/birch-mimosa-01-laser.svg" },
-          { label: "双变体参数 JSON", href: "../genomes/genome-01-birch-mimosa.json" }
-        ]
-      },
-      {
-        title: "第 6 步｜限流通电与 30 分钟连续运行验收",
-        desc: "可调限流电源先设 5.0 V / 150 mA 空载测试，再插 XIAO 和外设逐步放开到 800 mA；测试 4 种状态转换、害羞迟滞与 30 分钟连续稳定运行。",
-        tip: "✅ 双变体终极验证：不改底座和 PCB，直接换上方案 B 磨砂花瓣并刷入 origami_lotus 固件即可变身！",
-        files: [
-          { label: "投板与限流通电检查表", href: "../electronics/pcb/pre-fab-checklist.md" },
-          { label: "完整验收总清单", href: "../reproduction/verification-checklist.md" }
-        ]
-      }
-    ];
-
-    let curStep = 0;
-    let playTimer = null;
-
-    function renderStepTabs() {
-      const wrap = document.getElementById("stepTabs");
-      wrap.innerHTML = STEPS.map((_, idx) =>
-        `<button class="step-tab ${idx === curStep ? "active" : ""}" onclick="goStep(${idx})">${idx + 1}</button>`
-      ).join("");
-    }
-
-    function goStep(idx) {
+    window.goStep = (idx) => {
       curStep = idx;
-      renderStepTabs();
-      const s = STEPS[idx];
-      document.getElementById("asmTitle").textContent = s.title;
-      document.getElementById("asmDesc").textContent = s.desc;
-      document.getElementById("asmTip").textContent = s.tip;
-      document.getElementById("asmFiles").innerHTML = s.files.map(f =>
-        `<a class="file-chip" href="${f.href}" target="_blank">📎 ${f.label}</a>`
-      ).join("");
+      const tabs = document.getElementById('stepTabs');
+      tabs.innerHTML = STEPS.map((_, i) =>
+        `<button class="step-tab ${i === idx ? 'active' : ''}" onclick="window.goStep(${i})">${i + 1}</button>`
+      ).join('');
+      document.getElementById('asmName').textContent = STEPS[idx].name;
+      document.getElementById('asmDesc').textContent = STEPS[idx].desc;
+      if (idx === 5) window.setState('blooming');
+    };
+    window.nextStep = () => window.goStep((curStep + 1) % STEPS.length);
+    window.prevStep = () => window.goStep((curStep - 1 + STEPS.length) % STEPS.length);
+    window.toggleAutoPlay = () => {
+      const btn = document.getElementById('playBtn');
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; btn.textContent = '▶ 自动播放'; }
+      else { btn.textContent = '⏸ 暂停'; autoTimer = setInterval(window.nextStep, 2200); }
+    };
 
-      for (let i = 1; i <= 6; i++) {
-        const g = document.getElementById("asmS" + i);
-        const visible = i <= idx + 1;
-        g.classList.toggle("asm-visible", visible);
-        g.classList.toggle("asm-hidden", !visible);
-        g.classList.toggle("asm-highlight", i === idx + 1);
+    // ==================== IN-PAGE FORMATTED MANUALS (NO RAW .MD!) ====================
+    const DOCS = {
+      fab: {
+        title: '🔧 激光切割与 3D 打印现场手册（Log 05）',
+        html: `
+          <div class="callout"><strong>核心纪律：</strong>先切右下角 5 档 kerf 试片梳，测准实测板厚与割缝后再切 8 片木叶；严禁切割 PVC 或未知含氯板材。</div>
+          <h4>1. 方案 A 激光切割（3 mm 桦木板）</h4>
+          <ul>
+            <li>导入 <code>design/birch-mimosa-01-laser.svg</code>（真 1:1 mm，幅面 190×195 mm；红线=切割，蓝线=雕刻）。</li>
+            <li>先切右下角 5 档卡槽试片梳（2.80 ~ 3.00 mm），若实测割缝偏离默认 <code>0.15 mm</code> 超 0.05 mm，修改 <code>platform-v0.1.json</code> 后重跑：</li>
+          </ul>
+          <pre>python3 projects/01-fab-genome/generators/generate_cad.py</pre>
+          <h4>2. 3D 打印（通用底座 + 方案 B 折纸花瓣）</h4>
+          <table>
+            <tr><th>零件 STL</th><th>推荐耗材</th><th>层高 / 墙数 / 填充</th><th>装配核对</th></tr>
+            <tr><td><code>mimosa-base-shell.stl</code></td><td>哑光深灰/白 PLA 或 PETG</td><td>0.20 mm / 3 墙 / 15%</td><td>4 螺柱孔距 52×37 mm</td></tr>
+            <tr><td><code>mimosa-hinge-collar.stl</code> &amp; <code>pushrod-hub.stl</code></td><td>PLA / PETG</td><td>0.16 mm / 3 墙 / 25%</td><td>中心 Ø8 mm 过线孔通畅</td></tr>
+            <tr><td><code>origami-lotus-02-petal.stl</code> × 6</td><td>半透明本色/磨砂白 PETG</td><td>0.16 mm / 2–3 墙</td><td>1.6 mm 薄壁透光均匀</td></tr>
+          </table>`
+      },
+      pcb: {
+        title: '⚡ 自制 2 层 XIAO 底座 PCB 设计任务书（Log 06）',
+        html: `
+          <div class="callout"><strong>封装铁律：</strong>在 KiCad 10 中必须导入官方 <code>Seeed-Studio/OPL_Kicad_Library</code>，严禁凭记忆手画 XIAO 封装；舵机与 LED 严禁接在 3V3 脚。</div>
+          <h4>1. 板框与机械定位</h4>
+          <p>板框 <strong>60.0 × 45.0 mm</strong>（2 层 FR-4，1.6 mm），四角 4 个 Ø3.2 mm 安装孔（中心距 <strong>52.0 × 37.0 mm</strong>），USB-C 朝后侧长边中心。</p>
+          <h4>2. XIAO ESP32-S3 逐针分配</h4>
+          <table>
+            <tr><th>引脚</th><th>GPIO</th><th>外设</th><th>保护／上拉</th></tr>
+            <tr><td>D0</td><td>GPIO1</td><td>Grove 环境光传感（3.3V）</td><td>可选 100 nF 滤波</td></tr>
+            <tr><td>D2</td><td>GPIO3</td><td>舵机 PWM（5V_ACT 供电）</td><td>串联 220 Ω（R3）</td></tr>
+            <tr><td>D3</td><td>GPIO4</td><td>WS2812B 数据（≤8 颗）</td><td>串联 330 Ω（R4）</td></tr>
+            <tr><td>D4 / D5</td><td>GPIO5 / 6</td><td>Grove I2C（VL53L0X ToF）</td><td>4.7 kΩ 上拉至 3V3</td></tr>
+            <tr><td><strong>D6 / D7</strong></td><td>GPIO43/44</td><td><strong>保留禁用</strong></td><td>避免与 USB CDC 冲突</td></tr>
+          </table>
+          <h4>3. 6 个必留测试点</h4>
+          <p><code>TP_5V</code>、<code>TP_3V3</code>、<code>TP_GND</code>、<code>TP_PWM</code>、<code>TP_LED</code>、<code>TP_SDA</code>（Ø1.2 mm 裸铜焊盘）。</p>`
+      },
+      bom: {
+        title: '📦 自制 PCB 电子物料清单（BOM）',
+        html: `
+          <p>全部贴片阻容统一采用 <strong>0805</strong> 封装（手焊友好，禁用 0201）。</p>
+          <table>
+            <tr><th>位号</th><th>器件</th><th>规格</th><th>封装</th><th>数量</th><th>用途</th></tr>
+            <tr><td>U1</td><td>Seeed XIAO ESP32-S3</td><td>3.3V MCU</td><td>2×7 2.54mm 排母</td><td>1</td><td>主控（可插拔）</td></tr>
+            <tr><td>F1</td><td>PPTC 自恢复保险丝</td><td>500 mA / 6V</td><td>0805 / 1206</td><td>1</td><td>5V 动力轨过流保护</td></tr>
+            <tr><td>D1</td><td>肖特基二极管</td><td>SS14 (1A 40V)</td><td>SMA</td><td>1</td><td>防反接保护</td></tr>
+            <tr><td>C1</td><td>电解电容</td><td>470 µF / 10V</td><td>直插 Ø6.3mm</td><td>1</td><td>舵机启动防复位去耦</td></tr>
+            <tr><td>C3</td><td>电解电容</td><td>100 µF / 10V</td><td>直插 Ø5mm</td><td>1</td><td>WS2812B 电源去耦</td></tr>
+            <tr><td>C2</td><td>贴片陶瓷电容</td><td>100 nF / 16V</td><td>0805</td><td>2</td><td>高频去耦</td></tr>
+            <tr><td>R1, R2</td><td>贴片电阻</td><td>4.7 kΩ 1%</td><td>0805</td><td>2</td><td>I2C 上拉</td></tr>
+            <tr><td>R3 / R4</td><td>贴片电阻</td><td>220 Ω / 330 Ω</td><td>0805</td><td>各 1</td><td>PWM / LED 信号保护</td></tr>
+            <tr><td>J_I2C/ANA</td><td>Grove 4P 座</td><td>HY2.0-4P</td><td>2.0mm 4P</td><td>2</td><td>ToF 与光感接口</td></tr>
+            <tr><td>J_SERVO/LED</td><td>2.54 排针</td><td>1×3P</td><td>2.54mm</td><td>2</td><td>舵机与灯带接口</td></tr>
+          </table>`
+      },
+      poweron: {
+        title: '🛡️ 投板审查与首次限流通电安全单',
+        html: `
+          <div class="callout"><strong>首次通电红线：</strong>必须使用可调限流电源，先 <strong>5.0 V / 150 mA 空载上电</strong>，严禁直接插大功率快充头！</div>
+          <h4>一、投板前门禁</h4>
+          <ol>
+            <li>运行 <code>kicad-cli sch erc --exit-code-violations</code> 与 <code>kicad-cli pcb drc --exit-code-violations</code> 均为 0 错误。</li>
+            <li>上传 Gerber 到板厂（如嘉立创）在线 3D 预览，核对 4 个 M3 孔距（52×37 mm）与电解电容极性丝印。</li>
+          </ol>
+          <h4>二、焊接后分步通电</h4>
+          <ol>
+            <li><strong>万用表蜂鸣档</strong>测 <code>5V_ACT</code> 与 <code>3V3</code> 对 <code>GND</code> 均无短路。</li>
+            <li><strong>空载限流 150 mA</strong>（不插 XIAO）：空载电流 &lt; 10 mA，测 <code>TP_5V = 4.7~5.1 V</code>。</li>
+            <li><strong>插 XIAO 限流 250 mA</strong>：测 <code>TP_3V3 = 3.25~3.35 V</code>，串口收到 <code>{"event":"boot"}</code>。</li>
+            <li><strong>接全外设限流 800 mA</strong>：测试 4 状态转换与 <strong>30 分钟连续运行</strong>，稳态电流 ≤ 500 mA，无欠压重启。</li>
+          </ol>`
       }
-    }
+    };
 
-    function nextStep() { goStep((curStep + 1) % STEPS.length); }
-    function prevStep() { goStep((curStep - 1 + STEPS.length) % STEPS.length); }
+    window.openDoc = (key) => {
+      document.getElementById('modalTitle').textContent = DOCS[key].title;
+      document.getElementById('modalBody').innerHTML = DOCS[key].html;
+      document.getElementById('docModal').classList.add('open');
+    };
+    window.closeDoc = () => document.getElementById('docModal').classList.remove('open');
 
-    function toggleAutoPlay() {
-      const btn = document.getElementById("playBtn");
-      if (playTimer) {
-        clearInterval(playTimer);
-        playTimer = null;
-        btn.textContent = "▶ 自动播放动画";
-      } else {
-        btn.textContent = "⏸ 暂停播放";
-        playTimer = setInterval(nextStep, 2200);
-      }
-    }
-
-    // ==================== 3. INTERACTIVE CHECKLIST (localStorage) ====================
+    // ==================== INTERACTIVE CHECKLIST ====================
     const CHECKS = [
-      { group: "一、现场盘点与试片（G0 → Log 05）", items: [
-        "卡尺 5 点实测 3 mm 桦木板厚度，填入 context/lab-profile.md",
-        "单独切割激光图右下角 5 档 kerf 试片梳，确认实测割缝并按需重跑 generate_cad.py"
+      { group: '一、现场盘点与试片（G0 → Log 05）', items: [
+        '卡尺 5 点实测 3 mm 桦木板厚度，填入 context/lab-profile.md',
+        '单独切割激光图右下角 5 档 kerf 试片梳，按需回写 platform-v0.1.json 并重跑 generate_cad.py'
       ]},
-      { group: "二、结构加工与空载手推（Log 05）", items: [
-        "切割完成方案 A 全部 8 片木叶 + 8 根刚性连杆，孔边无焦裂",
-        "3D 打印通用底座（Ø92×58 mm）与方案 B 6 片磨砂折纸花瓣",
-        "装电前空载手推中心直推杆 16~18.5 mm，方案 A/B 均顺滑无卡滞"
+      { group: '二、结构加工与空载手推（Log 05）', items: [
+        '切割完成方案 A 全部 8 片木叶 + 8 根刚性连杆，孔边无焦裂',
+        '3D 打印通用底座、顶环、推杆滑套与方案 B 6 片磨砂折纸花瓣（STL 已就绪）',
+        '装电前空载手推中心直推杆 16~18.5 mm，方案 A/B 均顺滑无卡滞'
       ]},
-      { group: "三、桌面原型与自制 PCB 通电（Log 04 & Log 06）", items: [
-        "PlatformIO 烧录 birch_mimosa，验证串口 JSON 输出与 4 状态迟滞转换",
-        "KiCad 10 完成 60×45 mm 2 层板，kicad-cli 0 ERC / 0 DRC 且核对板厂 3D 预览",
-        "裸板通断无短路，可调限流电源 5.0 V / 150 mA 空载首次通电正常"
+      { group: '三、桌面原型与自制 PCB 通电（Log 04 & Log 06）', items: [
+        'PlatformIO 烧录 birch_mimosa，验证串口 JSON 与 4 状态迟滞转换',
+        'KiCad 10 完成 60×45 mm 2 层板，kicad-cli 0 ERC / 0 DRC 且核对板厂 3D 预览',
+        '裸板通断无短路，可调限流电源 5.0 V / 150 mA 空载首次通电正常'
       ]},
-      { group: "四、整机验收与双变体互换（G3 → G4）", items: [
-        "整机在自制 PCB 上连续运行 30 分钟，无 ESP32 欠压复位或异常发热",
-        "免改底座与 PCB，换装方案 B 磨砂花瓣并刷入 origami_lotus 完成对比演示"
+      { group: '四、整机验收与双变体互换（G3 → G4）', items: [
+        '整机在自制 PCB 上连续运行 30 分钟，无 ESP32 欠压复位或异常发热',
+        '免改底座与 PCB，换装方案 B 磨砂花瓣并刷入 origami_lotus 完成对比演示'
       ]}
     ];
-
-    const STORE_KEY = "mimosa_verification_v1";
-    function loadChecks() {
-      try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch { return {}; }
-    }
-    function saveChecks(state) {
-      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
-    }
+    const STORE_KEY = 'mimosa_v2_checks';
+    const loadC = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch { return {}; } };
+    const saveC = (o) => { try { localStorage.setItem(STORE_KEY, JSON.stringify(o)); } catch {} };
 
     function renderChecklist() {
-      const saved = loadChecks();
-      const body = document.getElementById("checklistBody");
-      let total = 0, done = 0, html = "";
+      const saved = loadC();
+      let total = 0, done = 0, html = '';
       CHECKS.forEach((grp, gi) => {
         html += `<div class="check-group"><h4>${grp.group}</h4>`;
         grp.items.forEach((txt, ii) => {
-          const id = `c_${gi}_${ii}`;
-          const checked = !!saved[id];
-          total++;
-          if (checked) done++;
-          html += `<label class="check-item ${checked ? "done" : ""}">
-            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleCheck('${id}', this.checked)"/>
-            <span>${txt}</span>
-          </label>`;
+          const id = `c_${gi}_${ii}`, ck = !!saved[id];
+          total++; if (ck) done++;
+          html += `<label class="check-item ${ck ? 'done' : ''}"><input type="checkbox" ${ck ? 'checked' : ''} onchange="window.toggleCheck('${id}', this.checked)"/><span>${txt}</span></label>`;
         });
-        html += `</div>`;
+        html += '</div>';
       });
-      body.innerHTML = html;
+      document.getElementById('checklistBody').innerHTML = html;
       const pct = Math.round((done / total) * 100);
-      document.getElementById("progressText").textContent = `已完成 ${done} / ${total} 项（${pct}%）`;
-      document.getElementById("progressFill").style.width = pct + "%";
+      document.getElementById('progressText').textContent = `已完成 ${done} / ${total} 项（${pct}%）`;
+      document.getElementById('progressFill').style.width = pct + '%';
     }
+    window.toggleCheck = (id, v) => { const s = loadC(); s[id] = v; saveC(s); renderChecklist(); };
+    window.resetChecklist = () => { saveC({}); renderChecklist(); };
 
-    function toggleCheck(id, val) {
-      const saved = loadChecks();
-      saved[id] = val;
-      saveChecks(saved);
-      renderChecklist();
-    }
-
-    function resetChecklist() {
-      saveChecks({});
-      renderChecklist();
-    }
-
-    // Init
-    goStep(0);
+    // Boot
+    window.goStep(5);
     renderChecklist();
-    requestAnimationFrame(renderLiveSvg);
+    init3D();
   </script>
 </body>
 </html>
