@@ -294,7 +294,7 @@
         </div>
 
         <div class="box">
-          <div class="box-title">2. 6 步 3D 装配动画说明书（v0.4 零连杆）</div>
+          <div class="box-title">2. 8 步 3D 装配动画说明书（含花瓣穿轴与插槽锁紧）</div>
           <div class="step-tabs" id="stepTabs"></div>
           <div class="step-name" id="asmName"></div>
           <p class="step-txt" id="asmDesc"></p>
@@ -472,7 +472,7 @@
     let curState = 'dormant';
     let xrayOn = false;
     let explodeFactor = 0.0;
-    let curStep = 5;
+    let curStep = 7;
     let autoTimer = null;
 
     let animFromDeg = 45, animToDeg = 45, curDeg = 45;
@@ -503,14 +503,17 @@
     };
 
     const STEPS = [
-      { name: '第 1 步｜3D 打印收腰陶钵底座与固定灯柱', desc: '打印 Ø76→Ø94→Ø68 mm 陶钵外壳（含前端烟熏视窗孔、后侧 USB-C 槽、卧式 1218-N20 电机座与固定灯柱）。' },
-      { name: '第 2 步｜锁紧 0 短路 DRV8833 2 层 PCB', desc: '将 60×45 mm 绿板锁在 4 颗 M3 螺柱上，U1 USB-C 齐平后侧板边，U2 DRV8833 提供 25kHz 静音驱动与 1.6µA 休眠。' },
-      { name: '第 3 步｜装入卧式 1218-N20 蜗轮电机与双限位', desc: '右侧电机座卡入 1218-N20（6V 236:1 静音蜗轮自锁），装上 Ø12 mm 驱动小齿轮与上下两颗微型限位开关。' },
-      { name: '第 4 步｜套入空心垂直齿条与 8 耳铰接环', desc: 'PETG 空心垂直齿条（m=1.5mm）绕固定灯柱上下滑动，与电机小齿轮啮合；顶扣 8 耳槽铰接环。' },
-      { name: '第 5 步｜插入花瓣根部 PETG 扇形齿轮直驱', desc: '用 Ø2 mm 钢销轴装入 8 片桦木+PETG齿座（或 3+3 一体齿莲瓣），扇形齿直接咬合中心齿条，零连杆零松垮！' },
-      { name: '第 6 步｜限流通电与 0 dB 蜗轮自锁验收', desc: '5.0V/150mA 空载初测后验证 0.3s 灯光先行、双限位停机及到位后 DRV8833 自动休眠（0 dB 零嗡鸣）。' }
+      { name: '第 1 步｜打印收腰陶钵底座与固定灯柱', desc: '打印 Ø76→Ø94→Ø68 mm 陶钵外壳（含卧式电机基座、限位立柱、4 颗顶环凸台与带防转导轨的固定灯柱）。' },
+      { name: '第 2 步｜锁紧 0 短路 DRV8833 2 层 PCB', desc: '将 60×45 mm 绿板锁在 4 颗 M3 黄铜螺柱上，U1 USB-C 齐平后侧板边，U2 DRV8833 提供 25kHz 静音驱动。' },
+      { name: '第 3 步｜装入卧式 1218-N20 蜗轮电机与双限位', desc: '右侧一体电机座卡入 1218-N20 蜗轮电机与金色 8 齿黄铜小齿轮；左侧立柱锁紧上下两颗微动限位开关。' },
+      { name: '第 4 步｜套入象牙白空心中心垂直齿条', desc: '9 齿空心垂直齿条（m=1.5mm）对准中心柱双防转导轨滑入，下段齿面直接咬合金色黄铜小齿轮。' },
+      { name: '第 5 步｜扣装可互换花冠顶环并锁 4 颗 M3 螺栓', desc: '方案 A 扣 8 叉顶环、方案 B 扣 6 叉顶环，用 4 颗 M3 螺栓锁紧在底座止口上（每个 U 型耳叉均预留 Ø2.3mm 贯通轴孔）。' },
+      { name: '第 6 步｜装入 PETG 扇形齿座并侧向穿入钢销', desc: '【花瓣安装①】将带 Ø2.3mm 轴孔的青绿色 PETG 扇形齿座嵌入 U 型耳叉、6 齿咬合中心齿条，再从侧向穿入 Ø2mm 不锈钢销轴！' },
+      { name: '第 7 步｜花瓣榫头插入 U 型夹槽并锁 M2 螺栓', desc: '【花瓣安装②】方案 A 将贴好宣纸的桦木叶 10×6mm 榫头（含 Ø2.2mm 孔）垂直插入齿座夹槽，拧入 M2 螺栓锁紧；方案 B 错层装 3+3 一体齿莲瓣。' },
+      { name: '第 8 步｜限流通电与 0 dB 蜗轮自锁整机验收', desc: '5.0V/150mA 空载初测后验证 0.3s 灯光先行、双限位精准停机及到位后 DRV8833 自动休眠（0 dB 零嗡鸣）。' }
     ];
 
+    let stepAnimStart = 0;
     let grpBase, grpPcb, grpMotor, grpRack, grpCollar, grpCrown, grpLed;
     let baseShellMat, pinionMesh, ledLight, ledCoreMat, washiMat;
     let petalEntries = [];
@@ -525,19 +528,12 @@
     const CIRC_PITCH = Math.PI * M_MOD;    // 4.7124 mm
 
     function makeClosedGearSectorGeo(thickness) {
-      // Exact m=1.5mm, r_p=15mm 6-tooth gear sector spanning LOWER-INWARD quadrant (-86°..+4°, 18°/tooth).
-      // As petal opens (+rotation.x from 6° to 78°), teeth rotate UP through horizontal mesh line (y'=0, z'=-15)
-      // staying 100% locked into the central vertical rack across the entire bloom!
+      // Exact m=1.5mm 6-tooth gear sector with REAL Ø2.3mm circular pivot axle through-hole at (0,0)!
       const s = new THREE.Shape();
       s.moveTo(-4.5, -4.5);
       for (let k = 0; k < 6; k++) {
         const aDeg = -86 + k * 18.0;
-        const pts = [
-          [aDeg + 0.0, R_ROOT],
-          [aDeg + 4.0, R_TIP],
-          [aDeg + 10.5, R_TIP],
-          [aDeg + 14.5, R_ROOT]
-        ];
+        const pts = [[aDeg + 0.0, R_ROOT], [aDeg + 4.0, R_TIP], [aDeg + 10.5, R_TIP], [aDeg + 14.5, R_ROOT]];
         for (const [deg, r] of pts) {
           const rad = (deg * Math.PI) / 180;
           s.lineTo(r * Math.cos(rad), r * Math.sin(rad));
@@ -546,18 +542,45 @@
       s.lineTo(0, 5.0);
       s.lineTo(-4.5, 5.0);
       s.closePath();
+      const bore = new THREE.Path();
+      bore.absarc(0, 0, 1.15, 0, Math.PI * 2, true);
+      s.holes.push(bore);
+
       const geo = new THREE.ExtrudeGeometry(s, { depth: thickness, bevelEnabled: true, bevelThickness: 0.2, bevelSize: 0.15, bevelSegments: 1 });
       geo.translate(0, 0, -thickness / 2);
-      // Rotate +90° around Y: +X -> -Z (inward toward central rack!), +Y stays +Y (up)
       geo.rotateY(Math.PI / 2);
+      return geo;
+    }
+
+    function makeDrilledCheekGeo() {
+      // U-fork clevis cheek with REAL Ø2.3mm horizontal axle through-hole!
+      const s = new THREE.Shape();
+      s.moveTo(-3.5, -4.25); s.lineTo(3.5, -4.25); s.lineTo(3.5, 4.25); s.lineTo(-3.5, 4.25); s.closePath();
+      const h = new THREE.Path();
+      h.absarc(0, 0.25, 1.15, 0, Math.PI * 2, true);
+      s.holes.push(h);
+      const geo = new THREE.ExtrudeGeometry(s, { depth: 2.6, bevelEnabled: false });
+      geo.translate(0, 0, -1.3);
+      geo.rotateY(Math.PI / 2);
+      return geo;
+    }
+
+    function makeDrilledJawGeo() {
+      // PETG birch clamp jaw with REAL Ø2.2mm M2 bolt through-hole!
+      const s = new THREE.Shape();
+      s.moveTo(-5.8, -4.75); s.lineTo(5.8, -4.75); s.lineTo(5.8, 4.75); s.lineTo(-5.8, 4.75); s.closePath();
+      const h = new THREE.Path();
+      h.absarc(0, 0.5, 1.1, 0, Math.PI * 2, true);
+      s.holes.push(h);
+      const geo = new THREE.ExtrudeGeometry(s, { depth: 2.0, bevelEnabled: false });
+      geo.translate(0, 0, -1.0);
       return geo;
     }
 
     function makeToothedPinionGeo(rRoot, rTip, teeth, depth) {
       const s = new THREE.Shape();
       for (let k = 0; k < teeth; k++) {
-        const a0 = (2 * Math.PI * k) / teeth;
-        const da = (2 * Math.PI) / teeth;
+        const a0 = (2 * Math.PI * k) / teeth, da = (2 * Math.PI) / teeth;
         const p = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
         const [x0, y0] = p(rRoot, a0);
         if (k === 0) s.moveTo(x0, y0); else s.lineTo(x0, y0);
@@ -587,7 +610,6 @@
       ringMesh.position.y = 60.5;
       grpCollar.add(ringMesh);
 
-      // 4x M3 cap screws bolting interchangeable crown collar onto base rim bosses
       for (const deg of [45, 135, 225, 315]) {
         const rad = (deg * Math.PI) / 180;
         const bolt = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 2.6, 16), steelMat);
@@ -595,14 +617,14 @@
         grpCollar.add(bolt);
       }
 
-      // Dynamic U-shaped clevis forks matching active petal count (8x Variant A / 6x Variant B!)
+      const cheekGeo = makeDrilledCheekGeo();
       for (let i = 0; i < forkCount; i++) {
         const theta = (2 * Math.PI * i) / forkCount;
         const forkGrp = new THREE.Group();
         forkGrp.rotation.y = theta;
         for (const side of [-5.0, 5.0]) {
-          const cheek = new THREE.Mesh(new THREE.BoxGeometry(2.6, 8.5, 7.0), collarMat);
-          cheek.position.set(side, 64.0, 30.0);
+          const cheek = new THREE.Mesh(cheekGeo, collarMat);
+          cheek.position.set(side, 64.25, 30.0);
           forkGrp.add(cheek);
         }
         grpCollar.add(forkGrp);
@@ -637,7 +659,6 @@
       scene.add(rimLight);
       scene.add(new THREE.GridHelper(320, 16, 0x44403c, 0x292524));
 
-      // 1. CLOSED SOLID Thick-Walled Sculpted Ceramic-Pebble Base
       grpBase = new THREE.Group();
       const lathePts = [];
       const rAt = t => 38 + 9 * Math.sin(Math.PI * Math.pow(t, 0.82)) - 4 * Math.pow(t, 2.2);
@@ -678,7 +699,6 @@
         grpBase.add(boss);
       }
 
-      // Integral 1218-N20 Motor Pedestal + Limit-Switch Post
       const pedestal = new THREE.Mesh(new THREE.BoxGeometry(15, 31, 20), structMat);
       pedestal.position.set(27.0, 18.5, 0);
       grpBase.add(pedestal);
@@ -703,7 +723,6 @@
       }
       scene.add(grpBase);
 
-      // 2. v0.4 PCB + XIAO + DRV8833
       grpPcb = new THREE.Group();
       const pcbMesh = new THREE.Mesh(new THREE.BoxGeometry(60, 1.8, 45), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.4 }));
       pcbMesh.position.y = 10;
@@ -716,12 +735,10 @@
       grpPcb.add(drvMesh);
       scene.add(grpPcb);
 
-      // 3. Horizontal 1218-N20 Worm Gearmotor + Golden Brass 8-Tooth Drive Pinion (meshes directly with rack!)
       grpMotor = new THREE.Group();
       const sensorMesh = new THREE.Mesh(new THREE.BoxGeometry(18, 12, 4), new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.35 }));
       sensorMesh.position.set(0, 29, 41);
       grpMotor.add(sensorMesh);
-
       const n20Box = new THREE.Mesh(new THREE.BoxGeometry(15, 12, 18), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.78, roughness: 0.28 }));
       n20Box.position.set(27.0, 41, 0);
       grpMotor.add(n20Box);
@@ -730,18 +747,15 @@
       n20Can.position.set(27.0, 41, 15.5);
       grpMotor.add(n20Can);
 
-      // Pinion pitch radius = 6.0mm at X = R_rack_p + 6.0 = 21.0mm -> exact mesh with central rack!
       pinionMesh = new THREE.Mesh(makeToothedPinionGeo(4.3, 7.2, 8, 5.5), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.75, roughness: 0.22 }));
       pinionMesh.position.set(21.0, 41, 0);
       grpMotor.add(pinionMesh);
       scene.add(grpMotor);
 
-      // 4. Interchangeable Top Mounting Collar (rebuilt dynamically for 8 forks vs 6 forks)
       grpCollar = new THREE.Group();
       scene.add(grpCollar);
       buildCollarForks(8);
 
-      // 5. Stationary Central LED Diffuser Column + Anti-Rotation Vertical Guide Rails
       grpLed = new THREE.Group();
       const ledPost = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 5.5, 92, 24), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.45 }));
       ledPost.position.y = 49;
@@ -761,7 +775,6 @@
       grpLed.add(ledLight);
       scene.add(grpLed);
 
-      // 6. HIGH-CONTRAST Ivory-Silver Hollow Central Vertical Rack (m=1.5mm, exact pitch=4.7124mm, 9 teeth!)
       grpRack = new THREE.Group();
       const rackBodyMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.35, metalness: 0.22 });
       const rackToothMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.28, metalness: 0.18 });
@@ -781,7 +794,6 @@
       toothShape.holes.push(rackHole);
       const toothGeo = new THREE.ExtrudeGeometry(toothShape, { depth: 2.0, bevelEnabled: true, bevelThickness: 0.25, bevelSize: 0.2 });
       toothGeo.rotateX(Math.PI / 2);
-      // 9 annular teeth at exact CIRC_PITCH=4.7124mm spanning y=33..71mm -> meshes with BOTH brass pinion & upper petal gears!
       for (let k = 0; k < 9; k++) {
         const tooth = new THREE.Mesh(toothGeo, rackToothMat);
         tooth.position.y = 33.5 + k * CIRC_PITCH;
@@ -792,7 +804,6 @@
       grpRack.add(limTab);
       scene.add(grpRack);
 
-      // 7. Direct-Drive Closed-Solid Geared Crown Petals
       grpCrown = new THREE.Group();
       scene.add(grpCrown);
       buildPetals('A');
@@ -829,11 +840,11 @@
       });
 
       const sectorGeo = makeClosedGearSectorGeo(7.0);
+      const jawGeo = makeDrilledJawGeo();
 
       for (let i = 0; i < n; i++) {
         const isInner = (variant === 'B') && (i % 2 === 1);
         const theta = (2 * Math.PI * i) / n;
-        // ALL gear pivots sit on exact R_hinge = 30.0 mm so pitch circles (15 + 15 = 30) mesh identically!
         const pLen = variant === 'A' ? 72 : (isInner ? 66 : 78);
 
         const radialHolder = new THREE.Group();
@@ -842,42 +853,50 @@
         const pivot = new THREE.Group();
         pivot.position.set(0, 64.5, 30.0);
 
-        // 100% CLOSED solid 6-tooth jade PETG gear sector meshing directly into ivory central rack!
-        pivot.add(new THREE.Mesh(sectorGeo, hubMat));
-
-        // Ø2mm stainless steel dowel pin spanning U-fork cheeks
-        const steelPin = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 14.2, 14), pinMat);
-        steelPin.rotation.z = Math.PI / 2;
-        pivot.add(steelPin);
-
+        // Sub-group 1: Drilled PETG Gear-Sector Hub (Step 6)
+        const hubGrp = new THREE.Group();
+        hubGrp.add(new THREE.Mesh(sectorGeo, hubMat));
         if (variant === 'A') {
-          // Visible U-channel PETG clamp pocket + M2 socket bolt gripping 3mm birch tang
-          const jawFront = new THREE.Mesh(new THREE.BoxGeometry(11.8, 9.5, 2.0), hubMat);
-          jawFront.position.set(0, 7.0, 2.5);
-          pivot.add(jawFront);
-          const jawBack = new THREE.Mesh(new THREE.BoxGeometry(11.8, 9.5, 2.0), hubMat);
-          jawBack.position.set(0, 7.0, -2.5);
-          pivot.add(jawBack);
-          const m2Bolt = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 8.2, 12), boltMat);
-          m2Bolt.rotation.x = Math.PI / 2;
-          m2Bolt.position.set(0, 7.5, 0);
-          pivot.add(m2Bolt);
+          const jawF = new THREE.Mesh(jawGeo, hubMat); jawF.position.set(0, 7.0, 2.5); hubGrp.add(jawF);
+          const jawB = new THREE.Mesh(jawGeo, hubMat); jawB.position.set(0, 7.0, -2.5); hubGrp.add(jawB);
+        }
+        pivot.add(hubGrp);
 
+        // Sub-group 2: Stainless Steel Ø2mm Dowel Pin sliding laterally into aligned bores (Step 6)
+        const pinMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 14.4, 14), pinMat);
+        pinMesh.rotation.z = Math.PI / 2;
+        pivot.add(pinMesh);
+
+        // Sub-group 3: Petal Blade (slides into U-clamp pocket in Step 7!)
+        const bladeGrp = new THREE.Group();
+        let m2BoltMesh = null;
+        if (variant === 'A') {
           const shape = new THREE.Shape();
           shape.moveTo(-5, 0); shape.lineTo(5, 0); shape.lineTo(5, 6);
           shape.bezierCurveTo(14, 24, 13, 52, 0, pLen);
           shape.bezierCurveTo(-13, 52, -14, 24, -5, 6);
           shape.closePath();
-          const hole = new THREE.Path();
-          hole.moveTo(-3.4, 20); hole.lineTo(3.4, 20); hole.lineTo(3.4, 54); hole.lineTo(-3.4, 54); hole.closePath();
-          shape.holes.push(hole);
+          // REAL Ø2.2mm M2 bolt hole punched in birch tang!
+          const tangHole = new THREE.Path();
+          tangHole.absarc(0, 4.5, 1.1, 0, Math.PI * 2, true);
+          shape.holes.push(tangHole);
+          const slotHole = new THREE.Path();
+          slotHole.moveTo(-3.4, 20); slotHole.lineTo(3.4, 20); slotHole.lineTo(3.4, 54); slotHole.lineTo(-3.4, 54); slotHole.closePath();
+          shape.holes.push(slotHole);
+
           const geo = new THREE.ExtrudeGeometry(shape, { depth: 3.0, bevelEnabled: true, bevelThickness: 0.3, bevelSize: 0.2, bevelSegments: 2 });
           geo.translate(0, 3.0, -1.5);
-          pivot.add(new THREE.Mesh(geo, birchMat));
+          bladeGrp.add(new THREE.Mesh(geo, birchMat));
 
           const washi = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 36), washiMat);
           washi.position.set(0, 40.0, -1.55);
-          pivot.add(washi);
+          bladeGrp.add(washi);
+
+          // Sub-group 4: M2 Socket Bolt sliding through aligned clamp jaw + birch tang holes (Step 7)
+          m2BoltMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 8.2, 12), boltMat);
+          m2BoltMesh.rotation.x = Math.PI / 2;
+          m2BoltMesh.position.set(0, 7.5, 0);
+          pivot.add(m2BoltMesh);
         } else {
           const shape = new THREE.Shape();
           const wMid = isInner ? 14.5 : 17.5;
@@ -885,16 +904,15 @@
           shape.bezierCurveTo(wMid * 1.1, pLen * 0.38, wMid * 0.9, pLen * 0.72, 0, pLen);
           shape.bezierCurveTo(-wMid * 0.9, pLen * 0.72, -wMid * 1.1, pLen * 0.38, -6.0, 0);
           const geo = new THREE.ExtrudeGeometry(shape, { depth: 1.6, bevelEnabled: true, bevelThickness: 0.3, bevelSize: 0.2, bevelSegments: 2 });
-          // Stagger 3 inner petals slightly inward (-2.2) vs 3 outer (+1.2) so closed bud nests cleanly!
           geo.translate(0, 3.5, isInner ? -2.4 : 1.0);
-          pivot.add(new THREE.Mesh(geo, isInner ? lotusInnerMat : lotusOuterMat));
+          bladeGrp.add(new THREE.Mesh(geo, isInner ? lotusInnerMat : lotusOuterMat));
         }
+        pivot.add(bladeGrp);
 
         radialHolder.add(pivot);
         grpCrown.add(radialHolder);
         petalEntries.push({
-          pivot,
-          isInner,
+          pivot, hubGrp, pinMesh, bladeGrp, m2BoltMesh, isInner,
           maxOpenRad: ((variant === 'A' ? 65 : 74) * Math.PI) / 180
         });
       }
@@ -929,7 +947,6 @@
       const norm = Math.max(0, Math.min(1, (curDeg - 25) / 120));
       const maxOpenRad = ((curVariant === 'A' ? 65 : 74) * Math.PI) / 180;
       const openRad = 0.10 + norm * maxOpenRad;
-      // EXACT 1-to-1 pitch-locked rack translation: Δy = +R_PITCH * Δφ (zero tooth slip!)
       const rackStrokeMm = R_PITCH * (openRad - 0.10);
 
       const breath = 0.88 + 0.12 * Math.sin(now * 0.0024);
@@ -947,11 +964,10 @@
         [grpBase, 0, 0, 0],
         [grpPcb, 1, 20, 0],
         [grpMotor, 2, 36, 0],
-        [grpCollar, 3, 56, 0],
-        [grpLed, 4, 84, 0],
-        // At closed posture (rackStrokeMm=0), rack sits slightly down; as rack moves UP (+rackStrokeMm), petals roll OPEN!
         [grpRack, 3, 64, rackStrokeMm - 9.0],
-        [grpCrown, 4, 72, 0]
+        [grpCollar, 4, 56, 0],
+        [grpLed, 0, 84, 0],
+        [grpCrown, 5, 72, 0]
       ];
       for (const [grp, sIdx, yExp, dynY] of parts) {
         const vis = sIdx <= curStep;
@@ -960,11 +976,25 @@
         grp.position.y += (tgtY - grp.position.y) * 0.16;
       }
 
-      // Exact pinion pitch roll: θ_pinion = +rackStrokeMm / 6.0 (pinion at +X pushes rack UP as it spins CCW)
       pinionMesh.rotation.z = rackStrokeMm / 6.0;
 
+      // Detailed animated petal sub-assembly for Step 6 (pinning hubs) & Step 7 (sliding blades + M2 bolts)!
+      const stepT = Math.min(1, (now - stepAnimStart) / 1100);
+      const stepEase = easeOutCubic(stepT);
       for (const item of petalEntries) {
         item.pivot.rotation.x = openRad;
+        // Step 6 (idx 5): hubs visible & steel pin slides laterally (X: 16mm -> 0mm) through aligned bores!
+        item.hubGrp.visible = curStep >= 5;
+        item.pinMesh.visible = curStep >= 5;
+        item.pinMesh.position.x = (curStep === 5) ? (16.0 * (1 - stepEase)) : (e * 10.0);
+
+        // Step 7 (idx 6): blades slide cleanly along local +Y into U-clamp pocket (Y: 26mm -> 0mm), M2 bolt slides in!
+        item.bladeGrp.visible = curStep >= 6;
+        item.bladeGrp.position.y = (curStep === 6) ? (26.0 * (1 - stepEase)) : (e * 14.0);
+        if (item.m2BoltMesh) {
+          item.m2BoltMesh.visible = curStep >= 6;
+          item.m2BoltMesh.position.z = (curStep === 6) ? (14.0 * (1 - Math.max(0, (stepEase - 0.35) / 0.65))) : (e * 9.0);
+        }
       }
 
       document.getElementById('roStroke').textContent = rackStrokeMm.toFixed(1) + ' mm';
@@ -1027,6 +1057,7 @@
 
     window.goStep = (idx) => {
       curStep = idx;
+      stepAnimStart = performance.now();
       const tabs = document.getElementById('stepTabs');
       tabs.innerHTML = STEPS.map((_, i) =>
         `<button class="step-tab ${i === idx ? 'active' : ''}" onclick="window.goStep(${i})">${i + 1}</button>`
@@ -1034,7 +1065,11 @@
       document.getElementById('asmName').textContent = STEPS[idx].name;
       document.getElementById('asmDesc').textContent = STEPS[idx].desc;
       if (idx <= 3 && !xrayOn) window.toggleXray();
-      if (idx === 5) {
+      if (idx === 5 || idx === 6) {
+        if (xrayOn) window.toggleXray();
+        window.setState('observing');
+      }
+      if (idx === 7) {
         if (xrayOn) window.toggleXray();
         window.setState('blooming');
       }
@@ -2721,7 +2756,7 @@
       svg.innerHTML = out;
     };
 
-    window.goStep(5);
+    window.goStep(7);
     renderChecklist();
     window.renderPcbViewer();
     init3D();
