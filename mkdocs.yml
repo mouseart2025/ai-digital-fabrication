@@ -57,6 +57,12 @@ nav:
       - Log 06｜自制 2 层 PCB 设计与测试: projects/01-fab-genome/log/log-06-pcb-design-and-bringup.md
       - 物理制造与验收总清单: projects/01-fab-genome/reproduction/verification-checklist.md
       - 项目总方案 (v0.4): projects/01-fab-genome/experiment-plan.md
+  - 知识沉淀与复盘:
+      - REVIEW-0001｜设计完成态方法论复盘: knowledge/reviews/REVIEW-0001-project01-design-complete.md
+      - LSN-0001｜双界面交付（3D+PCB HTML）: knowledge/lessons/LSN-0001-dual-surface-delivery.md
+      - LSN-0002｜同源 2D/3D/PCB 生成管线: knowledge/lessons/LSN-0002-code-first-cad-and-pcb-pipeline.md
+      - LSN-0003｜多变体主动激励单测: knowledge/lessons/LSN-0003-multi-variant-active-stimulus-testing.md
+      - LSN-0004｜创意拍板门禁与 MkDocs 避坑: knowledge/lessons/LSN-0004-mkdocs-and-ideation-gate.md
   - 前沿研究:
       - RES-0001｜build123d & MCP: research/RES-0001-build123d-and-mcp.md
       - RES-0002｜KiCad 10 & MCP: research/RES-0002-kicad10-cli-and-mcp.md

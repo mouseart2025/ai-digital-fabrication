@@ -7,11 +7,22 @@
 1. [README.md](README.md)：项目定位、四类核心产物与目录总览。
 2. [docs/PRD-v0.1.md](docs/PRD-v0.1.md)：范围边界、双轴评价（M0–M4 / E0–E3）与安全原则。
 3. [context/lab-profile.md](context/lab-profile.md)：真实设备、材料、库存与板厂工艺约束（涉及具体硬件或制造任务时必读）。
-4. 对应任务上下文：
+4. [knowledge/reviews/REVIEW-0001-project01-design-complete.md](knowledge/reviews/REVIEW-0001-project01-design-complete.md) 与 `knowledge/lessons/`：先读既有实战经验与反模式，避免重复踩坑。
+5. 对应任务上下文：
    - 能力映射与研究：[skills/skill-tree-v0.1.md](skills/skill-tree-v0.1.md)、[knowledge/README.md](knowledge/README.md)、[knowledge/research-queue.md](knowledge/research-queue.md)
-   - 首项目开发：[projects/01-fab-genome/experiment-plan.md](projects/01-fab-genome/experiment-plan.md)
+   - 项目方案与日志：`projects/<project>/experiment-plan.md` 与 `projects/<project>/log/`
 
-## 2. 目录与文件命名约定
+## 2. 标准项目执行范式（两步法 + 双界面交付）
+
+经 Project 01 实战沉淀（见 [LSN-0001](knowledge/lessons/LSN-0001-dual-surface-delivery.md)～[LSN-0004](knowledge/lessons/LSN-0004-mkdocs-and-ideation-gate.md)），后续新项目统一按以下范式推进：
+
+1. **门禁 1｜创意与边界拍板（人工主导）**：先通过 1 轮轻对话完成难度分级、先例拆解、安全边界与造型拍板（`Log 00`），严禁跳过人类拍板直接生成全套占位工程。
+2. **自主迭代｜交付“交互式设计完成态”（AI 主导）**：创意拍板后，AI 自主迭代生成全套同源资产，并标配双界面交付：
+   - **给 Git / Agent 看**：`platform.json` + `genome.json` + 零依赖 Python 生成器（2D 激光 SVG 含试片梳与件数断言、3D 二进制 STL、2 层 KiCad `.kicad_pcb` 草案、C++ 平台无关状态机与主动激励单元测试）+ CI 自动门禁。
+   - **给人类检视与制造看**：单页交互式 **`projects/<project>/guide/index.html`**——内含 3D WebGL 实时形态与爆炸装配动画、交互式 2 层 PCB 分层检视器、页内格式化操作手册（**严禁链接裸 `.md` 文件**）、全套可下载制造文件与持久化现场验收勾选表。
+3. **门禁 2｜物理制造与实测回写（人工主导）**：人类在浏览器检视完成后，照单执行试片、切割、打印、KiCad ERC/DRC 复核、限流通电与 30 分钟连续运行，将实测误差回写 JSON 并晋级技能卡至 `E3`。
+
+## 3. 目录与文件命名约定
 
 所有新建文件必须使用小写英文/数字短横线命名（`kebab-case`），并带标准 ID 前缀，便于脚本校验与跨文件引用：
 
@@ -23,8 +34,9 @@
 | 经验/模式卡 | `knowledge/lessons/` | `LSN-XXXX-<slug>.md` | [templates/lesson-card.md](templates/lesson-card.md) |
 | 阶段知识复盘 | `knowledge/reviews/` | `REVIEW-XXXX-<period>.md` | [templates/knowledge-review.md](templates/knowledge-review.md) |
 | 公开过程日志 | `projects/<project>/log/` | `log-XX-<slug>.md` | [templates/build-log.md](templates/build-log.md) |
+| 人类交互指南 | `projects/<project>/guide/` | `index.html` | 参照 `01-fab-genome/guide/index.html` |
 
-## 3. Frontmatter 与证据红线
+## 4. Frontmatter 与证据红线
 
 - **严禁无证据升级**：任何技能卡、资源卡或实验报告标记为 `evidence: E2` 或 `E3` 时，必须在正文或 frontmatter 中包含指向真实本地实验/项目证据的相对路径链接。
 - **区分外部声明与本地观察**：从外部网页、论文、仓库摘录的能力只能写入“外部声明”并保持 `E0`/`E1`，不得直接写入“本地观察与证据”。
@@ -32,14 +44,14 @@
 - **不静默删除历史**：过时、冲突或失败记录应标记为 `deprecated` / `rejected` 并注明替代项，不得直接删除失败历史。
 - **零幻觉硬件参数**：涉及引脚、电压、电流、封装、材料厚度与加工参数时，必须引用 [context/lab-profile.md](context/lab-profile.md) 或已验证数据手册；缺失信息显式标记为待确认，严禁编造。
 
-## 4. 权限与安全红线
+## 5. 权限与安全红线
 
-- **可自动执行**：读取公开来源、整理卡片、更新索引与研究队列、运行本仓库校验脚本、在沙盒中运行已审查的参数化脚本或数字验证测试。
+- **可自动执行**：读取公开来源、整理卡片、更新索引与研究队列、运行本仓库校验脚本、在沙盒中运行已审查的参数化脚本、C++ 宿主测试或数字验证。
 - **必须人工批准**：执行未审查的外部代码或安装脚本、PCB 投板与采购、直接控制物理制造设备、修改安全边界参数、将未经验证的结论升级为 E2/E3。
 
-## 5. 修改后自检
+## 6. 修改后自检
 
-每次新增或修改文档、模板或卡片后，运行仓库校验脚本确认零报错：
+每次新增或修改文档、模板、生成器或卡片后，运行仓库校验脚本确认零报错：
 
 ```bash
 python3 scripts/validate_repo.py
