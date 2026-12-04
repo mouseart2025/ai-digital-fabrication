@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 475" width="920" height="475" role="img" aria-label="双变体参数化 CAD 预览图">
+  <rect x="4" y="4" width="912" height="467" rx="14" fill="#fafaf9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="460" y="34" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="17" font-weight="700" fill="#0f172a">Log 03｜同一参数化脚本驱动的双变体几何预览（由 JSON 实时计算）</text>
+  <text x="460" y="54" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#475569">Platform: mimosa-base-xiao-esp32s3-v02 | Max Envelope: [160.0, 160.0, 150.0] mm</text>
+  <rect x="24" y="66" width="424" height="394" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="472" y="66" width="424" height="394" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="236.0" y="86" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="14" font-weight="700" fill="#9a3412">方案 A｜木片含羞草（Birch Mimosa）</text>
+  <text x="236.0" y="104" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#475569">laser_cutting | 8 petals × 72mm | stroke 16.0mm | bloom 65°</text>
+  <circle cx="236.0" cy="205.0" r="52.7" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3"/>
+  <circle cx="236.0" cy="205.0" r="39.1" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <circle cx="236.0" cy="205.0" r="25.5" fill="none" stroke="#0d9488" stroke-width="1.2" stroke-dasharray="2 2"/>
+  <path d="M 236.0,179.5 Q 246.0,151.8 236.0,124.0 Q 226.0,151.8 236.0,179.5 Z" fill="#e7d3b7" fill-opacity="0.88" stroke="#78350f" stroke-width="1.4"/>
+  <path d="M 254.0,187.0 Q 280.7,174.4 293.3,147.7 Q 266.6,160.3 254.0,187.0 Z" fill="#e7d3b7" fill-opacity="0.88" stroke="#78350f" stroke-width="1.4"/>
+  <path d="M 261.5,205.0 Q 289.2,215.0 317.0,205.0 Q 289.2,195.0 261.5,205.0 Z" fill="#e7d3b7" fill-opacity="0.88" stroke="#78350f" stroke-width="1.4"/>
+  <path d="M 254.0,223.0 Q 266.6,249.7 293.3,262.3 Q 280.7,235.6 254.0,223.0 Z" fill="#e7d3b7" fill-opacity="0.88" stroke="#78350f" stroke-width="1.4"/>
+  <path d="M 236.0,230.5 Q 226.0,258.2 236.0,286.0 Q 246.0,258.2 236.0,230.5 Z" fill="#e7d3b7" fill-opacity="0.88" stroke="#78350f" stroke-width="1.4"/>
+  <path d="M 218.0,223.0 Q 191.3,235.6 178.7,262.3 Q 205.4,249.7 218.0,223.0 Z" fill="#e7d3b7" fill-opacity="0.88" stroke="#78350f" stroke-width="1.4"/>
+  <path d="M 210.5,205.0 Q 182.8,195.0 155.0,205.0 Q 182.8,215.0 210.5,205.0 Z" fill="#e7d3b7" fill-opacity="0.88" stroke="#78350f" stroke-width="1.4"/>
+  <path d="M 218.0,187.0 Q 205.4,160.3 178.7,147.7 Q 191.3,174.4 218.0,187.0 Z" fill="#e7d3b7" fill-opacity="0.88" stroke="#78350f" stroke-width="1.4"/>
+  <circle cx="236.0" cy="205.0" r="10" fill="#fde68a" stroke="#d97706" stroke-width="1.4"/>
+  <text x="236.0" y="286" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10.5" fill="#64748b">顶视图（虚线外框：Ø124 mm 展开包络）</text>
+  <rect x="192.3" y="374.9" width="87.4" height="55.1" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+  <rect x="208.0" y="418.0" width="56" height="7" rx="1.5" fill="#15803d"/>
+  <line x1="207.5" y1="374.9" x2="145.5" y2="346.0" stroke="#78350f" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="264.5" y1="374.9" x2="326.5" y2="346.0" stroke="#78350f" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="236.0" y1="394.9" x2="236.0" y2="335.7" stroke="#0d9488" stroke-width="3"/>
+  <text x="236.0" y="452" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10.5" fill="#334155">侧视图（共用 Ø92×58 mm 底座 · 总高 138 mm）</text>
+  <text x="684.0" y="86" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="14" font-weight="700" fill="#0f766e">方案 B｜磨砂折纸莲（Origami Lotus）</text>
+  <text x="684.0" y="104" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#475569">3d_printing_translucent | 6 petals × 78mm | stroke 18.5mm | bloom 78°</text>
+  <circle cx="684.0" cy="205.0" r="57.8" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3"/>
+  <circle cx="684.0" cy="205.0" r="39.1" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <circle cx="684.0" cy="205.0" r="25.5" fill="none" stroke="#0d9488" stroke-width="1.2" stroke-dasharray="2 2"/>
+  <path d="M 684.0,179.5 Q 699.0,147.1 684.0,114.6 Q 669.0,147.1 684.0,179.5 Z" fill="#f1f5f9" fill-opacity="0.88" stroke="#0f766e" stroke-width="1.4"/>
+  <path d="M 706.1,192.2 Q 741.7,189.0 762.2,159.8 Q 726.7,163.0 706.1,192.2 Z" fill="#f1f5f9" fill-opacity="0.88" stroke="#0f766e" stroke-width="1.4"/>
+  <path d="M 706.1,217.8 Q 726.7,247.0 762.2,250.2 Q 741.7,221.0 706.1,217.8 Z" fill="#f1f5f9" fill-opacity="0.88" stroke="#0f766e" stroke-width="1.4"/>
+  <path d="M 684.0,230.5 Q 669.0,262.9 684.0,295.4 Q 699.0,262.9 684.0,230.5 Z" fill="#f1f5f9" fill-opacity="0.88" stroke="#0f766e" stroke-width="1.4"/>
+  <path d="M 661.9,217.8 Q 626.3,221.0 605.8,250.2 Q 641.3,247.0 661.9,217.8 Z" fill="#f1f5f9" fill-opacity="0.88" stroke="#0f766e" stroke-width="1.4"/>
+  <path d="M 661.9,192.2 Q 641.3,163.0 605.8,159.8 Q 626.3,189.0 661.9,192.2 Z" fill="#f1f5f9" fill-opacity="0.88" stroke="#0f766e" stroke-width="1.4"/>
+  <circle cx="684.0" cy="205.0" r="10" fill="#fde68a" stroke="#d97706" stroke-width="1.4"/>
+  <text x="684.0" y="286" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10.5" fill="#64748b">顶视图（虚线外框：Ø136 mm 展开包络）</text>
+  <rect x="640.3" y="374.9" width="87.4" height="55.1" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+  <rect x="656.0" y="418.0" width="56" height="7" rx="1.5" fill="#15803d"/>
+  <line x1="655.5" y1="374.9" x2="583.0" y2="359.5" stroke="#0f766e" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="712.5" y1="374.9" x2="785.0" y2="359.5" stroke="#0f766e" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="684.0" y1="394.9" x2="684.0" y2="333.3" stroke="#0d9488" stroke-width="3"/>
+  <text x="684.0" y="452" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10.5" fill="#334155">侧视图（共用 Ø92×58 mm 底座 · 总高 126 mm）</text>
+</svg>

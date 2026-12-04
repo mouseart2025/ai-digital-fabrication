@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="190.0mm" height="195.0mm" viewBox="0 0 190.0 195.0">
+  <!-- Generated from birch-mimosa-01 + mimosa-base-xiao-esp32s3-v02 -->
+  <!-- Units: 1 user unit = 1 mm | Red (#ff0000) = Cut | Blue (#0000ff) = Engrave -->
+  <rect x="0.5" y="0.5" width="189.0" height="194.0" fill="none" stroke="#0000ff" stroke-width="0.15" stroke-dasharray="2,2"/>
+  <text x="5" y="6.5" font-family="sans-serif" font-size="3.2" fill="#0000ff">Fab Genome | birch-mimosa-01 | 8x Birch Ribs + 8x Links (t=3.0mm, kerf=0.15mm)</text>
+  <g id="petal-1">
+    <path d="M 17.57,83.00 L 30.57,83.00 C 38.15,57.80 35.55,29.00 24.07,11.00 C 12.60,29.00 10.00,57.80 17.57,83.00 Z" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <rect x="20.55" y="28.28" width="7.05" height="34.56" rx="3.52" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <circle cx="24.07" cy="75.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <circle cx="24.07" cy="65.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <text x="24.07" y="81.20" text-anchor="middle" font-family="sans-serif" font-size="3.2" fill="#0000ff">P1</text>
+  </g>
+  <g id="petal-2">
+    <path d="M 60.58,83.00 L 73.58,83.00 C 81.15,57.80 78.55,29.00 67.08,11.00 C 55.60,29.00 53.00,57.80 60.58,83.00 Z" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <rect x="63.55" y="28.28" width="7.05" height="34.56" rx="3.52" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <circle cx="67.08" cy="75.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <circle cx="67.08" cy="65.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <text x="67.08" y="81.20" text-anchor="middle" font-family="sans-serif" font-size="3.2" fill="#0000ff">P2</text>
+  </g>
+  <g id="petal-3">
+    <path d="M 103.58,83.00 L 116.58,83.00 C 124.15,57.80 121.55,29.00 110.08,11.00 C 98.60,29.00 96.00,57.80 103.58,83.00 Z" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <rect x="106.55" y="28.28" width="7.05" height="34.56" rx="3.52" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <circle cx="110.08" cy="75.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <circle cx="110.08" cy="65.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <text x="110.08" y="81.20" text-anchor="middle" font-family="sans-serif" font-size="3.2" fill="#0000ff">P3</text>
+  </g>
+  <g id="petal-4">
+    <path d="M 146.57,83.00 L 159.57,83.00 C 167.15,57.80 164.55,29.00 153.07,11.00 C 141.60,29.00 139.00,57.80 146.57,83.00 Z" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <rect x="149.55" y="28.28" width="7.05" height="34.56" rx="3.52" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <circle cx="153.07" cy="75.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <circle cx="153.07" cy="65.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <text x="153.07" y="81.20" text-anchor="middle" font-family="sans-serif" font-size="3.2" fill="#0000ff">P4</text>
+  </g>
+  <g id="petal-5">
+    <path d="M 17.57,162.00 L 30.57,162.00 C 38.15,136.80 35.55,108.00 24.07,90.00 C 12.60,108.00 10.00,136.80 17.57,162.00 Z" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <rect x="20.55" y="107.28" width="7.05" height="34.56" rx="3.52" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <circle cx="24.07" cy="154.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <circle cx="24.07" cy="144.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <text x="24.07" y="160.20" text-anchor="middle" font-family="sans-serif" font-size="3.2" fill="#0000ff">P5</text>
+  </g>
+  <g id="petal-6">
+    <path d="M 60.58,162.00 L 73.58,162.00 C 81.15,136.80 78.55,108.00 67.08,90.00 C 55.60,108.00 53.00,136.80 60.58,162.00 Z" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <rect x="63.55" y="107.28" width="7.05" height="34.56" rx="3.52" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <circle cx="67.08" cy="154.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <circle cx="67.08" cy="144.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <text x="67.08" y="160.20" text-anchor="middle" font-family="sans-serif" font-size="3.2" fill="#0000ff">P6</text>
+  </g>
+  <g id="petal-7">
+    <path d="M 103.58,162.00 L 116.58,162.00 C 124.15,136.80 121.55,108.00 110.08,90.00 C 98.60,108.00 96.00,136.80 103.58,162.00 Z" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <rect x="106.55" y="107.28" width="7.05" height="34.56" rx="3.52" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <circle cx="110.08" cy="154.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <circle cx="110.08" cy="144.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <text x="110.08" y="160.20" text-anchor="middle" font-family="sans-serif" font-size="3.2" fill="#0000ff">P7</text>
+  </g>
+  <g id="petal-8">
+    <path d="M 146.57,162.00 L 159.57,162.00 C 167.15,136.80 164.55,108.00 153.07,90.00 C 141.60,108.00 139.00,136.80 146.57,162.00 Z" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <rect x="149.55" y="107.28" width="7.05" height="34.56" rx="3.52" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <circle cx="153.07" cy="154.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <circle cx="153.07" cy="144.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+    <text x="153.07" y="160.20" text-anchor="middle" font-family="sans-serif" font-size="3.2" fill="#0000ff">P8</text>
+  </g>
+  <rect x="8.00" y="172.50" width="28.00" height="6.00" rx="3.00" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <circle cx="11.00" cy="175.50" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <circle cx="33.00" cy="175.50" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <rect x="38.00" y="172.50" width="28.00" height="6.00" rx="3.00" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <circle cx="41.00" cy="175.50" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <circle cx="63.00" cy="175.50" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <rect x="68.00" y="172.50" width="28.00" height="6.00" rx="3.00" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <circle cx="71.00" cy="175.50" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <circle cx="93.00" cy="175.50" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <rect x="98.00" y="172.50" width="28.00" height="6.00" rx="3.00" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <circle cx="101.00" cy="175.50" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <circle cx="123.00" cy="175.50" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <rect x="8.00" y="181.00" width="28.00" height="6.00" rx="3.00" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <circle cx="11.00" cy="184.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <circle cx="33.00" cy="184.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <rect x="38.00" y="181.00" width="28.00" height="6.00" rx="3.00" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <circle cx="41.00" cy="184.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <circle cx="63.00" cy="184.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <rect x="68.00" y="181.00" width="28.00" height="6.00" rx="3.00" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <circle cx="71.00" cy="184.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <circle cx="93.00" cy="184.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <rect x="98.00" y="181.00" width="28.00" height="6.00" rx="3.00" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <circle cx="101.00" cy="184.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <circle cx="123.00" cy="184.00" r="1.05" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <rect x="132.0" y="172.5" width="50" height="15" rx="1.5" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <rect x="137.00" y="172.5" width="2.80" height="8.0" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <text x="138.40" y="185.50" text-anchor="middle" font-family="sans-serif" font-size="2.4" fill="#0000ff">2.80</text>
+  <rect x="146.00" y="172.5" width="2.85" height="8.0" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <text x="147.43" y="185.50" text-anchor="middle" font-family="sans-serif" font-size="2.4" fill="#0000ff">2.85</text>
+  <rect x="155.00" y="172.5" width="2.90" height="8.0" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <text x="156.45" y="185.50" text-anchor="middle" font-family="sans-serif" font-size="2.4" fill="#0000ff">2.90</text>
+  <rect x="164.00" y="172.5" width="2.95" height="8.0" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <text x="165.47" y="185.50" text-anchor="middle" font-family="sans-serif" font-size="2.4" fill="#0000ff">2.95</text>
+  <rect x="173.00" y="172.5" width="3.00" height="8.0" fill="none" stroke="#ff0000" stroke-width="0.15"/>
+  <text x="174.50" y="185.50" text-anchor="middle" font-family="sans-serif" font-size="2.4" fill="#0000ff">3.00</text>
+</svg>

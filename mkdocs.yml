@@ -51,6 +51,7 @@ nav:
       - Log 00｜创意与先例（机械含羞草）: projects/01-fab-genome/log/log-00-ideation-and-precedents.md
       - Log 01｜仓库治理与公开站上线: projects/01-fab-genome/log/log-01-git-and-public-site.md
       - Log 02｜推杆尺寸与双变体 Genome: projects/01-fab-genome/log/log-02-spec-and-genome.md
+      - Log 03｜2D/3D 参数化 CAD 与激光图: projects/01-fab-genome/log/log-03-parametric-cad.md
       - 项目总方案 (v0.4): projects/01-fab-genome/experiment-plan.md
   - 前沿研究:
       - RES-0001｜build123d & MCP: research/RES-0001-build123d-and-mcp.md
