@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>机械含羞草 v0.3｜3D 交互式产品与装配指南</title>
+  <title>机械含羞草 v0.4｜中心齿条直驱 + 蜗轮自锁 3D 交互指南</title>
   <style>
     :root {
       --bg: #f5f3ee;
@@ -47,7 +47,6 @@
 
     .container { max-width: 1180px; margin: 0 auto; padding: 24px 20px 80px; }
 
-    /* 3D Main Studio Card */
     .studio {
       background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
       box-shadow: var(--shadow); overflow: hidden;
@@ -210,7 +209,6 @@
       background: var(--amber-soft); border-left: 4px solid var(--amber); padding: 10px 14px; border-radius: 8px; margin: 12px 0;
     }
     .modal-body code { background: var(--bg); padding: 2px 6px; border-radius: 5px; font-size: 12.5px; }
-    .modal-body pre { background: #1e293b; color: #e2e8f0; padding: 12px 14px; border-radius: 10px; overflow-x: auto; font-size: 12.5px; }
   </style>
 
   <script type="importmap">
@@ -226,14 +224,14 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="badge">v0.3 工程修复 + 美学升级</span>
-      <span>机械含羞草｜收腰陶钵 · 零死点连杆 · 0 短路 PCB</span>
+      <span class="badge">v0.4 稳定传动重构</span>
+      <span>机械含羞草｜中心垂直齿条 + 扇形齿直驱 + 1218-N20 蜗轮自锁</span>
     </div>
     <nav class="nav">
-      <a href="#studio3d">3D 互动模型与装配</a>
-      <a href="#pcb-viewer">0 短路 PCB 分层预览</a>
+      <a href="#studio3d">3D 齿条直驱模型</a>
+      <a href="#pcb-viewer">DRV8833 0短路 PCB</a>
       <a href="#manuals">页内可读手册</a>
-      <a href="#files">3D STL 与制造文件</a>
+      <a href="#files">5个 STL 与制造包</a>
       <a href="#drawings">工程矢量图</a>
       <a href="#checklist">现场验收清单</a>
     </nav>
@@ -241,14 +239,14 @@
 
   <main class="container">
 
-    <!-- ==================== 1. REAL 3D WEBGL STUDIO (v0.3) ==================== -->
+    <!-- ==================== 1. REAL 3D WEBGL STUDIO (v0.4 DIRECT GEAR-RACK) ==================== -->
     <section id="studio3d" class="studio">
       <div class="viewport-wrap">
         <canvas id="canvas3d"></canvas>
         <div id="webglFallback">
           <strong>3D 视口需要联网加载 Three.js</strong>
           <p style="max-width:420px; font-size:13.5px; color:#94a3b8;">
-            当前处于离线环境或浏览器禁用了 WebGL。下方全部页内手册、0 短路 PCB 预览、3D STL 下载与验收清单仍可完整使用。
+            当前处于离线环境或浏览器禁用了 WebGL。下方全部页内手册、0 短路 DRV8833 PCB 预览与 5 个 3D STL 下载仍可完整使用。
           </p>
         </div>
 
@@ -261,27 +259,27 @@
         </div>
 
         <div class="vp-overlay-bottom">
-          <span class="vp-readout">状态：<strong id="roState">休眠呼吸</strong> ｜ 色温：<strong id="roKelvin">2200K</strong> ｜ 舵机：<strong id="roDeg">45°</strong></span>
-          <span class="vp-readout">变体：<strong id="roVar">方案 A（8片桦木+宣纸）</strong></span>
+          <span class="vp-readout">状态：<strong id="roState">休眠呼吸</strong> ｜ 色温：<strong id="roKelvin">2200K</strong> ｜ 齿条：<strong id="roStroke">2.6 mm</strong></span>
+          <span class="vp-readout">DRV8833：<strong id="roDriver">休眠自锁 0 dB (1.6 µA)</strong></span>
         </div>
       </div>
 
       <div class="controls-pane">
         <div>
-          <h1>机械含羞草 v0.3（3D 实时模型）</h1>
-          <p class="sub">收腰陶钵底座（Ø76→Ø94→Ø68 mm）＋固定中心灯柱＋空心滑套＋雨伞内杠杆（0°–80° 零死点）。</p>
+          <h1>机械含羞草 v0.4（齿轮齿条直驱）</h1>
+          <p class="sub">彻底取消 16 颗连杆销！采用中心空心垂直齿条 + PETG 扇形齿轮直驱（m=1.5 mm）+ 1218-N20 蜗轮自锁，到位后 0 dB 零嗡鸣。</p>
         </div>
 
         <div class="seg">
-          <button id="btnVarA" class="active" onclick="window.setVariant('A')">方案 A｜桦木宣纸 (8叶)</button>
-          <button id="btnVarB" onclick="window.setVariant('B')">方案 B｜3+3 错层莲 (6瓣)</button>
+          <button id="btnVarA" class="active" onclick="window.setVariant('A')">方案 A｜桦木宣纸 + PETG齿座</button>
+          <button id="btnVarB" onclick="window.setVariant('B')">方案 B｜3+3 错层一体齿莲瓣</button>
         </div>
 
         <div class="box">
-          <div class="box-title">1. 生物缓动（Cubic Ease）与 2200K→3000K 色温演示</div>
+          <div class="box-title">1. 生物缓动（25kHz PWM）与蜗轮自锁休眠演示</div>
           <div class="pill-row">
             <button class="pill active" id="pDormant" onclick="window.setState('dormant')">休眠 2200K</button>
-            <button class="pill" id="pObserving" onclick="window.setState('observing')">警觉 2500K</button>
+            <button class="pill" id="pObserving" onclick="window.setState('observing')">警觉 2550K</button>
             <button class="pill shy" id="pShy" onclick="window.setState('shy')">害羞急收</button>
             <button class="pill" id="pBlooming" onclick="window.setState('blooming')">舒展 3000K</button>
           </div>
@@ -290,13 +288,13 @@
             <input type="range" id="distSlider" min="80" max="600" value="380" oninput="window.onDistSlide(this.value)" />
           </div>
           <div class="slider-row">
-            <div class="slider-head"><span>3D 爆炸视图展开（查陶钵/PCB/固定灯柱）</span><strong id="expLbl">0%</strong></div>
+            <div class="slider-head"><span>3D 爆炸视图（查齿条啮合 / 蜗轮电机 / 固定灯柱）</span><strong id="expLbl">0%</strong></div>
             <input type="range" id="explodeSlider" min="0" max="100" value="0" oninput="window.onExplodeSlide(this.value)" />
           </div>
         </div>
 
         <div class="box">
-          <div class="box-title">2. 6 步 3D 装配动画说明书</div>
+          <div class="box-title">2. 6 步 3D 装配动画说明书（v0.4 零连杆）</div>
           <div class="step-tabs" id="stepTabs"></div>
           <div class="step-name" id="asmName"></div>
           <p class="step-txt" id="asmDesc"></p>
@@ -309,10 +307,10 @@
       </div>
     </section>
 
-    <!-- ==================== 1.5 INTERACTIVE 2-LAYER PCB LAYER VIEWER (DRC CLEAN!) ==================== -->
+    <!-- ==================== 1.5 INTERACTIVE 2-LAYER PCB LAYER VIEWER (v0.4 DRV8833) ==================== -->
     <section id="pcb-viewer" class="section">
-      <h2>交互式 2 层 PCB 分层检视器 <span class="badge-ok" style="vertical-align:middle; margin-left:6px;">DRC 自检：0 同层短路 · 0 悬空焊盘</span></h2>
-      <p>v0.3 已修复全部 6 处同层交叉与悬空焊盘，U1 USB-C 齐平后侧板边（Y=45 mm），新增 <strong>D2 (1N4148W)</strong> 将 WS2812B 供电降至 ~4.4V，确保 3.3V 信号稳定驱动。</p>
+      <h2>v0.4 交互式 2 层 PCB 分层检视器 <span class="badge-ok" style="vertical-align:middle; margin-left:6px;">DRV8833 + 双限位 · DRC 0 短路 0 悬空</span></h2>
+      <p>升级为 <strong>TI DRV8833 (U2)</strong> 静音 H 桥 + <strong>J_MOTOR (1218-N20 蜗轮)</strong> + <strong>J_LIM (上下双微动限位)</strong> + <strong>D2 (1N4148W 4.4V 护航灯珠)</strong>，依然严守 60×45 mm 板框与 0 同层交叉。</p>
 
       <div class="studio" style="grid-template-columns: 1.35fr 0.85fr; margin-bottom:0;">
         <div style="background:#0f172a; padding:18px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
@@ -321,7 +319,7 @@
 
         <div class="controls-pane">
           <div class="box">
-            <div class="box-title">图层开关（含 5 颗显式过孔 Via）</div>
+            <div class="box-title">图层开关（15 器件 · 34 走线 · 5 过孔）</div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:13px;">
               <label style="cursor:pointer;"><input type="checkbox" id="lyMask" checked onchange="window.renderPcbViewer()"/> 绿油阻焊 (Mask)</label>
               <label style="cursor:pointer;"><input type="checkbox" id="lyFCu" checked onchange="window.renderPcbViewer()"/> 顶层铜线 (F.Cu 红)</label>
@@ -335,20 +333,21 @@
             <div class="box-title">按电气网络高亮走线（核验 0 交叉）</div>
             <div class="pill-row" id="netPills">
               <button class="pill active" onclick="window.selectNet('ALL', this)">全部网络</button>
-              <button class="pill" onclick="window.selectNet('5V_ACT', this)">5V_ACT 舵机轨</button>
+              <button class="pill" onclick="window.selectNet('5V_ACT', this)">5V_ACT 电机轨</button>
               <button class="pill" onclick="window.selectNet('5V_LED', this)">5V_LED (~4.4V)</button>
               <button class="pill" onclick="window.selectNet('+3V3', this)">+3V3 传感轨</button>
               <button class="pill" onclick="window.selectNet('GND', this)">GND 地线</button>
-              <button class="pill" onclick="window.selectNet('SERVO_PWM', this)">SERVO_PWM</button>
-              <button class="pill" onclick="window.selectNet('LED_DIN', this)">LED_DIN</button>
-              <button class="pill" onclick="window.selectNet('I2C_SDA', this)">I2C_SDA</button>
+              <button class="pill" onclick="window.selectNet('MOT_IN1', this)">MOT_IN1</button>
+              <button class="pill" onclick="window.selectNet('MOT_OUT1', this)">MOT_OUT1</button>
+              <button class="pill" onclick="window.selectNet('MOT_SLEEP', this)">MOT_SLEEP</button>
+              <button class="pill" onclick="window.selectNet('LIM_OPEN', this)">LIM_OPEN</button>
             </div>
           </div>
 
           <div class="box" style="flex:1;">
             <div class="box-title">器件／焊盘检查器（点击左侧板面器件）</div>
             <div id="pcbInspector" style="font-size:13.5px; color:#475569;">
-              点击左侧电路板上的任意器件（如 <strong>U1</strong>、<strong>D2</strong>、<strong>F1</strong>、<strong>C1</strong>），可查看毫米坐标、封装、引脚网络与功能说明。
+              点击左侧电路板上的任意器件（如 <strong>U2 DRV8833</strong>、<strong>J_MOTOR</strong>、<strong>J_LIM</strong>、<strong>D2</strong>），可查看坐标、封装与网络说明。
             </div>
           </div>
 
@@ -362,54 +361,54 @@
 
     <!-- ==================== 2. IN-PAGE HUMAN MANUALS ==================== -->
     <section id="manuals" class="section">
-      <h2>人类可读操作手册（点击即弹窗阅读，零 .md 源码）</h2>
-      <p>所有关键制造与测试规范已同步更新至 v0.3 工程修复版，本机离线和 GitHub Pages 均可直接阅读。</p>
+      <h2>v0.4 人类可读操作手册（点击即弹窗阅读，零 .md 源码）</h2>
+      <p>所有加工公差与电气规范已同步至 RES-0009 实证调研结论：PETG 打印 m=1.5mm 齿轮、禁止木板直切齿轮、DRV8833 25kHz 静音驱动。</p>
 
       <div class="doc-btn-grid">
         <button class="doc-btn" onclick="window.openDoc('fab')">
-          <strong>🔧 激光切割与 3D 打印手册</strong>
-          <span>收腰陶钵实心开孔件 + 12 mm 雨伞内耳桦木叶 + 20 mm 连杆</span>
+          <strong>🔧 PETG 齿轮打印与桦木切割手册</strong>
+          <span>m=1.5mm 平躺打印规范 + 桦木 10×6mm 齿座插槽（彻底告别木连杆）</span>
         </button>
         <button class="doc-btn" onclick="window.openDoc('pcb')">
-          <strong>⚡ 自制 2 层 PCB 设计任务书</strong>
-          <span>0 短路 DRC、USB-C 齐平、D2 降压护航 WS2812B 3.3V 逻辑</span>
+          <strong>⚡ v0.4 DRV8833 2层 PCB 设计规范</strong>
+          <span>U2 DRV8833 + 1218-N20 蜗轮 + 双限位 + D2 降压护航 WS2812B</span>
         </button>
         <button class="doc-btn" onclick="window.openDoc('bom')">
-          <strong>📦 电子物料清单（BOM 表格）</strong>
-          <span>14 项采购器件（含 D2 1N4148W 与静音金属齿 MG90S 建议）</span>
+          <strong>📦 v0.4 电子物料清单（BOM 表格）</strong>
+          <span>15 项器件（含 1218-N20 6V 236:1 蜗轮电机、DRV8833 与微动限位）</span>
         </button>
         <button class="doc-btn" onclick="window.openDoc('poweron')">
           <strong>🛡️ 投板审查与限流通电安全单</strong>
-          <span>kicad-cli 0 ERC/DRC 门禁、裸板通断与 5.0V/150mA 首次通电步骤</span>
+          <span>裸板通断、5V/150mA 空载初测、限位开关保护与 0 dB 休眠验收</span>
         </button>
       </div>
     </section>
 
     <!-- ==================== 3. DOWNLOADABLE FILES ==================== -->
     <section id="files" class="section">
-      <h2>v0.3 制造文件包与完整度自查</h2>
-      <p>全部 3D STL、激光 SVG、DRC 零短路 KiCad 板文件与生物缓动固件均已重新生成并通过本地验证。</p>
+      <h2>v0.4 制造文件包（5 个 STL + 激光 SVG + 0 短路 PCB）</h2>
+      <p>全部机械结构、2 层 PCB、C++ 单元测试与 3D 交互页均已同步至 v0.4 中心齿条直驱架构。</p>
 
       <div class="grid-2">
         <div class="card">
-          <h3>3D 打印（STL）与激光切割（SVG） <span class="tag-ok">v0.3 已生成</span></h3>
+          <h3>3D 打印（5 个 STL）与激光切割（SVG） <span class="tag-ok">v0.4 已生成</span></h3>
           <ul class="file-list">
-            <li><span>方案 A 1:1 激光图（8木叶含12mm内耳 + 8×20mm连杆）</span><a href="../design/birch-mimosa-01-laser.svg" target="_blank">打开 SVG</a></li>
-            <li><span>收腰陶钵底座（Ø76→Ø94→Ø68mm，含前后实孔与固定灯柱）</span><a href="../design/exports/mimosa-base-shell.stl" download>下载 STL</a></li>
-            <li><span>8 耳槽顶部铰接环（R=30 mm）</span><a href="../design/exports/mimosa-hinge-collar.stl" download>下载 STL</a></li>
-            <li><span>空心推杆滑套（绕固定灯柱滑动，零弯折导线）</span><a href="../design/exports/mimosa-pushrod-hub.stl" download>下载 STL</a></li>
-            <li><span>方案 B 磨砂折纸花瓣（含 12mm 内耳，打印 3内+3外）</span><a href="../design/exports/origami-lotus-02-petal.stl" download>下载 STL</a></li>
+            <li><span>方案 A 1:1 激光图（8片桦木叶含齿座插槽，0 木连杆）</span><a href="../design/birch-mimosa-01-laser.svg" target="_blank">打开 SVG</a></li>
+            <li><span>收腰陶钵底座（含卧式 1218-N20 电机座与固定灯柱）</span><a href="../design/exports/mimosa-base-shell.stl" download>下载 STL</a></li>
+            <li><span>8 耳槽顶部铰接环（R=30 mm，配 Ø2mm 钢销轴）</span><a href="../design/exports/mimosa-hinge-collar.stl" download>下载 STL</a></li>
+            <li><span>空心中心垂直齿条（m=1.5mm，绕固定灯柱上下滑动）</span><a href="../design/exports/mimosa-pushrod-hub.stl" download>下载 STL</a></li>
+            <li><span>方案 A 统一 PETG 扇形齿座（平躺打印 8 件夹持桦木）</span><a href="../design/exports/birch-gear-sector-hub.stl" download>下载 STL</a></li>
+            <li><span>方案 B 一体齿根磨砂莲瓣（平躺打印 3内+3外）</span><a href="../design/exports/origami-lotus-02-petal.stl" download>下载 STL</a></li>
           </ul>
         </div>
 
         <div class="card">
-          <h3>固件、仿真与 0 短路 PCB 文件 <span class="tag-ok">单测 + DRC 通过</span></h3>
+          <h3>固件与 0 短路 DRV8833 PCB 文件 <span class="tag-ok">单测 + DRC 通过</span></h3>
           <ul class="file-list">
-            <li><span>生物缓动状态机源码（Cubic Ease + 0.3s 灯光先行）</span><a href="../firmware/src/mimosa_fsm.h" target="_blank">查看头文件</a></li>
-            <li><span>Wokwi 仿真接线图（board-xiao-esp32-s3）</span><a href="../firmware/diagram.json" target="_blank">查看 JSON</a></li>
-            <li><span>电子 BOM 清单（含 D2 1N4148W &amp; MG90S）</span><a href="../electronics/pcb/bom.csv" download>下载 CSV</a></li>
+            <li><span>DRV8833 25kHz 固件与蜗轮自锁休眠状态机</span><span><a href="../firmware/src/mimosa_fsm.h" target="_blank">状态机</a> · <a href="../firmware/src/main.cpp" target="_blank">主程序</a></span></li>
+            <li><span>电子 BOM 清单（含 1218-N20 + DRV8833 + 双限位）</span><a href="../electronics/pcb/bom.csv" download>下载 CSV</a></li>
             <li><span>方案 A / B 正式基因参数 JSON</span><span><a href="../genomes/genome-01-birch-mimosa.json" target="_blank">方案 A</a> · <a href="../genomes/genome-02-origami-lotus.json" target="_blank">方案 B</a></span></li>
-            <li><span>KiCad 2 层板（DRC 0 短路 0 悬空，5 过孔）</span><span><a href="../electronics/pcb/mimosa-base.kicad_pcb" download>下载 .kicad_pcb</a> · <a href="../electronics/pcb/mimosa-base-render.svg" target="_blank">渲染图</a></span></li>
+            <li><span>KiCad 2 层板（DRV8833 + 0 短路 0 悬空 + 5 过孔）</span><span><a href="../electronics/pcb/mimosa-base.kicad_pcb" download>下载 .kicad_pcb</a> · <a href="../electronics/pcb/mimosa-base-render.svg" target="_blank">渲染图</a></span></li>
           </ul>
         </div>
       </div>
@@ -421,18 +420,18 @@
       <div class="grid-3">
         <div class="card">
           <div class="img-frame"><a href="../log/assets/log-00-architecture.svg" target="_blank"><img src="../log/assets/log-00-architecture.svg" alt="上下分体架构图"/></a></div>
-          <h3>上下分体与推杆原理</h3>
+          <h3>上下分体平台架构</h3>
           <p>一图区分冻结底座（Platform）与可替换花冠（Genome）。</p>
         </div>
         <div class="card">
-          <div class="img-frame"><a href="../log/assets/log-03-dual-variant-preview.svg" target="_blank"><img src="../log/assets/log-03-dual-variant-preview.svg" alt="双变体几何对比 v0.3"/></a></div>
-          <h3>v0.3 收腰陶钵与双环花冠对比</h3>
-          <p>展示雨伞内杠杆（12mm 内耳 + 20mm 连杆）与 3+3 错层双环。</p>
+          <div class="img-frame"><a href="../log/assets/log-03-dual-variant-preview.svg" target="_blank"><img src="../log/assets/log-03-dual-variant-preview.svg" alt="v0.4 中心齿条直驱双变体对比"/></a></div>
+          <h3>v0.4 中心齿条直驱与 3+3 双环</h3>
+          <p>展示径向齿 360° 对称啮合、卧式 1218-N20 蜗轮电机与固定灯柱。</p>
         </div>
         <div class="card">
-          <div class="img-frame"><a href="../electronics/pcb/mimosa-base-render.svg" target="_blank"><img src="../electronics/pcb/mimosa-base-render.svg" alt="0短路PCB渲染图"/></a></div>
-          <h3>0 短路 2 层 PCB 真实渲染</h3>
-          <p>USB-C 齐平板边 + D2 降压护航 WS2812B + 5 过孔干净走线。</p>
+          <div class="img-frame"><a href="../electronics/pcb/mimosa-base-render.svg" target="_blank"><img src="../electronics/pcb/mimosa-base-render.svg" alt="v0.4 DRV8833 0短路 PCB 渲染图"/></a></div>
+          <h3>v0.4 DRV8833 2层 PCB 渲染</h3>
+          <p>U2 DRV8833 + J_MOTOR + J_LIM + D2，DRC 自检 0 短路 0 悬空。</p>
         </div>
       </div>
     </section>
@@ -462,7 +461,7 @@
     </div>
   </div>
 
-  <!-- ==================== THREE.JS 3D SCENE & BIOLOGICAL MOTION ENGINE (v0.3) ==================== -->
+  <!-- ==================== THREE.JS 3D SCENE (v0.4 DIRECT GEAR-RACK + 1218-N20 WORM) ==================== -->
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -471,58 +470,53 @@
     let renderer, scene, camera, controls;
     let curVariant = 'A';
     let curState = 'dormant';
-    let xrayOn = false; // Default solid matte ceramic pebble vessel to showcase aesthetics!
+    let xrayOn = false;
     let explodeFactor = 0.0;
     let curStep = 5;
     let autoTimer = null;
 
-    // Biological motion transition state (Cubic Ease-In-Out + 0.3s light anticipation)
     let animFromDeg = 45, animToDeg = 45, curDeg = 45;
-    let animStartTime = 0, animDurationMs = 950, animMotionDelayMs = 0, animUseEaseOut = false;
-    let curColor = new THREE.Color(0xff9329);
-    let targetColor = new THREE.Color(0xff9329);
+    let animStartTime = 0, animDurationMs = 1150, animMotionDelayMs = 0, animUseEaseOut = false;
+    let curColor = new THREE.Color(0xff8c24);
+    let targetColor = new THREE.Color(0xff8c24);
     let curBr = 18, targetBr = 18;
 
     const VARIANTS = {
       A: {
-        name: '方案 A（8片桦木+宣纸）', count: 8, maxStroke: 16.0, petalLen: 72,
+        name: '方案 A（8片桦木+PETG齿座）', count: 8,
         states: {
-          dormant:   { label: '休眠呼吸', kelvin: '2200K', deg: 45,  br: 18, hex: 0xff8c24, dur: 1100, delay: 0,   easeOut: false },
-          observing: { label: '警觉观察', kelvin: '2550K', deg: 75,  br: 30, hex: 0xffb85c, dur: 750,  delay: 0,   easeOut: false },
-          shy:       { label: '害羞急收', kelvin: '2000K', deg: 25,  br: 10, hex: 0xd96b1f, dur: 420,  delay: 0,   easeOut: true  },
-          blooming:  { label: '熟悉舒展', kelvin: '3000K', deg: 130, br: 45, hex: 0xffe4b5, dur: 1200, delay: 300, easeOut: false }
+          dormant:   { label: '休眠呼吸', kelvin: '2200K', deg: 45,  br: 18, hex: 0xff8c24, dur: 1150, delay: 0,   easeOut: false },
+          observing: { label: '警觉观察', kelvin: '2550K', deg: 75,  br: 30, hex: 0xffb85c, dur: 850,  delay: 0,   easeOut: false },
+          shy:       { label: '害羞急收', kelvin: '2000K', deg: 25,  br: 10, hex: 0xd96b1f, dur: 520,  delay: 0,   easeOut: true  },
+          blooming:  { label: '熟悉舒展', kelvin: '3000K', deg: 130, br: 45, hex: 0xffe4b5, dur: 1300, delay: 300, easeOut: false }
         }
       },
       B: {
-        name: '方案 B（3+3错层磨砂莲）', count: 6, maxStroke: 18.5, petalLen: 78,
+        name: '方案 B（3+3错层一体齿莲瓣）', count: 6,
         states: {
-          dormant:   { label: '微光静息', kelvin: '2200K', deg: 55,  br: 22, hex: 0xff9a3c, dur: 1150, delay: 0,   easeOut: false },
-          observing: { label: '轻度警觉', kelvin: '2600K', deg: 95,  br: 36, hex: 0xffcf86, dur: 800,  delay: 0,   easeOut: false },
-          shy:       { label: '轻收护光', kelvin: '2100K', deg: 30,  br: 14, hex: 0xc27035, dur: 480,  delay: 0,   easeOut: true  },
-          blooming:  { label: '双环舒展', kelvin: '3000K', deg: 145, br: 48, hex: 0xfff3d6, dur: 1300, delay: 300, easeOut: false }
+          dormant:   { label: '微光静息', kelvin: '2200K', deg: 55,  br: 22, hex: 0xff9a3c, dur: 1200, delay: 0,   easeOut: false },
+          observing: { label: '轻度警觉', kelvin: '2600K', deg: 95,  br: 36, hex: 0xffcf86, dur: 900,  delay: 0,   easeOut: false },
+          shy:       { label: '轻收护光', kelvin: '2100K', deg: 30,  br: 14, hex: 0xc27035, dur: 560,  delay: 0,   easeOut: true  },
+          blooming:  { label: '双环舒展', kelvin: '3000K', deg: 145, br: 48, hex: 0xfff3d6, dur: 1400, delay: 300, easeOut: false }
         }
       }
     };
 
     const STEPS = [
-      { name: '第 1 步｜3D 打印收腰陶钵底座与固定灯柱', desc: '打印 Ø76→Ø94→Ø68 mm 哑光陶钵外壳（含前端烟熏视窗孔、后侧 USB-C 槽与中心固定灯柱）。' },
-      { name: '第 2 步｜锁紧 0 短路 2 层 XIAO 底座 PCB', desc: '将 60×45 mm 绿板锁紧在 4 颗 M3 螺柱上，U1 USB-C 与后侧板边齐平，D2 为灯珠提供 ~4.4V 安全电压。' },
-      { name: '第 3 步｜装入烟熏视窗传感器与金属齿舵机', desc: '前端装 Grove ToF 与光感并贴深色烟熏透光片，右侧固定静音金属齿 MG90S 舵机。' },
-      { name: '第 4 步｜套入空心推杆滑套与 8 耳铰接环', desc: '空心滑套绕固定中心灯柱上下滑动（灯珠导线完全静止零疲劳），顶扣 8 耳槽铰接环。' },
-      { name: '第 5 步｜挂装 12mm 雨伞内耳花瓣与 20mm 连杆', desc: '用 Ø2 mm 销轴连接花瓣与 20 mm 刚性连杆（方案 A 贴宣纸内衬；方案 B 错层装 3 内 + 3 外双环）。' },
-      { name: '第 6 步｜限流通电与生物缓动整机验收', desc: '可调电源 5.0 V / 150 mA 空载初测后验证 0.3s 灯光先行、Cubic 缓动与 30 分钟稳定运行。' }
+      { name: '第 1 步｜3D 打印收腰陶钵底座与固定灯柱', desc: '打印 Ø76→Ø94→Ø68 mm 陶钵外壳（含前端烟熏视窗孔、后侧 USB-C 槽、卧式 1218-N20 电机座与固定灯柱）。' },
+      { name: '第 2 步｜锁紧 0 短路 DRV8833 2 层 PCB', desc: '将 60×45 mm 绿板锁在 4 颗 M3 螺柱上，U1 USB-C 齐平后侧板边，U2 DRV8833 提供 25kHz 静音驱动与 1.6µA 休眠。' },
+      { name: '第 3 步｜装入卧式 1218-N20 蜗轮电机与双限位', desc: '右侧电机座卡入 1218-N20（6V 236:1 静音蜗轮自锁），装上 Ø12 mm 驱动小齿轮与上下两颗微型限位开关。' },
+      { name: '第 4 步｜套入空心垂直齿条与 8 耳铰接环', desc: 'PETG 空心垂直齿条（m=1.5mm）绕固定灯柱上下滑动，与电机小齿轮啮合；顶扣 8 耳槽铰接环。' },
+      { name: '第 5 步｜插入花瓣根部 PETG 扇形齿轮直驱', desc: '用 Ø2 mm 钢销轴装入 8 片桦木+PETG齿座（或 3+3 一体齿莲瓣），扇形齿直接咬合中心齿条，零连杆零松垮！' },
+      { name: '第 6 步｜限流通电与 0 dB 蜗轮自锁验收', desc: '5.0V/150mA 空载初测后验证 0.3s 灯光先行、双限位停机及到位后 DRV8833 自动休眠（0 dB 零嗡鸣）。' }
     ];
 
-    let grpBase, grpPcb, grpMechInternals, grpPushrod, grpCollar, grpCrown, grpLed;
-    let baseShellMat, crankPivot, ledLight, ledCoreMat, washiMat;
-    let petalEntries = []; // { pivot, link, isInner, baseRadius, maxOpenRad }
+    let grpBase, grpPcb, grpMotor, grpRack, grpCollar, grpCrown, grpLed;
+    let baseShellMat, pinionMesh, ledLight, ledCoreMat, washiMat;
+    let petalEntries = [];
 
-    function easeInOutCubic(t) {
-      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    }
-    function easeOutCubic(t) {
-      return 1 - Math.pow(1 - t, 3);
-    }
+    const easeInOutCubic = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
 
     function init3D() {
       try {
@@ -543,7 +537,6 @@
       controls.enableDamping = true;
       controls.target.set(0, 74, 0);
 
-      // Warm gallery lighting
       scene.add(new THREE.AmbientLight(0xf5efe6, 0.58));
       const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.15);
       keyLight.position.set(130, 230, 140);
@@ -551,16 +544,13 @@
       const rimLight = new THREE.DirectionalLight(0x99f6e4, 0.38);
       rimLight.position.set(-140, 110, -130);
       scene.add(rimLight);
+      scene.add(new THREE.GridHelper(320, 16, 0x44403c, 0x292524));
 
-      const grid = new THREE.GridHelper(320, 16, 0x44403c, 0x292524);
-      scene.add(grid);
-
-      // 1. Sculpted Ceramic-Pebble Vessel Base (LatheGeometry: Ø76 -> Ø94 belly -> Ø68 neck)
+      // 1. Sculpted Ceramic-Pebble Vessel Base
       grpBase = new THREE.Group();
       const profile = [];
       for (let i = 0; i <= 24; i++) {
-        const t = i / 24;
-        const y = t * 58;
+        const t = i / 24, y = t * 58;
         const r = 38 + 9 * Math.sin(Math.PI * Math.pow(t, 0.82)) - 4 * Math.pow(t, 2.2);
         profile.push(new THREE.Vector2(r, y));
       }
@@ -568,17 +558,11 @@
         color: 0x57534e, roughness: 0.78, metalness: 0.04, clearcoat: 0.12,
         transparent: true, opacity: 0.96, side: THREE.DoubleSide
       });
-      const vesselMesh = new THREE.Mesh(new THREE.LatheGeometry(profile, 64), baseShellMat);
-      grpBase.add(vesselMesh);
-
-      const floorMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(38, 38, 3, 48),
-        new THREE.MeshStandardMaterial({ color: 0x44403c, roughness: 0.8 })
-      );
+      grpBase.add(new THREE.Mesh(new THREE.LatheGeometry(profile, 64), baseShellMat));
+      const floorMesh = new THREE.Mesh(new THREE.CylinderGeometry(38, 38, 3, 48), new THREE.MeshStandardMaterial({ color: 0x44403c, roughness: 0.8 }));
       floorMesh.position.y = 1.5;
       grpBase.add(floorMesh);
 
-      // Smoked-acrylic curved sensor window on front belly (+Z)
       const smokedWin = new THREE.Mesh(
         new THREE.BoxGeometry(24, 15, 2.5),
         new THREE.MeshPhysicalMaterial({ color: 0x0c0a09, roughness: 0.12, metalness: 0.1, clearcoat: 1.0, transparent: true, opacity: 0.88 })
@@ -586,127 +570,90 @@
       smokedWin.position.set(0, 29, 46.2);
       grpBase.add(smokedWin);
 
-      // Rear USB-C recess bezel (-Z)
-      const usbBezel = new THREE.Mesh(
-        new THREE.BoxGeometry(13, 8, 2.5),
-        new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.5 })
-      );
+      const usbBezel = new THREE.Mesh(new THREE.BoxGeometry(13, 8, 2.5), new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.5 }));
       usbBezel.position.set(0, 15, -45.5);
       grpBase.add(usbBezel);
 
-      // 4x M3 brass standoffs inside
       const standoffMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.65, roughness: 0.3 });
-      for (const sx of [-26, 26]) {
-        for (const sz of [-18.5, 18.5]) {
-          const st = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 6, 16), standoffMat);
-          st.position.set(sx, 6, sz);
-          grpBase.add(st);
-        }
+      for (const sx of [-26, 26]) for (const sz of [-18.5, 18.5]) {
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 6, 16), standoffMat);
+        st.position.set(sx, 6, sz);
+        grpBase.add(st);
       }
       scene.add(grpBase);
 
-      // 2. PCB + XIAO (flush with rear edge!)
+      // 2. v0.4 PCB + XIAO + DRV8833
       grpPcb = new THREE.Group();
-      const pcbMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(60, 1.8, 45),
-        new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.4 })
-      );
+      const pcbMesh = new THREE.Mesh(new THREE.BoxGeometry(60, 1.8, 45), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.4 }));
       pcbMesh.position.y = 10;
       grpPcb.add(pcbMesh);
-
-      const xiaoMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(18, 5, 21.5),
-        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 })
-      );
+      const xiaoMesh = new THREE.Mesh(new THREE.BoxGeometry(18, 5, 21.5), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 }));
       xiaoMesh.position.set(0, 14, -11.75);
       grpPcb.add(xiaoMesh);
-
-      const usbcMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(9, 3.5, 7),
-        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 })
-      );
-      usbcMesh.position.set(0, 15, -22.5);
-      grpPcb.add(usbcMesh);
+      const drvMesh = new THREE.Mesh(new THREE.BoxGeometry(7, 4, 11), new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.4 }));
+      drvMesh.position.set(15, 13, 1.5);
+      grpPcb.add(drvMesh);
       scene.add(grpPcb);
 
-      // 3. Sensors + MG90S Servo
-      grpMechInternals = new THREE.Group();
-      const sensorMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(18, 12, 4),
-        new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.35 })
-      );
+      // 3. Horizontal 1218-N20 Worm Gearmotor + Brass Drive Pinion + Sensors
+      grpMotor = new THREE.Group();
+      const sensorMesh = new THREE.Mesh(new THREE.BoxGeometry(18, 12, 4), new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.35 }));
       sensorMesh.position.set(0, 29, 41);
-      grpMechInternals.add(sensorMesh);
+      grpMotor.add(sensorMesh);
 
-      const servoBody = new THREE.Mesh(
-        new THREE.BoxGeometry(12, 23, 22),
-        new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.35, metalness: 0.2 })
-      );
-      servoBody.position.set(17, 29, 6);
-      grpMechInternals.add(servoBody);
+      const n20Metal = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.75, roughness: 0.3 });
+      const n20Box = new THREE.Mesh(new THREE.BoxGeometry(18, 12, 12), n20Metal);
+      n20Box.position.set(27, 36, 0);
+      grpMotor.add(n20Box);
+      const n20Can = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 5.5, 15, 20), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6, roughness: 0.35 }));
+      n20Can.rotation.z = Math.PI / 2;
+      n20Can.position.set(27, 36, 13);
+      grpMotor.add(n20Can);
 
-      crankPivot = new THREE.Group();
-      crankPivot.position.set(11, 33, 6);
-      const crankArm = new THREE.Mesh(
-        new THREE.BoxGeometry(14, 3.5, 4),
-        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 })
-      );
-      crankArm.position.set(-6, 0, 0);
-      crankPivot.add(crankArm);
-      grpMechInternals.add(crankPivot);
-      scene.add(grpMechInternals);
+      // Brass m=1.5mm drive pinion meshing with the central vertical rack!
+      pinionMesh = new THREE.Mesh(new THREE.CylinderGeometry(6.0, 6.0, 5.0, 12), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.7, roughness: 0.25 }));
+      pinionMesh.rotation.x = Math.PI / 2;
+      pinionMesh.position.set(18.5, 36, 0);
+      grpMotor.add(pinionMesh);
+      scene.add(grpMotor);
 
-      // 4. 8-Ear Top Hinge Collar (y=58, R=30)
+      // 4. 8-Ear Top Hinge Collar
       grpCollar = new THREE.Group();
-      const collarMesh = new THREE.Mesh(
-        new THREE.TorusGeometry(30, 3.6, 14, 48),
-        new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.65 })
-      );
+      const collarMesh = new THREE.Mesh(new THREE.TorusGeometry(30, 3.6, 14, 48), new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.65 }));
       collarMesh.rotation.x = Math.PI / 2;
       collarMesh.position.y = 58;
       grpCollar.add(collarMesh);
       scene.add(grpCollar);
 
-      // 5. Stationary Central LED Diffuser Column (ZERO flexing wires!)
+      // 5. Stationary Central LED Diffuser Column (ZERO flexing wires)
       grpLed = new THREE.Group();
-      const ledPost = new THREE.Mesh(
-        new THREE.CylinderGeometry(5.5, 5.5, 88, 24),
-        new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.45 })
-      );
+      const ledPost = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 5.5, 88, 24), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.45 }));
       ledPost.position.y = 47;
       grpLed.add(ledPost);
-
-      ledCoreMat = new THREE.MeshStandardMaterial({
-        color: 0xfff7ed, emissive: 0xff8c24, emissiveIntensity: 1.4, roughness: 0.25
-      });
+      ledCoreMat = new THREE.MeshStandardMaterial({ color: 0xfff7ed, emissive: 0xff8c24, emissiveIntensity: 1.4, roughness: 0.25 });
       const ledBulb = new THREE.Mesh(new THREE.SphereGeometry(11.5, 28, 28), ledCoreMat);
       ledBulb.scale.set(1, 1.25, 1);
       ledBulb.position.y = 95;
       grpLed.add(ledBulb);
-
       ledLight = new THREE.PointLight(0xff8c24, 210, 280, 1.45);
       ledLight.position.set(0, 96, 0);
       grpLed.add(ledLight);
       scene.add(grpLed);
 
-      // 6. Hollow Sliding Pushrod Sleeve (glides cleanly around stationary central post!)
-      grpPushrod = new THREE.Group();
-      const sleeveShape = new THREE.Shape();
-      sleeveShape.absarc(0, 0, 14, 0, Math.PI * 2, false);
-      const sleeveHole = new THREE.Path();
-      sleeveHole.absarc(0, 0, 6.8, 0, Math.PI * 2, true);
-      sleeveShape.holes.push(sleeveHole);
-      const sleeveGeo = new THREE.ExtrudeGeometry(sleeveShape, { depth: 8, bevelEnabled: true, bevelThickness: 0.6, bevelSize: 0.4 });
-      sleeveGeo.rotateX(Math.PI / 2);
-      const sleeveMesh = new THREE.Mesh(
-        sleeveGeo,
-        new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.42, metalness: 0.1 })
-      );
-      sleeveMesh.position.y = 66;
-      grpPushrod.add(sleeveMesh);
-      scene.add(grpPushrod);
+      // 6. Hollow Central Vertical Rack Sleeve (m=1.5mm annular teeth gliding around stationary post)
+      grpRack = new THREE.Group();
+      const rackMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.38, metalness: 0.12 });
+      const rackCore = new THREE.Mesh(new THREE.CylinderGeometry(13.0, 13.0, 30, 32), rackMat);
+      rackCore.position.y = 46;
+      grpRack.add(rackCore);
+      for (let k = 0; k < 5; k++) {
+        const tooth = new THREE.Mesh(new THREE.CylinderGeometry(15.2, 15.2, 2.0, 32), rackMat);
+        tooth.position.y = 35 + k * 4.71;
+        grpRack.add(tooth);
+      }
+      scene.add(grpRack);
 
-      // 7. Dynamic Crown Petals (Variant A Washi-Birch vs Variant B 3+3 Staggered Lotus)
+      // 7. Direct-Drive Geared Crown Petals (ZERO linkage bars!)
       grpCrown = new THREE.Group();
       scene.add(grpCrown);
       buildPetals('A');
@@ -721,7 +668,8 @@
       petalEntries = [];
 
       const n = variant === 'A' ? 8 : 6;
-      const linkMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.45 });
+      const hubMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.42 });
+      const pinMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 });
 
       washiMat = new THREE.MeshStandardMaterial({
         color: 0xfef3c7, emissive: 0xff8c24, emissiveIntensity: 0.35,
@@ -741,7 +689,7 @@
       for (let i = 0; i < n; i++) {
         const isInner = (variant === 'B') && (i % 2 === 1);
         const theta = (2 * Math.PI * i) / n;
-        const rHinge = isInner ? 26.5 : 30.0;
+        const rHinge = isInner ? 27.5 : 30.0;
         const pLen = variant === 'A' ? 72 : (isInner ? 66 : 78);
 
         const radialHolder = new THREE.Group();
@@ -750,29 +698,33 @@
         const pivot = new THREE.Group();
         pivot.position.set(0, 58, rHinge);
 
+        // Visible PETG m=1.5mm partial gear-sector root + Ø2mm steel pivot pin (ZERO links!)
+        const sector = new THREE.Mesh(new THREE.CylinderGeometry(14.0, 14.0, 5.0, 16, 1, false, -Math.PI * 0.65, Math.PI * 0.7), hubMat);
+        sector.rotation.z = Math.PI / 2;
+        pivot.add(sector);
+        const steelPin = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 8.5, 12), pinMat);
+        steelPin.rotation.z = Math.PI / 2;
+        pivot.add(steelPin);
+
         if (variant === 'A') {
           const shape = new THREE.Shape();
-          shape.moveTo(-6, 0);
-          shape.lineTo(6, 0);
+          shape.moveTo(-6, 0); shape.lineTo(6, 0);
           shape.bezierCurveTo(14, 24, 13, 52, 0, pLen);
           shape.bezierCurveTo(-13, 52, -14, 24, -6, 0);
           const hole = new THREE.Path();
           hole.moveTo(-3.4, 18); hole.lineTo(3.4, 18); hole.lineTo(3.4, 52); hole.lineTo(-3.4, 52); hole.closePath();
           shape.holes.push(hole);
-
           const geo = new THREE.ExtrudeGeometry(shape, { depth: 3.0, bevelEnabled: true, bevelThickness: 0.35, bevelSize: 0.25, bevelSegments: 2 });
           geo.translate(0, 0, -1.5);
           pivot.add(new THREE.Mesh(geo, birchMat));
 
-          // Warm translucent Washi-paper backing behind the slot!
           const washi = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 36), washiMat);
           washi.position.set(0, 35, -1.55);
           pivot.add(washi);
         } else {
           const shape = new THREE.Shape();
           const wMid = isInner ? 14.5 : 17.5;
-          shape.moveTo(-6.5, 0);
-          shape.lineTo(6.5, 0);
+          shape.moveTo(-6.5, 0); shape.lineTo(6.5, 0);
           shape.bezierCurveTo(wMid * 1.1, pLen * 0.38, wMid * 0.9, pLen * 0.72, 0, pLen);
           shape.bezierCurveTo(-wMid * 0.9, pLen * 0.72, -wMid * 1.1, pLen * 0.38, -6.5, 0);
           const geo = new THREE.ExtrudeGeometry(shape, { depth: 1.6, bevelEnabled: true, bevelThickness: 0.3, bevelSize: 0.2, bevelSegments: 2 });
@@ -780,20 +732,10 @@
           pivot.add(new THREE.Mesh(geo, isInner ? lotusInnerMat : lotusOuterMat));
         }
 
-        // Visible 12 mm umbrella inner lever ear pointing inward (-Z) from the hinge!
-        const ear = new THREE.Mesh(new THREE.BoxGeometry(3.2, 4.0, 12.0), linkMat);
-        ear.position.set(0, 0, -6.0);
-        pivot.add(ear);
-
         radialHolder.add(pivot);
-
-        // 20 mm rigid umbrella link connecting hollow sleeve (r=14) to inner ear tip
-        const link = new THREE.Mesh(new THREE.BoxGeometry(2.6, 20.0, 2.2), linkMat);
-        radialHolder.add(link);
-
         grpCrown.add(radialHolder);
         petalEntries.push({
-          pivot, link, isInner, rHinge,
+          pivot,
           maxOpenRad: ((variant === 'A' ? 65 : (isInner ? 58 : 78)) * Math.PI) / 180
         });
       }
@@ -813,21 +755,20 @@
 
       const now = performance.now();
       const elapsed = now - animStartTime;
+      const prevDeg = curDeg;
 
-      // Biological motion with optional 0.3s light-leads-motion anticipation
       if (elapsed >= animMotionDelayMs) {
         const rawT = Math.min(1, (elapsed - animMotionDelayMs) / Math.max(1, animDurationMs));
         const eased = animUseEaseOut ? easeOutCubic(rawT) : easeInOutCubic(rawT);
         curDeg = animFromDeg + (animToDeg - animFromDeg) * eased;
       }
 
-      // Smooth 2200K <-> 3000K color temperature & brightness interpolation (starts immediately!)
+      const isMoving = Math.abs(curDeg - prevDeg) > 0.02;
       curColor.lerp(targetColor, 0.08);
       curBr += (targetBr - curBr) * 0.08;
 
-      const v = VARIANTS[curVariant];
       const norm = Math.max(0, Math.min(1, (curDeg - 25) / 120));
-      const strokeMm = norm * 14.5; // Verified umbrella linkage stroke <= 14.5 mm
+      const rackStrokeMm = norm * 17.8; // Exact m=1.5mm, r_p=15mm, 68° sweep = 17.80 mm!
 
       const breath = 0.88 + 0.12 * Math.sin(now * 0.0024);
       ledCoreMat.emissive.copy(curColor);
@@ -839,15 +780,14 @@
         washiMat.emissiveIntensity = (0.18 + (curBr / 50) * 0.65) * breath;
       }
 
-      // Explode + Assembly visibility (LED column stays stationary during motion!)
       const e = explodeFactor;
       const parts = [
         [grpBase, 0, 0, 0],
         [grpPcb, 1, 20, 0],
-        [grpMechInternals, 2, 38, 0],
+        [grpMotor, 2, 38, 0],
         [grpCollar, 3, 58, 0],
-        [grpLed, 4, 82, 0],          // Stationary! Zero motion stroke!
-        [grpPushrod, 3, 66, -strokeMm], // Hollow sleeve moves downward to pull inner lever ear & open petals!
+        [grpLed, 4, 84, 0],              // Stationary LED column
+        [grpRack, 3, 66, rackStrokeMm],  // Hollow vertical rack glides up/down directly driving gear sectors!
         [grpCrown, 4, 74, 0]
       ];
       for (const [grp, sIdx, yExp, dynY] of parts) {
@@ -857,23 +797,15 @@
         grp.position.y += (tgtY - grp.position.y) * 0.16;
       }
 
-      crankPivot.rotation.z = ((curDeg - 85) * Math.PI) / 180;
+      // Pinion rotates proportionally to vertical rack travel (Ø12mm pinion -> r=6mm)
+      pinionMesh.rotation.z = rackStrokeMm / 6.0;
 
-      // Exact umbrella linkage positioning in 3D
-      const hubY = 62 - strokeMm + 66 * e;
       for (const item of petalEntries) {
-        const openRad = 0.10 + norm * item.maxOpenRad;
-        item.pivot.rotation.x = openRad;
-        // Inner lever ear tip in radialHolder local coordinates (y, z)
-        const earZ = item.rHinge - 12.0 * Math.cos(openRad);
-        const earY = 58.0 - 12.0 * Math.sin(openRad);
-        const sleeveZ = 14.0;
-        const sleeveY = 62.0 - strokeMm;
-        item.link.position.set(0, (earY + sleeveY) / 2, (earZ + sleeveZ) / 2);
-        item.link.rotation.x = Math.atan2(earZ - sleeveZ, earY - sleeveY);
+        item.pivot.rotation.x = 0.10 + norm * item.maxOpenRad;
       }
 
-      document.getElementById('roDeg').textContent = Math.round(curDeg) + '°';
+      document.getElementById('roStroke').textContent = rackStrokeMm.toFixed(1) + ' mm';
+      document.getElementById('roDriver').textContent = isMoving ? '25kHz 静音驱动中 (~60mA)' : '休眠自锁 0 dB (1.6 µA)';
       controls.update();
       renderer.render(scene, camera);
     }
@@ -882,7 +814,6 @@
       curVariant = vKey;
       document.getElementById('btnVarA').classList.toggle('active', vKey === 'A');
       document.getElementById('btnVarB').classList.toggle('active', vKey === 'B');
-      document.getElementById('roVar').textContent = VARIANTS[vKey].name;
       if (grpCrown) buildPetals(vKey);
       window.setState(curState);
     };
@@ -898,7 +829,6 @@
       animUseEaseOut = st.easeOut;
       targetBr = st.br;
       targetColor.setHex(st.hex);
-
       document.getElementById('roState').textContent = st.label;
       document.getElementById('roKelvin').textContent = st.kelvin;
       ['dormant', 'observing', 'shy', 'blooming'].forEach(k => {
@@ -922,7 +852,7 @@
 
     window.toggleXray = () => {
       xrayOn = !xrayOn;
-      if (baseShellMat) baseShellMat.opacity = xrayOn ? 0.30 : 0.96;
+      if (baseShellMat) baseShellMat.opacity = xrayOn ? 0.28 : 0.96;
       document.getElementById('btnXray').textContent = xrayOn ? '陶钵外观：透视内部' : '陶钵外观：实心陶釉';
     };
 
@@ -954,71 +884,64 @@
       else { btn.textContent = '⏸ 暂停'; autoTimer = setInterval(window.nextStep, 2400); }
     };
 
-    // ==================== IN-PAGE FORMATTED MANUALS ====================
+    // ==================== IN-PAGE FORMATTED MANUALS (v0.4) ====================
     const DOCS = {
       fab: {
-        title: '🔧 v0.3 激光切割与 3D 打印现场手册',
+        title: '🔧 v0.4 PETG 齿轮打印与桦木切割手册（RES-0009 规范）',
         html: `
-          <div class="callout"><strong>v0.3 结构升级：</strong>全部花瓣已改用 <strong>12 mm 雨伞内杠杆耳片 + 20 mm 刚性连杆</strong>（0°–80° 零死点），中心灯柱固定在底座上，导线彻底静止。</div>
+          <div class="callout"><strong>v0.4 核心工艺铁律：</strong>所有齿轮与齿条必须用 <strong>PETG 平躺 XY 打印</strong>（禁用 PLA 防 55°C 蠕变，禁用 Z 向层间受剪）；严禁在 3 mm 桦木板上直接切齿轮！</div>
           <h4>1. 方案 A 激光切割（3 mm 桦木板 + 宣纸内衬）</h4>
           <ul>
-            <li>导入 <code>design/birch-mimosa-01-laser.svg</code>（真 1:1 mm，幅面 200×200 mm；红线=切割，蓝线=雕刻）。</li>
-            <li>先切右下角 5 档 kerf 试片梳（2.80 ~ 3.00 mm），校验割缝后切 8 片含 12 mm 内耳的桦木叶与 8 根 20 mm 连杆。</li>
-            <li>美学加分：用白乳胶在每片木叶背面镂空槽贴一层薄宣纸（Washi Paper），可彻底柔化 LED 眩光。</li>
+            <li>导入 <code>design/birch-mimosa-01-laser.svg</code>（真 1:1 mm，幅面 195×192 mm）。</li>
+            <li>底部自带 2.75–3.15 mm 实测板厚试片梳；8 片桦木叶底部均为标准化 <code>10 × 6 mm</code> 插槽榫头 + M2 螺孔，直接锁入 PETG 扇形齿座。</li>
           </ul>
-          <h4>2. 3D 打印（收腰陶钵底座 + 方案 B 3+3 错层莲瓣）</h4>
+          <h4>2. 3D 打印清单（5 个 STL）</h4>
           <table>
-            <tr><th>零件 STL</th><th>推荐耗材</th><th>层高 / 墙数</th><th>v0.3 核对点</th></tr>
-            <tr><td><code>mimosa-base-shell.stl</code></td><td>哑光陶灰 / 暖砂 PLA</td><td>0.20 mm / 3 墙</td><td>Ø76→Ø94→Ø68 mm；含前窗实孔、后 USB-C 槽与固定灯柱</td></tr>
-            <tr><td><code>mimosa-hinge-collar.stl</code> &amp; <code>pushrod-hub.stl</code></td><td>PLA / PETG</td><td>0.16 mm / 3 墙</td><td>8 耳槽顶环；空心滑套绕固定灯柱顺滑上下</td></tr>
-            <tr><td><code>origami-lotus-02-petal.stl</code> × 6</td><td>磨砂半透 PETG</td><td>0.16 mm / 2 墙</td><td>内环 3 片缩放至 86% 长度，外环 3 片 100%，错开 60°</td></tr>
+            <tr><th>零件 STL</th><th>推荐耗材</th><th>打印要点</th><th>工程说明</th></tr>
+            <tr><td><code>mimosa-base-shell.stl</code></td><td>哑光陶灰 PETG/PLA</td><td>0.20 mm / 3 墙</td><td>含卧式 1218-N20 电机座与固定中心灯柱</td></tr>
+            <tr><td><code>mimosa-pushrod-hub.stl</code></td><td><strong>PETG</strong></td><td>0.16 mm / 4 墙</td><td>空心垂直齿条（m=1.5mm，对置防转键）</td></tr>
+            <tr><td><code>birch-gear-sector-hub.stl</code> × 8</td><td><strong>PETG</strong></td><td><strong>平躺 XY 打印</strong></td><td>统一扇形齿座（单侧齿隙 0.12mm，Ø2mm 钢销）</td></tr>
+            <tr><td><code>origami-lotus-02-petal.stl</code> × 6</td><td><strong>磨砂半透 PETG</strong></td><td>平躺打印 3内+3外</td><td>一体成型同模数齿根，直接与方案 A 互换</td></tr>
           </table>`
       },
       pcb: {
-        title: '⚡ v0.3 自制 2 层 PCB 设计任务书（0 短路 DRC）',
+        title: '⚡ v0.4 DRV8833 + 1218-N20 2层 PCB 设计规范',
         html: `
-          <div class="callout"><strong>v0.3 P0 缺陷已清零：</strong>硬编码 DRC 自检确认 <strong>0 同层交叉短路 · 0 悬空焊盘</strong>，U1 USB-C 齐平后侧板边（Y=45 mm），新增 <strong>D2 (1N4148W)</strong> 解决 3.3V→5V WS2812B 电平边际问题。</div>
-          <h4>1. 关键电气架构</h4>
-          <ul>
-            <li><strong>5V_ACT（舵机轨）：</strong>经 F1（500mA PPTC）+ D1（SS14）+ C1（470µF）独立供给 MG90S 舵机。</li>
-            <li><strong>5V_LED（~4.4V 灯珠轨）：</strong>从 5V_ACT 再串一颗 D2（1N4148W 压降 ~0.6V）至 ~4.4V，使 WS2812B 高电平阈值 0.7×VDD ≈ 3.08V &lt; ESP32 3.3V，稳定无闪屏。</li>
-            <li><strong>+3V3（传感轨）：</strong>独立走线至 Grove ToF 与环境光传感器，远离大电流回路。</li>
-          </ul>
-          <h4>2. XIAO ESP32-S3 引脚分配</h4>
+          <div class="callout"><strong>v0.4 静音与零短路升级：</strong>DRC 硬编码自检 <strong>0 同层短路 · 0 悬空焊盘</strong>。U2 <code>DRV8833</code> 由 ESP32 25 kHz 超声频 PWM 驱动，到位后拉低 <code>nSLEEP</code> 进入 1.6 µA 休眠，由 1218-N20 蜗轮机械自锁。</div>
           <table>
-            <tr><th>引脚</th><th>GPIO</th><th>外设</th><th>保护／上拉</th></tr>
-            <tr><td>D0</td><td>GPIO1</td><td>Grove 环境光传感（3.3V）</td><td>3V3 供电</td></tr>
-            <tr><td>D2</td><td>GPIO3</td><td>MG90S 舵机 PWM（5V_ACT）</td><td>串联 220 Ω（R3）</td></tr>
-            <tr><td>D3</td><td>GPIO4</td><td>WS2812B 数据（5V_LED ~4.4V）</td><td>串联 330 Ω（R4）</td></tr>
-            <tr><td>D4 / D5</td><td>GPIO5 / 6</td><td>Grove I2C（VL53L0X ToF）</td><td>4.7 kΩ 上拉至 3V3</td></tr>
+            <tr><th>XIAO 引脚</th><th>GPIO</th><th>网络</th><th>功能与保护</th></tr>
+            <tr><td>D0</td><td>GPIO1</td><td><code>LUX_A0</code></td><td>Grove 环境光传感（3.3V）</td></tr>
+            <tr><td>D1 / D2</td><td>GPIO2 / 3</td><td><code>MOT_IN1 / IN2</code></td><td>DRV8833 25 kHz 超声频 PWM（无啸叫）</td></tr>
+            <tr><td>D3</td><td>GPIO4</td><td><code>LED_DIN</code></td><td>经 330 Ω 接 WS2812B（5V_LED ~4.4V 供电）</td></tr>
+            <tr><td>D4 / D5</td><td>GPIO5 / 6</td><td><code>I2C_SDA / SCL</code></td><td>Grove VL53L0X ToF（4.7 kΩ 上拉）</td></tr>
+            <tr><td>D8</td><td>GPIO7</td><td><code>MOT_SLEEP</code></td><td>DRV8833 休眠控制（LOW = 0 dB 自锁待机）</td></tr>
+            <tr><td>D9 / D10</td><td>GPIO8 / 9</td><td><code>LIM_OPEN / CLOSED</code></td><td>上下双微动限位开关（内部上拉，低电平有效）</td></tr>
           </table>`
       },
       bom: {
-        title: '📦 v0.3 自制 PCB 电子物料清单（BOM）',
+        title: '📦 v0.4 电子物料清单（BOM）',
         html: `
-          <p>全部贴片阻容统一采用 <strong>0805 / SOD-123 / 1206</strong> 手焊友好封装。</p>
           <table>
-            <tr><th>位号</th><th>器件</th><th>规格</th><th>封装</th><th>数量</th><th>用途</th></tr>
-            <tr><td>U1</td><td>Seeed XIAO ESP32-S3</td><td>3.3V MCU</td><td>2×7 排母</td><td>1</td><td>主控（USB-C 齐平后板边）</td></tr>
-            <tr><td>F1</td><td>PPTC 自恢复保险丝</td><td>500 mA / 6V</td><td>1206</td><td>1</td><td>5V 动力轨过流保护</td></tr>
-            <tr><td>D1</td><td>肖特基二极管</td><td>SS14 (1A 40V)</td><td>SMA</td><td>1</td><td>防反接保护</td></tr>
-            <tr><td><strong>D2</strong></td><td><strong>开关二极管（新增）</strong></td><td><strong>1N4148W (0.6V 降压)</strong></td><td><strong>SOD-123</strong></td><td><strong>1</strong></td><td><strong>5V_ACT→4.4V 护航 WS2812B 逻辑</strong></td></tr>
-            <tr><td>C1 / C3</td><td>电解电容</td><td>470 µF / 100 µF 10V</td><td>直插</td><td>各 1</td><td>舵机与灯珠储能去耦</td></tr>
-            <tr><td>R1, R2</td><td>贴片电阻</td><td>4.7 kΩ 1%</td><td>0805</td><td>2</td><td>I2C 上拉</td></tr>
-            <tr><td>R3 / R4</td><td>贴片电阻</td><td>220 Ω / 330 Ω</td><td>0805</td><td>各 1</td><td>PWM / LED 信号保护</td></tr>
-            <tr><td>J_I2C/ANA</td><td>Grove 4P 座</td><td>HY2.0-4P</td><td>2.0mm 4P</td><td>2</td><td>ToF 与光感接口</td></tr>
-            <tr><td>J_SERVO</td><td>2.54 排针 + 舵机</td><td>推荐静音金属齿 MG90S</td><td>1×3P</td><td>1</td><td>更顺滑安静的生物开合</td></tr>
+            <tr><th>位号</th><th>器件</th><th>规格</th><th>数量</th><th>用途</th></tr>
+            <tr><td>U1</td><td>Seeed XIAO ESP32-S3</td><td>3.3V MCU</td><td>1</td><td>主控（USB-C 齐平后板边）</td></tr>
+            <tr><td><strong>U2</strong></td><td><strong>TI DRV8833</strong></td><td>2.7–10.8V 双 H 桥</td><td>1</td><td>25kHz 静音驱动，休眠仅 1.6 µA</td></tr>
+            <tr><td><strong>J_MOTOR</strong></td><td><strong>1218-N20 蜗轮电机</strong></td><td>6V 236:1 (60mA/120mA)</td><td>1</td><td>全金属静音蜗轮，天然机械自锁</td></tr>
+            <tr><td><strong>J_LIM</strong></td><td><strong>微型限位开关</strong></td><td>常开微动 / 霍尔</td><td>2</td><td>开合终点精准停机保护</td></tr>
+            <tr><td>F1 / D1</td><td>500mA PPTC / SS14</td><td>1206 / SMA</td><td>各 1</td><td>USB 过流与防反接保护</td></tr>
+            <tr><td>D2</td><td>1N4148W</td><td>SOD-123 (0.6V 降压)</td><td>1</td><td>5V_LED ~4.4V 护航 WS2812B</td></tr>
+            <tr><td>C1 / C3</td><td>电解电容</td><td>470 µF / 100 µF 10V</td><td>各 1</td><td>电机与灯珠储能去耦</td></tr>
+            <tr><td>R1,R2,R4</td><td>贴片电阻</td><td>4.7 kΩ ×2 / 330 Ω ×1</td><td>3</td><td>I2C 上拉与 LED 信号保护</td></tr>
           </table>`
       },
       poweron: {
-        title: '🛡️ 投板审查与首次限流通电安全单',
+        title: '🛡️ v0.4 投板审查与限流通电安全单',
         html: `
-          <div class="callout"><strong>首次通电红线：</strong>必须使用可调限流电源，先 <strong>5.0 V / 150 mA 空载上电</strong>，严禁直接插大功率快充头！</div>
+          <div class="callout"><strong>首次通电红线：</strong>可调限流电源设 <strong>5.0 V / 150 mA 空载初测</strong>，1218-N20 堵转仅 120 mA，彻底杜绝 USB 过流风险。</div>
           <ol>
-            <li><strong>万用表蜂鸣档</strong>测 <code>5V_ACT</code>、<code>5V_LED</code> 与 <code>3V3</code> 对 <code>GND</code> 均无短路。</li>
-            <li><strong>空载限流 150 mA</strong>（不插 XIAO）：测 <code>TP_5V = 4.7~5.0 V</code>，J_LED 引脚 1（<code>5V_LED</code>）约 <code>4.2~4.5 V</code>。</li>
-            <li><strong>插 XIAO 限流 250 mA</strong>：测 <code>TP_3V3 = 3.25~3.35 V</code>，串口收到 <code>{"event":"boot"}</code>。</li>
-            <li><strong>接全外设限流 800 mA</strong>：验证 0.3s 灯光先行与 30 分钟连续运行，稳态电流 ≤ 500 mA。</li>
+            <li><strong>万用表通断档</strong>测 <code>5V_ACT</code>、<code>5V_LED</code>、<code>+3V3</code> 对 <code>GND</code> 均无短路。</li>
+            <li><strong>空载上电</strong>：测 <code>TP_5V = 4.7~5.0 V</code>，<code>5V_LED ≈ 4.4 V</code>，<code>TP_3V3 = 3.30 V</code>。</li>
+            <li><strong>限位保护测试</strong>：手动轻触 <code>LIM_OPEN</code> / <code>LIM_CLOSED</code>，确认电机立即停转且 <code>nSLEEP</code> 拉低。</li>
+            <li><strong>30 分钟静音验收</strong>：确认到位静止时电流回落、0 dB 零嗡鸣、花瓣无任何下垂。</li>
           </ol>`
       }
     };
@@ -1030,28 +953,28 @@
     };
     window.closeDoc = () => document.getElementById('docModal').classList.remove('open');
 
-    // ==================== INTERACTIVE CHECKLIST ====================
+    // ==================== INTERACTIVE CHECKLIST (v0.4) ====================
     const CHECKS = [
-      { group: '一、现场盘点与试片（G0 → Log 05）', items: [
-        '卡尺 5 点实测 3 mm 桦木板厚度，填入 context/lab-profile.md',
-        '单独切割激光图右下角 5 档 kerf 试片梳，按需回写 platform-v0.1.json 并重跑 generate_cad.py'
+      { group: '一、现场试片与 PETG 齿轮校准', items: [
+        '卡尺实测 3 mm 桦木板厚度，先切 2.75–3.15 mm 试片梳核对齿座插槽松紧',
+        '平躺 XY 打印 1 个 PETG 扇形齿座 + 中心垂直齿条试件，手拨确认 m=1.5mm 啮合顺滑无卡顿'
       ]},
-      { group: '二、v0.3 结构加工与零死点手推（Log 05）', items: [
-        '切割方案 A 全部 8 片含 12mm 内耳桦木叶 + 8 根 20mm 连杆，并贴宣纸内衬',
-        '3D 打印收腰陶钵底座（含固定灯柱）、8 耳顶环、空心滑套与方案 B 3+3 磨砂莲瓣',
-        '装电前空载手推空心滑套，确认 0°–80° 全程顺滑无死点且灯珠导线静止'
+      { group: '二、v0.4 零连杆结构加工与装机', items: [
+        '切割方案 A 全部 8 片桦木叶并贴宣纸内衬，M2 螺栓锁入 8 个 PETG 扇形齿座',
+        '3D 打印收腰陶钵底座（含 N20 座与固定灯柱）、8 耳顶环、空心齿条与方案 B 3+3 一体齿莲瓣',
+        '用 Ø2 mm 钢销轴装入花瓣，空载手推齿条 17.8 mm 行程顺滑、无 360° 偏心卡滞'
       ]},
-      { group: '三、0 短路自制 PCB 与限流通电（Log 04 & Log 06）', items: [
-        'PlatformIO 烧录 birch_mimosa，验证 Cubic 缓动、0.3s 灯光先行与 4 状态迟滞',
-        'KiCad 导入 mimosa-base.kicad_pcb 核对 0 ERC / 0 DRC、D2 封装与板厂 3D 预览',
-        '裸板通断无短路，可调限流电源 5.0 V / 150 mA 空载首次通电测得 5V_LED ≈ 4.4V'
+      { group: '三、0 短路 DRV8833 PCB 与限位测试', items: [
+        'PlatformIO 烧录 v0.4 固件，验证 25 kHz 超声频 PWM 无电机啸叫、双限位精准停机',
+        'KiCad 导入 mimosa-base.kicad_pcb 核对 U2 DRV8833、J_MOTOR、J_LIM 与 D2 封装',
+        '可调电源 5.0V/150mA 空载初测正常，确认到位静止后 DRV8833 自动拉低 nSLEEP 休眠'
       ]},
-      { group: '四、整机验收与双变体互换（G3 → G4）', items: [
-        '整机在自制 PCB 上连续运行 30 分钟，无 ESP32 欠压复位或 WS2812B 闪屏',
-        '免改底座与 PCB，换装方案 B 3+3 错层磨砂莲瓣并刷入 origami_lotus 完成对比演示'
+      { group: '四、整机静音与双变体互换验收', items: [
+        '连续运行 30 分钟：静止 0 dB 零嗡鸣、蜗轮自锁不垂瓣、无 ESP32 欠压复位',
+        '免改底座与 PCB，拔插钢销换装方案 B 3+3 磨砂一体齿莲瓣并刷入 origami_lotus'
       ]}
     ];
-    const STORE_KEY = 'mimosa_v3_checks';
+    const STORE_KEY = 'mimosa_v4_checks';
     const loadC = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch { return {}; } };
     const saveC = (o) => { try { localStorage.setItem(STORE_KEY, JSON.stringify(o)); } catch {} };
 
@@ -1075,7 +998,7 @@
     window.toggleCheck = (id, v) => { const s = loadC(); s[id] = v; saveC(s); renderChecklist(); };
     window.resetChecklist = () => { saveC({}); renderChecklist(); };
 
-    // ==================== INTERACTIVE PCB LAYER VIEWER (v0.3 DRC CLEAN) ====================
+    // ==================== INTERACTIVE PCB LAYER VIEWER (v0.4 DRV8833) ====================
     const PCB_DATA = {
   "board_mm": {
     "width": 60.0,
@@ -1123,7 +1046,7 @@
       "w": 18.0,
       "h": 21.5,
       "kind": "mcu",
-      "desc": "主控模块（USB-C 齐平后侧板边 Y=45.0 mm，避免外壳挡插头）",
+      "desc": "主控模块（USB-C 齐平后侧板边 Y=45.0 mm；D1/D2 输出 25kHz PWM，D8 控制 DRV8833 休眠）",
       "pads": [
         {
           "num": "1",
@@ -1145,7 +1068,7 @@
           "num": "2",
           "x": 22.38,
           "y": 29.17,
-          "net": "D1_NC",
+          "net": "MOT_IN1",
           "drill": 1.0,
           "size": 1.7
         },
@@ -1161,7 +1084,7 @@
           "num": "3",
           "x": 22.38,
           "y": 31.71,
-          "net": "SERVO_PWM",
+          "net": "MOT_IN2",
           "drill": 1.0,
           "size": 1.7
         },
@@ -1185,7 +1108,7 @@
           "num": "11",
           "x": 37.62,
           "y": 34.25,
-          "net": "D10_NC",
+          "net": "LIM_CLOSED",
           "drill": 1.0,
           "size": 1.7
         },
@@ -1201,7 +1124,7 @@
           "num": "10",
           "x": 37.62,
           "y": 36.79,
-          "net": "D9_NC",
+          "net": "LIM_OPEN",
           "drill": 1.0,
           "size": 1.7
         },
@@ -1217,7 +1140,7 @@
           "num": "9",
           "x": 37.62,
           "y": 39.33,
-          "net": "D8_NC",
+          "net": "MOT_SLEEP",
           "drill": 1.0,
           "size": 1.7
         },
@@ -1236,6 +1159,83 @@
           "net": "D7_RSVD",
           "drill": 1.0,
           "size": 1.7
+        }
+      ]
+    },
+    {
+      "ref": "U2",
+      "value": "DRV8833",
+      "pkg": "DRV8833-2x4-2.54mm",
+      "x": 45.0,
+      "y": 21.0,
+      "w": 7.0,
+      "h": 11.0,
+      "kind": "mcu",
+      "desc": "TI DRV8833 双 H 桥驱动（2.7–10.8V，nSLEEP 拉低休眠仅 1.6 µA，配合蜗轮 0 dB 自锁）",
+      "pads": [
+        {
+          "num": "1",
+          "x": 42.5,
+          "y": 17.5,
+          "net": "MOT_IN1",
+          "drill": 0.9,
+          "size": 1.5
+        },
+        {
+          "num": "2",
+          "x": 42.5,
+          "y": 20.04,
+          "net": "MOT_IN2",
+          "drill": 0.9,
+          "size": 1.5
+        },
+        {
+          "num": "3",
+          "x": 42.5,
+          "y": 22.58,
+          "net": "MOT_SLEEP",
+          "drill": 0.9,
+          "size": 1.5
+        },
+        {
+          "num": "4",
+          "x": 42.5,
+          "y": 25.12,
+          "net": "GND",
+          "drill": 0.9,
+          "size": 1.5
+        },
+        {
+          "num": "5",
+          "x": 47.5,
+          "y": 17.5,
+          "net": "5V_ACT",
+          "drill": 0.9,
+          "size": 1.5
+        },
+        {
+          "num": "6",
+          "x": 47.5,
+          "y": 20.04,
+          "net": "MOT_OUT1",
+          "drill": 0.9,
+          "size": 1.5
+        },
+        {
+          "num": "7",
+          "x": 47.5,
+          "y": 22.58,
+          "net": "MOT_OUT2",
+          "drill": 0.9,
+          "size": 1.5
+        },
+        {
+          "num": "8",
+          "x": 47.5,
+          "y": 25.12,
+          "net": "GND",
+          "drill": 0.9,
+          "size": 1.5
         }
       ]
     },
@@ -1330,37 +1330,29 @@
       ]
     },
     {
-      "ref": "J_SERVO",
-      "value": "SG90/MG90S",
-      "pkg": "PinHeader-1x3",
-      "x": 52.0,
-      "y": 17.5,
-      "w": 4.0,
-      "h": 9.0,
+      "ref": "J_MOTOR",
+      "value": "1218-N20 Worm",
+      "pkg": "PinHeader-1x2",
+      "x": 54.0,
+      "y": 21.3,
+      "w": 3.8,
+      "h": 6.5,
       "kind": "header",
-      "desc": "静音金属齿舵机接口（GND / 5V_ACT / PWM，经 220Ω 保护）",
+      "desc": "1218-N20 静音蜗轮电机接口（60mA 运行 / 120mA 堵转，天然机械自锁）",
       "pads": [
         {
           "num": "1",
-          "x": 52.0,
-          "y": 15.0,
-          "net": "GND",
+          "x": 54.0,
+          "y": 20.04,
+          "net": "MOT_OUT1",
           "drill": 1.0,
           "size": 1.7
         },
         {
           "num": "2",
-          "x": 52.0,
-          "y": 17.54,
-          "net": "5V_ACT",
-          "drill": 1.0,
-          "size": 1.7
-        },
-        {
-          "num": "3",
-          "x": 52.0,
-          "y": 20.08,
-          "net": "SERVO_OUT",
+          "x": 54.0,
+          "y": 22.58,
+          "net": "MOT_OUT2",
           "drill": 1.0,
           "size": 1.7
         }
@@ -1370,16 +1362,16 @@
       "ref": "J_LED",
       "value": "WS2812B",
       "pkg": "PinHeader-1x3",
-      "x": 52.0,
+      "x": 54.0,
       "y": 31.5,
-      "w": 4.0,
+      "w": 3.8,
       "h": 9.0,
       "kind": "header",
       "desc": "固定中心灯柱 WS2812B 接口（5V_LED ~4.4V / DIN / GND，零运动导线）",
       "pads": [
         {
           "num": "1",
-          "x": 52.0,
+          "x": 54.0,
           "y": 29.0,
           "net": "5V_LED",
           "drill": 1.0,
@@ -1387,7 +1379,7 @@
         },
         {
           "num": "2",
-          "x": 52.0,
+          "x": 54.0,
           "y": 31.54,
           "net": "LED_OUT",
           "drill": 1.0,
@@ -1395,7 +1387,7 @@
         },
         {
           "num": "3",
-          "x": 52.0,
+          "x": 54.0,
           "y": 34.08,
           "net": "GND",
           "drill": 1.0,
@@ -1404,11 +1396,48 @@
       ]
     },
     {
+      "ref": "J_LIM",
+      "value": "Limit-SW x2",
+      "pkg": "PinHeader-1x3",
+      "x": 45.0,
+      "y": 39.0,
+      "w": 9.0,
+      "h": 3.8,
+      "kind": "header",
+      "desc": "上下双微动限位开关接口（LIM_CLOSED / LIM_OPEN / GND，低电平有效）",
+      "pads": [
+        {
+          "num": "1",
+          "x": 42.5,
+          "y": 39.0,
+          "net": "LIM_OPEN",
+          "drill": 0.9,
+          "size": 1.5
+        },
+        {
+          "num": "2",
+          "x": 45.0,
+          "y": 39.0,
+          "net": "LIM_CLOSED",
+          "drill": 0.9,
+          "size": 1.5
+        },
+        {
+          "num": "3",
+          "x": 47.5,
+          "y": 39.0,
+          "net": "GND",
+          "drill": 0.9,
+          "size": 1.5
+        }
+      ]
+    },
+    {
       "ref": "F1",
       "value": "500mA PPTC",
       "pkg": "1206",
       "x": 45.0,
-      "y": 14.0,
+      "y": 13.0,
       "w": 4.2,
       "h": 2.4,
       "kind": "smd",
@@ -1417,7 +1446,7 @@
         {
           "num": "1",
           "x": 43.5,
-          "y": 14.0,
+          "y": 13.0,
           "net": "+5V_USB",
           "drill": 0.0,
           "size": 1.5
@@ -1425,7 +1454,7 @@
         {
           "num": "2",
           "x": 46.5,
-          "y": 14.0,
+          "y": 13.0,
           "net": "5V_FUSED",
           "drill": 0.0,
           "size": 1.5
@@ -1436,8 +1465,8 @@
       "ref": "D1",
       "value": "SS14",
       "pkg": "SMA",
-      "x": 46.5,
-      "y": 17.54,
+      "x": 49.5,
+      "y": 14.5,
       "w": 2.6,
       "h": 4.6,
       "kind": "smd",
@@ -1445,16 +1474,16 @@
       "pads": [
         {
           "num": "1",
-          "x": 46.5,
-          "y": 15.8,
+          "x": 49.5,
+          "y": 13.0,
           "net": "5V_FUSED",
           "drill": 0.0,
           "size": 1.5
         },
         {
           "num": "2",
-          "x": 46.5,
-          "y": 19.2,
+          "x": 49.5,
+          "y": 16.0,
           "net": "5V_ACT",
           "drill": 0.0,
           "size": 1.5
@@ -1465,8 +1494,8 @@
       "ref": "D2",
       "value": "1N4148W",
       "pkg": "SOD-123",
-      "x": 48.0,
-      "y": 25.0,
+      "x": 50.5,
+      "y": 26.5,
       "w": 2.4,
       "h": 3.8,
       "kind": "smd",
@@ -1474,16 +1503,16 @@
       "pads": [
         {
           "num": "1",
-          "x": 48.0,
-          "y": 23.5,
+          "x": 50.5,
+          "y": 25.0,
           "net": "5V_ACT",
           "drill": 0.0,
           "size": 1.3
         },
         {
           "num": "2",
-          "x": 48.0,
-          "y": 26.5,
+          "x": 50.5,
+          "y": 28.0,
           "net": "5V_LED",
           "drill": 0.0,
           "size": 1.3
@@ -1494,25 +1523,25 @@
       "ref": "C1",
       "value": "470uF 10V",
       "pkg": "CP-Radial-6.3mm",
-      "x": 51.0,
-      "y": 8.0,
+      "x": 53.0,
+      "y": 9.0,
       "w": 6.6,
       "h": 6.6,
       "kind": "cap_elec",
-      "desc": "舵机动力轨主储能电容，防止 ESP32 欠压复位",
+      "desc": "DRV8833 动力轨主储能电容，防止电机启动拉低 USB",
       "pads": [
         {
           "num": "1",
-          "x": 49.75,
-          "y": 8.0,
+          "x": 51.75,
+          "y": 9.0,
           "net": "5V_ACT",
           "drill": 0.8,
           "size": 1.6
         },
         {
           "num": "2",
-          "x": 52.25,
-          "y": 8.0,
+          "x": 54.25,
+          "y": 9.0,
           "net": "GND",
           "drill": 0.8,
           "size": 1.6
@@ -1523,25 +1552,25 @@
       "ref": "C3",
       "value": "100uF 10V",
       "pkg": "CP-Radial-5.0mm",
-      "x": 46.5,
-      "y": 38.5,
-      "w": 5.2,
-      "h": 5.2,
+      "x": 50.0,
+      "y": 34.5,
+      "w": 5.0,
+      "h": 5.0,
       "kind": "cap_elec",
-      "desc": "WS2812B 电源去耦电容",
+      "desc": "WS2812B 电源去耦电容（5V_LED 轨）",
       "pads": [
         {
           "num": "1",
-          "x": 45.5,
-          "y": 38.5,
+          "x": 49.0,
+          "y": 34.5,
           "net": "5V_LED",
           "drill": 0.8,
           "size": 1.5
         },
         {
           "num": "2",
-          "x": 47.5,
-          "y": 38.5,
+          "x": 51.0,
+          "y": 34.5,
           "net": "GND",
           "drill": 0.8,
           "size": 1.5
@@ -1557,7 +1586,7 @@
       "w": 2.6,
       "h": 1.4,
       "kind": "smd",
-      "desc": "I2C SCL 3.3V 上拉电阻（0805 手焊）",
+      "desc": "I2C SCL 3.3V 上拉电阻",
       "pads": [
         {
           "num": "1",
@@ -1586,7 +1615,7 @@
       "w": 2.6,
       "h": 1.4,
       "kind": "smd",
-      "desc": "I2C SDA 3.3V 上拉电阻（0805 手焊）",
+      "desc": "I2C SDA 3.3V 上拉电阻",
       "pads": [
         {
           "num": "1",
@@ -1601,35 +1630,6 @@
           "x": 20.0,
           "y": 11.5,
           "net": "+3V3",
-          "drill": 0.0,
-          "size": 1.1
-        }
-      ]
-    },
-    {
-      "ref": "R3",
-      "value": "220R",
-      "pkg": "0805",
-      "x": 45.0,
-      "y": 21.5,
-      "w": 2.6,
-      "h": 1.4,
-      "kind": "smd",
-      "desc": "舵机 PWM 串联限流保护电阻",
-      "pads": [
-        {
-          "num": "1",
-          "x": 44.0,
-          "y": 21.5,
-          "net": "SERVO_PWM",
-          "drill": 0.0,
-          "size": 1.1
-        },
-        {
-          "num": "2",
-          "x": 46.0,
-          "y": 21.5,
-          "net": "SERVO_OUT",
           "drill": 0.0,
           "size": 1.1
         }
@@ -1668,8 +1668,8 @@
   "test_points": [
     {
       "ref": "TP_5V",
-      "x": 49.75,
-      "y": 14.0,
+      "x": 51.75,
+      "y": 14.5,
       "net": "5V_ACT"
     },
     {
@@ -1685,14 +1685,14 @@
       "net": "GND"
     },
     {
-      "ref": "TP_PWM",
-      "x": 41.5,
-      "y": 21.5,
-      "net": "SERVO_PWM"
+      "ref": "TP_IN1",
+      "x": 40.5,
+      "y": 17.5,
+      "net": "MOT_IN1"
     },
     {
       "ref": "TP_LED",
-      "x": 41.5,
+      "x": 42.0,
       "y": 31.54,
       "net": "LED_DIN"
     },
@@ -1704,27 +1704,6 @@
     }
   ],
   "vias": [
-    {
-      "net": "SERVO_PWM",
-      "x": 41.5,
-      "y": 21.5,
-      "drill": 0.3,
-      "size": 0.6
-    },
-    {
-      "net": "SERVO_OUT",
-      "x": 47.0,
-      "y": 21.5,
-      "drill": 0.3,
-      "size": 0.6
-    },
-    {
-      "net": "LED_OUT",
-      "x": 47.0,
-      "y": 31.54,
-      "drill": 0.3,
-      "size": 0.6
-    },
     {
       "net": "+3V3",
       "x": 20.0,
@@ -1738,6 +1717,27 @@
       "y": 13.5,
       "drill": 0.3,
       "size": 0.6
+    },
+    {
+      "net": "LED_OUT",
+      "x": 47.0,
+      "y": 31.54,
+      "drill": 0.3,
+      "size": 0.6
+    },
+    {
+      "net": "5V_ACT",
+      "x": 50.5,
+      "y": 17.5,
+      "drill": 0.4,
+      "size": 0.8
+    },
+    {
+      "net": "5V_ACT",
+      "x": 50.5,
+      "y": 25.0,
+      "drill": 0.4,
+      "size": 0.8
     }
   ],
   "traces": [
@@ -1751,16 +1751,16 @@
           26.63
         ],
         [
-          40.0,
+          39.5,
           26.63
         ],
         [
-          40.0,
-          14.0
+          39.5,
+          13.0
         ],
         [
           43.5,
-          14.0
+          13.0
         ]
       ]
     },
@@ -1771,11 +1771,11 @@
       "pts": [
         [
           46.5,
-          14.0
+          13.0
         ],
         [
-          46.5,
-          15.8
+          49.5,
+          13.0
         ]
       ]
     },
@@ -1785,20 +1785,20 @@
       "width": 0.7,
       "pts": [
         [
-          46.5,
-          19.2
+          49.5,
+          16.0
         ],
         [
-          49.75,
-          19.2
+          51.75,
+          16.0
         ],
         [
-          49.75,
-          17.54
+          51.75,
+          14.5
         ],
         [
-          52.0,
-          17.54
+          51.75,
+          9.0
         ]
       ]
     },
@@ -1808,35 +1808,46 @@
       "width": 0.7,
       "pts": [
         [
-          49.75,
-          17.54
+          49.5,
+          16.0
         ],
         [
-          49.75,
-          14.0
+          49.5,
+          17.5
         ],
         [
-          49.75,
-          8.0
+          47.5,
+          17.5
         ]
       ]
     },
     {
       "net": "5V_ACT",
       "layer": "F.Cu",
-      "width": 0.7,
+      "width": 0.6,
       "pts": [
         [
-          49.75,
-          19.2
+          49.5,
+          17.5
         ],
         [
-          49.75,
-          23.5
+          50.5,
+          17.5
+        ]
+      ]
+    },
+    {
+      "net": "5V_ACT",
+      "layer": "B.Cu",
+      "width": 0.6,
+      "pts": [
+        [
+          50.5,
+          17.5
         ],
         [
-          48.0,
-          23.5
+          50.5,
+          25.0
         ]
       ]
     },
@@ -1846,15 +1857,15 @@
       "width": 0.6,
       "pts": [
         [
-          48.0,
-          26.5
+          50.5,
+          28.0
         ],
         [
-          48.0,
+          50.5,
           29.0
         ],
         [
-          52.0,
+          54.0,
           29.0
         ]
       ]
@@ -1865,20 +1876,16 @@
       "width": 0.6,
       "pts": [
         [
-          48.0,
+          50.5,
           29.0
         ],
         [
-          48.0,
-          35.5
+          49.0,
+          29.0
         ],
         [
-          45.5,
-          35.5
-        ],
-        [
-          45.5,
-          38.5
+          49.0,
+          34.5
         ]
       ]
     },
@@ -2069,11 +2076,11 @@
         ],
         [
           22.38,
-          19.0
+          16.0
         ],
         [
           37.0,
-          19.0
+          16.0
         ],
         [
           37.0,
@@ -2082,7 +2089,34 @@
       ]
     },
     {
-      "net": "SERVO_PWM",
+      "net": "MOT_IN1",
+      "layer": "B.Cu",
+      "width": 0.25,
+      "pts": [
+        [
+          22.38,
+          29.17
+        ],
+        [
+          25.5,
+          29.17
+        ],
+        [
+          25.5,
+          17.5
+        ],
+        [
+          40.5,
+          17.5
+        ],
+        [
+          42.5,
+          17.5
+        ]
+      ]
+    },
+    {
+      "net": "MOT_IN2",
       "layer": "B.Cu",
       "width": 0.25,
       "pts": [
@@ -2091,65 +2125,69 @@
           31.71
         ],
         [
-          26.0,
+          28.0,
           31.71
         ],
         [
-          26.0,
-          21.5
+          28.0,
+          20.04
         ],
         [
-          41.5,
-          21.5
+          42.5,
+          20.04
         ]
       ]
     },
     {
-      "net": "SERVO_PWM",
-      "layer": "F.Cu",
-      "width": 0.25,
-      "pts": [
-        [
-          41.5,
-          21.5
-        ],
-        [
-          44.0,
-          21.5
-        ]
-      ]
-    },
-    {
-      "net": "SERVO_OUT",
-      "layer": "F.Cu",
-      "width": 0.25,
-      "pts": [
-        [
-          46.0,
-          21.5
-        ],
-        [
-          47.0,
-          21.5
-        ]
-      ]
-    },
-    {
-      "net": "SERVO_OUT",
+      "net": "MOT_SLEEP",
       "layer": "B.Cu",
       "width": 0.25,
       "pts": [
         [
-          47.0,
-          21.5
+          37.62,
+          39.33
         ],
         [
-          52.0,
-          21.5
+          34.0,
+          39.33
         ],
         [
-          52.0,
-          20.08
+          34.0,
+          22.58
+        ],
+        [
+          42.5,
+          22.58
+        ]
+      ]
+    },
+    {
+      "net": "MOT_OUT1",
+      "layer": "F.Cu",
+      "width": 0.6,
+      "pts": [
+        [
+          47.5,
+          20.04
+        ],
+        [
+          54.0,
+          20.04
+        ]
+      ]
+    },
+    {
+      "net": "MOT_OUT2",
+      "layer": "F.Cu",
+      "width": 0.6,
+      "pts": [
+        [
+          47.5,
+          22.58
+        ],
+        [
+          54.0,
+          22.58
         ]
       ]
     },
@@ -2163,19 +2201,19 @@
           34.25
         ],
         [
-          30.0,
+          30.5,
           34.25
         ],
         [
-          30.0,
-          35.5
+          30.5,
+          33.2
         ],
         [
-          41.5,
-          35.5
+          42.0,
+          33.2
         ],
         [
-          41.5,
+          42.0,
           31.54
         ],
         [
@@ -2209,8 +2247,46 @@
           31.54
         ],
         [
-          52.0,
+          54.0,
           31.54
+        ]
+      ]
+    },
+    {
+      "net": "LIM_CLOSED",
+      "layer": "F.Cu",
+      "width": 0.25,
+      "pts": [
+        [
+          37.62,
+          34.25
+        ],
+        [
+          45.0,
+          34.25
+        ],
+        [
+          45.0,
+          39.0
+        ]
+      ]
+    },
+    {
+      "net": "LIM_OPEN",
+      "layer": "F.Cu",
+      "width": 0.25,
+      "pts": [
+        [
+          37.62,
+          36.79
+        ],
+        [
+          42.5,
+          36.79
+        ],
+        [
+          42.5,
+          39.0
         ]
       ]
     },
@@ -2224,16 +2300,16 @@
           29.17
         ],
         [
-          39.0,
+          39.5,
           29.17
         ],
         [
-          39.0,
-          41.5
+          39.5,
+          43.0
         ],
         [
           11.0,
-          41.5
+          43.0
         ],
         [
           11.0,
@@ -2282,42 +2358,23 @@
           3.0
         ],
         [
-          52.25,
+          54.25,
           3.0
         ],
         [
-          52.25,
-          8.0
+          54.25,
+          9.0
         ],
         [
-          56.0,
-          8.0
+          57.0,
+          9.0
         ],
         [
-          56.0,
-          15.0
-        ],
-        [
-          52.0,
-          15.0
-        ]
-      ]
-    },
-    {
-      "net": "GND",
-      "layer": "B.Cu",
-      "width": 0.6,
-      "pts": [
-        [
-          56.0,
-          15.0
-        ],
-        [
-          56.0,
+          57.0,
           34.08
         ],
         [
-          52.0,
+          54.0,
           34.08
         ]
       ]
@@ -2328,20 +2385,20 @@
       "width": 0.6,
       "pts": [
         [
-          56.0,
+          57.0,
           34.08
         ],
         [
-          56.0,
-          41.5
+          57.0,
+          43.0
         ],
         [
           47.5,
-          41.5
+          43.0
         ],
         [
           47.5,
-          38.5
+          39.0
         ]
       ]
     },
@@ -2351,12 +2408,54 @@
       "width": 0.6,
       "pts": [
         [
-          39.0,
-          41.5
+          39.5,
+          43.0
         ],
         [
           47.5,
-          41.5
+          43.0
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "layer": "B.Cu",
+      "width": 0.5,
+      "pts": [
+        [
+          39.5,
+          29.17
+        ],
+        [
+          42.5,
+          29.17
+        ],
+        [
+          42.5,
+          25.12
+        ],
+        [
+          47.5,
+          25.12
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "layer": "B.Cu",
+      "width": 0.5,
+      "pts": [
+        [
+          54.0,
+          34.08
+        ],
+        [
+          51.0,
+          34.08
+        ],
+        [
+          51.0,
+          34.5
         ]
       ]
     }
@@ -2412,7 +2511,6 @@
       if (showBCu) drawLayer('B.Cu', '#38bdf8', '0.78');
       if (showFCu) drawLayer('F.Cu', '#f87171', '0.92');
 
-      // Explicit Vias
       if (showPads && PCB_DATA.vias) {
         for (const v of PCB_DATA.vias) {
           const isHot = activeNet !== 'ALL' && v.net === activeNet;
@@ -2454,13 +2552,12 @@
           out += `<circle cx="${sx(tp.x)}" cy="${sy(tp.y)}" r="6" fill="#fde047" stroke="#fff" stroke-width="1"/>`;
           out += `<text x="${sx(tp.x)}" y="${(oy + tp.y*s - 8).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#fef08a">${tp.ref}</text>`;
         }
-        out += `<text x="360" y="22" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#94a3b8">▲ 前端传感器口 ｜ 60×45 mm 2层板（DRC 0 短路 · 5 过孔）</text>`;
-        out += `<text x="360" y="538" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#94a3b8">▼ 后侧 USB-C 齐平板边 (Y=45mm) ｜ 红=F.Cu · 蓝=B.Cu · D2 降压护航 LED</text>`;
+        out += `<text x="360" y="22" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#94a3b8">▲ 前端传感器 ｜ U2 DRV8833 + J_MOTOR (1218-N20) + J_LIM 双限位</text>`;
+        out += `<text x="360" y="538" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#94a3b8">▼ 后侧 USB-C 齐平 (Y=45mm) ｜ 红=F.Cu · 蓝=B.Cu · 0 同层短路</text>`;
       }
       svg.innerHTML = out;
     };
 
-    // Boot
     window.goStep(5);
     renderChecklist();
     window.renderPcbViewer();

@@ -1,57 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 475" width="920" height="475" role="img" aria-label="双变体参数化 CAD 预览图 v0.3">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 475" width="920" height="475" role="img" aria-label="双变体参数化 CAD 预览图 v0.4">
   <rect x="4" y="4" width="912" height="467" rx="14" fill="#fafaf9" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="460" y="34" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="17" font-weight="700" fill="#0f172a">Log 03 v0.3｜收腰陶钵底座 + 0 死点雨伞内杠杆 + 3+3 错层双环花瓣</text>
-  <text x="460" y="54" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#475569">Platform: mimosa-base-xiao-esp32s3-v02 | Umbrella Ear 12 mm + Link 20 mm (0°–80° Lockup-Free)</text>
+  <text x="460" y="34" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="17" font-weight="700" fill="#0f172a">Log 03 v0.4｜中心垂直齿条 + PETG 扇形齿轮直驱 + 1218-N20 蜗轮自锁</text>
+  <text x="460" y="54" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#475569">Platform: mimosa-base-xiao-esp32s3-v02 | m=1.5mm Direct Gear Drive | 0 Linkage Pins | 0 dB Self-Locking</text>
   <rect x="24" y="66" width="424" height="394" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
   <rect x="472" y="66" width="424" height="394" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
   <text x="236.0" y="86" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="14" font-weight="700" fill="#9a3412">方案 A｜木片含羞草（Birch Mimosa）</text>
-  <text x="236.0" y="104" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11" fill="#475569">8 瓣桦木镂空 + 宣纸内衬 · 12mm 内杠杆 ｜ 展开 65°</text>
+  <text x="236.0" y="104" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11" fill="#475569">8 瓣桦木宣纸 · 插入统一 PETG 齿座 ｜ 0 连杆直驱</text>
   <circle cx="236.0" cy="205.0" r="52.7" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3"/>
   <circle cx="236.0" cy="205.0" r="39.9" fill="#f5f5f4" stroke="#78716c" stroke-width="1.4"/>
   <circle cx="236.0" cy="205.0" r="25.5" fill="none" stroke="#0d9488" stroke-width="1.2" stroke-dasharray="2 2"/>
-  <path d="M 236.0,179.5 Q 246.5,151.8 236.0,124.0 Q 225.5,151.8 236.0,179.5 Z" fill="#e7d3b7" fill-opacity="0.84" stroke="#78350f" stroke-width="1.4"/>
-  <path d="M 254.0,187.0 Q 281.1,174.8 293.3,147.7 Q 266.2,159.9 254.0,187.0 Z" fill="#e7d3b7" fill-opacity="0.84" stroke="#78350f" stroke-width="1.4"/>
-  <path d="M 261.5,205.0 Q 289.2,215.5 317.0,205.0 Q 289.2,194.5 261.5,205.0 Z" fill="#e7d3b7" fill-opacity="0.84" stroke="#78350f" stroke-width="1.4"/>
-  <path d="M 254.0,223.0 Q 266.2,250.1 293.3,262.3 Q 281.1,235.2 254.0,223.0 Z" fill="#e7d3b7" fill-opacity="0.84" stroke="#78350f" stroke-width="1.4"/>
-  <path d="M 236.0,230.5 Q 225.5,258.2 236.0,286.0 Q 246.5,258.2 236.0,230.5 Z" fill="#e7d3b7" fill-opacity="0.84" stroke="#78350f" stroke-width="1.4"/>
-  <path d="M 218.0,223.0 Q 190.9,235.2 178.7,262.3 Q 205.8,250.1 218.0,223.0 Z" fill="#e7d3b7" fill-opacity="0.84" stroke="#78350f" stroke-width="1.4"/>
-  <path d="M 210.5,205.0 Q 182.8,194.5 155.0,205.0 Q 182.8,215.5 210.5,205.0 Z" fill="#e7d3b7" fill-opacity="0.84" stroke="#78350f" stroke-width="1.4"/>
-  <path d="M 218.0,187.0 Q 205.8,159.9 178.7,147.7 Q 190.9,174.8 218.0,187.0 Z" fill="#e7d3b7" fill-opacity="0.84" stroke="#78350f" stroke-width="1.4"/>
-  <circle cx="236.0" cy="205.0" r="10.5" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>
-  <text x="236.0" y="286" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10.5" fill="#64748b">顶视图（固定中心灯柱 · 外框 Ø124 mm）</text>
+  <path d="M 236.0,179.5 Q 246.5,151.8 236.0,124.0 Q 225.5,151.8 236.0,179.5 Z" fill="#e7d3b7" fill-opacity="0.88" stroke="#78350f" stroke-width="1.4"/>
+  <path d="M 254.0,187.0 Q 281.1,174.8 293.3,147.7 Q 266.2,159.9 254.0,187.0 Z" fill="#e7d3b7" fill-opacity="0.88" stroke="#78350f" stroke-width="1.4"/>
+  <path d="M 261.5,205.0 Q 289.2,215.5 317.0,205.0 Q 289.2,194.5 261.5,205.0 Z" fill="#e7d3b7" fill-opacity="0.88" stroke="#78350f" stroke-width="1.4"/>
+  <path d="M 254.0,223.0 Q 266.2,250.1 293.3,262.3 Q 281.1,235.2 254.0,223.0 Z" fill="#e7d3b7" fill-opacity="0.88" stroke="#78350f" stroke-width="1.4"/>
+  <path d="M 236.0,230.5 Q 225.5,258.2 236.0,286.0 Q 246.5,258.2 236.0,230.5 Z" fill="#e7d3b7" fill-opacity="0.88" stroke="#78350f" stroke-width="1.4"/>
+  <path d="M 218.0,223.0 Q 190.9,235.2 178.7,262.3 Q 205.8,250.1 218.0,223.0 Z" fill="#e7d3b7" fill-opacity="0.88" stroke="#78350f" stroke-width="1.4"/>
+  <path d="M 210.5,205.0 Q 182.8,194.5 155.0,205.0 Q 182.8,215.5 210.5,205.0 Z" fill="#e7d3b7" fill-opacity="0.88" stroke="#78350f" stroke-width="1.4"/>
+  <path d="M 218.0,187.0 Q 205.8,159.9 178.7,147.7 Q 190.9,174.8 218.0,187.0 Z" fill="#e7d3b7" fill-opacity="0.88" stroke="#78350f" stroke-width="1.4"/>
+  <circle cx="236.0" cy="205.0" r="12" fill="#0f766e" fill-opacity="0.25" stroke="#0f766e" stroke-width="1.4"/>
+  <circle cx="236.0" cy="205.0" r="8" fill="#fde68a" stroke="#d97706" stroke-width="1.4"/>
+  <text x="236.0" y="286" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10.5" fill="#64748b">顶视图（径向齿啮合 360° 力对称 · 零偏心卡滞）</text>
   <path d="M 199.9,430.0 C 190.4,410.7 192.3,390.3 203.7,374.9 L 268.3,374.9 C 279.7,390.3 281.6,410.7 272.1,430.0 Z" fill="#e7e5e4" stroke="#44403c" stroke-width="1.6"/>
   <rect x="208.0" y="416.0" width="56" height="6" rx="1.5" fill="#15803d"/>
-  <rect x="230.5" y="340.9" width="11" height="54" rx="5.5" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
-  <rect x="224.0" y="362.9" width="24" height="8" rx="3" fill="#0d9488"/>
+  <rect x="248.0" y="398.9" width="24" height="12" rx="2" fill="#475569"/>
+  <circle cx="247.0" cy="404.9" r="5.5" fill="#f59e0b" stroke="#92400e" stroke-width="1.2"/>
+  <rect x="231.0" y="340.9" width="10" height="54" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
+  <rect x="224.0" y="368.9" width="24" height="32" rx="2" fill="#0d9488" fill-opacity="0.75" stroke="#0f766e" stroke-width="1.2"/>
+  <circle cx="207.5" cy="374.9" r="11" fill="#0f766e" fill-opacity="0.22" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="2.5 1.5"/>
   <line x1="207.5" y1="374.9" x2="145.5" y2="346.0" stroke="#78350f" stroke-width="4.5" stroke-linecap="round"/>
-  <line x1="207.5" y1="374.9" x2="212.3" y2="385.2" stroke="#0f766e" stroke-width="2.5"/>
-  <line x1="212.3" y1="385.2" x2="224.0" y2="366.9" stroke="#0d9488" stroke-width="1.8" stroke-dasharray="2 1"/>
+  <circle cx="264.5" cy="374.9" r="11" fill="#0f766e" fill-opacity="0.22" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="2.5 1.5"/>
   <line x1="264.5" y1="374.9" x2="326.5" y2="346.0" stroke="#78350f" stroke-width="4.5" stroke-linecap="round"/>
-  <line x1="264.5" y1="374.9" x2="259.7" y2="385.2" stroke="#0f766e" stroke-width="2.5"/>
-  <line x1="259.7" y1="385.2" x2="248.0" y2="366.9" stroke="#0d9488" stroke-width="1.8" stroke-dasharray="2 1"/>
-  <text x="236.0" y="452" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10.5" fill="#334155">侧视图（收腰陶钵 Ø76→Ø94→Ø68 mm · 0 死点雨伞连杆）</text>
+  <text x="236.0" y="452" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10.5" fill="#334155">侧视图（中心垂直齿条 + 扇形齿直驱 + 1218-N20 蜗轮自锁）</text>
   <text x="684.0" y="86" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="14" font-weight="700" fill="#0f766e">方案 B｜磨砂折纸莲（Origami Lotus）</text>
-  <text x="684.0" y="104" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11" fill="#475569">3 内层 + 3 外层错层双环 · 磨砂半透折纸 ｜ 展开 78°</text>
+  <text x="684.0" y="104" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11" fill="#475569">3 内 + 3 外错层莲瓣 · 一体 PETG 齿根 ｜ 0 连杆直驱</text>
   <circle cx="684.0" cy="205.0" r="57.8" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3"/>
   <circle cx="684.0" cy="205.0" r="39.9" fill="#f5f5f4" stroke="#78716c" stroke-width="1.4"/>
   <circle cx="684.0" cy="205.0" r="25.5" fill="none" stroke="#0d9488" stroke-width="1.2" stroke-dasharray="2 2"/>
-  <path d="M 684.0,179.5 Q 700.5,147.1 684.0,114.6 Q 667.5,147.1 684.0,179.5 Z" fill="#f1f5f9" fill-opacity="0.84" stroke="#0f766e" stroke-width="1.4"/>
-  <path d="M 706.1,192.2 Q 734.4,191.5 749.2,167.4 Q 720.9,168.1 706.1,192.2 Z" fill="#f1f5f9" fill-opacity="0.95" stroke="#0f766e" stroke-width="1.4"/>
-  <path d="M 706.1,217.8 Q 725.9,248.3 762.2,250.2 Q 742.4,219.7 706.1,217.8 Z" fill="#f1f5f9" fill-opacity="0.84" stroke="#0f766e" stroke-width="1.4"/>
-  <path d="M 684.0,230.5 Q 670.5,255.4 684.0,280.3 Q 697.5,255.4 684.0,230.5 Z" fill="#f1f5f9" fill-opacity="0.95" stroke="#0f766e" stroke-width="1.4"/>
-  <path d="M 661.9,217.8 Q 625.6,219.7 605.8,250.2 Q 642.1,248.3 661.9,217.8 Z" fill="#f1f5f9" fill-opacity="0.84" stroke="#0f766e" stroke-width="1.4"/>
-  <path d="M 661.9,192.2 Q 647.1,168.1 618.8,167.4 Q 633.6,191.5 661.9,192.2 Z" fill="#f1f5f9" fill-opacity="0.95" stroke="#0f766e" stroke-width="1.4"/>
-  <circle cx="684.0" cy="205.0" r="10.5" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>
-  <text x="684.0" y="286" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10.5" fill="#64748b">顶视图（固定中心灯柱 · 外框 Ø136 mm）</text>
+  <path d="M 684.0,179.5 Q 700.5,147.1 684.0,114.6 Q 667.5,147.1 684.0,179.5 Z" fill="#f1f5f9" fill-opacity="0.88" stroke="#0f766e" stroke-width="1.4"/>
+  <path d="M 706.1,192.2 Q 734.4,191.5 749.2,167.4 Q 720.9,168.1 706.1,192.2 Z" fill="#f1f5f9" fill-opacity="0.88" stroke="#0f766e" stroke-width="1.4"/>
+  <path d="M 706.1,217.8 Q 725.9,248.3 762.2,250.2 Q 742.4,219.7 706.1,217.8 Z" fill="#f1f5f9" fill-opacity="0.88" stroke="#0f766e" stroke-width="1.4"/>
+  <path d="M 684.0,230.5 Q 670.5,255.4 684.0,280.3 Q 697.5,255.4 684.0,230.5 Z" fill="#f1f5f9" fill-opacity="0.88" stroke="#0f766e" stroke-width="1.4"/>
+  <path d="M 661.9,217.8 Q 625.6,219.7 605.8,250.2 Q 642.1,248.3 661.9,217.8 Z" fill="#f1f5f9" fill-opacity="0.88" stroke="#0f766e" stroke-width="1.4"/>
+  <path d="M 661.9,192.2 Q 647.1,168.1 618.8,167.4 Q 633.6,191.5 661.9,192.2 Z" fill="#f1f5f9" fill-opacity="0.88" stroke="#0f766e" stroke-width="1.4"/>
+  <circle cx="684.0" cy="205.0" r="12" fill="#0f766e" fill-opacity="0.25" stroke="#0f766e" stroke-width="1.4"/>
+  <circle cx="684.0" cy="205.0" r="8" fill="#fde68a" stroke="#d97706" stroke-width="1.4"/>
+  <text x="684.0" y="286" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10.5" fill="#64748b">顶视图（径向齿啮合 360° 力对称 · 零偏心卡滞）</text>
   <path d="M 647.9,430.0 C 638.4,410.7 640.3,390.3 651.7,374.9 L 716.3,374.9 C 727.7,390.3 729.6,410.7 720.1,430.0 Z" fill="#e7e5e4" stroke="#44403c" stroke-width="1.6"/>
   <rect x="656.0" y="416.0" width="56" height="6" rx="1.5" fill="#15803d"/>
-  <rect x="678.5" y="340.9" width="11" height="54" rx="5.5" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
-  <rect x="672.0" y="362.9" width="24" height="8" rx="3" fill="#0d9488"/>
+  <rect x="696.0" y="398.9" width="24" height="12" rx="2" fill="#475569"/>
+  <circle cx="695.0" cy="404.9" r="5.5" fill="#f59e0b" stroke="#92400e" stroke-width="1.2"/>
+  <rect x="679.0" y="340.9" width="10" height="54" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
+  <rect x="672.0" y="368.9" width="24" height="32" rx="2" fill="#0d9488" fill-opacity="0.75" stroke="#0f766e" stroke-width="1.2"/>
+  <circle cx="655.5" cy="374.9" r="11" fill="#0f766e" fill-opacity="0.22" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="2.5 1.5"/>
   <line x1="655.5" y1="374.9" x2="583.0" y2="359.5" stroke="#0f766e" stroke-width="4.5" stroke-linecap="round"/>
-  <line x1="655.5" y1="374.9" x2="657.9" y2="386.1" stroke="#0f766e" stroke-width="2.5"/>
-  <line x1="657.9" y1="386.1" x2="672.0" y2="366.9" stroke="#0d9488" stroke-width="1.8" stroke-dasharray="2 1"/>
+  <circle cx="712.5" cy="374.9" r="11" fill="#0f766e" fill-opacity="0.22" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="2.5 1.5"/>
   <line x1="712.5" y1="374.9" x2="785.0" y2="359.5" stroke="#0f766e" stroke-width="4.5" stroke-linecap="round"/>
-  <line x1="712.5" y1="374.9" x2="710.1" y2="386.1" stroke="#0f766e" stroke-width="2.5"/>
-  <line x1="710.1" y1="386.1" x2="696.0" y2="366.9" stroke="#0d9488" stroke-width="1.8" stroke-dasharray="2 1"/>
-  <text x="684.0" y="452" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10.5" fill="#334155">侧视图（收腰陶钵 Ø76→Ø94→Ø68 mm · 0 死点雨伞连杆）</text>
+  <text x="684.0" y="452" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10.5" fill="#334155">侧视图（中心垂直齿条 + 扇形齿直驱 + 1218-N20 蜗轮自锁）</text>
 </svg>

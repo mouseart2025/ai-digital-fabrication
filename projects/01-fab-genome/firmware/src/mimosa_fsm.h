@@ -1,8 +1,10 @@
 #pragma once
-// Platform-independent 4-state hysteresis FSM (v0.3) with:
-// - Cubic Ease-In-Out biological motion curve (eliminating robotic linear motion)
-// - 0.3s light-leads-motion anticipation (warm color shifts before petals move)
-// - 2200K candlelight -> cool shy amber -> 3000K morning glow color interpolation
+// Platform-independent 4-state hysteresis FSM (v0.4 — Direct Gear-Rack + 1218-N20 Worm + DRV8833)
+// Upgrades in v0.4:
+// - Outputs DRV8833 25 kHz LEDC PWM (motor_in1_pct, motor_in2_pct) + nSLEEP (motor_nsleep_high)
+// - Native worm self-locking: pulls DRV8833 nSLEEP LOW (1.6 uA, 0 dB) when target position is reached
+// - Dual limit-switch safety clamps (lim_open_hit / lim_closed_hit) + timeout protection
+// - Preserves Cubic Ease-In-Out biological motion & 0.3s light-leads-motion anticipation
 
 #include <algorithm>
 #include <cmath>
@@ -21,10 +23,15 @@ enum class StateId : uint8_t {
 struct SensorSample {
     float distance_mm;
     float ambient_lux;
+    bool lim_open_hit = false;
+    bool lim_closed_hit = false;
 };
 
 struct ActuatorCommand {
-    float servo_deg;
+    float servo_deg;             // Virtual petal opening position (mapped to 17.8 mm vertical rack stroke)
+    uint8_t motor_in1_pwm_pct;   // DRV8833 AIN1 duty (0..100%) for opening
+    uint8_t motor_in2_pwm_pct;   // DRV8833 AIN2 duty (0..100%) for closing
+    bool motor_nsleep_high;      // false -> DRV8833 sleeps at 1.6 uA while 1218-N20 worm self-locks!
     uint8_t led_brightness_pct;
     uint8_t led_rgb[3];
     StateId state;
@@ -39,7 +46,7 @@ public:
           state_(StateId::Dormant),
           current_deg_(ClampAngle(profile.states[0].servo_target_deg)),
           start_deg_(current_deg_),
-          move_elapsed_s_(0.0f),
+          move_elapsed_s_(10.0f),
           move_duration_s_(1.0f),
           state_elapsed_s_(0.0f),
           dwell_s_(0.0f),
@@ -89,20 +96,18 @@ public:
                 break;
         }
 
-        // Light leads motion by 0.3s on Blooming for natural biological anticipation
         const StateParams& target = profile_.states[static_cast<uint8_t>(state_)];
         const float delay_s = (state_ == StateId::Blooming) ? 0.3f : 0.0f;
         const float clamped_target = ClampAngle(target.servo_target_deg);
 
+        float prev_deg = current_deg_;
         if (move_elapsed_s_ > delay_s) {
             const float t_eff = move_elapsed_s_ - delay_s;
             const float u = std::min(1.0f, t_eff / std::max(0.05f, move_duration_s_));
-            // Cubic Ease-In-Out S-curve (faster recoil on Shy via Ease-Out)
             const float eased = (state_ == StateId::Shy)
                                     ? (1.0f - std::pow(1.0f - u, 3.0f))
                                     : (u < 0.5f ? 4.0f * u * u * u : 1.0f - std::pow(-2.0f * u + 2.0f, 3.0f) * 0.5f);
             const float desired_deg = start_deg_ + (clamped_target - start_deg_) * eased;
-            // Hard safety speed clamp on every tick
             const float max_step = kMaxServoSpeedDegPerS * dt_s;
             const float delta = desired_deg - current_deg_;
             if (std::fabs(delta) <= max_step) {
@@ -113,8 +118,25 @@ public:
             current_deg_ = ClampAngle(current_deg_);
         }
 
+        // Compute DRV8833 drive signals with end-stop guards & zero-power self-locking sleep
+        const float vel_deg_s = (dt_s > 1e-4f) ? ((current_deg_ - prev_deg) / dt_s) : 0.0f;
+        uint8_t in1_pct = 0;
+        uint8_t in2_pct = 0;
+        bool nsleep = false;
+
+        if (vel_deg_s > 0.5f && !in.lim_open_hit) {
+            nsleep = true;
+            in1_pct = static_cast<uint8_t>(std::min(100.0f, 35.0f + (vel_deg_s / kMaxServoSpeedDegPerS) * 65.0f));
+        } else if (vel_deg_s < -0.5f && !in.lim_closed_hit) {
+            nsleep = true;
+            in2_pct = static_cast<uint8_t>(std::min(100.0f, 35.0f + (-vel_deg_s / kMaxServoSpeedDegPerS) * 65.0f));
+        }
+
         ActuatorCommand cmd{};
         cmd.servo_deg = current_deg_;
+        cmd.motor_in1_pwm_pct = in1_pct;
+        cmd.motor_in2_pwm_pct = in2_pct;
+        cmd.motor_nsleep_high = nsleep;
         cmd.led_brightness_pct = std::min(target.led_brightness_pct, kMaxLedBrightnessPct);
         cmd.led_rgb[0] = target.led_rgb[0];
         cmd.led_rgb[1] = target.led_rgb[1];
