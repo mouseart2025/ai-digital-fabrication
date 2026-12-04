@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-label="机械含羞草上下分体架构与中心直推杆原理图">
+  <defs>
+    <radialGradient id="dimGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bloomGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.85"/>
+      <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arrowDown" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <path d="M1,1 L7,4 L1,7 Z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrowUp" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <path d="M1,1 L7,4 L1,7 Z" fill="#d97706"/>
+    </marker>
+  </defs>
+
+  <!-- Card background -->
+  <rect x="4" y="4" width="952" height="452" rx="16" fill="#fafaf9" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="480" y="34" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="700" fill="#0f172a">机械含羞草｜上下分体架构与中心直推杆原理图</text>
+  <text x="480" y="55" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#475569">下部冻结底座 (Platform: Ø92×58 mm, XIAO 2层PCB) ＋ 上部可变花冠 (Genome: 方案 A 木片 / 方案 B 磨砂折纸)</text>
+
+  <!-- Panel frames -->
+  <rect x="26" y="72" width="400" height="364" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="534" y="72" width="400" height="364" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+
+  <!-- Panel titles -->
+  <text x="226" y="96" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="14" font-weight="700" fill="#0f766e">害羞合拢态（Shy / Closed · 舵机 25°）</text>
+  <text x="734" y="96" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="14" font-weight="700" fill="#b45309">熟悉舒展态（Blooming · 舵机 130°–145°）</text>
+
+  <!-- Horizontal split line (Platform vs Genome boundary) -->
+  <line x1="36" y1="274" x2="924" y2="274" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="6 5"/>
+
+  <!-- Center badges between panels -->
+  <rect x="434" y="196" width="92" height="58" rx="8" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.2"/>
+  <text x="480" y="216" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11" font-weight="700" fill="#0f766e">上部花冠</text>
+  <text x="480" y="232" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10" fill="#115e59">Genome 可变</text>
+  <text x="480" y="246" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="9.5" fill="#0f766e">6~8 片折叶</text>
+
+  <rect x="434" y="294" width="92" height="68" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <text x="480" y="314" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11" font-weight="700" fill="#1e293b">下部底座</text>
+  <text x="480" y="330" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10" fill="#334155">Platform 冻结</text>
+  <text x="480" y="344" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="9.5" fill="#475569">Ø92×58 mm</text>
+  <text x="480" y="356" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="9.5" fill="#475569">共用同一 PCB</text>
+
+  <!-- ==================== LEFT PANEL: SHY / CLOSED ==================== -->
+  <!-- Dim glow inside closed crown -->
+  <circle cx="226" cy="212" r="46" fill="url(#dimGlow)"/>
+
+  <!-- Closed petals (layered wooden/folded ribs curving inward) -->
+  <path d="M178,272 C158,220 172,158 202,126 C198,170 198,224 206,272 Z" fill="#e7d3b7" stroke="#78350f" stroke-width="1.5"/>
+  <path d="M274,272 C294,220 280,158 250,126 C254,170 254,224 246,272 Z" fill="#e7d3b7" stroke="#78350f" stroke-width="1.5"/>
+  <path d="M196,272 C182,216 194,154 216,120 C216,168 214,224 218,272 Z" fill="#f3e5cf" stroke="#78350f" stroke-width="1.5"/>
+  <path d="M256,272 C270,216 258,154 236,120 C236,168 238,224 234,272 Z" fill="#f3e5cf" stroke="#78350f" stroke-width="1.5"/>
+
+  <!-- Central LED core -->
+  <circle cx="226" cy="212" r="11" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="226" y="216" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#92400e">LED</text>
+
+  <!-- Hinge ring collar -->
+  <rect x="166" y="268" width="120" height="10" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.3"/>
+  <circle cx="178" cy="273" r="3" fill="#0f172a"/>
+  <circle cx="274" cy="273" r="3" fill="#0f172a"/>
+
+  <!-- Lower base cylinder (cutaway) -->
+  <rect x="150" y="278" width="152" height="110" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="1.8"/>
+  <!-- Sensor window -->
+  <rect x="150" y="324" width="12" height="24" rx="3" fill="#0f766e"/>
+  <text x="142" y="340" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10" fill="#0f766e">ToF/光感</text>
+
+  <!-- Pushrod (lowered) -->
+  <rect x="222" y="232" width="8" height="108" rx="3" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/>
+  <rect x="210" y="250" width="32" height="8" rx="3" fill="#0d9488"/>
+  <!-- Down arrow -->
+  <line x1="202" y1="292" x2="202" y2="332" stroke="#0f766e" stroke-width="2" marker-end="url(#arrowDown)"/>
+  <text x="196" y="316" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10" font-weight="600" fill="#0f766e">推杆下移</text>
+
+  <!-- Micro servo + crank down -->
+  <rect x="246" y="302" width="34" height="42" rx="4" fill="#64748b" stroke="#1e293b" stroke-width="1.3"/>
+  <text x="263" y="326" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#ffffff">Servo</text>
+  <line x1="252" y1="322" x2="230" y2="338" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Custom PCB -->
+  <rect x="172" y="366" width="108" height="12" rx="2" fill="#15803d" stroke="#14532d" stroke-width="1.2"/>
+  <text x="226" y="375" text-anchor="middle" font-family="sans-serif" font-size="8.5" font-weight="700" fill="#ffffff">XIAO 2-Layer PCB (60×45)</text>
+
+  <!-- Bottom caption Left -->
+  <text x="226" y="416" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5" fill="#334155">手突然靠近 → 迅速合拢、灯光收敛变暗</text>
+
+  <!-- ==================== RIGHT PANEL: BLOOMING / OPEN ==================== -->
+  <!-- Warm bloom glow -->
+  <circle cx="734" cy="204" r="88" fill="url(#bloomGlow)"/>
+
+  <!-- Open petals splayed outward (65°-78°) -->
+  <path d="M686,270 C630,246 588,204 568,158 C614,174 658,214 696,268 Z" fill="#fef9c3" fill-opacity="0.88" stroke="#b45309" stroke-width="1.5"/>
+  <path d="M782,270 C838,246 880,204 900,158 C854,174 810,214 772,268 Z" fill="#fef9c3" fill-opacity="0.88" stroke="#b45309" stroke-width="1.5"/>
+  <path d="M700,270 C658,222 640,168 640,122 C672,154 696,204 714,268 Z" fill="#fef3c7" fill-opacity="0.92" stroke="#b45309" stroke-width="1.5"/>
+  <path d="M768,270 C810,222 828,168 828,122 C796,154 772,204 754,268 Z" fill="#fef3c7" fill-opacity="0.92" stroke="#b45309" stroke-width="1.5"/>
+
+  <!-- Rigid linkages from raised hub to petals -->
+  <line x1="718" y1="228" x2="672" y2="256" stroke="#0d9488" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="750" y1="228" x2="796" y2="256" stroke="#0d9488" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- Central LED core (bright) -->
+  <circle cx="734" cy="196" r="13" fill="#fef08a" stroke="#d97706" stroke-width="1.8"/>
+  <text x="734" y="200" text-anchor="middle" font-family="sans-serif" font-size="8.5" font-weight="700" fill="#92400e">LED</text>
+
+  <!-- Hinge ring collar -->
+  <rect x="674" y="268" width="120" height="10" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.3"/>
+  <circle cx="686" cy="273" r="3" fill="#0f172a"/>
+  <circle cx="782" cy="273" r="3" fill="#0f172a"/>
+  <text x="802" y="264" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="9.5" fill="#475569">铰接环 R=30mm</text>
+
+  <!-- Lower base cylinder (cutaway) -->
+  <rect x="658" y="278" width="152" height="110" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="1.8"/>
+  <!-- Sensor window -->
+  <rect x="658" y="324" width="12" height="24" rx="3" fill="#0f766e"/>
+
+  <!-- Pushrod (raised +16~18.5 mm) -->
+  <rect x="730" y="209" width="8" height="106" rx="3" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/>
+  <rect x="718" y="224" width="32" height="8" rx="3" fill="#0d9488"/>
+  <!-- Up arrow -->
+  <line x1="708" y1="332" x2="708" y2="292" stroke="#d97706" stroke-width="2" marker-end="url(#arrowUp)"/>
+  <text x="702" y="310" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10" font-weight="600" fill="#b45309">行程</text>
+  <text x="702" y="324" text-anchor="end" font-family="sans-serif" font-size="9.5" font-weight="600" fill="#b45309">+16~18.5mm</text>
+
+  <!-- Micro servo + crank up -->
+  <rect x="754" y="302" width="34" height="42" rx="4" fill="#64748b" stroke="#1e293b" stroke-width="1.3"/>
+  <text x="771" y="326" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#ffffff">Servo</text>
+  <line x1="760" y1="322" x2="738" y2="306" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Custom PCB -->
+  <rect x="680" y="366" width="108" height="12" rx="2" fill="#15803d" stroke="#14532d" stroke-width="1.2"/>
+  <text x="734" y="375" text-anchor="middle" font-family="sans-serif" font-size="8.5" font-weight="700" fill="#ffffff">XIAO 2-Layer PCB (60×45)</text>
+
+  <!-- Bottom caption Right -->
+  <text x="734" y="416" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5" fill="#334155">温和停留片刻 → 推杆升起、折叶舒展亮起</text>
+</svg>

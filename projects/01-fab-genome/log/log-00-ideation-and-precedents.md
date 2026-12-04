@@ -45,23 +45,9 @@ date: 2026-12-04
 - **变体 1（方案 A｜激光切割桦木片折叶）**：主打激光切割 + kerf 补偿工艺（`FA-02`），温润木质缝隙透出暖光，节奏偏谨慎、缓慢呼吸。
 - **变体 2（方案 B｜半透明磨砂折纸 3D 打印花瓣）**：主打薄壁半透明 PETG/PLA 3D 打印工艺（`FA-04`），自带柔光扩散效果，共用同一通用机电底座 PCB，验证跨工艺双变体复用。
 
-> **概念草图归档位**：将本次生成的两张概念草图保存至 `projects/01-fab-genome/log/assets/`（分别命名为 `log-00-styles.jpg` 与 `log-00-interaction.jpg`）后，按下方格式插入即可在 GitHub Pages 自动渲染：
->
-> ```markdown
-> ![机械含羞草三种造型风格概念草图](assets/log-00-styles.jpg)
-> ![机械含羞草害羞合拢与舒展绽放机构分镜草图](assets/log-00-interaction.jpg)
-> ```
+### 上下分体架构与中心直推杆原理图
 
-### 概念结构示意
-
-```text
-          ╲   │   ╱       ← 上部：激光切割折叶/片层 + 3D 打印铰接环（可变 Genome）
-           ╲ ◯ ╱          ← 中心：柔和扩散 LED 光源 + 中心直推杆（Pushrod）
-        ┌───────────┐
-        │ 舵机 + 推杆│     ← 下部：3D 打印核心底座 + 自制 XIAO 2 层 PCB（冻结 Platform）
-        │ 接近 + 光/触│     ← 前端隐藏式双传感器窗口 + USB-C 供电口
-        └───────────┘
-```
+![机械含羞草上下分体架构与中心直推杆原理图](assets/log-00-architecture.svg)
 
 ### 先例调研（4 个同类经典开源／Fab Academy 作品拆解）
 
@@ -78,15 +64,16 @@ date: 2026-12-04
 |---|---|---|---|
 | 前沿技术摸底 | 调研截至 2026.12 的 AI + CAD / EDA / 嵌入式前沿工具链 | 产出 [RES-0001](../../../research/RES-0001-build123d-and-mcp.md)～[RES-0008](../../../research/RES-0008-schgen-pcbschemagen-embedgym.md) 与 G0 技术栈建议 | 采纳调研结论入库；人工叫停“过早进实物”，要求按 Fab Academy 节奏从创意起步 |
 | 方向可行性评估 | 评估“做一台 3D 打印 PCB 设备”是否超出当前能力范围 | 调研 Voltera V-One、导电耗材局限与 Allstruder 开源方案，建议切分为快换模组或留作 Project 02 | 采纳分阶段策略：将 PCB 打印模组记入 Project 02，首项目先做桌面智能小玩意 |
-| 创意收敛、先例调研与概念草图 | 调研 4 个同类先例并生成 3 种风格草图 + 机构交互分镜草图 | 拆解 GlowSense、Mechanical Tulip 等 4 个先例，生成 A/B/C 三风格草图与直推杆分镜 | 人工拍板 **方案 A（木片折叶）+ 方案 B（磨砂折纸）** 作为双变体组合，完成 Log 00 定稿 |
+| 创意收敛、先例调研与概念草图 | 调研 4 个同类先例并生成 3 种风格草图 + 机构原理图 | 拆解 GlowSense、Mechanical Tulip 等 4 个先例，生成概念草图与矢量 SVG 架构图 | 人工拍板 **方案 A（木片折叶）+ 方案 B（磨砂折纸）** 作为双变体组合，完成 Log 00 定稿 |
 
 ## 4. 验证与踩坑记录
 
-- **节奏纠偏记录**：早期在创意未定稿前，AI 过早生成了工程规格与占位样例（`rain-moss` / `sun-frond`）。现已明确其仅作 Schema 校验测试，正式创意以本节“机械含羞草”为准，后续在 `Log 02` 再据此重写正式 `Genome`。
+- **节奏纠偏记录**：早期在创意未定稿前，AI 过早生成了工程规格与占位样例（`rain-moss` / `sun-frond`）。现已明确其仅作 Schema 校验测试，正式创意以本节“机械含羞草”为准，并在 [Log 02](log-02-spec-and-genome.md) 中替换为正式双变体 `Genome`。
 - **机构选型避坑（来自先例调研）**：对比拉索驱动与中心直推杆驱动后，首版优先锁定**单舵机 + 中心直推杆（Pushrod）**结构，避免柔性拉索松弛与多连杆装配卡滞。
 
 ## 5. 可复现源文件清单
 
+- 上下分体与推杆矢量原理图：[assets/log-00-architecture.svg](assets/log-00-architecture.svg)
 - 公开站配置：[mkdocs.yml](../../../mkdocs.yml)
 - 过程日志模板：[templates/build-log.md](../../../templates/build-log.md)
 - 首项目方法论框架：[projects/01-fab-genome/experiment-plan.md](../experiment-plan.md)
