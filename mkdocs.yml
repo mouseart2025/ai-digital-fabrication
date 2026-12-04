@@ -1,7 +1,7 @@
 site_name: AI Digital Fabrication｜AI 数字制造
 site_description: 从 Fab Academy 能力骨架出发，研究 AI 如何改变数字制造，并用可复现实验与真实项目公开验证。
-docs_dir: .
-site_dir: ../_site
+docs_dir: docs
+site_dir: site
 
 exclude_docs: |
   .git/

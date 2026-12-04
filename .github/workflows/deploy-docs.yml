@@ -32,8 +32,15 @@ jobs:
       - name: Install MkDocs Material
         run: pip install -r requirements-docs.txt
 
-      - name: Build static site
-        run: mkdocs build -d /tmp/mkdocs-site
+      - name: Stage docs directory & build static site
+        env:
+          NO_MKDOCS_2_WARNING: "1"
+        run: |
+          rm -rf /tmp/mkdocs-build /tmp/mkdocs-site
+          mkdir -p /tmp/mkdocs-build
+          python3 -c "import shutil; shutil.copytree('.', '/tmp/mkdocs-build/docs', ignore=shutil.ignore_patterns('.git', '.github', 'site', '.venv', '__pycache__'))"
+          cp mkdocs.yml /tmp/mkdocs-build/mkdocs.yml
+          mkdocs build -f /tmp/mkdocs-build/mkdocs.yml -d /tmp/mkdocs-site
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
