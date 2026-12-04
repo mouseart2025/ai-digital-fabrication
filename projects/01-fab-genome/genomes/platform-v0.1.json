@@ -1,0 +1,84 @@
+{
+  "schema_version": "0.1.0",
+  "platform_id": "fab-genome-xiao-esp32s3-v01",
+  "status": "proposed-g0-candidate",
+  "hardware_map": {
+    "mcu": {
+      "board": "Seeed Studio XIAO ESP32-S3",
+      "logic_voltage_v": 3.3,
+      "usable_gpios": ["D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10"]
+    },
+    "inputs": [
+      {
+        "channel_id": "in_proximity",
+        "kind": "grove_tof_distance",
+        "interface": "i2c",
+        "pins": ["D4", "D5"],
+        "voltage_v": 3.3
+      },
+      {
+        "channel_id": "in_ambient_light",
+        "kind": "grove_light_sensor",
+        "interface": "analog",
+        "pins": ["D0"],
+        "voltage_v": 3.3
+      }
+    ],
+    "outputs": [
+      {
+        "channel_id": "out_motion",
+        "kind": "motion_1dof",
+        "interface": "pwm",
+        "pins": ["D2"],
+        "voltage_v": 5.0
+      },
+      {
+        "channel_id": "out_light",
+        "kind": "light",
+        "interface": "neopixel",
+        "pins": ["D3"],
+        "voltage_v": 5.0
+      }
+    ],
+    "reserved_pins": [
+      {
+        "pin": "D6",
+        "reason": "UART1 TX; avoid conflicts with USB CDC serial debug"
+      },
+      {
+        "pin": "D7",
+        "reason": "UART1 RX; avoid conflicts with USB CDC serial debug"
+      }
+    ]
+  },
+  "electronics": {
+    "supply_voltage_v": 5.0,
+    "pcb_outline_mm": {
+      "width": 60.0,
+      "depth": 45.0,
+      "thickness": 1.6
+    },
+    "mounting_holes_mm": {
+      "diameter": 3.2,
+      "count": 4
+    },
+    "kicad_footprint_source": "Seeed-Studio/OPL_Kicad_Library"
+  },
+  "fabrication": {
+    "laser_bed_mm": [200.0, 200.0],
+    "printer_bed_mm": [180.0, 180.0, 180.0],
+    "sheet_thickness_mm": 3.0,
+    "kerf_mm": 0.15,
+    "print_min_wall_mm": 1.6
+  },
+  "limits": {
+    "max_envelope_mm": [160.0, 160.0, 150.0],
+    "min_servo_angle_deg": 15.0,
+    "max_servo_angle_deg": 165.0,
+    "max_servo_speed_deg_per_s": 60.0,
+    "max_led_count": 8,
+    "max_led_brightness_pct": 50,
+    "max_steady_current_ma": 500,
+    "min_continuous_run_minutes": 30
+  }
+}

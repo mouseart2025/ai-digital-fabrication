@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-digital-fabrication.local/schemas/platform-v0.1.schema.json",
+  "title": "Fab Genome Platform Contract v0.1",
+  "description": "Read-only hardware baseboard, fabrication envelope, and hard safety limits shared across all Genome variants.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "platform_id",
+    "status",
+    "hardware_map",
+    "electronics",
+    "fabrication",
+    "limits"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.1.0" },
+    "platform_id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "status": { "enum": ["proposed-g0-candidate", "frozen-g1", "verified-g3"] },
+    "hardware_map": {
+      "type": "object",
+      "required": ["mcu", "inputs", "outputs", "reserved_pins"],
+      "properties": {
+        "mcu": {
+          "type": "object",
+          "required": ["board", "logic_voltage_v", "usable_gpios"],
+          "properties": {
+            "board": { "type": "string" },
+            "logic_voltage_v": { "type": "number", "enum": [3.3] },
+            "usable_gpios": { "type": "array", "items": { "type": "string" }, "minItems": 4 }
+          }
+        },
+        "inputs": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["channel_id", "kind", "interface", "pins", "voltage_v"],
+            "properties": {
+              "channel_id": { "type": "string" },
+              "kind": { "type": "string" },
+              "interface": { "enum": ["i2c", "analog", "digital", "uart"] },
+              "pins": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+              "voltage_v": { "type": "number" }
+            }
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["channel_id", "kind", "interface", "pins", "voltage_v"],
+            "properties": {
+              "channel_id": { "type": "string" },
+              "kind": { "enum": ["motion_1dof", "light", "sound"] },
+              "interface": { "enum": ["pwm", "neopixel", "digital", "i2c"] },
+              "pins": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+              "voltage_v": { "type": "number" }
+            }
+          }
+        },
+        "reserved_pins": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["pin", "reason"],
+            "properties": {
+              "pin": { "type": "string" },
+              "reason": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "electronics": {
+      "type": "object",
+      "required": ["supply_voltage_v", "pcb_outline_mm", "mounting_holes_mm", "kicad_footprint_source"],
+      "properties": {
+        "supply_voltage_v": { "type": "number", "maximum": 5.5 },
+        "pcb_outline_mm": {
+          "type": "object",
+          "required": ["width", "depth", "thickness"],
+          "properties": {
+            "width": { "type": "number", "exclusiveMinimum": 0 },
+            "depth": { "type": "number", "exclusiveMinimum": 0 },
+            "thickness": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "mounting_holes_mm": {
+          "type": "object",
+          "required": ["diameter", "count"],
+          "properties": {
+            "diameter": { "type": "number", "exclusiveMinimum": 0 },
+            "count": { "type": "integer", "minimum": 2 }
+          }
+        },
+        "kicad_footprint_source": { "type": "string" }
+      }
+    },
+    "fabrication": {
+      "type": "object",
+      "required": ["laser_bed_mm", "printer_bed_mm", "sheet_thickness_mm", "kerf_mm", "print_min_wall_mm"],
+      "properties": {
+        "laser_bed_mm": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "printer_bed_mm": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+        "sheet_thickness_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "kerf_mm": { "type": "number", "minimum": 0 },
+        "print_min_wall_mm": { "type": "number", "minimum": 0.8 }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "required": [
+        "max_envelope_mm",
+        "max_servo_angle_deg",
+        "min_servo_angle_deg",
+        "max_servo_speed_deg_per_s",
+        "max_led_count",
+        "max_led_brightness_pct",
+        "max_steady_current_ma",
+        "min_continuous_run_minutes"
+      ],
+      "properties": {
+        "max_envelope_mm": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+        "min_servo_angle_deg": { "type": "number", "minimum": 0 },
+        "max_servo_angle_deg": { "type": "number", "maximum": 180 },
+        "max_servo_speed_deg_per_s": { "type": "number", "maximum": 90 },
+        "max_led_count": { "type": "integer", "minimum": 1, "maximum": 16 },
+        "max_led_brightness_pct": { "type": "integer", "minimum": 5, "maximum": 80 },
+        "max_steady_current_ma": { "type": "integer", "maximum": 1000 },
+        "min_continuous_run_minutes": { "type": "integer", "minimum": 10 }
+      }
+    }
+  }
+}

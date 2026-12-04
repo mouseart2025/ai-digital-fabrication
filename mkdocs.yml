@@ -1,0 +1,78 @@
+site_name: AI Digital Fabrication｜AI 数字制造
+site_description: 从 Fab Academy 能力骨架出发，研究 AI 如何改变数字制造，并用可复现实验与真实项目公开验证。
+docs_dir: .
+site_dir: site
+
+exclude_docs: |
+  .git/
+  .github/
+  site/
+  requirements-docs.txt
+  .gitignore
+  **/__pycache__/
+  .venv/
+
+theme:
+  name: material
+  language: zh
+  palette:
+    - scheme: default
+      primary: teal
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: 切换深色模式
+    - scheme: slate
+      primary: teal
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: 切换浅色模式
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+markdown_extensions:
+  - tables
+  - admonition
+  - pymdownx.superfences
+  - pymdownx.details
+  - toc:
+      permalink: true
+
+nav:
+  - 首页: README.md
+  - 实战日志 (Build Log):
+      - Log 00｜创意与先例（机械含羞草）: projects/01-fab-genome/log/log-00-ideation-and-precedents.md
+      - Log 01｜仓库治理与公开站上线: projects/01-fab-genome/log/log-01-git-and-public-site.md
+      - 项目总方案 (v0.4): projects/01-fab-genome/experiment-plan.md
+  - 前沿研究:
+      - RES-0001｜build123d & MCP: research/RES-0001-build123d-and-mcp.md
+      - RES-0002｜KiCad 10 & MCP: research/RES-0002-kicad10-cli-and-mcp.md
+      - RES-0003｜atopile & Diode Zener: research/RES-0003-atopile-and-diode-zener.md
+      - RES-0004｜Seeed OPL KiCad 库: research/RES-0004-seeed-opl-kicad-library.md
+      - RES-0005｜PIO & Arduino MCP: research/RES-0005-platformio-mcp-and-arduino-mcp.md
+      - RES-0006｜Wokwi & pytest-embedded: research/RES-0006-wokwi-cli-and-pytest-embedded.md
+      - RES-0007｜BenchCAD & Embodied CAD: research/RES-0007-benchcad-and-embodied-cad.md
+      - RES-0008｜SchGen / EmbedGym / DS2Agent: research/RES-0008-schgen-pcbschemagen-embedgym.md
+  - 能力树与技能卡:
+      - AI 数字制造技能树 v0.1: skills/skill-tree-v0.1.md
+      - Fab Academy 2026 基线: skills/fab-academy-2026.md
+      - AI-00｜意图与规格: skills/nodes/AI-00-intent-and-spec.md
+      - FA-01｜参数化 CAD: skills/nodes/FA-01-parametric-cad.md
+      - FA-03｜嵌入式编程: skills/nodes/FA-03-embedded-programming.md
+      - FA-05｜电路与 EDA: skills/nodes/FA-05-electronics-design.md
+  - 实验记录:
+      - EXP-0102｜Genome Schema 与边界校验: experiments/EXP-0102-genome-schema-and-boundaries.md
+  - 方法与知识库:
+      - PRD v0.1: docs/PRD-v0.1.md
+      - 自主迭代知识库: knowledge/README.md
+      - 研究队列: knowledge/research-queue.md
+      - 来源注册表: knowledge/source-registry.md
+      - 物理环境基线 (Lab Profile): context/lab-profile.md
+      - AI Agent 协作契约: AGENTS.md

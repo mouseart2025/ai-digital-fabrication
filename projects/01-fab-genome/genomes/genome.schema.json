@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-digital-fabrication.local/schemas/genome-v0.1.schema.json",
+  "title": "Fab Genome Variant Schema v0.1",
+  "description": "Variant-level structured genome driving parametric morphology, embedded stateful behavior, and acceptance checks on top of a frozen platform.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "platform_ref",
+    "identity",
+    "personality",
+    "morphology",
+    "behavior",
+    "acceptance"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.1.0" },
+    "platform_ref": { "type": "string", "minLength": 1 },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["genome_id", "name", "narrative", "version", "created_by"],
+      "properties": {
+        "genome_id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "name": { "type": "string", "minLength": 1 },
+        "narrative": { "type": "string", "minLength": 10 },
+        "version": { "type": "string" },
+        "created_by": { "type": "string" }
+      }
+    },
+    "personality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["caution", "curiosity", "activity", "recovery_time_s"],
+      "properties": {
+        "caution": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "curiosity": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "activity": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "recovery_time_s": { "type": "number", "minimum": 2.0, "maximum": 120.0 }
+      }
+    },
+    "morphology": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form_family",
+        "rib_count",
+        "overall_mm",
+        "rib_thickness_mm",
+        "aperture_ratio",
+        "base_wall_mm",
+        "bloom_span_deg"
+      ],
+      "properties": {
+        "form_family": { "enum": ["radial_fins", "layered_spine", "folding_petals"] },
+        "rib_count": { "type": "integer", "minimum": 4, "maximum": 16 },
+        "overall_mm": {
+          "type": "array",
+          "items": { "type": "number", "exclusiveMinimum": 0 },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "rib_thickness_mm": { "type": "number", "minimum": 1.5, "maximum": 6.0 },
+        "aperture_ratio": { "type": "number", "minimum": 0.1, "maximum": 0.85 },
+        "base_wall_mm": { "type": "number", "minimum": 1.2, "maximum": 6.0 },
+        "bloom_span_deg": { "type": "number", "minimum": 10.0, "maximum": 120.0 }
+      }
+    },
+    "behavior": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["initial_state", "hysteresis_s", "states", "transitions"],
+      "properties": {
+        "initial_state": { "type": "string" },
+        "hysteresis_s": { "type": "number", "minimum": 0.5, "maximum": 30.0 },
+        "states": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "servo_target_deg", "servo_speed_deg_per_s", "led_pattern", "led_brightness_pct", "led_rgb"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z_]+$" },
+              "servo_target_deg": { "type": "number", "minimum": 0, "maximum": 180 },
+              "servo_speed_deg_per_s": { "type": "number", "exclusiveMinimum": 0 },
+              "led_pattern": { "enum": ["breath", "pulse", "steady", "shimmer"] },
+              "led_brightness_pct": { "type": "integer", "minimum": 0, "maximum": 100 },
+              "led_rgb": {
+                "type": "array",
+                "items": { "type": "integer", "minimum": 0, "maximum": 255 },
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          }
+        },
+        "transitions": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to", "input_channel", "condition", "min_duration_s"],
+            "properties": {
+              "from": { "type": "string" },
+              "to": { "type": "string" },
+              "input_channel": { "type": "string" },
+              "condition": { "type": "string", "minLength": 3 },
+              "min_duration_s": { "type": "number", "minimum": 0.2 }
+            }
+          }
+        }
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["continuous_run_minutes", "required_observable_tests"],
+      "properties": {
+        "continuous_run_minutes": { "type": "integer", "minimum": 10 },
+        "required_observable_tests": {
+          "type": "array",
+          "minItems": 3,
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

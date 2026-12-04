@@ -1,0 +1,78 @@
+{
+  "schema_version": "0.1.0",
+  "platform_ref": "fab-genome-xiao-esp32s3-v01",
+  "identity": {
+    "genome_id": "invalid-overload-99",
+    "name": "Invalid Overload（非法超限样例）",
+    "narrative": "用于验证跨字段与安全边界校验器能否拦截超包络、超速、超亮、缺失双输入与孤立状态的非法基因。",
+    "version": "0.1.0",
+    "created_by": "EXP-0102 negative test"
+  },
+  "personality": {
+    "caution": 0.1,
+    "curiosity": 0.9,
+    "activity": 1.0,
+    "recovery_time_s": 5.0
+  },
+  "morphology": {
+    "form_family": "folding_petals",
+    "rib_count": 8,
+    "overall_mm": [240.0, 120.0, 190.0],
+    "rib_thickness_mm": 3.0,
+    "aperture_ratio": 0.5,
+    "base_wall_mm": 1.0,
+    "bloom_span_deg": 80.0
+  },
+  "behavior": {
+    "initial_state": "idle",
+    "hysteresis_s": 0.1,
+    "states": [
+      {
+        "id": "idle",
+        "servo_target_deg": 5.0,
+        "servo_speed_deg_per_s": 120.0,
+        "led_pattern": "steady",
+        "led_brightness_pct": 95,
+        "led_rgb": [255, 255, 255]
+      },
+      {
+        "id": "active",
+        "servo_target_deg": 175.0,
+        "servo_speed_deg_per_s": 90.0,
+        "led_pattern": "pulse",
+        "led_brightness_pct": 85,
+        "led_rgb": [255, 0, 0]
+      },
+      {
+        "id": "orphan_state",
+        "servo_target_deg": 90.0,
+        "servo_speed_deg_per_s": 20.0,
+        "led_pattern": "breath",
+        "led_brightness_pct": 20,
+        "led_rgb": [0, 0, 255]
+      }
+    ],
+    "transitions": [
+      {
+        "from": "idle",
+        "to": "active",
+        "input_channel": "in_nonexistent_sensor",
+        "condition": "val > 10",
+        "min_duration_s": 0.5
+      },
+      {
+        "from": "active",
+        "to": "idle",
+        "input_channel": "in_proximity",
+        "condition": "distance_mm > 300",
+        "min_duration_s": 0.5
+      }
+    ]
+  },
+  "acceptance": {
+    "continuous_run_minutes": 5,
+    "required_observable_tests": [
+      "single_test_only"
+    ]
+  }
+}

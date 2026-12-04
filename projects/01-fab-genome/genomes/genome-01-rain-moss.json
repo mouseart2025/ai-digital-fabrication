@@ -1,0 +1,109 @@
+{
+  "schema_version": "0.1.0",
+  "platform_ref": "fab-genome-xiao-esp32s3-v01",
+  "identity": {
+    "genome_id": "rain-moss-01",
+    "name": "Rain Moss（雨苔）",
+    "narrative": "一只来自雨后城市边缘的数字生物，性格谨慎但好奇；安静时缓慢呼吸，被持续接近时先退缩，熟悉之后才逐渐展开。",
+    "version": "0.1.0",
+    "created_by": "EXP-0102 reference variant"
+  },
+  "personality": {
+    "caution": 0.78,
+    "curiosity": 0.65,
+    "activity": 0.35,
+    "recovery_time_s": 12.0
+  },
+  "morphology": {
+    "form_family": "layered_spine",
+    "rib_count": 9,
+    "overall_mm": [118.0, 96.0, 108.0],
+    "rib_thickness_mm": 3.0,
+    "aperture_ratio": 0.32,
+    "base_wall_mm": 2.4,
+    "bloom_span_deg": 65.0
+  },
+  "behavior": {
+    "initial_state": "dormant",
+    "hysteresis_s": 2.5,
+    "states": [
+      {
+        "id": "dormant",
+        "servo_target_deg": 35.0,
+        "servo_speed_deg_per_s": 12.0,
+        "led_pattern": "breath",
+        "led_brightness_pct": 18,
+        "led_rgb": [40, 120, 110]
+      },
+      {
+        "id": "observing",
+        "servo_target_deg": 60.0,
+        "servo_speed_deg_per_s": 20.0,
+        "led_pattern": "steady",
+        "led_brightness_pct": 30,
+        "led_rgb": [70, 175, 150]
+      },
+      {
+        "id": "retreating",
+        "servo_target_deg": 20.0,
+        "servo_speed_deg_per_s": 42.0,
+        "led_pattern": "pulse",
+        "led_brightness_pct": 12,
+        "led_rgb": [30, 70, 140]
+      },
+      {
+        "id": "blooming",
+        "servo_target_deg": 100.0,
+        "servo_speed_deg_per_s": 18.0,
+        "led_pattern": "shimmer",
+        "led_brightness_pct": 42,
+        "led_rgb": [120, 220, 180]
+      }
+    ],
+    "transitions": [
+      {
+        "from": "dormant",
+        "to": "observing",
+        "input_channel": "in_ambient_light",
+        "condition": "lux > 80",
+        "min_duration_s": 3.0
+      },
+      {
+        "from": "observing",
+        "to": "retreating",
+        "input_channel": "in_proximity",
+        "condition": "distance_mm < 250",
+        "min_duration_s": 0.8
+      },
+      {
+        "from": "retreating",
+        "to": "observing",
+        "input_channel": "in_proximity",
+        "condition": "distance_mm >= 250",
+        "min_duration_s": 6.0
+      },
+      {
+        "from": "observing",
+        "to": "blooming",
+        "input_channel": "in_proximity",
+        "condition": "distance_mm >= 250 && distance_mm <= 450 && familiarity_count >= 2",
+        "min_duration_s": 5.0
+      },
+      {
+        "from": "blooming",
+        "to": "dormant",
+        "input_channel": "in_ambient_light",
+        "condition": "lux < 30",
+        "min_duration_s": 10.0
+      }
+    ]
+  },
+  "acceptance": {
+    "continuous_run_minutes": 30,
+    "required_observable_tests": [
+      "verify_4_states_reachable_via_dual_inputs",
+      "verify_hysteresis_same_input_different_output",
+      "verify_pcb_mount_and_rib_clearance"
+    ]
+  }
+}
