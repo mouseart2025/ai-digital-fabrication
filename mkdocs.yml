@@ -52,6 +52,10 @@ nav:
       - Log 01｜仓库治理与公开站上线: projects/01-fab-genome/log/log-01-git-and-public-site.md
       - Log 02｜推杆尺寸与双变体 Genome: projects/01-fab-genome/log/log-02-spec-and-genome.md
       - Log 03｜2D/3D 参数化 CAD 与激光图: projects/01-fab-genome/log/log-03-parametric-cad.md
+      - Log 04｜固件生成与主动激励测试: projects/01-fab-genome/log/log-04-firmware-and-simulation.md
+      - Log 05｜数字切割与 3D 打印准备: projects/01-fab-genome/log/log-05-fabrication-prep.md
+      - Log 06｜自制 2 层 PCB 设计与测试: projects/01-fab-genome/log/log-06-pcb-design-and-bringup.md
+      - 物理制造与验收总清单: projects/01-fab-genome/reproduction/verification-checklist.md
       - 项目总方案 (v0.4): projects/01-fab-genome/experiment-plan.md
   - 前沿研究:
       - RES-0001｜build123d & MCP: research/RES-0001-build123d-and-mcp.md

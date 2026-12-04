@@ -1,0 +1,15 @@
+Designator,Part,Value/Spec,Package,Qty,Function,Notes
+U1,Seeed Studio XIAO ESP32-S3,MCU Module (3.3V),XIAO-14P-THT-Header,1,Main controller,Use 2x7 2.54mm female headers so XIAO is removable
+F1,PPTC Resettable Fuse,500mA / 6V hold,0805 or 1206,1,5V_ACT overcurrent protection,Protects USB port against servo stall
+D1,Schottky Diode,SS14 (1A 40V),SMA (DO-214AC),1,Reverse-polarity protection,Optional if USB-only; keep footprint
+C1,Electrolytic Capacitor,470uF 10V,Radial 6.3mm (2.5mm pitch),1,Servo bulk decoupling,Prevents ESP32 brownout on servo start
+C2,Ceramic Capacitor,100nF 16V X7R,0805,2,High-freq decoupling (5V & 3V3),Place close to J_SERVO and J_I2C
+C3,Electrolytic Capacitor,100uF 10V,Radial 5mm (2.0mm pitch),1,WS2812B bulk decoupling,Place close to J_LED
+R1,R2,Resistor,4.7k Ohm 1%,0805,2,I2C SDA/SCL pull-ups,3.3V pull-up (DNP if Grove module already has strong pull-ups)
+R3,Resistor,220 Ohm 1%,0805,1,Servo PWM series protection,Series on GPIO3 (D2)
+R4,Resistor,330 Ohm 1%,0805,1,WS2812B DIN series resistor,Series on GPIO4 (D3)
+J_I2C,Grove 4-Pin Connector,HY2.0-4P (Vertical/RA),2.0mm 4-pin,1,Grove ToF VL53L0X (3V3/GND/SDA/SCL),Standard Grove pinout
+J_ANA,Grove 4-Pin Connector,HY2.0-4P (Vertical/RA),2.0mm 4-pin,1,Grove Light Sensor (3V3/GND/D0/NC),Standard Grove pinout
+J_SERVO,Pin Header 1x3,2.54mm Male (GND/5V/PWM),2.54mm 1x3,1,SG90/MG90S micro servo,Check wire order (Brown=GND Red=5V Orange=PWM)
+J_LED,Pin Header 1x3,2.54mm Male (5V/DIN/GND),2.54mm 1x3,1,WS2812B ring/strip (<=8 LEDs),5V power + D3 data
+TP1-TP6,Test Points,1.2mm Pad,TH/SMD Pad,6,5V/3V3/GND/PWM/LED/SDA probes,For multimeter & logic analyzer verification

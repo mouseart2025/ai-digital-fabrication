@@ -2,7 +2,7 @@
 
 > 从 Fab Academy 的能力骨架出发，研究 AI 如何改变数字制造，并用可复现的实验与真实项目公开验证。
 
-**当前状态：** v0.1；公开文档站已上线，Project 01（机械含羞草：方案 A 木片折叶 + 方案 B 磨砂折纸双变体）已完成 `Log 00`～`Log 02`，准备进入 `Log 03` 参数化 CAD 建模。  
+**当前状态：** v0.1；公开文档站已上线，Project 01（机械含羞草：方案 A 木片折叶 + 方案 B 磨砂折纸双变体）已完成全部数字设计与软件验证包（`Log 00`～`Log 06`），已具备现场检视与物理制造验收条件。  
 **分阶段路线：** Project 01（机械含羞草桌面小灯，跑通全栈工具链） → Project 02（基于现有桌面 3D 打印机改造的开源 PCB 导电银浆/锡膏直写模组）。  
 **已确认边界：** Fab Lab、原型开发与小批量硬件系统；标榜项目不作为案例来源。  
 **首项目技术起点：** XIAO + Grove 行为原型、自制 2 层 PCB 最终电子系统、激光切割与 3D 打印；底层采用只读 `Platform` 底座 + 可变 `Genome` 花冠分层设计。
@@ -41,18 +41,18 @@ Fab Academy 提供传统能力基线；AI 研究、工具调用、自动验证�
 
 ## 从这里开始
 
-- [首项目实战日志：Log 00 创意发散与先例调研（机械含羞草）](projects/01-fab-genome/log/log-00-ideation-and-precedents.md)
-- [首项目实战日志：Log 01 仓库治理与 GitHub Pages 上线](projects/01-fab-genome/log/log-01-git-and-public-site.md)
-- [首项目实战日志：Log 02 推杆尺寸与正式双变体 Genome](projects/01-fab-genome/log/log-02-spec-and-genome.md)
-- [首项目：Fab Genome 造物基因实验与验收设计 v0.4](projects/01-fab-genome/experiment-plan.md)
+- [物理制造与整机验收总清单（人类检视入口）](projects/01-fab-genome/reproduction/verification-checklist.md)
+- [Log 00｜创意发散与先例调研（机械含羞草）](projects/01-fab-genome/log/log-00-ideation-and-precedents.md)
+- [Log 01｜仓库治理与 GitHub Pages 上线](projects/01-fab-genome/log/log-01-git-and-public-site.md)
+- [Log 02｜推杆尺寸与正式双变体 Genome](projects/01-fab-genome/log/log-02-spec-and-genome.md)
+- [Log 03｜2D/3D 参数化 CAD 与激光切割图](projects/01-fab-genome/log/log-03-parametric-cad.md)
+- [Log 04｜嵌入式固件生成与主动激励测试](projects/01-fab-genome/log/log-04-firmware-and-simulation.md)
+- [Log 05｜数字切割与 3D 打印制造准备](projects/01-fab-genome/log/log-05-fabrication-prep.md)
+- [Log 06｜自制 2 层 PCB 设计与限流通电测试](projects/01-fab-genome/log/log-06-pcb-design-and-bringup.md)
+- [首项目总方案 v0.4](projects/01-fab-genome/experiment-plan.md)
 - [AI Agent 协作操作契约（AGENTS.md）](AGENTS.md)
 - [PRD v0.1 讨论稿](docs/PRD-v0.1.md)
 - [物理环境与设备基线（Lab Profile）](context/lab-profile.md)
-- [Fab Academy 2026 能力基线](skills/fab-academy-2026.md)
-- [AI 数字制造技能树 v0.1](skills/skill-tree-v0.1.md)
-- [自主迭代学习型知识库 v0.1](knowledge/README.md)
-- [公开文档站配置（MkDocs Material）](mkdocs.yml)
-- [仓库校验脚本](scripts/validate_repo.py)（运行 `python3 scripts/validate_repo.py`）
 
 ## 收录原则
 
