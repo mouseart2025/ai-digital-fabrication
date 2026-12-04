@@ -1,0 +1,112 @@
+{
+  "schema_version": "0.2.0",
+  "platform_ref": "mimosa-base-xiao-esp32s3-v02",
+  "identity": {
+    "genome_id": "origami-lotus-02",
+    "name": "方案 B｜磨砂折纸莲（Origami Lotus）",
+    "narrative": "共用同一底座的半透明磨砂 3D 打印折纸花灯；叶片更宽、开合幅度更大，柔和漫反射暖白光，被惊动时轻收护光，片刻后比木片版更快舒展迎光。",
+    "version": "0.2.0",
+    "created_by": "Log 02 formal Variant 2 (Option B)"
+  },
+  "personality": {
+    "caution": 0.45,
+    "curiosity": 0.85,
+    "activity": 0.65,
+    "recovery_time_s": 6.0
+  },
+  "morphology": {
+    "form_family": "origami_frosted_petals",
+    "fabrication_process": "3d_printing_translucent",
+    "petal_count": 6,
+    "petal_length_mm": 78.0,
+    "petal_thickness_mm": 1.6,
+    "pushrod_stroke_mm": 18.5,
+    "hinge_clearance_mm": 0.30,
+    "overall_mm": [136.0, 136.0, 126.0],
+    "aperture_ratio": 0.55,
+    "bloom_span_deg": 78.0
+  },
+  "behavior": {
+    "initial_state": "calm_glow",
+    "hysteresis_s": 1.8,
+    "states": [
+      {
+        "id": "calm_glow",
+        "servo_target_deg": 55.0,
+        "servo_speed_deg_per_s": 14.0,
+        "led_pattern": "breath",
+        "led_brightness_pct": 22,
+        "led_rgb": [255, 220, 175]
+      },
+      {
+        "id": "attentive",
+        "servo_target_deg": 95.0,
+        "servo_speed_deg_per_s": 22.0,
+        "led_pattern": "steady",
+        "led_brightness_pct": 36,
+        "led_rgb": [255, 232, 195]
+      },
+      {
+        "id": "shy_tuck",
+        "servo_target_deg": 30.0,
+        "servo_speed_deg_per_s": 40.0,
+        "led_pattern": "pulse",
+        "led_brightness_pct": 14,
+        "led_rgb": [220, 175, 130]
+      },
+      {
+        "id": "radiant_bloom",
+        "servo_target_deg": 145.0,
+        "servo_speed_deg_per_s": 20.0,
+        "led_pattern": "shimmer",
+        "led_brightness_pct": 48,
+        "led_rgb": [255, 244, 215]
+      }
+    ],
+    "transitions": [
+      {
+        "from": "calm_glow",
+        "to": "attentive",
+        "input_channel": "in_ambient_light",
+        "condition": "lux > 80",
+        "min_duration_s": 2.0
+      },
+      {
+        "from": "attentive",
+        "to": "shy_tuck",
+        "input_channel": "in_proximity",
+        "condition": "distance_mm < 180",
+        "min_duration_s": 0.5
+      },
+      {
+        "from": "shy_tuck",
+        "to": "attentive",
+        "input_channel": "in_proximity",
+        "condition": "distance_mm >= 180",
+        "min_duration_s": 3.5
+      },
+      {
+        "from": "attentive",
+        "to": "radiant_bloom",
+        "input_channel": "in_proximity",
+        "condition": "distance_mm >= 180 && distance_mm <= 480 && dwell_s >= 3",
+        "min_duration_s": 3.0
+      },
+      {
+        "from": "radiant_bloom",
+        "to": "calm_glow",
+        "input_channel": "in_ambient_light",
+        "condition": "lux < 35",
+        "min_duration_s": 8.0
+      }
+    ]
+  },
+  "acceptance": {
+    "continuous_run_minutes": 30,
+    "required_observable_tests": [
+      "verify_4_states_reachable_via_dual_inputs",
+      "verify_distinct_bloom_span_and_recovery_from_variant_01",
+      "verify_reuse_same_platform_base_and_pcb"
+    ]
+  }
+}

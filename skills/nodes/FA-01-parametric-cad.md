@@ -66,4 +66,4 @@ last_verified: 2026-12-03
 
 ## 下一步
 
-在 `EXP-0103` 中用 `build123d` 消费 [genome-01-rain-moss.json](../../projects/01-fab-genome/genomes/genome-01-rain-moss.json) 与 [genome-02-sun-frond.json](../../projects/01-fab-genome/genomes/genome-02-sun-frond.json)，产出可复现的 E2 实验证据。
+在 `EXP-0103` 中用 `build123d` 消费 [genome-01-birch-mimosa.json](../../projects/01-fab-genome/genomes/genome-01-birch-mimosa.json) 与 [genome-02-origami-lotus.json](../../projects/01-fab-genome/genomes/genome-02-origami-lotus.json)，产出可复现的 E2 实验证据。

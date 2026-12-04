@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Zero-dependency validator for Fab Genome Platform & Variant JSON files.
+"""Zero-dependency validator for Mechanical Mimosa Platform & Variant JSON files.
 
 Validates:
-1. Required fields, types, and ranges for platform and genome JSON.
-2. Cross-field constraints between genome and its referenced read-only platform:
+1. Required fields, types, and pin-conflict rules for the read-only platform.
+2. Cross-field constraints between genome and platform:
    - Overall morphology fits within platform.limits.max_envelope_mm
-   - Morphology base_wall_mm >= platform.fabrication.print_min_wall_mm
-   - Morphology rib_thickness_mm matches platform.fabrication.sheet_thickness_mm
+   - pushrod_stroke_mm <= platform.mechanics.max_pushrod_stroke_mm
+   - hinge_clearance_mm >= platform.mechanics.min_hinge_clearance_mm
+   - Laser-cut petal_thickness_mm matches sheet_thickness_mm; 3D-printed >= print_min_wall_mm
    - Every state's servo_target_deg within [min_servo_angle_deg, max_servo_angle_deg]
    - Every state's servo_speed_deg_per_s <= max_servo_speed_deg_per_s
    - Every state's led_brightness_pct <= max_led_brightness_pct
@@ -30,7 +31,7 @@ GENOMES_DIR = Path(__file__).resolve().parent.parent / "genomes"
 
 def validate_platform(platform: dict) -> list[str]:
     errs: list[str] = []
-    for key in ("schema_version", "platform_id", "status", "hardware_map", "electronics", "fabrication", "limits"):
+    for key in ("schema_version", "platform_id", "status", "hardware_map", "mechanics", "electronics", "fabrication", "limits"):
         if key not in platform:
             errs.append(f"platform missing required key: {key}")
     if errs:
@@ -73,9 +74,9 @@ def validate_genome(genome: dict, platform: dict) -> list[str]:
 
     limits = platform["limits"]
     fab = platform["fabrication"]
+    mech = platform["mechanics"]
     morph = genome["morphology"]
 
-    # Morphology vs platform envelope & fabrication rules
     overall = morph.get("overall_mm", [])
     max_env = limits["max_envelope_mm"]
     if len(overall) != 3:
@@ -85,16 +86,28 @@ def validate_genome(genome: dict, platform: dict) -> list[str]:
             if val > lim:
                 errs.append(f"morphology {axis}={val}mm exceeds platform max_envelope {lim}mm")
 
-    if morph.get("base_wall_mm", 0) < fab["print_min_wall_mm"]:
+    if morph.get("pushrod_stroke_mm", 0) > mech["max_pushrod_stroke_mm"]:
         errs.append(
-            f"morphology.base_wall_mm={morph.get('base_wall_mm')}mm < platform print_min_wall_mm={fab['print_min_wall_mm']}mm"
+            f"morphology.pushrod_stroke_mm={morph.get('pushrod_stroke_mm')}mm exceeds platform max_pushrod_stroke_mm={mech['max_pushrod_stroke_mm']}mm"
         )
-    if abs(morph.get("rib_thickness_mm", 0) - fab["sheet_thickness_mm"]) > 0.5:
+    if morph.get("hinge_clearance_mm", 0) < mech["min_hinge_clearance_mm"]:
         errs.append(
-            f"morphology.rib_thickness_mm={morph.get('rib_thickness_mm')}mm deviates >0.5mm from sheet_thickness_mm={fab['sheet_thickness_mm']}mm"
+            f"morphology.hinge_clearance_mm={morph.get('hinge_clearance_mm')}mm < platform min_hinge_clearance_mm={mech['min_hinge_clearance_mm']}mm"
         )
 
-    # Behavior vs safety limits & state-machine integrity
+    proc = morph.get("fabrication_process")
+    thick = morph.get("petal_thickness_mm", 0)
+    if proc == "laser_cutting":
+        if abs(thick - fab["sheet_thickness_mm"]) > 0.5:
+            errs.append(
+                f"laser_cutting petal_thickness_mm={thick}mm deviates >0.5mm from sheet_thickness_mm={fab['sheet_thickness_mm']}mm"
+            )
+    elif proc == "3d_printing_translucent":
+        if thick < fab["print_min_wall_mm"]:
+            errs.append(
+                f"3d_printing_translucent petal_thickness_mm={thick}mm < print_min_wall_mm={fab['print_min_wall_mm']}mm"
+            )
+
     beh = genome["behavior"]
     if beh.get("hysteresis_s", 0) < 0.5:
         errs.append(f"behavior.hysteresis_s={beh.get('hysteresis_s')}s < minimum 0.5s")
@@ -141,7 +154,6 @@ def validate_genome(genome: dict, platform: dict) -> list[str]:
     if len(used_inputs) < 2:
         errs.append(f"behavior transitions only use {len(used_inputs)} valid input channel(s); REQ-03 requires >= 2")
 
-    # Reachability check from initial_state
     if beh.get("initial_state") in state_ids:
         visited = {beh["initial_state"]}
         q = deque([beh["initial_state"]])
@@ -155,7 +167,6 @@ def validate_genome(genome: dict, platform: dict) -> list[str]:
         if unreachable:
             errs.append(f"unreachable states from '{beh['initial_state']}': {', '.join(unreachable)}")
 
-    # Acceptance checks
     acc = genome["acceptance"]
     if acc.get("continuous_run_minutes", 0) < limits["min_continuous_run_minutes"]:
         errs.append(

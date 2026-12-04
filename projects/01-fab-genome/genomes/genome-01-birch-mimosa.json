@@ -1,0 +1,112 @@
+{
+  "schema_version": "0.2.0",
+  "platform_ref": "mimosa-base-xiao-esp32s3-v02",
+  "identity": {
+    "genome_id": "birch-mimosa-01",
+    "name": "方案 A｜木片含羞草（Birch Mimosa）",
+    "narrative": "一盏采用激光切割桦木折叶的害羞桌面小灯；安静时如呼吸般缓慢微亮，手突然靠近时迅速合拢木叶藏起暖光，耐心停留片刻后才缓缓舒展。",
+    "version": "0.2.0",
+    "created_by": "Log 02 formal Variant 1 (Option A)"
+  },
+  "personality": {
+    "caution": 0.80,
+    "curiosity": 0.65,
+    "activity": 0.35,
+    "recovery_time_s": 12.0
+  },
+  "morphology": {
+    "form_family": "birch_slotted_ribs",
+    "fabrication_process": "laser_cutting",
+    "petal_count": 8,
+    "petal_length_mm": 72.0,
+    "petal_thickness_mm": 3.0,
+    "pushrod_stroke_mm": 16.0,
+    "hinge_clearance_mm": 0.25,
+    "overall_mm": [124.0, 124.0, 138.0],
+    "aperture_ratio": 0.30,
+    "bloom_span_deg": 65.0
+  },
+  "behavior": {
+    "initial_state": "dormant_breath",
+    "hysteresis_s": 2.5,
+    "states": [
+      {
+        "id": "dormant_breath",
+        "servo_target_deg": 45.0,
+        "servo_speed_deg_per_s": 12.0,
+        "led_pattern": "breath",
+        "led_brightness_pct": 18,
+        "led_rgb": [255, 165, 70]
+      },
+      {
+        "id": "observing",
+        "servo_target_deg": 75.0,
+        "servo_speed_deg_per_s": 18.0,
+        "led_pattern": "steady",
+        "led_brightness_pct": 30,
+        "led_rgb": [255, 190, 95]
+      },
+      {
+        "id": "shy_closed",
+        "servo_target_deg": 25.0,
+        "servo_speed_deg_per_s": 42.0,
+        "led_pattern": "pulse",
+        "led_brightness_pct": 10,
+        "led_rgb": [190, 105, 45]
+      },
+      {
+        "id": "blooming",
+        "servo_target_deg": 130.0,
+        "servo_speed_deg_per_s": 16.0,
+        "led_pattern": "shimmer",
+        "led_brightness_pct": 45,
+        "led_rgb": [255, 215, 130]
+      }
+    ],
+    "transitions": [
+      {
+        "from": "dormant_breath",
+        "to": "observing",
+        "input_channel": "in_ambient_light",
+        "condition": "lux > 60",
+        "min_duration_s": 3.0
+      },
+      {
+        "from": "observing",
+        "to": "shy_closed",
+        "input_channel": "in_proximity",
+        "condition": "distance_mm < 220",
+        "min_duration_s": 0.5
+      },
+      {
+        "from": "shy_closed",
+        "to": "observing",
+        "input_channel": "in_proximity",
+        "condition": "distance_mm >= 220",
+        "min_duration_s": 6.0
+      },
+      {
+        "from": "observing",
+        "to": "blooming",
+        "input_channel": "in_proximity",
+        "condition": "distance_mm >= 220 && distance_mm <= 450 && dwell_s >= 4",
+        "min_duration_s": 4.0
+      },
+      {
+        "from": "blooming",
+        "to": "dormant_breath",
+        "input_channel": "in_ambient_light",
+        "condition": "lux < 25",
+        "min_duration_s": 10.0
+      }
+    ]
+  },
+  "acceptance": {
+    "continuous_run_minutes": 30,
+    "required_observable_tests": [
+      "verify_4_states_reachable_via_dual_inputs",
+      "verify_shy_hysteresis_then_gradual_bloom",
+      "verify_pushrod_16mm_smooth_no_jam"
+    ]
+  }
+}

@@ -1,11 +1,11 @@
 # AI Digital Fabrication｜AI 数字制造
 
-> 从 Fab Academy 的能力骨架出发，研究 AI 如何改变数字制造，并用可复现的实验与真实项目验证。
+> 从 Fab Academy 的能力骨架出发，研究 AI 如何改变数字制造，并用可复现的实验与真实项目公开验证。
 
-**当前状态：** v0.1；第一阶段范围已确认，已完成仓库规范、Agent 契约与校验脚本，准备锁定 G0 上下文并启动首项目实验。  
-**当前仓库：** 本地 Git 仓库，暂未发布远端。  
+**当前状态：** v0.1；公开文档站已上线，Project 01（机械含羞草：方案 A 木片折叶 + 方案 B 磨砂折纸双变体）已完成 `Log 00`～`Log 02`，准备进入 `Log 03` 参数化 CAD 建模。  
+**分阶段路线：** Project 01（机械含羞草桌面小灯，跑通全栈工具链） → Project 02（基于现有桌面 3D 打印机改造的开源 PCB 导电银浆/锡膏直写模组）。  
 **已确认边界：** Fab Lab、原型开发与小批量硬件系统；标榜项目不作为案例来源。  
-**首项目技术起点：** XIAO + Grove 行为原型、自制 PCB 最终电子系统、常用数字切割与 3D 打印；概念草案为 Fab Genome「造物基因」。
+**首项目技术起点：** XIAO + Grove 行为原型、自制 2 层 PCB 最终电子系统、激光切割与 3D 打印；底层采用只读 `Platform` 底座 + 可变 `Genome` 花冠分层设计。
 
 ## 项目主张
 
@@ -34,26 +34,23 @@ Fab Academy 提供传统能力基线；AI 研究、工具调用、自动验证�
 ├── research/             # AI 进展、工具、论文、仓库与案例卡片（RES-XXXX）
 ├── knowledge/            # 来源注册、研究队列、经验复用与阶段复盘
 ├── experiments/          # 针对单项能力或工作流的可复现实验（EXP-XXXX）
-├── projects/             # 端到端数字制造标杆项目
+├── projects/             # 端到端数字制造标杆项目与公开 Build Log
 ├── scripts/              # 仓库结构、链接与证据门禁校验脚本
-└── templates/            # 技能点、资源/研究、实验、经验与复盘模板
+└── templates/            # 过程日志、技能点、资源/研究、实验、经验与复盘模板
 ```
 
 ## 从这里开始
 
+- [首项目实战日志：Log 00 创意发散与先例调研（机械含羞草）](projects/01-fab-genome/log/log-00-ideation-and-precedents.md)
+- [首项目实战日志：Log 01 仓库治理与 GitHub Pages 上线](projects/01-fab-genome/log/log-01-git-and-public-site.md)
+- [首项目实战日志：Log 02 推杆尺寸与正式双变体 Genome](projects/01-fab-genome/log/log-02-spec-and-genome.md)
+- [首项目：Fab Genome 造物基因实验与验收设计 v0.4](projects/01-fab-genome/experiment-plan.md)
 - [AI Agent 协作操作契约（AGENTS.md）](AGENTS.md)
 - [PRD v0.1 讨论稿](docs/PRD-v0.1.md)
 - [物理环境与设备基线（Lab Profile）](context/lab-profile.md)
 - [Fab Academy 2026 能力基线](skills/fab-academy-2026.md)
 - [AI 数字制造技能树 v0.1](skills/skill-tree-v0.1.md)
 - [自主迭代学习型知识库 v0.1](knowledge/README.md)
-- [首项目实战日志：Log 00 创意发散与先例调研（机械含羞草）](projects/01-fab-genome/log/log-00-ideation-and-precedents.md)
-- [首项目实战日志：Log 01 仓库治理与 GitHub Pages 上线](projects/01-fab-genome/log/log-01-git-and-public-site.md)
-- [首项目：Fab Genome 造物基因实验与验收设计 v0.4](projects/01-fab-genome/experiment-plan.md)
-- [过程日志模板（Fab Academy + AI 协作）](templates/build-log.md)
-- [技能点卡片模板](templates/skill-card.md)
-- [资源与研究卡片模板](templates/resource-card.md)
-- [实验报告模板](templates/experiment-report.md)
 - [公开文档站配置（MkDocs Material）](mkdocs.yml)
 - [仓库校验脚本](scripts/validate_repo.py)（运行 `python3 scripts/validate_repo.py`）
 

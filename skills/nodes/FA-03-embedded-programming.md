@@ -65,4 +65,4 @@ last_verified: 2026-12-03
 
 ## 下一步
 
-在 `EXP-0104` 中基于 [genome-01-rain-moss.json](../../projects/01-fab-genome/genomes/genome-01-rain-moss.json) 跑通 PlatformIO 无头编译 + Wokwi 仿真 + XIAO 实板串口断言，将本卡推进至 E2。
+在 `EXP-0104` 中基于 [genome-01-birch-mimosa.json](../../projects/01-fab-genome/genomes/genome-01-birch-mimosa.json) 跑通 PlatformIO 无头编译 + Wokwi 仿真 + XIAO 实板串口断言，将本卡推进至 E2。

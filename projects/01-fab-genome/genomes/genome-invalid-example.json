@@ -1,11 +1,11 @@
 {
-  "schema_version": "0.1.0",
-  "platform_ref": "fab-genome-xiao-esp32s3-v01",
+  "schema_version": "0.2.0",
+  "platform_ref": "mimosa-base-xiao-esp32s3-v02",
   "identity": {
     "genome_id": "invalid-overload-99",
     "name": "Invalid Overload（非法超限样例）",
-    "narrative": "用于验证跨字段与安全边界校验器能否拦截超包络、超速、超亮、缺失双输入与孤立状态的非法基因。",
-    "version": "0.1.0",
+    "narrative": "用于验证跨字段、机械行程与安全边界校验器能否拦截超包络、推杆超行程、铰接间隙过紧、超速、超亮、缺失双输入与孤立状态的非法基因。",
+    "version": "0.2.0",
     "created_by": "EXP-0102 negative test"
   },
   "personality": {
@@ -15,12 +15,15 @@
     "recovery_time_s": 5.0
   },
   "morphology": {
-    "form_family": "folding_petals",
-    "rib_count": 8,
+    "form_family": "birch_slotted_ribs",
+    "fabrication_process": "laser_cutting",
+    "petal_count": 8,
+    "petal_length_mm": 85.0,
+    "petal_thickness_mm": 1.5,
+    "pushrod_stroke_mm": 28.0,
+    "hinge_clearance_mm": 0.05,
     "overall_mm": [240.0, 120.0, 190.0],
-    "rib_thickness_mm": 3.0,
     "aperture_ratio": 0.5,
-    "base_wall_mm": 1.0,
     "bloom_span_deg": 80.0
   },
   "behavior": {
