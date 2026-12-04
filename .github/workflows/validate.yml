@@ -23,9 +23,11 @@ jobs:
       - name: Validate Fab Genome schemas & cross-field boundaries
         run: python3 projects/01-fab-genome/generators/validate_genome.py
 
-      - name: Verify parametric 2D CAD & firmware generators
+      - name: Verify parametric 2D/3D CAD, PCB & firmware generators
         run: |
           python3 projects/01-fab-genome/generators/generate_cad.py
+          python3 projects/01-fab-genome/generators/generate_3d_stl.py
+          python3 projects/01-fab-genome/generators/generate_pcb.py
           python3 projects/01-fab-genome/generators/generate_firmware.py
 
       - name: Run C++ active-stimulus FSM unit tests

@@ -235,7 +235,8 @@
     </div>
     <nav class="nav">
       <a href="#studio3d">3D 互动模型与装配</a>
-      <a href="#manuals">页内可读手册（告别 .md 源码）</a>
+      <a href="#pcb-viewer">交互式 PCB 分层预览</a>
+      <a href="#manuals">页内可读手册</a>
       <a href="#files">3D STL 与制造文件</a>
       <a href="#drawings">工程矢量图</a>
       <a href="#checklist">现场验收清单</a>
@@ -315,6 +316,57 @@
       </div>
     </section>
 
+
+    <!-- ==================== 1.5 INTERACTIVE 2-LAYER PCB LAYER VIEWER ==================== -->
+    <section id="pcb-viewer" class="section">
+      <h2>交互式 2 层 PCB 分层检视器（直接看清电路板长什么样）</h2>
+      <p>直接由 <code>generate_pcb.py</code> 生成的真实 60×45 mm 坐标驱动：可开关绿油/顶层铜线/底层铜线/丝印，点击网络高亮走线，点击任意器件查看坐标与封装。</p>
+
+      <div class="studio" style="grid-template-columns: 1.35fr 0.85fr; margin-bottom:0;">
+        <div style="background:#0f172a; padding:18px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+          <svg id="pcbSvg" viewBox="0 0 720 550" width="100%" style="max-width:700px; border-radius:12px;"></svg>
+        </div>
+
+        <div class="controls-pane">
+          <div class="box">
+            <div class="box-title">图层开关（类似 KiCad / 嘉立创 Gerber 预览）</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:13px;">
+              <label style="cursor:pointer;"><input type="checkbox" id="lyMask" checked onchange="window.renderPcbViewer()"/> 绿油阻焊 (Mask)</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="lyFCu" checked onchange="window.renderPcbViewer()"/> 顶层铜线 (F.Cu 红)</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="lyBCu" checked onchange="window.renderPcbViewer()"/> 底层铜线 (B.Cu 蓝)</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="lyPads" checked onchange="window.renderPcbViewer()"/> 器件与金焊盘</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="lySilk" checked onchange="window.renderPcbViewer()"/> 丝印与测试点</label>
+            </div>
+          </div>
+
+          <div class="box">
+            <div class="box-title">按电气网络高亮走线（查电源隔离）</div>
+            <div class="pill-row" id="netPills">
+              <button class="pill active" onclick="window.selectNet('ALL', this)">全部网络</button>
+              <button class="pill" onclick="window.selectNet('5V_ACT', this)">5V_ACT 动力轨</button>
+              <button class="pill" onclick="window.selectNet('+3V3', this)">+3V3 传感轨</button>
+              <button class="pill" onclick="window.selectNet('GND', this)">GND 地线</button>
+              <button class="pill" onclick="window.selectNet('SERVO_PWM', this)">SERVO_PWM</button>
+              <button class="pill" onclick="window.selectNet('LED_DIN', this)">LED_DIN</button>
+              <button class="pill" onclick="window.selectNet('I2C_SDA', this)">I2C_SDA</button>
+            </div>
+          </div>
+
+          <div class="box" style="flex:1;">
+            <div class="box-title">器件／焊盘检查器（点击左侧板面器件）</div>
+            <div id="pcbInspector" style="font-size:13.5px; color:#475569;">
+              点击左侧电路板上的任意器件（如 <strong>U1</strong>、<strong>F1</strong>、<strong>C1</strong>、<strong>J_SERVO</strong>），可查看毫米坐标、封装、引脚网络与功能说明。
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <a class="btn btn-primary" href="../electronics/pcb/mimosa-base.kicad_pcb" download>⬇ 下载 KiCad 板文件 (.kicad_pcb)</a>
+            <a class="btn" href="../electronics/pcb/mimosa-base-render.svg" target="_blank">打开 1:1 渲染图</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== 2. IN-PAGE HUMAN MANUALS (NO RAW .MD!) ==================== -->
     <section id="manuals" class="section">
       <h2>人类可读操作手册（点击即弹窗阅读，彻底告别 .md 源码）</h2>
@@ -358,13 +410,13 @@
         </div>
 
         <div class="card">
-          <h3>固件、仿真与自制 PCB 状态 <span class="tag-todo">KiCad 待人工绘制</span></h3>
+          <h3>固件、仿真与自制 PCB 文件 <span class="tag-ok">KiCad 草案已生成</span></h3>
           <ul class="file-list">
             <li><span>双变体 XIAO ESP32-S3 固件与状态机（已过 C++ 单测）</span><a href="../firmware/src/main.cpp" target="_blank">查看源码</a></li>
             <li><span>Wokwi 仿真接线图（board-xiao-esp32-s3）</span><a href="../firmware/diagram.json" target="_blank">查看 JSON</a></li>
             <li><span>电子 BOM 清单（CSV 表格）</span><a href="../electronics/pcb/bom.csv" download>下载 CSV</a></li>
             <li><span>方案 A / B 正式基因参数 JSON</span><span><a href="../genomes/genome-01-birch-mimosa.json" target="_blank">方案 A</a> · <a href="../genomes/genome-02-origami-lotus.json" target="_blank">方案 B</a></span></li>
-            <li><span>KiCad 10 原理图 / PCB / Gerber</span><span style="color:#b45309; font-weight:600;">需人工导入官方 XIAO 库绘制</span></li>
+            <li><span>KiCad 10 2层板草案（60×45mm，投板前需人工 DRC 复核）</span><span><a href="../electronics/pcb/mimosa-base.kicad_pcb" download>下载 .kicad_pcb</a> · <a href="../electronics/pcb/mimosa-base-render.svg" target="_blank">渲染图</a></span></li>
           </ul>
         </div>
       </div>
@@ -553,6 +605,25 @@
       );
       usbcMesh.position.set(0, 15, -20);
       grpPcb.add(usbcMesh);
+      // 470uF electrolytic cap + 2 white Grove connectors + servo/LED headers
+      const capMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.3, 3.3, 10, 20),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.3 })
+      );
+      capMesh.position.set(-19, 16, -7.5);
+      grpPcb.add(capMesh);
+      const groveMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+      for (const gx of [-10, 10]) {
+        const gm = new THREE.Mesh(new THREE.BoxGeometry(10, 6, 7.5), groveMat);
+        gm.position.set(gx, 14, 16);
+        grpPcb.add(gm);
+      }
+      const hdrMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.7, roughness: 0.25 });
+      for (const hz of [-8, 5]) {
+        const hm = new THREE.Mesh(new THREE.BoxGeometry(3.5, 6, 8.5), hdrMat);
+        hm.position.set(21.5, 14, hz);
+        grpPcb.add(hm);
+      }
       scene.add(grpPcb);
 
       // 3. Sensors + Servo group
@@ -953,9 +1024,1084 @@
     window.toggleCheck = (id, v) => { const s = loadC(); s[id] = v; saveC(s); renderChecklist(); };
     window.resetChecklist = () => { saveC({}); renderChecklist(); };
 
+    // ==================== INTERACTIVE PCB LAYER VIEWER ====================
+    const PCB_DATA = {
+  "board_mm": {
+    "width": 60.0,
+    "height": 45.0,
+    "thickness": 1.6
+  },
+  "platform_id": "mimosa-base-xiao-esp32s3-v02",
+  "mounting_holes": [
+    {
+      "id": "MH1",
+      "x": 4.0,
+      "y": 4.0,
+      "drill": 3.2,
+      "pad": 5.8
+    },
+    {
+      "id": "MH2",
+      "x": 56.0,
+      "y": 4.0,
+      "drill": 3.2,
+      "pad": 5.8
+    },
+    {
+      "id": "MH3",
+      "x": 4.0,
+      "y": 41.0,
+      "drill": 3.2,
+      "pad": 5.8
+    },
+    {
+      "id": "MH4",
+      "x": 56.0,
+      "y": 41.0,
+      "drill": 3.2,
+      "pad": 5.8
+    }
+  ],
+  "components": [
+    {
+      "ref": "U1",
+      "value": "XIAO-ESP32-S3",
+      "pkg": "XIAO-2x7-2.54mm",
+      "x": 30.0,
+      "y": 30.62,
+      "w": 18.0,
+      "h": 21.5,
+      "kind": "mcu",
+      "desc": "主控模块（2×7 可插拔排母，USB-C 朝向后侧板边 Y=45）",
+      "pads": [
+        {
+          "num": "1",
+          "dx": -7.62,
+          "dy": -7.62,
+          "x": 22.38,
+          "y": 23.0,
+          "net": "LUX_A0",
+          "drill": 1.0,
+          "size": 1.7
+        },
+        {
+          "num": "14",
+          "dx": 7.62,
+          "dy": -7.62,
+          "x": 37.62,
+          "y": 23.0,
+          "net": "+5V_USB",
+          "drill": 1.0,
+          "size": 1.7
+        },
+        {
+          "num": "2",
+          "dx": -7.62,
+          "dy": -5.08,
+          "x": 22.38,
+          "y": 25.54,
+          "net": "D1_NC",
+          "drill": 1.0,
+          "size": 1.7
+        },
+        {
+          "num": "13",
+          "dx": 7.62,
+          "dy": -5.08,
+          "x": 37.62,
+          "y": 25.54,
+          "net": "GND",
+          "drill": 1.0,
+          "size": 1.7
+        },
+        {
+          "num": "3",
+          "dx": -7.62,
+          "dy": -2.54,
+          "x": 22.38,
+          "y": 28.08,
+          "net": "SERVO_PWM",
+          "drill": 1.0,
+          "size": 1.7
+        },
+        {
+          "num": "12",
+          "dx": 7.62,
+          "dy": -2.54,
+          "x": 37.62,
+          "y": 28.08,
+          "net": "+3V3",
+          "drill": 1.0,
+          "size": 1.7
+        },
+        {
+          "num": "4",
+          "dx": -7.62,
+          "dy": 0.0,
+          "x": 22.38,
+          "y": 30.62,
+          "net": "LED_DIN",
+          "drill": 1.0,
+          "size": 1.7
+        },
+        {
+          "num": "11",
+          "dx": 7.62,
+          "dy": 0.0,
+          "x": 37.62,
+          "y": 30.62,
+          "net": "D10_NC",
+          "drill": 1.0,
+          "size": 1.7
+        },
+        {
+          "num": "5",
+          "dx": -7.62,
+          "dy": 2.54,
+          "x": 22.38,
+          "y": 33.16,
+          "net": "I2C_SDA",
+          "drill": 1.0,
+          "size": 1.7
+        },
+        {
+          "num": "10",
+          "dx": 7.62,
+          "dy": 2.54,
+          "x": 37.62,
+          "y": 33.16,
+          "net": "D9_NC",
+          "drill": 1.0,
+          "size": 1.7
+        },
+        {
+          "num": "6",
+          "dx": -7.62,
+          "dy": 5.08,
+          "x": 22.38,
+          "y": 35.7,
+          "net": "I2C_SCL",
+          "drill": 1.0,
+          "size": 1.7
+        },
+        {
+          "num": "9",
+          "dx": 7.62,
+          "dy": 5.08,
+          "x": 37.62,
+          "y": 35.7,
+          "net": "D8_NC",
+          "drill": 1.0,
+          "size": 1.7
+        },
+        {
+          "num": "7",
+          "dx": -7.62,
+          "dy": 7.62,
+          "x": 22.38,
+          "y": 38.24,
+          "net": "D6_RSVD",
+          "drill": 1.0,
+          "size": 1.7
+        },
+        {
+          "num": "8",
+          "dx": 7.62,
+          "dy": 7.62,
+          "x": 37.62,
+          "y": 38.24,
+          "net": "D7_RSVD",
+          "drill": 1.0,
+          "size": 1.7
+        }
+      ]
+    },
+    {
+      "ref": "J_I2C",
+      "value": "Grove-I2C (ToF)",
+      "pkg": "HY2.0-4P",
+      "x": 20.0,
+      "y": 6.5,
+      "w": 10.0,
+      "h": 7.5,
+      "kind": "conn",
+      "desc": "Grove VL53L0X 距离传感器接口（SCL/SDA/3V3/GND）",
+      "pads": [
+        {
+          "num": "1",
+          "x": 17.0,
+          "y": 7.0,
+          "net": "I2C_SCL",
+          "drill": 0.8,
+          "size": 1.4
+        },
+        {
+          "num": "2",
+          "x": 19.0,
+          "y": 7.0,
+          "net": "I2C_SDA",
+          "drill": 0.8,
+          "size": 1.4
+        },
+        {
+          "num": "3",
+          "x": 21.0,
+          "y": 7.0,
+          "net": "+3V3",
+          "drill": 0.8,
+          "size": 1.4
+        },
+        {
+          "num": "4",
+          "x": 23.0,
+          "y": 7.0,
+          "net": "GND",
+          "drill": 0.8,
+          "size": 1.4
+        }
+      ]
+    },
+    {
+      "ref": "J_ANA",
+      "value": "Grove-Light",
+      "pkg": "HY2.0-4P",
+      "x": 40.0,
+      "y": 6.5,
+      "w": 10.0,
+      "h": 7.5,
+      "kind": "conn",
+      "desc": "Grove 环境光传感器接口（D0/NC/3V3/GND）",
+      "pads": [
+        {
+          "num": "1",
+          "x": 37.0,
+          "y": 7.0,
+          "net": "LUX_A0",
+          "drill": 0.8,
+          "size": 1.4
+        },
+        {
+          "num": "2",
+          "x": 39.0,
+          "y": 7.0,
+          "net": "NC",
+          "drill": 0.8,
+          "size": 1.4
+        },
+        {
+          "num": "3",
+          "x": 41.0,
+          "y": 7.0,
+          "net": "+3V3",
+          "drill": 0.8,
+          "size": 1.4
+        },
+        {
+          "num": "4",
+          "x": 43.0,
+          "y": 7.0,
+          "net": "GND",
+          "drill": 0.8,
+          "size": 1.4
+        }
+      ]
+    },
+    {
+      "ref": "J_SERVO",
+      "value": "SG90-Servo",
+      "pkg": "PinHeader-1x3",
+      "x": 51.5,
+      "y": 17.5,
+      "w": 4.0,
+      "h": 9.0,
+      "kind": "header",
+      "desc": "微型舵机接口（GND / 5V_ACT / PWM，经 220Ω 保护）",
+      "pads": [
+        {
+          "num": "1",
+          "x": 51.5,
+          "y": 15.0,
+          "net": "GND",
+          "drill": 1.0,
+          "size": 1.7
+        },
+        {
+          "num": "2",
+          "x": 51.5,
+          "y": 17.54,
+          "net": "5V_ACT",
+          "drill": 1.0,
+          "size": 1.7
+        },
+        {
+          "num": "3",
+          "x": 51.5,
+          "y": 20.08,
+          "net": "SERVO_OUT",
+          "drill": 1.0,
+          "size": 1.7
+        }
+      ]
+    },
+    {
+      "ref": "J_LED",
+      "value": "WS2812B",
+      "pkg": "PinHeader-1x3",
+      "x": 51.5,
+      "y": 30.5,
+      "w": 4.0,
+      "h": 9.0,
+      "kind": "header",
+      "desc": "WS2812B 中心柔光灯核接口（5V_ACT / DIN / GND）",
+      "pads": [
+        {
+          "num": "1",
+          "x": 51.5,
+          "y": 28.0,
+          "net": "5V_ACT",
+          "drill": 1.0,
+          "size": 1.7
+        },
+        {
+          "num": "2",
+          "x": 51.5,
+          "y": 30.54,
+          "net": "LED_OUT",
+          "drill": 1.0,
+          "size": 1.7
+        },
+        {
+          "num": "3",
+          "x": 51.5,
+          "y": 33.08,
+          "net": "GND",
+          "drill": 1.0,
+          "size": 1.7
+        }
+      ]
+    },
+    {
+      "ref": "F1",
+      "value": "500mA PPTC",
+      "pkg": "1206",
+      "x": 11.0,
+      "y": 16.0,
+      "w": 4.2,
+      "h": 2.4,
+      "kind": "smd",
+      "desc": "500 mA 自恢复保险丝，防止舵机堵转拉垮 USB 口",
+      "pads": [
+        {
+          "num": "1",
+          "x": 9.5,
+          "y": 16.0,
+          "net": "+5V_USB",
+          "drill": 0.0,
+          "size": 1.5
+        },
+        {
+          "num": "2",
+          "x": 12.5,
+          "y": 16.0,
+          "net": "5V_FUSED",
+          "drill": 0.0,
+          "size": 1.5
+        }
+      ]
+    },
+    {
+      "ref": "D1",
+      "value": "SS14",
+      "pkg": "SMA",
+      "x": 11.0,
+      "y": 21.5,
+      "w": 5.2,
+      "h": 2.8,
+      "kind": "smd",
+      "desc": "1A 肖特基防反接二极管",
+      "pads": [
+        {
+          "num": "1",
+          "x": 9.0,
+          "y": 21.5,
+          "net": "5V_FUSED",
+          "drill": 0.0,
+          "size": 1.6
+        },
+        {
+          "num": "2",
+          "x": 13.0,
+          "y": 21.5,
+          "net": "5V_ACT",
+          "drill": 0.0,
+          "size": 1.6
+        }
+      ]
+    },
+    {
+      "ref": "C1",
+      "value": "470uF 10V",
+      "pkg": "CP-Radial-6.3mm",
+      "x": 11.0,
+      "y": 30.0,
+      "w": 6.6,
+      "h": 6.6,
+      "kind": "cap_elec",
+      "desc": "舵机动力轨主储能电解电容，防止 ESP32 欠压复位",
+      "pads": [
+        {
+          "num": "1",
+          "x": 9.75,
+          "y": 30.0,
+          "net": "5V_ACT",
+          "drill": 0.8,
+          "size": 1.6
+        },
+        {
+          "num": "2",
+          "x": 12.25,
+          "y": 30.0,
+          "net": "GND",
+          "drill": 0.8,
+          "size": 1.6
+        }
+      ]
+    },
+    {
+      "ref": "C3",
+      "value": "100uF 10V",
+      "pkg": "CP-Radial-5.0mm",
+      "x": 45.0,
+      "y": 35.5,
+      "w": 5.2,
+      "h": 5.2,
+      "kind": "cap_elec",
+      "desc": "WS2812B 电源去耦电解电容",
+      "pads": [
+        {
+          "num": "1",
+          "x": 44.0,
+          "y": 35.5,
+          "net": "5V_ACT",
+          "drill": 0.8,
+          "size": 1.5
+        },
+        {
+          "num": "2",
+          "x": 46.0,
+          "y": 35.5,
+          "net": "GND",
+          "drill": 0.8,
+          "size": 1.5
+        }
+      ]
+    },
+    {
+      "ref": "R1",
+      "value": "4.7k",
+      "pkg": "0805",
+      "x": 18.0,
+      "y": 13.0,
+      "w": 2.6,
+      "h": 1.4,
+      "kind": "smd",
+      "desc": "I2C SCL 3.3V 上拉电阻（0805 手焊）",
+      "pads": [
+        {
+          "num": "1",
+          "x": 17.0,
+          "y": 13.0,
+          "net": "I2C_SCL",
+          "drill": 0.0,
+          "size": 1.1
+        },
+        {
+          "num": "2",
+          "x": 19.0,
+          "y": 13.0,
+          "net": "+3V3",
+          "drill": 0.0,
+          "size": 1.1
+        }
+      ]
+    },
+    {
+      "ref": "R2",
+      "value": "4.7k",
+      "pkg": "0805",
+      "x": 23.0,
+      "y": 13.0,
+      "w": 2.6,
+      "h": 1.4,
+      "kind": "smd",
+      "desc": "I2C SDA 3.3V 上拉电阻（0805 手焊）",
+      "pads": [
+        {
+          "num": "1",
+          "x": 22.0,
+          "y": 13.0,
+          "net": "I2C_SDA",
+          "drill": 0.0,
+          "size": 1.1
+        },
+        {
+          "num": "2",
+          "x": 24.0,
+          "y": 13.0,
+          "net": "+3V3",
+          "drill": 0.0,
+          "size": 1.1
+        }
+      ]
+    },
+    {
+      "ref": "R3",
+      "value": "220R",
+      "pkg": "0805",
+      "x": 45.0,
+      "y": 20.08,
+      "w": 2.6,
+      "h": 1.4,
+      "kind": "smd",
+      "desc": "舵机 PWM 串联限流保护电阻",
+      "pads": [
+        {
+          "num": "1",
+          "x": 44.0,
+          "y": 20.08,
+          "net": "SERVO_PWM",
+          "drill": 0.0,
+          "size": 1.1
+        },
+        {
+          "num": "2",
+          "x": 46.0,
+          "y": 20.08,
+          "net": "SERVO_OUT",
+          "drill": 0.0,
+          "size": 1.1
+        }
+      ]
+    },
+    {
+      "ref": "R4",
+      "value": "330R",
+      "pkg": "0805",
+      "x": 45.0,
+      "y": 30.54,
+      "w": 2.6,
+      "h": 1.4,
+      "kind": "smd",
+      "desc": "WS2812B 信号阻抗匹配电阻",
+      "pads": [
+        {
+          "num": "1",
+          "x": 44.0,
+          "y": 30.54,
+          "net": "LED_DIN",
+          "drill": 0.0,
+          "size": 1.1
+        },
+        {
+          "num": "2",
+          "x": 46.0,
+          "y": 30.54,
+          "net": "LED_OUT",
+          "drill": 0.0,
+          "size": 1.1
+        }
+      ]
+    }
+  ],
+  "test_points": [
+    {
+      "ref": "TP_5V",
+      "x": 16.0,
+      "y": 21.5,
+      "net": "5V_ACT"
+    },
+    {
+      "ref": "TP_3V3",
+      "x": 30.0,
+      "y": 14.5,
+      "net": "+3V3"
+    },
+    {
+      "ref": "TP_GND",
+      "x": 16.0,
+      "y": 36.5,
+      "net": "GND"
+    },
+    {
+      "ref": "TP_PWM",
+      "x": 44.0,
+      "y": 16.5,
+      "net": "SERVO_PWM"
+    },
+    {
+      "ref": "TP_LED",
+      "x": 44.0,
+      "y": 26.5,
+      "net": "LED_DIN"
+    },
+    {
+      "ref": "TP_SDA",
+      "x": 27.0,
+      "y": 14.5,
+      "net": "I2C_SDA"
+    }
+  ],
+  "traces": [
+    {
+      "net": "+5V_USB",
+      "layer": "B.Cu",
+      "width": 0.7,
+      "pts": [
+        [
+          37.62,
+          23.0
+        ],
+        [
+          37.62,
+          16.0
+        ],
+        [
+          9.5,
+          16.0
+        ]
+      ]
+    },
+    {
+      "net": "5V_FUSED",
+      "layer": "F.Cu",
+      "width": 0.7,
+      "pts": [
+        [
+          12.5,
+          16.0
+        ],
+        [
+          12.5,
+          18.5
+        ],
+        [
+          9.0,
+          18.5
+        ],
+        [
+          9.0,
+          21.5
+        ]
+      ]
+    },
+    {
+      "net": "5V_ACT",
+      "layer": "F.Cu",
+      "width": 0.7,
+      "pts": [
+        [
+          13.0,
+          21.5
+        ],
+        [
+          16.0,
+          21.5
+        ],
+        [
+          9.75,
+          25.0
+        ],
+        [
+          9.75,
+          30.0
+        ]
+      ]
+    },
+    {
+      "net": "5V_ACT",
+      "layer": "B.Cu",
+      "width": 0.7,
+      "pts": [
+        [
+          16.0,
+          21.5
+        ],
+        [
+          48.0,
+          21.5
+        ],
+        [
+          48.0,
+          17.54
+        ],
+        [
+          51.5,
+          17.54
+        ]
+      ]
+    },
+    {
+      "net": "5V_ACT",
+      "layer": "B.Cu",
+      "width": 0.7,
+      "pts": [
+        [
+          48.0,
+          21.5
+        ],
+        [
+          48.0,
+          28.0
+        ],
+        [
+          51.5,
+          28.0
+        ]
+      ]
+    },
+    {
+      "net": "5V_ACT",
+      "layer": "B.Cu",
+      "width": 0.7,
+      "pts": [
+        [
+          48.0,
+          28.0
+        ],
+        [
+          44.0,
+          35.5
+        ]
+      ]
+    },
+    {
+      "net": "+3V3",
+      "layer": "F.Cu",
+      "width": 0.4,
+      "pts": [
+        [
+          37.62,
+          28.08
+        ],
+        [
+          33.0,
+          28.08
+        ],
+        [
+          33.0,
+          14.5
+        ],
+        [
+          30.0,
+          14.5
+        ],
+        [
+          21.0,
+          14.5
+        ],
+        [
+          21.0,
+          7.0
+        ]
+      ]
+    },
+    {
+      "net": "+3V3",
+      "layer": "F.Cu",
+      "width": 0.4,
+      "pts": [
+        [
+          33.0,
+          14.5
+        ],
+        [
+          41.0,
+          14.5
+        ],
+        [
+          41.0,
+          7.0
+        ]
+      ]
+    },
+    {
+      "net": "I2C_SDA",
+      "layer": "F.Cu",
+      "width": 0.25,
+      "pts": [
+        [
+          22.38,
+          33.16
+        ],
+        [
+          19.0,
+          33.16
+        ],
+        [
+          19.0,
+          7.0
+        ]
+      ]
+    },
+    {
+      "net": "I2C_SCL",
+      "layer": "B.Cu",
+      "width": 0.25,
+      "pts": [
+        [
+          22.38,
+          35.7
+        ],
+        [
+          17.0,
+          35.7
+        ],
+        [
+          17.0,
+          7.0
+        ]
+      ]
+    },
+    {
+      "net": "LUX_A0",
+      "layer": "F.Cu",
+      "width": 0.25,
+      "pts": [
+        [
+          22.38,
+          23.0
+        ],
+        [
+          26.0,
+          19.0
+        ],
+        [
+          37.0,
+          19.0
+        ],
+        [
+          37.0,
+          7.0
+        ]
+      ]
+    },
+    {
+      "net": "SERVO_PWM",
+      "layer": "B.Cu",
+      "width": 0.25,
+      "pts": [
+        [
+          22.38,
+          28.08
+        ],
+        [
+          44.0,
+          28.08
+        ],
+        [
+          44.0,
+          20.08
+        ]
+      ]
+    },
+    {
+      "net": "SERVO_OUT",
+      "layer": "F.Cu",
+      "width": 0.25,
+      "pts": [
+        [
+          46.0,
+          20.08
+        ],
+        [
+          51.5,
+          20.08
+        ]
+      ]
+    },
+    {
+      "net": "LED_DIN",
+      "layer": "B.Cu",
+      "width": 0.25,
+      "pts": [
+        [
+          22.38,
+          30.62
+        ],
+        [
+          44.0,
+          30.62
+        ],
+        [
+          44.0,
+          30.54
+        ]
+      ]
+    },
+    {
+      "net": "LED_OUT",
+      "layer": "F.Cu",
+      "width": 0.25,
+      "pts": [
+        [
+          46.0,
+          30.54
+        ],
+        [
+          51.5,
+          30.54
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "layer": "B.Cu",
+      "width": 0.6,
+      "pts": [
+        [
+          37.62,
+          25.54
+        ],
+        [
+          37.62,
+          39.5
+        ],
+        [
+          16.0,
+          39.5
+        ],
+        [
+          16.0,
+          36.5
+        ],
+        [
+          12.25,
+          30.0
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "layer": "B.Cu",
+      "width": 0.6,
+      "pts": [
+        [
+          37.62,
+          39.5
+        ],
+        [
+          46.0,
+          39.5
+        ],
+        [
+          46.0,
+          35.5
+        ],
+        [
+          51.5,
+          33.08
+        ]
+      ]
+    }
+  ]
+};
+    let activeNet = 'ALL';
+
+    window.selectNet = (net, btn) => {
+      activeNet = net;
+      document.querySelectorAll('#netPills .pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      window.renderPcbViewer();
+    };
+
+    window.inspectComp = (ref) => {
+      const c = PCB_DATA.components.find(x => x.ref === ref);
+      if (!c) return;
+      const nets = [...new Set(c.pads.map(p => p.net))].join(', ');
+      document.getElementById('pcbInspector').innerHTML =
+        `<div style="font-size:15px; font-weight:700; color:#0f172a; margin-bottom:4px;">${c.ref} — ${c.value}</div>` +
+        `<div style="font-size:12px; color:#0f766e; margin-bottom:6px;">封装：${c.pkg} ｜ 中心坐标：(${c.x}, ${c.y}) mm ｜ 尺寸：${c.w}×${c.h} mm</div>` +
+        `<div style="margin-bottom:6px;">${c.desc}</div>` +
+        `<div style="font-size:12px;"><strong>连接网络：</strong><code>${nets}</code></div>`;
+    };
+
+    window.renderPcbViewer = () => {
+      const svg = document.getElementById('pcbSvg');
+      if (!svg) return;
+      const showMask = document.getElementById('lyMask').checked;
+      const showFCu = document.getElementById('lyFCu').checked;
+      const showBCu = document.getElementById('lyBCu').checked;
+      const showPads = document.getElementById('lyPads').checked;
+      const showSilk = document.getElementById('lySilk').checked;
+
+      const s = 10.6, ox = 42, oy = 36;
+      const sx = x => (ox + x * s).toFixed(1);
+      const sy = y => (oy + y * s).toFixed(1);
+      const w = PCB_DATA.board_mm.width, h = PCB_DATA.board_mm.height;
+
+      let out = `<rect x="0" y="0" width="720" height="550" fill="#0f172a"/>`;
+      out += `<rect x="${sx(0)}" y="${sy(0)}" width="${(w*s).toFixed(1)}" height="${(h*s).toFixed(1)}" rx="28" fill="${showMask ? '#14532d' : '#1e293b'}" stroke="#22c55e" stroke-width="2"/>`;
+
+      // Copper traces
+      const drawLayer = (layer, col, baseOp) => {
+        for (const tr of PCB_DATA.traces) {
+          if (tr.layer !== layer) continue;
+          const match = activeNet === 'ALL' || tr.net === activeNet;
+          const stroke = match ? (activeNet === 'ALL' ? col : '#fde047') : '#475569';
+          const op = match ? baseOp : '0.22';
+          const pts = tr.pts.map(([x, y]) => `${sx(x)},${sy(y)}`).join(' ');
+          out += `<polyline points="${pts}" fill="none" stroke="${stroke}" stroke-opacity="${op}" stroke-width="${(tr.width*s).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        }
+      };
+      if (showBCu) drawLayer('B.Cu', '#38bdf8', '0.78');
+      if (showFCu) drawLayer('F.Cu', '#f87171', '0.92');
+
+      // Mounting holes
+      for (const mh of PCB_DATA.mounting_holes) {
+        out += `<circle cx="${sx(mh.x)}" cy="${sy(mh.y)}" r="${(mh.pad/2*s).toFixed(1)}" fill="#eab308"/>`;
+        out += `<circle cx="${sx(mh.x)}" cy="${sy(mh.y)}" r="${(mh.drill/2*s).toFixed(1)}" fill="#0f172a"/>`;
+      }
+
+      // Components & Pads
+      if (showPads) {
+        for (const c of PCB_DATA.components) {
+          const bx = ox + (c.x - c.w/2)*s, by = oy + (c.y - c.h/2)*s, bw = c.w*s, bh = c.h*s;
+          out += `<g style="cursor:pointer;" onclick="window.inspectComp('${c.ref}')">`;
+          if (c.kind === 'cap_elec') {
+            out += `<circle cx="${sx(c.x)}" cy="${sy(c.y)}" r="${(bw/2).toFixed(1)}" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.4"/>`;
+          } else {
+            const fill = c.kind === 'conn' ? '#f8fafc' : '#1e293b';
+            out += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${fill}" fill-opacity="0.72" stroke="#cbd5e1" stroke-width="1.2"/>`;
+          }
+          for (const p of c.pads) {
+            const isHot = activeNet !== 'ALL' && p.net === activeNet;
+            out += `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="${(p.size/2*s).toFixed(1)}" fill="${isHot ? '#fef08a' : '#facc15'}" stroke="${isHot ? '#ffffff' : '#a16207'}" stroke-width="${isHot ? 1.8 : 0.8}"/>`;
+            if (p.drill > 0) out += `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="${(p.drill/2*s).toFixed(1)}" fill="#0f172a"/>`;
+          }
+          out += `</g>`;
+        }
+      }
+
+      // Silkscreen & Test Points
+      if (showSilk) {
+        for (const c of PCB_DATA.components) {
+          const by = oy + (c.y - c.h/2)*s;
+          out += `<text x="${sx(c.x)}" y="${(by - 4).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#f8fafc" style="pointer-events:none;">${c.ref}</text>`;
+        }
+        for (const tp of PCB_DATA.test_points) {
+          out += `<circle cx="${sx(tp.x)}" cy="${sy(tp.y)}" r="6" fill="#fde047" stroke="#fff" stroke-width="1"/>`;
+          out += `<text x="${sx(tp.x)}" y="${(oy + tp.y*s - 8).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#fef08a">${tp.ref}</text>`;
+        }
+        out += `<text x="360" y="22" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#94a3b8">▲ 前端传感器口（J_I2C / J_ANA） ｜ 60 × 45 mm 2层 FR-4</text>`;
+        out += `<text x="360" y="538" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#94a3b8">▼ 后侧 USB-C（U1 XIAO） ｜ 红=F.Cu · 蓝=B.Cu · 点击器件看详情</text>`;
+      }
+      svg.innerHTML = out;
+    };
+
     // Boot
     window.goStep(5);
     renderChecklist();
+    window.renderPcbViewer();
     init3D();
   </script>
 </body>
