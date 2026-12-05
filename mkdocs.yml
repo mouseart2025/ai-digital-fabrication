@@ -74,6 +74,7 @@ nav:
       - LSN-0011｜线束、接插件与可维护性: knowledge/lessons/LSN-0011-harness-connectors-and-serviceability.md
       - LSN-0012｜PCB 网络连通性与铣削公差: knowledge/lessons/LSN-0012-pcb-net-connectivity-and-milling-tolerance.md
       - LSN-0013｜约束先行、丝印管线与 3D 单源工程视图: knowledge/lessons/LSN-0013-constraints-first-silkscreen-pipeline-and-3d-single-source.md
+      - LSN-0014｜FDM 受力立柱、宽连桥与零悬空门禁规范: knowledge/lessons/LSN-0014-fdm-boss-ribs-and-zero-overhang-design.md
       - Fab Academy 研读与知识蒸馏管线: knowledge/harvest/README.md
   - 前沿研究:
       - RES-0001｜build123d & MCP: research/RES-0001-build123d-and-mcp.md
@@ -90,6 +91,7 @@ nav:
       - RES-0012｜Fab Academy 实录：2 层板高频 Bug 与铣削公差: research/RES-0012-fabacademy-kicad-2layer-bugs-and-rework.md
       - RES-0013｜Fab Academy 实录：接线图与文档范式: research/RES-0013-fabacademy-wiring-diagram-and-doc-standards.md
       - RES-0014｜2026 AI PCB 生态与双引擎接入调研: research/RES-0014-ai-pcb-design-2026-landscape-and-dual-engine.md
+      - RES-0015｜2026 结构工程师 AI 工具栈与 Code-CAD 闭环调研: research/RES-0015-mechanical-ai-cad-dfm-landscape.md
   - 能力树与技能卡:
       - AI 数字制造技能树 v0.1: skills/skill-tree-v0.1.md
       - Fab Academy 2026 基线: skills/fab-academy-2026.md

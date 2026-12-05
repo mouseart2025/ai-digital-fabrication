@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>机械含羞草 v0.8.4｜全通孔 3D 实体 · 双防转键槽齿条 · 物理防呆 12 步</title>
+  <title>机械含羞草 v0.8.5｜宽连桥零悬空加固中盘 · 45° 加强筋 · 12 步防呆</title>
   <style>
     :root {
       --bg: #f5f3ee;
@@ -360,7 +360,7 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="badge">v0.8.4 全通孔 3D 实体 · PCB 过孔 · 双键槽齿条 · 12 步防呆</span>
+      <span class="badge">v0.8.5 宽连桥零悬空加固中盘 · 45° 锥根加强筋 · 12 步防呆</span>
       <span>机械含羞草｜仿生感应互动灯 · 0干涉结构 · 完整丝印圆形PCB</span>
     </div>
     <nav class="nav">
@@ -487,7 +487,7 @@
       <!-- RIGHT COLUMN: Route / Variant Switchers, Motion Parameters & 12-Step Granular Assembly -->
       <div class="controls-pane">
         <div>
-          <h1 style="font-size:19px;">机械含羞草 v0.8.4（双动力路线）</h1>
+          <h1 style="font-size:19px;">机械含羞草 v0.8.5（双动力路线）</h1>
           <p class="sub" id="driveSubDesc">当前 <strong>路线 B（默认）</strong>：1218-N20 蜗轮四面槽 + PETG 顶压板 + 2×6 DRV8833，到位 0 dB 机械自锁；可一键切至路线 A。</p>
         </div>
 
@@ -974,6 +974,28 @@
       s.holes.push(hole);
       const geo = new THREE.ExtrudeGeometry(s, { depth: h, curveSegments: segs, bevelEnabled: false });
       geo.rotateX(-Math.PI / 2); // local Y spans [0, h]
+      return geo;
+    }
+
+    // LSN-0014 45°-tapered hollow conical boss base along Y (zero 90° overhang, smooth root stress transition!)
+    function makeHollowFrustumY(rOutBot, rOutTop, rIn, h, segs = 24) {
+      const pts = [
+        new THREE.Vector2(rIn, 0),
+        new THREE.Vector2(rOutBot, 0),
+        new THREE.Vector2(rOutTop, h),
+        new THREE.Vector2(rIn, h),
+        new THREE.Vector2(rIn, 0)
+      ];
+      return new THREE.LatheGeometry(pts, segs);
+    }
+
+    // LSN-0014 Radial triangular buttress rib tying a cantilevered pillar into the rigid outer rim!
+    function makeRadialRibGeo(r0, r1, yBot, yTopInner, yTopOuter, thickness = 2.8) {
+      const s = new THREE.Shape();
+      s.moveTo(r0, yBot); s.lineTo(r1, yBot);
+      s.lineTo(r1, yTopOuter); s.lineTo(r0, yTopInner); s.closePath();
+      const geo = new THREE.ExtrudeGeometry(s, { depth: thickness, bevelEnabled: false });
+      geo.translate(0, 0, -thickness / 2);
       return geo;
     }
 
@@ -1564,22 +1586,39 @@
       const deckMat = new THREE.MeshStandardMaterial({ color: 0x67635e, roughness: 0.72 });
       const rimShape = new THREE.Shape();
       rimShape.absarc(0, 0, rEqIn - 0.2, 0, Math.PI * 2, false);
-      const rimIn = new THREE.Path(); rimIn.absarc(0, 0, rEqIn - 6.0, 0, Math.PI * 2, true); rimShape.holes.push(rimIn);
+      const rimIn = new THREE.Path(); rimIn.absarc(0, 0, rEqIn - 6.8, 0, Math.PI * 2, true); rimShape.holes.push(rimIn);
       const rimGeo = new THREE.ExtrudeGeometry(rimShape, { depth: 3.0, bevelEnabled: false });
       rimGeo.rotateX(Math.PI / 2);
       const outerRim = new THREE.Mesh(rimGeo, deckMat); outerRim.position.y = 21.0; grpMidDeck.add(outerRim);
+
+      // LSN-0014 Continuous Wide Sector Bridges tying every R=34mm M3 boss (45/135/225/315°) into its adjacent main spoke & outer rim (with real drilled M3 holes)!
+      for (const [d0, d1, boltDeg, pilDeg] of [[34, 74, 45, 67.5], [106, 146, 135, 112.5], [214, 254, 225, 247.5], [286, 326, 315, 292.5]]) {
+        const a0 = (d0 * Math.PI) / 180, a1 = (d1 * Math.PI) / 180;
+        const bShape = new THREE.Shape();
+        bShape.absarc(0, 0, rEqIn - 0.6, a0, a1, false);
+        bShape.absarc(0, 0, 22.0, a1, a0, true);
+        bShape.closePath();
+        const bRad = (boltDeg * Math.PI) / 180, pRad = (pilDeg * Math.PI) / 180;
+        const bh = new THREE.Path(); bh.absarc(34.0 * Math.cos(bRad), 34.0 * Math.sin(bRad), 1.85, 0, Math.PI * 2, true); bShape.holes.push(bh);
+        const ph = new THREE.Path(); ph.absarc(28.5 * Math.cos(pRad), 28.5 * Math.sin(pRad), 1.85, 0, Math.PI * 2, true); bShape.holes.push(ph);
+        const bGeo = new THREE.ExtrudeGeometry(bShape, { depth: 3.0, curveSegments: 20, bevelEnabled: false });
+        bGeo.rotateX(Math.PI / 2);
+        const bMesh = new THREE.Mesh(bGeo, deckMat); bMesh.position.y = 21.0; grpMidDeck.add(bMesh);
+      }
+
       const hubShape = new THREE.Shape();
-      hubShape.absarc(0, 0, 11.2, 0, Math.PI * 2, false);
+      hubShape.absarc(0, 0, 11.4, 0, Math.PI * 2, false);
       const hubIn = new THREE.Path(); hubIn.absarc(0, 0, 4.2, 0, Math.PI * 2, true); hubShape.holes.push(hubIn);
       const hubGeo = new THREE.ExtrudeGeometry(hubShape, { depth: 3.0, bevelEnabled: false });
       hubGeo.rotateX(Math.PI / 2);
       const centerHub = new THREE.Mesh(hubGeo, deckMat); centerHub.position.y = 21.0; grpMidDeck.add(centerHub);
-      const ledRootCollar = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.6, 4.0, 24), structMat);
-      ledRootCollar.position.set(0, 23.0, 0); grpMidDeck.add(ledRootCollar);
+      const ledRootCollar = new THREE.Mesh(makeHollowFrustumY(9.0, 6.2, 5.5, 4.5, 24), structMat);
+      ledRootCollar.position.set(0, 21.0, 0); grpMidDeck.add(ledRootCollar);
+      // Widened 12.6mm main spokes (100% backs Ø11.6mm tapered pillar base with zero overhang!)
       for (const deg of [67.5, 112.5, 247.5, 292.5]) {
         const rad = (deg * Math.PI) / 180;
-        const sp = new THREE.Mesh(new THREE.BoxGeometry(28.0, 3.0, 8.4), deckMat);
-        sp.position.set(23.5 * Math.cos(rad), 19.5, 23.5 * Math.sin(rad));
+        const sp = new THREE.Mesh(new THREE.BoxGeometry(20.0, 3.0, 12.6), deckMat);
+        sp.position.set(16.5 * Math.cos(rad), 19.5, 16.5 * Math.sin(rad));
         sp.rotation.y = -rad;
         grpMidDeck.add(sp);
       }
@@ -1592,36 +1631,37 @@
       senBridge.position.set(0, 19.5, 36.2); grpMidDeck.add(senBridge);
       // 4x Unified R=34.0mm Structural M3 Sandwich Joints: ALL HOLLOW tubes (Ø3.4mm clearance + Ø4.0mm heat-set pocket)!
       const insertGeo = makeHollowTubeY(2.6, 1.5, 4.0, 20);
-      const padLugGeo = makeHollowTubeY(5.2, 1.7, 3.0, 20);
-      const clampLegGeo = makeHollowTubeY(3.6, 1.7, 8.4, 20);
-      const nutBossGeo = makeHollowTubeY(3.6, 2.0, 4.0, 20);
+      const clampLegGeo = makeHollowTubeY(4.2, 1.7, 8.4, 20);
+      const nutBossGeo = makeHollowFrustumY(5.4, 4.2, 2.0, 4.5, 24);
       for (const deg of [45, 135, 225, 315]) {
         const rad = (deg * Math.PI) / 180;
         const cx = 34.0 * Math.cos(rad), cz = 34.0 * Math.sin(rad);
-        const padLug = new THREE.Mesh(padLugGeo, deckMat);
-        padLug.position.set(cx, 18.0, cz); grpMidDeck.add(padLug);
         const clampLeg = new THREE.Mesh(clampLegGeo, structMat);
         clampLeg.position.set(cx, 9.6, cz); grpMidDeck.add(clampLeg);
         const nutBoss = new THREE.Mesh(nutBossGeo, structMat);
         nutBoss.position.set(cx, 21.0, cz); grpMidDeck.add(nutBoss);
         const brassInsert = new THREE.Mesh(insertGeo, brassMat);
-        brassInsert.position.set(cx, 21.1, cz); grpMidDeck.add(tagPart(brassInsert, 'hw_inserts'));
+        brassInsert.position.set(cx, 21.6, cz); grpMidDeck.add(tagPart(brassInsert, 'hw_inserts'));
         const m3Shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 23.5, 12), screwMat);
         m3Shaft.position.set(cx, 13.5, cz); grpMidDeck.add(tagPart(m3Shaft, 'hw_m3_bot'));
         const m3BotHead = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 2.2, 16), screwMat);
         m3BotHead.position.set(cx, 1.2, cz); grpMidDeck.add(tagPart(m3BotHead, 'hw_m3_bot'));
       }
-      const tallBossGeo = makeHollowTubeY(3.4, 2.0, 35.0, 20);
-      const gussetGeo = makeHollowTubeY(5.2, 2.0, 4.5, 20);
+      // LSN-0014 Reinforced Tall Pillars: 45° tapered conical root (Z=21..29mm, R=5.8->3.6mm) + radial buttress rib to outer rim!
+      const pillarRootGeo = makeHollowFrustumY(5.8, 3.6, 1.7, 8.0, 24);
+      const tallBossGeo = makeHollowTubeY(3.6, 2.0, 27.0, 20);
+      const ribGeo = makeRadialRibGeo(31.6, rEqIn - 0.8, 21.0, 36.5, 23.0, 2.8);
       for (const deg of [67.5, 112.5, 247.5, 292.5]) {
         const rad = (deg * Math.PI) / 180;
         const bx = 28.5 * Math.cos(rad), bz = 28.5 * Math.sin(rad);
+        const pRoot = new THREE.Mesh(pillarRootGeo, structMat);
+        pRoot.position.set(bx, 21.0, bz); grpMidDeck.add(tagPart(pRoot, 'mid_deck'));
         const boss = new THREE.Mesh(tallBossGeo, structMat);
-        boss.position.set(bx, 21.0, bz); grpMidDeck.add(tagPart(boss, 'mid_deck'));
+        boss.position.set(bx, 29.0, bz); grpMidDeck.add(tagPart(boss, 'mid_deck'));
+        const rib = new THREE.Mesh(ribGeo, structMat);
+        rib.rotation.y = -rad; grpMidDeck.add(tagPart(rib, 'mid_deck'));
         const topInsert = new THREE.Mesh(insertGeo, brassMat);
         topInsert.position.set(bx, 52.1, bz); grpMidDeck.add(tagPart(topInsert, 'hw_inserts'));
-        const gusset = new THREE.Mesh(gussetGeo, structMat);
-        gusset.position.set(bx, 21.0, bz); grpMidDeck.add(tagPart(gusset, 'mid_deck'));
       }
       // Tag all base structural meshes of grpMidDeck WITHOUT overwriting hw_inserts / hw_m3_bot!
       grpMidDeck.traverse(ch => { if (ch.isMesh && !ch.userData.partId) ch.userData.partId = 'mid_deck'; });

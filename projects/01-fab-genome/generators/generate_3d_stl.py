@@ -148,6 +148,49 @@ def add_hollow_cylinder(
         add_quad(tris, i00, i10, o10, o00)
 
 
+def add_hollow_frustum(
+    tris: list[Tri], r_out_bot: float, r_out_top: float, r_in: float, z0: float, z1: float,
+    segs: int = 24, cx: float = 0.0, cy: float = 0.0
+) -> None:
+    """Watertight 45°-tapered hollow conical boss base (zero 90° overhang, eliminates root stress concentration!)."""
+    for i in range(segs):
+        a0 = 2 * math.pi * i / segs
+        a1 = 2 * math.pi * (i + 1) / segs
+        c0, s0, c1, s1 = math.cos(a0), math.sin(a0), math.cos(a1), math.sin(a1)
+        o00, o10 = (cx + r_out_bot * c0, cy + r_out_bot * s0, z0), (cx + r_out_bot * c1, cy + r_out_bot * s1, z0)
+        o01, o11 = (cx + r_out_top * c0, cy + r_out_top * s0, z1), (cx + r_out_top * c1, cy + r_out_top * s1, z1)
+        i00, i10 = (cx + r_in * c0, cy + r_in * s0, z0), (cx + r_in * c1, cy + r_in * s1, z0)
+        i01, i11 = (cx + r_in * c0, cy + r_in * s0, z1), (cx + r_in * c1, cy + r_in * s1, z1)
+        add_quad(tris, o00, o10, o11, o01)
+        add_quad(tris, i10, i00, i01, i11)
+        add_quad(tris, o01, o11, i11, i01)
+        add_quad(tris, i00, i10, o10, o00)
+
+
+def add_radial_rib(
+    tris: list[Tri], ang: float, r0: float, r1: float, z_bot: float, z_top_inner: float, z_top_outer: float, thickness: float = 2.8
+) -> None:
+    """Watertight trapezoidal/triangular radial buttress rib tying a cantilevered pillar directly into the outer rim!"""
+    ca, sa = math.cos(ang), math.sin(ang)
+    tx, ty = -sa, ca
+    ht = thickness / 2.0
+
+    def wp(r: float, w: float, z: float) -> Vec3:
+        return (r * ca + w * tx, r * sa + w * ty, z)
+
+    p00, p10 = wp(r0, -ht, z_bot), wp(r1, -ht, z_bot)
+    p11, p01 = wp(r1, -ht, z_top_outer), wp(r0, -ht, z_top_inner)
+    q00, q10 = wp(r0, +ht, z_bot), wp(r1, +ht, z_bot)
+    q11, q01 = wp(r1, +ht, z_top_outer), wp(r0, +ht, z_top_inner)
+    # Two side faces + bottom + sloped top + inner end + outer end (all outward normals)
+    add_quad(tris, p00, p10, p11, p01)
+    add_quad(tris, q10, q00, q01, q11)
+    add_quad(tris, q00, q10, p10, p00)
+    add_quad(tris, p01, p11, q11, q01)
+    add_quad(tris, q00, p00, p01, q01)
+    add_quad(tris, p10, q10, q11, p11)
+
+
 def add_extruded_ring_with_hole(
     tris: list[Tri], outer_xy: list[tuple[float, float]], hole_cx: float, hole_cy: float, hole_r: float,
     z0: float, z1: float, d_flat_x: float | None = None
@@ -401,18 +444,28 @@ def add_spoked_truss_mid_deck(
         for sx, sy in standoff_pts:
             if math.hypot(xm - sx, ym - sy) <= 1.9:
                 return False
-        if rm >= r_out - 5.8:
+        # v0.8.5 Reinforced Outer Rim (width 6.8mm) + Continuous Wide Sector Bridges (LSN-0014: 0 unbacked overhangs!)
+        if rm >= r_out - 6.8:
             return True
-        for bx, by in bolt_pts:
-            if math.hypot(xm - bx, ym - by) <= 5.4:
+        # Wide continuous sector bridges tying each R=34mm clamping boss (45/135/225/315°) into its adjacent main spoke & outer rim!
+        deg_m = (math.degrees(am) + 360.0) % 360.0
+        for a_lo, a_hi in ((34.0, 74.0), (106.0, 146.0), (214.0, 254.0), (286.0, 326.0)):
+            if a_lo <= deg_m <= a_hi and rm >= 22.0:
                 return True
-        if rm <= 11.2:
+        for bx, by in bolt_pts:
+            if math.hypot(xm - bx, ym - by) <= 6.2:
+                return True
+        for sx, sy in standoff_pts:
+            if math.hypot(xm - sx, ym - sy) <= 6.4:
+                return True
+        if rm <= 11.4:
             return True
+        # Widened 12.6mm main spokes (perp <= 6.3mm -> 100% covers Ø11.6mm tapered pillar base with zero overhang!)
         for sa in spoke_angles:
             ca, sn = math.cos(sa), math.sin(sa)
             along = xm * ca + ym * sn
             perp = abs(-xm * sn + ym * ca)
-            if along >= 0.0 and perp <= 4.2:
+            if along >= 0.0 and perp <= 6.3:
                 return True
         if xm <= -9.0 and abs(ym) <= 4.5:
             return True
@@ -460,6 +513,24 @@ def add_spoked_truss_mid_deck(
             if not solid[ri][(si + 1) % a_steps]:
                 add_quad(tris, o10, i10, i11, o11)
 
+    # LSN-0014 Deterministic Zero-Overhang Gate: verify EVERY pillar & clamping boss perimeter sits 100% on solid deck!
+    def point_is_supported(px: float, py: float) -> bool:
+        r = math.hypot(px, py)
+        if r < r_in or r > r_out:
+            return False
+        ri = min(r_steps - 1, max(0, int((r - r_in) / (r_out - r_in) * r_steps)))
+        ang = math.atan2(py, px) % (2.0 * math.pi)
+        si = min(a_steps - 1, max(0, int(ang / (2.0 * math.pi) * a_steps)))
+        return solid[ri][si]
+
+    for lbl, pts, r_chk in (("R34_Clamp", bolt_pts, 5.2), ("R28_Pillar", standoff_pts, 5.6)):
+        for idx, (cx, cy) in enumerate(pts):
+            for k in range(16):
+                a = 2.0 * math.pi * k / 16
+                px, py = cx + r_chk * math.cos(a), cy + r_chk * math.sin(a)
+                if not point_is_supported(px, py):
+                    raise ValueError(f"LSN-0014 OVERHANG GATE FAILED: {lbl}_{idx} base perimeter ({px:.1f},{py:.1f}) unbacked!")
+
     return 1.0 - (solid_area / max(1e-6, total_area))
 
 
@@ -472,16 +543,19 @@ def _add_mid_deck_common(tris: list[Tri], platform: dict) -> float:
     for deg in (45, 135, 225, 315):
         rad = math.radians(deg)
         cx, cy = 34.0 * math.cos(rad), 34.0 * math.sin(rad)
-        add_hollow_cylinder(tris, 4.0, 1.7, 9.6, 18.0, segs=16, cx=cx, cy=cy)
-        add_hollow_cylinder(tris, 4.2, 2.0, 21.0, 25.5, segs=16, cx=cx, cy=cy)
-    # 4x Full-Height M3 Collar Standoffs at 67.5/112.5/247.5/292.5°:
-    # Lower column Z=21..50mm (r_in=1.7), Top heat-set insert socket Z=50..56mm (Ø4.0mm / r_in=2.0 for M3 brass insert!)
+        add_hollow_cylinder(tris, 4.2, 1.7, 9.6, 18.0, segs=20, cx=cx, cy=cy)
+        # 45° self-supporting tapered boss (Z=21.0..25.5mm, R=5.4->4.2mm) around Ø4.0mm M3 brass insert pocket!
+        add_hollow_frustum(tris, 5.4, 4.2, 2.0, 21.0, 25.5, segs=20, cx=cx, cy=cy)
+    # 4x Full-Height M3 Collar Standoffs at 67.5/112.5/247.5/292.5° (LSN-0014 Reinforced):
+    # - 45° tapered conical root (Z=21..29mm, R=5.8->3.6mm) 100% backed by 12.6mm wide spoke (0 overhang!)
+    # - Radial triangular buttress rib (Z=21..37mm, t=2.8mm) tying each 35mm pillar directly into outer rim!
     for deg in (67.5, 112.5, 247.5, 292.5):
         rad = math.radians(deg)
         cx, cy = 28.5 * math.cos(rad), 28.5 * math.sin(rad)
-        add_hollow_cylinder(tris, 3.6, 1.7, 21.0, 50.0, segs=16, cx=cx, cy=cy)
-        add_hollow_cylinder(tris, 4.0, 2.0, 50.0, 56.0, segs=16, cx=cx, cy=cy)
-        add_hollow_cylinder(tris, 5.2, 3.6, 21.0, 25.5, segs=16, cx=cx, cy=cy)
+        add_hollow_frustum(tris, 5.8, 3.6, 1.7, 21.0, 29.0, segs=20, cx=cx, cy=cy)
+        add_hollow_cylinder(tris, 3.6, 1.7, 29.0, 50.0, segs=20, cx=cx, cy=cy)
+        add_hollow_cylinder(tris, 4.0, 2.0, 50.0, 56.0, segs=20, cx=cx, cy=cy)
+        add_radial_rib(tris, rad, 31.6, r_deck - 0.8, 21.0, 36.5, 23.0, thickness=2.8)
     # Front Optical Sensor Bracket + PCB Guide Walls + Central Stationary Hollow LED Column + Dual Guide Rails
     add_box(tris, 0.0, 35.5, 31.0, 20.0, 3.0, 12.0)
     add_box(tris, -10.2, 37.2, 31.0, 2.0, 3.6, 12.0)
