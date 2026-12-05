@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>机械含羞草 v0.8.2｜严格分件清单 · 全通孔流形 STL · 双动力路线</title>
+  <title>机械含羞草 v0.8.3｜三栏全屏 CAD 驾驶舱 · 12 步分步检视 · 双动力路线</title>
   <style>
     :root {
       --bg: #f5f3ee;
@@ -45,7 +45,7 @@
     .nav a { color: var(--muted); font-weight: 500; }
     .nav a:hover { color: var(--teal); }
 
-    .container { max-width: 1180px; margin: 0 auto; padding: 24px 20px 80px; }
+    .container { max-width: 1380px; margin: 0 auto; padding: 20px 20px 80px; }
 
     .studio {
       background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
@@ -55,11 +55,97 @@
     }
     @media (max-width: 920px) { .studio { grid-template-columns: 1fr; } }
 
-    .viewport-wrap {
-      position: relative; min-height: 560px; background: radial-gradient(circle at 50% 35%, #272420 0%, #11100f 100%);
-      display: flex; flex-direction: column;
+    /* v0.8.3 Integrated 3-Column CAD Cockpit (Collapsible Left Parts + Center 3D + Right Controls) + Fullscreen */
+    .studio-3d {
+      grid-template-columns: 272px minmax(0, 1fr) 364px;
+      height: 700px;
+      transition: grid-template-columns 0.22s ease;
     }
-    #canvas3d { width: 100%; height: 560px; display: block; cursor: grab; }
+    .studio-3d.parts-collapsed {
+      grid-template-columns: 0px minmax(0, 1fr) 364px;
+    }
+    .studio-3d.parts-collapsed .parts-sidebar {
+      opacity: 0; pointer-events: none; border-right: none;
+    }
+    .studio-3d:fullscreen,
+    .studio-3d:-webkit-full-screen,
+    .studio-3d.is-fullscreen {
+      position: fixed; inset: 0; z-index: 9999;
+      width: 100vw; height: 100vh; max-height: 100vh;
+      margin: 0; border-radius: 0; border: none;
+      background: var(--surface);
+    }
+    @media (max-width: 1080px) {
+      .studio-3d, .studio-3d.parts-collapsed {
+        grid-template-columns: 1fr; height: auto;
+      }
+      .studio-3d.parts-collapsed .parts-sidebar { display: none; }
+      .studio-3d .viewport-wrap { min-height: 480px; height: 520px; }
+      .studio-3d .parts-sidebar { max-height: 300px; border-right: none; border-bottom: 1px solid var(--line); }
+      .studio-3d .controls-pane { max-height: none; }
+    }
+
+    .parts-sidebar {
+      background: #fcfbf8; border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; min-width: 0; height: 100%; overflow: hidden;
+      transition: opacity 0.18s ease;
+    }
+    .parts-sb-head {
+      padding: 12px 13px 10px; border-bottom: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; background: #f8f6f0;
+    }
+    .parts-sb-title-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 13px; font-weight: 700; color: var(--ink);
+    }
+    .parts-sb-tools {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--muted);
+    }
+    .parts-sb-scroll {
+      flex: 1; overflow-y: auto; padding: 10px 10px 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .parts-cat-title {
+      font-size: 11px; font-weight: 700; color: var(--teal);
+      margin: 0 0 5px 2px; letter-spacing: 0.2px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .parts-cat-list { display: flex; flex-direction: column; gap: 5px; }
+    .part-row {
+      width: 100%; display: flex; flex-direction: column; gap: 2px; text-align: left;
+      background: #fff; border: 1.5px solid var(--line); border-radius: 9px;
+      padding: 6px 8px; cursor: pointer; transition: all 0.14s;
+    }
+    .part-row:hover { border-color: #0ea5e9; background: #f8fafc; }
+    .part-row.active {
+      border-color: #0284c7; background: #f0f9ff;
+      box-shadow: 0 0 0 2.5px rgba(14, 165, 233, 0.18);
+    }
+    .part-row.is-step-new { border-left: 3.5px solid var(--teal); }
+    .part-row.is-future { opacity: 0.56; }
+    .part-row.is-future:hover { opacity: 0.92; }
+    .part-row-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      font-size: 12px; font-weight: 700; color: var(--ink);
+    }
+    .part-row-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .part-row-name span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .part-row-sub {
+      font-size: 10.5px; color: var(--muted);
+      display: flex; justify-content: space-between; align-items: center; gap: 4px;
+    }
+    .st-tag { font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 999px; flex-shrink: 0; }
+    .st-tag.new { background: var(--teal); color: #fff; }
+    .st-tag.done { background: var(--green-soft); color: var(--green); }
+    .st-tag.future { background: #e2e8f0; color: #64748b; }
+
+    .viewport-wrap {
+      position: relative; min-height: 0; height: 100%;
+      background: radial-gradient(circle at 50% 35%, #272420 0%, #11100f 100%);
+      display: flex; flex-direction: column; min-width: 0;
+    }
+    .canvas-stage { position: relative; flex: 1; min-height: 0; width: 100%; overflow: hidden; }
+    #canvas3d { width: 100%; height: 100%; display: block; cursor: grab; }
     #canvas3d:active { cursor: grabbing; }
 
     .vp-overlay-top {
@@ -92,8 +178,9 @@
     }
 
     .controls-pane {
-      padding: 22px; display: flex; flex-direction: column; gap: 14px; border-left: 1px solid var(--line);
+      padding: 18px; display: flex; flex-direction: column; gap: 12px; border-left: 1px solid var(--line);
     }
+    .studio-3d .controls-pane { height: 100%; overflow-y: auto; }
     @media (max-width: 920px) { .controls-pane { border-left: none; border-top: 1px solid var(--line); } }
     .controls-pane h1 { margin: 0; font-size: 21px; line-height: 1.3; }
     .sub { margin: 0; color: var(--muted); font-size: 13px; }
@@ -121,12 +208,24 @@
     .slider-head strong { color: var(--ink); }
     input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
 
-    .step-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+    .step-tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 8px; }
     .step-tab {
-      flex: 1; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: #fff;
-      font-weight: 700; font-size: 12.5px; color: var(--muted); cursor: pointer;
+      height: 27px; border-radius: 7px; border: 1px solid var(--line); background: #fff;
+      font-weight: 700; font-size: 12px; color: var(--muted); cursor: pointer; padding: 0;
     }
     .step-tab.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .step-tab.done-step { background: var(--teal-soft); color: var(--teal); border-color: #99f6e4; }
+    .step-parts-box { margin: 8px 0 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+    .step-parts-lbl { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .step-parts-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .step-part-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #fff; border: 1px solid var(--line); border-radius: 999px;
+      padding: 3px 9px; font-size: 11.5px; font-weight: 600; color: var(--ink);
+      cursor: pointer; transition: 0.14s;
+    }
+    .step-part-chip:hover { border-color: #0ea5e9; color: #0284c7; }
+    .step-part-chip.active { background: #0284c7; color: #fff; border-color: #0284c7; }
     .step-name { font-size: 14.5px; font-weight: 700; margin: 0 0 5px; }
     .step-txt { font-size: 13px; color: var(--muted); margin: 0 0 9px; }
     .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -239,9 +338,10 @@
     .part-chip-sub { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
     .part-dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
     .part-detail-bar {
-      margin-top: 10px; padding: 10px 14px; border-radius: 11px;
-      background: #0f172a; color: #e2e8f0; font-size: 13px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin: 0; padding: 9px 14px; border-radius: 0; border-top: 1px solid rgba(255,255,255,0.12);
+      background: #0f172a; color: #e2e8f0; font-size: 12.2px; line-height: 1.45;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      flex-shrink: 0;
     }
     .part-detail-bar strong { color: #38bdf8; }
     .part-detail-bar a { color: #5eead4; font-size: 12.5px; }
@@ -260,7 +360,7 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="badge">v0.8.2 全通孔射线门禁 · 严格分件清单 · 双动力路线</span>
+      <span class="badge">v0.8.3 三栏全屏 CAD 驾驶舱 · 12 步分步检视 · 双动力路线</span>
       <span>机械含羞草｜仿生感应互动灯 · 0干涉结构 · 完整丝印圆形PCB</span>
     </div>
     <nav class="nav">
@@ -330,50 +430,79 @@
       </div>
     </section>
 
-    <!-- ==================== 1. REAL 3D WEBGL STUDIO (v0.5.1 DFMA + WIRING CHANNELS) ==================== -->
-    <section id="studio3d" class="studio">
-      <div class="viewport-wrap">
-        <canvas id="canvas3d"></canvas>
-        <div id="webglFallback">
-          <strong>3D 视口需要联网加载 Three.js</strong>
-          <p style="max-width:420px; font-size:13.5px; color:#94a3b8;">
-            当前处于离线环境或浏览器禁用了 WebGL。下方全部电子器件接线图、0 短路 DRV8833 PCB 预览与 9 个流形封闭 STL 下载仍可完整使用。
-          </p>
+    <!-- ==================== 1. INTEGRATED 3-COLUMN FULLSCREEN 3D CAD STUDIO (v0.8.3) ==================== -->
+    <section id="studio3d" class="studio studio-3d">
+      <!-- LEFT COLUMN: Collapsible Categorized 1-to-1 Parts List -->
+      <aside class="parts-sidebar" id="partsSidebar">
+        <div class="parts-sb-head">
+          <div class="parts-sb-title-row">
+            <span>🧩 分类零件清单 <span id="partsCountBadge" style="color:var(--teal); font-size:11.5px;"></span></span>
+            <button class="btn" style="padding:3px 8px; font-size:11.5px;" onclick="window.togglePartsSidebar()" title="收起左侧零件清单">◀ 收起</button>
+          </div>
+          <div class="parts-sb-tools">
+            <label style="cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
+              <input type="checkbox" id="chkAutoFocus" checked /> 自动推近对焦
+            </label>
+            <button class="btn" style="padding:3px 8px; font-size:11px;" onclick="window.selectPart(null)">取消高亮</button>
+          </div>
         </div>
+        <div class="parts-sb-scroll" id="partsGrid"></div>
+      </aside>
 
-        <div class="vp-overlay-top">
-          <span class="vp-chip">🖱️ 左键旋转 · 滚轮缩放 · 右键平移</span>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <span class="vp-chip"><button id="btnXray" onclick="window.toggleXray()">陶钵外观：实心陶釉</button></span>
-            <span class="vp-chip"><button id="btnWiring" onclick="window.toggleWiring()">内部线束：显示中</button></span>
-            <span class="vp-chip"><button onclick="window.resetCamera()">重置视角</button></span>
+      <!-- CENTER COLUMN: Live 3D Viewport + Fullscreen & Sidebar Toggles + Selected Part Footer -->
+      <div class="viewport-wrap" id="viewportWrap">
+        <div class="canvas-stage">
+          <canvas id="canvas3d"></canvas>
+          <div id="webglFallback">
+            <strong>3D 视口需要联网加载 Three.js</strong>
+            <p style="max-width:420px; font-size:13.5px; color:#94a3b8;">
+              当前处于离线环境或浏览器禁用了 WebGL。下方全部电子器件接线图、9/9 DRC 圆形 PCB 预览与 12 个水密 STL 下载仍可完整使用。
+            </p>
+          </div>
+
+          <div class="vp-overlay-top">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <span class="vp-chip"><button id="btnPartsToggle" onclick="window.togglePartsSidebar()">☰ 隐藏零件</button></span>
+              <span class="vp-chip">🖱️ 旋转 · 缩放 · 平移</span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <span class="vp-chip"><button id="btnXray" onclick="window.toggleXray()">陶钵外观：实心陶釉</button></span>
+              <span class="vp-chip"><button id="btnWiring" onclick="window.toggleWiring()">内部线束：显示中</button></span>
+              <span class="vp-chip"><button onclick="window.resetCamera()">重置视角</button></span>
+              <span class="vp-chip"><button id="btnFullscreen" onclick="window.toggleStudioFullscreen()">⛶ 全屏</button></span>
+            </div>
+          </div>
+
+          <div class="vp-overlay-bottom">
+            <span class="vp-readout">状态：<strong id="roState">休眠呼吸</strong> ｜ 色温：<strong id="roKelvin">2200K</strong> ｜ 齿条：<strong id="roStroke">2.6 mm</strong></span>
+            <span class="vp-readout">干涉：<strong style="color:#4ade80;">0 穿越</strong> ｜ <span id="roDriverLbl">DRV8833</span>：<strong id="roDriver">休眠自锁 0 dB</strong></span>
           </div>
         </div>
 
-        <div class="vp-overlay-bottom">
-          <span class="vp-readout">状态：<strong id="roState">休眠呼吸</strong> ｜ 色温：<strong id="roKelvin">2200K</strong> ｜ 齿条：<strong id="roStroke">2.6 mm</strong></span>
-          <span class="vp-readout">3D 干涉校验：<strong style="color:#4ade80;">0 穿越 (11帧全行程)</strong> ｜ <span id="roDriverLbl">DRV8833</span>：<strong id="roDriver">休眠自锁 0 dB</strong></span>
+        <div class="part-detail-bar" id="partDetailBar">
+          <span>💡 在左侧分类清单或 3D 视口中点选零件，即可在<strong>当前装配步骤内直接虚化高亮</strong>（不再强制跳转整机）。</span>
         </div>
       </div>
 
+      <!-- RIGHT COLUMN: Route / Variant Switchers, Motion Parameters & 12-Step Granular Assembly -->
       <div class="controls-pane">
         <div>
-          <h1>机械含羞草 v0.8.1（双动力路线可切换）</h1>
-          <p class="sub" id="driveSubDesc">当前 <strong>路线 B（默认）</strong>：1218-N20 蜗轮四面槽 + PETG 顶压板锁紧 + 2×6 DRV8833，到位 0 dB 机械自锁；也可一键切换至 <strong>路线 A（Seeed Grove-Servo 全Seeed极简版）</strong>。</p>
+          <h1 style="font-size:19px;">机械含羞草 v0.8.3（双动力路线）</h1>
+          <p class="sub" id="driveSubDesc">当前 <strong>路线 B（默认）</strong>：1218-N20 蜗轮四面槽 + PETG 顶压板 + 2×6 DRV8833，到位 0 dB 机械自锁；可一键切至路线 A。</p>
         </div>
 
         <div class="seg">
-          <button id="btnVarA" class="active" onclick="window.setVariant('A')">方案 A｜桦木宣纸 + PETG齿座</button>
-          <button id="btnVarB" onclick="window.setVariant('B')">方案 B｜3+3 错层一体齿莲瓣</button>
+          <button id="btnVarA" class="active" onclick="window.setVariant('A')">方案 A｜桦木宣纸 + 齿座</button>
+          <button id="btnVarB" onclick="window.setVariant('B')">方案 B｜3+3 一体莲瓣</button>
         </div>
 
-        <div class="seg" style="margin-top:-6px;">
-          <button id="btnDriveB" class="active" onclick="window.setDriveMode('B')">路线 B｜1218-N20 蜗轮静音自锁</button>
-          <button id="btnDriveA" onclick="window.setDriveMode('A')">路线 A｜Grove-Servo 全Seeed极简</button>
+        <div class="seg" style="margin-top:-4px;">
+          <button id="btnDriveB" class="active" onclick="window.setDriveMode('B')">路线 B｜N20 蜗轮自锁</button>
+          <button id="btnDriveA" onclick="window.setDriveMode('A')">路线 A｜Grove-Servo</button>
         </div>
 
         <div class="box">
-          <div class="box-title">1. 生物缓动（25kHz PWM）与蜗轮自锁休眠演示</div>
+          <div class="box-title">1. 动作状态与参数控制</div>
           <div class="pill-row">
             <button class="pill active" id="pDormant" onclick="window.setState('dormant')">休眠 2200K</button>
             <button class="pill" id="pObserving" onclick="window.setState('observing')">警觉 2550K</button>
@@ -381,44 +510,29 @@
             <button class="pill" id="pBlooming" onclick="window.setState('blooming')">舒展 3000K</button>
           </div>
           <div class="slider-row">
-            <div class="slider-head"><span>模拟手掌距离（ToF，含 0.3s 灯光先行）</span><strong id="distLbl">380 mm</strong></div>
+            <div class="slider-head"><span>模拟手掌距离（ToF，0.3s 灯光先行）</span><strong id="distLbl">380 mm</strong></div>
             <input type="range" id="distSlider" min="80" max="600" value="380" oninput="window.onDistSlide(this.value)" />
           </div>
           <div class="slider-row">
-            <div class="slider-head"><span>3D 爆炸视图（查齿条啮合 / 蜗轮电机 / 固定灯柱）</span><strong id="expLbl">0%</strong></div>
+            <div class="slider-head"><span>3D 爆炸视图（逐层拉开发现内部配合）</span><strong id="expLbl">0%</strong></div>
             <input type="range" id="explodeSlider" min="0" max="100" value="0" oninput="window.onExplodeSlide(this.value)" />
           </div>
         </div>
 
         <div class="box">
-          <div class="box-title">2. 8 步 3D 装配动画说明书（含花瓣穿轴与插槽锁紧）</div>
+          <div class="box-title">2. 12 步细化装配引导（支持步内直接检视零件）</div>
           <div class="step-tabs" id="stepTabs"></div>
           <div class="step-name" id="asmName"></div>
           <p class="step-txt" id="asmDesc"></p>
+          <div class="step-parts-box">
+            <div class="step-parts-lbl">本步涉及零件（点击即在当前步骤内高亮，不跳转整机）：</div>
+            <div class="step-parts-chips" id="asmParts"></div>
+          </div>
           <div class="btn-row">
             <button class="btn" onclick="window.prevStep()">← 上一步</button>
             <button class="btn btn-primary" onclick="window.nextStep()">下一步 →</button>
             <button class="btn" id="playBtn" onclick="window.toggleAutoPlay()">▶ 自动播放</button>
           </div>
-        </div>
-      </div>
-
-      <!-- Integrated 3D Parts List (Ghost-Others + Glow + Auto-Focus + 3D Click Picking) -->
-      <div class="parts-dock">
-        <div class="parts-head">
-          <div class="parts-head-title">
-            <span id="partsDockTitle">🧩 严格分件零件清单（按 3D打印件 / 激光光学 / 电子模块 / 标准五金 一一独立拆分 · 点击或 3D 点选高亮）</span>
-          </div>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <label style="font-size:12px; color:var(--muted); cursor:pointer;">
-              <input type="checkbox" id="chkAutoFocus" checked /> 点击自动推近对焦
-            </label>
-            <button class="btn" onclick="window.selectPart(null)">显示全部 / 取消高亮</button>
-          </div>
-        </div>
-        <div class="parts-grid" id="partsGrid"></div>
-        <div class="part-detail-bar" id="partDetailBar">
-          <span>💡 提示：点击上方任意零件卡片（含<strong>内部线束与过线通道</strong>），或在 3D 视口中直接点击零件，即可<strong>半透明虚化其余结构、高亮聚焦该零件</strong>并查看连接与穿线路径。</span>
         </div>
       </div>
     </section>
@@ -645,7 +759,7 @@
     let curState = 'dormant';
     let xrayOn = false;
     let explodeFactor = 0.0;
-    let curStep = 7;
+    let curStep = 11;
     let autoTimer = null;
 
     let animFromDeg = 45, animToDeg = 45, curDeg = 45;
@@ -675,16 +789,101 @@
       }
     };
 
-    const STEPS = [
-      { name: '第 1 步｜打印下层电子碗（360° 托台 + 后 USB-C 槽）', desc: '打印底碗（Z=0..18mm），后侧开放式 USB-C 开口齐平接口；内壁带 360° 圆形托台与 4 处 R=34mm M3 沉头底孔，不再需要多余独立铜柱。' },
-      { name: '第 2 步｜落入 Ø78mm 圆形结构 PCB（9/9 DRC + 完整丝印）', desc: '将 Ø78mm 圆形 FR-4 板（后弦平切 Y=78mm）落入底碗 360° 托台，U1 USB-C 正对后壳开孔；对照 F.SilkS 核对 5 路接插件针脚定义朝上。' },
-      { name: '第 3 步｜压入 8 颗 M3 热熔螺母、装内胆并穿线锁三明治底螺', desc: '向轮辐桁架中盘（减重 38.1%）压入 8 颗 M3 黄铜热熔螺母；装好立式 1218-N20 电机、全包络限位立柱与前传感导墙；5 路防呆线束经 4 大开放扇区直插 PCB，再自碗底用 4×M3×20mm 螺栓一次夹紧下碗+PCB+中盘！' },
-      { name: '第 4 步｜套入 12 齿空心中心垂直齿条（咬合 z=10 小齿轮）', desc: '将 PETG 平印的 12 齿空心垂直齿条（ISO-53 m=1.5mm）沿静止中心灯柱双防转导轨滑入，下段咬合立式 N20 驱动小齿轮，左侧触块对准 Y=27.0/50.2mm 双限位。' },
-      { name: '第 5 步｜装入 2mm 茶色视窗、套下上罩并用顶环 4×M3×10mm 压紧', desc: '在上罩 28° 真实前窗口沉台装入 2mm 茶色亚克力镜片（距 ToF 1.2mm）；从上方套入底碗 1.5mm 赤道止口，扣上顶环并在 67.5°/112.5°/247.5°/292.5° 避让位拧入 4×M3×10mm 螺栓锁紧。' },
-      { name: '第 6 步｜装入 PETG 扇形齿座并侧向穿入 Ø2×14mm 钢销', desc: '【花瓣安装①】将平躺打印的青绿色 PETG 扇形齿座嵌入 U 型耳叉、6 齿咬合中心齿条，再从侧向穿入 Ø2×14mm 不锈钢销轴（30 秒免工具拔销换冠）。' },
-      { name: '第 7 步｜花瓣榫头插入 U 型夹槽并锁 M2×10mm 螺栓', desc: '【花瓣安装②】方案 A 将贴好宣纸的 3mm 桦木叶 10×6mm 榫头垂直插入外移夹槽，拧入 M2×10mm 螺栓+螺母锁紧；方案 B 错层装 3+3 磨砂一体齿莲瓣。' },
-      { name: '第 8 步｜5V/150mA 限流通电与 0 dB 蜗轮自锁整机验收', desc: '按 G5 闸门完成 5.0V/150mA 限流首测、四态距离交互（0.3s 暖光先行）、双限位回零与 30 分钟 0 dB 零嗡鸣静音验收。' }
-    ];
+    function getActiveSteps() {
+      const isB = driveMode === 'B';
+      const isVarA = curVariant === 'A';
+      return [
+        {
+          name: '第 1 步｜打印下层电子碗（4×M3 沉头通孔 + 后 USB-C 槽）',
+          desc: '打印下层电子碗（Z=0..18mm），核验底面 4×Ø3.4mm M3 沉头贯通孔（R=34mm，45/135/225/315°）、360° 圆形托台与后侧开放式 USB-C 槽。',
+          added: ['base_lower'], xray: false
+        },
+        {
+          name: isB ? '第 2 步｜落入 Ø78mm 圆形 PCB（路线 B · 2×6 DRV8833）' : '第 2 步｜落入 Ø78mm 圆形 PCB（路线 A · Grove-Servo）',
+          desc: isB
+            ? '将 Ø78mm 圆形 FR-4 板（后弦平切 Y=78mm）落入底碗 360° 托台，U1 USB-C 正对后壳开口；对照 90° 竖排丝印核验 2×6 DRV8833 与 5 路 2.00mm 插座。'
+            : '将路线 A 极简 Ø78mm 圆形板落入底碗托台，U1 USB-C 齐平后壳开口；核验 Grove-Servo HY2.0-4P 直插口与 1.0A PPTC 自恢复保险丝。',
+          added: ['pcb'], xray: true
+        },
+        {
+          name: '第 3 步｜轮辐中盘压入 8×M3 黄铜热熔螺母',
+          desc: isB
+            ? '取路线 B 轮辐桁架中盘（带四面 N20 电机槽、中心灯柱导轨与左限位柱），用电烙铁垂直压入 8 颗 M3×4mm 黄铜热熔螺母（下夹紧柱×4 + 上立柱顶×4）。'
+            : '取路线 A 轮辐桁架中盘（带右侧 9g 舵机直装塔与中心灯柱导轨，免限位柱），用电烙铁垂直压入 8 颗 M3×4mm 黄铜热熔螺母。',
+          added: ['mid_deck', 'hw_inserts'], xray: true
+        },
+        {
+          name: isB ? '第 4 步｜装入 1218-N20 电机、PETG 顶压板与 D 扁孔小齿轮' : '第 4 步｜装入 Grove-Servo 舵机与花键小齿轮',
+          desc: isB
+            ? '将 1218-N20 蜗轮电机立式装入四面定位槽，跨扣独立打印件 PETG 顶压板并用 2×M2×10mm 螺栓锁死，再将真实 D 型扁孔 z=10 小齿轮压装至 Ø3mm D 轴。'
+            : '将 Seeed Grove-Servo（SKU 316010005）装入舵机塔并用 2×M2 螺钉锁紧固定耳，中位校准后压装花键窝 z=10 驱动小齿轮。',
+          added: isB ? ['motor', 'motor_clamp', 'pinion', 'hw_m2_bolts'] : ['motor', 'pinion', 'hw_m2_bolts'], xray: true
+        },
+        {
+          name: isB ? '第 5 步｜安装前端双传感、WS2812B 灯珠与双微动限位' : '第 5 步｜安装前端双传感与 WS2812B 中心灯珠',
+          desc: isB
+            ? '将 Grove VL53L0X ToF 与环境光模组插入中盘前导墙并扣好哑黑防串扰遮光环；顶端装 WS2812B 灯珠；左侧立柱 Y=27.0/50.2mm 固定 2 颗微动限位开关。'
+            : '将 Grove VL53L0X ToF 与环境光模组插入前传感导墙并扣好哑黑遮光环；中心静止灯柱顶端安装 WS2812B 暖光灯珠（路线 A 无需限位开关）。',
+          added: isB ? ['sensors', 'led_bulb', 'limit_sw'] : ['sensors', 'led_bulb'], xray: true
+        },
+        {
+          name: isB ? '第 6 步｜穿接 5 路防呆线束直插圆形 PCB' : '第 6 步｜穿接 4 路全 Seeed 防呆线束直插 PCB',
+          desc: isB
+            ? '5 路 JST-PH/HY2.0 线束经轮辐 4 大开放扇区与圆心 Ø6mm 空心管直插 PCB；限位 3P 线沿立柱背侧 Z=-5.2mm 垂直引出，零刮擦齿条。'
+            : '4 路防呆线束（双传感 + Grove-Servo 4P + 中心灯柱 3P）经轮辐开放扇区与圆心空心管直插 PCB，全插拔免焊。',
+          added: ['wiring'], xray: true
+        },
+        {
+          name: '第 7 步｜碗底拧入 4×M3×20mm 螺栓锁紧三明治底座',
+          desc: '从下层电子碗底面 4 处沉头孔向上穿入 4×M3×20mm 内六角螺栓，穿通 PCB 与中盘夹紧柱并拧入中盘顶部 4×M3 热熔螺母，一次锁死三明治结构。',
+          added: ['hw_m3_bot'], xray: true
+        },
+        {
+          name: '第 8 步｜沿双防转导轨套入 12 齿空心中心垂直齿条',
+          desc: '将内孔带前后双防转键槽的 PETG 12 齿垂直齿条沿中心灯柱导轨平滑滑入，下段 2:1 精准咬合 z=10 驱动小齿轮，手拨核验全行程顺滑无卡滞。',
+          added: ['rack'], xray: true
+        },
+        {
+          name: '第 9 步｜嵌入 2mm 茶色光学视窗并套下上层陶钵外罩',
+          desc: '在上层陶钵外罩前侧 28° 真实开窗沉台装入 2.0mm 茶色亚克力视窗片（距 ToF 1.2mm），再从上方套入下碗 1.5mm 赤道子母止口同心定位。',
+          added: ['base_upper', 'optical_window'], xray: false
+        },
+        {
+          name: isVarA ? '第 10 步｜扣合 8 叉花冠顶环并锁紧 4×M3×10mm 螺栓' : '第 10 步｜扣合 6 叉避让顶环并锁紧 4×M3×10mm 螺栓',
+          desc: isVarA
+            ? '扣上 8 叉花冠顶环，在 67.5°/112.5°/247.5°/292.5° 齿槽正中拧入 4×M3×10mm 螺栓锁入中盘立柱热熔螺母，同步轴向压紧上层外罩。'
+            : '扣上 +30° 相位避让 6 叉顶环，在同样 4 处标准孔位拧入 4×M3×10mm 螺栓锁入中盘立柱，无需改底座即可压紧上罩。',
+          added: ['collar', 'hw_m3_top'], xray: false
+        },
+        {
+          name: isVarA ? '第 11 步｜装入 PETG 扇形齿座并侧向穿入 Ø2×14mm 钢销' : '第 11 步｜一体齿莲瓣根部对齿并穿入 Ø2×14mm 钢销',
+          desc: isVarA
+            ? '【花瓣安装①】将平躺打印的 PETG 扇形齿座嵌入顶环耳叉并咬合中心齿条，侧向穿入 Ø2×14mm 不锈钢销轴（30 秒免工具拔销换冠）。'
+            : '【花瓣安装①】将 3 内 + 3 外磨砂一体齿莲瓣齿根嵌入 6 叉耳叉并咬合中心齿条，侧向穿入 Ø2×14mm 不锈钢销轴固定。',
+          added: isVarA ? ['gear_hub', 'hw_pins'] : ['hw_pins'], xray: false, state: 'observing'
+        },
+        {
+          name: isVarA ? '第 12 步｜插装桦木宣纸叶、锁 M2 螺栓与 5V 限流验收' : '第 12 步｜3+3 莲瓣合拢校准与 5V 限流静音验收',
+          desc: isVarA
+            ? '【花瓣安装②】将贴好宣纸的 3mm 桦木叶 10×6mm 榫头插入外移夹槽，拧入 8×M2×10mm 螺栓锁紧；随后完成 5.0V/150mA 限流通电与 0 dB 静音验收。'
+            : '核验 3 内 + 3 外莲瓣开合零碰擦；按 G5 闸门完成 5.0V 限流首测、四态距离交互（0.3s 暖光先行）与 30 分钟 0 dB 静音验收。',
+          added: isVarA ? ['blades', 'hw_m2_bolts'] : ['blades'], xray: false, state: 'blooming'
+        }
+      ];
+    }
+
+    function getPartIntroStep(partId) {
+      const steps = getActiveSteps();
+      for (let i = 0; i < steps.length; i++) {
+        if (steps[i].added.includes(partId)) return i;
+      }
+      return 0;
+    }
+
+    function isPartVisibleAtStep(partId, stepIdx) {
+      if (!partId) return true;
+      return getPartIntroStep(partId) <= stepIdx;
+    }
 
     let stepAnimStart = 0;
     let grpBase, grpMidDeck, grpBaseUpper, grpPcb, grpMotor, grpRack, grpCollar, grpCrown, grpLed, grpWiring;
@@ -892,7 +1091,8 @@
         { id: 'hw_m3_bot', cat: '④ 标准五金紧固件', name: 'M3×20mm 碗底螺栓', qty: '×4', proc: '不锈钢内六角', color: '#cbd5e1', focus: [24, 14, 24], cam: [95, 38, 95], desc: '从下层电子碗底面沉头孔向上穿通 Ø78mm PCB 与中盘夹紧柱，拧入中盘顶部 4×M3 热熔螺母，一次锁紧三明治。' },
         { id: 'hw_m3_top', cat: '④ 标准五金紧固件', name: 'M3×10mm 顶环螺栓', qty: '×4', proc: '不锈钢内六角', color: '#94a3b8', focus: [11, 61, 26], cam: [88, 96, 88], desc: '在 67.5/112.5/247.5/292.5° 穿通花冠顶环 4×Ø3.4mm 通孔，向下拧入中盘立柱顶端 4×M3 热熔螺母，同步压紧上罩。' },
         { id: 'hw_inserts', cat: '④ 标准五金紧固件', name: 'M3×4mm 黄铜热熔螺母', qty: '×8', proc: '外径 4.2–4.5mm', color: '#d97706', focus: [0, 38, 0], cam: [112, 85, 112], desc: '热熔压入中盘 8 处 Ø4.0mm 预埋孔（下层 R=34mm×4 锁 PCB、上立柱顶 R=28.5mm×4 锁顶环）。' },
-        { id: 'hw_pins_m2', cat: '④ 标准五金紧固件', name: 'Ø2×14 钢销 + M2 螺栓', qty: isVarA ? '8销+10螺' : '6销+2螺', proc: '不锈钢标准件', color: '#64748b', focus: [0, 64, 30], cam: [75, 86, 92], desc: 'Ø2×14mm 钢销穿通顶环耳叉与齿座轴孔（30 秒免工具换冠）；M2×10mm 螺栓用于锁紧电机顶压板（路线B）/舵机耳（路线A）与桦木榫头。' }
+        { id: 'hw_pins', cat: '④ 标准五金紧固件', name: 'Ø2×14mm 不锈钢销轴', qty: isVarA ? '×8' : '×6', proc: '免工具拔销换冠', color: '#cbd5e1', focus: [0, 64, 30], cam: [75, 86, 92], desc: '侧向穿通花冠顶环耳叉与花瓣齿座 Ø2.3mm 贯通销孔，实现 30 秒免工具拔销切换方案 A / B 花冠。' },
+        { id: 'hw_m2_bolts', cat: '④ 标准五金紧固件', name: 'M2×10mm 紧固螺栓', qty: isVarA ? '×10' : '×2', proc: '不锈钢内六角', color: '#64748b', focus: [22.5, 54, -10.5], cam: [85, 78, 56], desc: isB ? '2 颗用于将 PETG 电机顶压板锁入中盘电机槽壁；方案 A 另配 8 颗用于锁紧桦木叶榫头与齿座 U 型夹槽。' : '2 颗用于将 Grove-Servo 舵机固定耳锁入路线 A 舵机塔；方案 A 另配 8 颗用于锁紧桦木叶榫头。' }
       ];
       return items;
     }
@@ -917,26 +1117,50 @@
       const grid = document.getElementById('partsGrid');
       if (!grid) return;
       const catalog = getActivePartsCatalog();
+      const countEl = document.getElementById('partsCountBadge');
+      if (countEl) countEl.textContent = `(${catalog.length} 项)`;
+      const steps = getActiveSteps();
+      const curAdded = (steps[curStep] && steps[curStep].added) ? steps[curStep].added : [];
       const cats = [...new Set(catalog.map(p => p.cat))];
-      grid.style.display = 'flex';
-      grid.style.flexDirection = 'column';
-      grid.style.gap = '10px';
       grid.innerHTML = cats.map(cat => {
         const list = catalog.filter(p => p.cat === cat);
         return `<div>
-          <div style="font-size:11.5px; font-weight:700; color:var(--teal); margin-bottom:5px;">${cat}（${list.length} 项）</div>
-          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(175px, 1fr)); gap:7px;">
-            ${list.map(p => `
-              <button class="part-chip ${selectedPartId === p.id ? 'active' : ''}" onclick="window.selectPart('${p.id}')">
-                <div class="part-chip-top">
-                  <span style="display:flex; align-items:center; gap:6px;"><span class="part-dot" style="background:${p.color};"></span>${p.name}</span>
-                  <span style="color:var(--teal); font-size:11.5px;">${p.qty}</span>
+          <div class="parts-cat-title"><span>${cat}</span><span>${list.length} 项</span></div>
+          <div class="parts-cat-list">
+            ${list.map(p => {
+              const intro = getPartIntroStep(p.id);
+              const isNew = curAdded.includes(p.id);
+              const isFuture = intro > curStep;
+              const badge = isNew
+                ? '<span class="st-tag new">本步</span>'
+                : (isFuture ? `<span class="st-tag future">第${intro + 1}步</span>` : '<span class="st-tag done">已装</span>');
+              return `
+              <button class="part-row ${selectedPartId === p.id ? 'active' : ''} ${isNew ? 'is-step-new' : ''} ${isFuture ? 'is-future' : ''}" onclick="window.selectPart('${p.id}')">
+                <div class="part-row-top">
+                  <span class="part-row-name"><span class="part-dot" style="background:${p.color};"></span><span>${p.name}</span></span>
+                  ${badge}
                 </div>
-                <div class="part-chip-sub"><span>${p.proc}</span><span>${selectedPartId === p.id ? '高亮中' : '定位'}</span></div>
-              </button>
-            `).join('')}
+                <div class="part-row-sub"><span>${p.proc}</span><strong style="color:var(--teal);">${p.qty}</strong></div>
+              </button>`;
+            }).join('')}
           </div>
         </div>`;
+      }).join('');
+    }
+
+    function renderStepPartsChips() {
+      const box = document.getElementById('asmParts');
+      if (!box) return;
+      const steps = getActiveSteps();
+      const step = steps[curStep];
+      if (!step) return;
+      const catalog = getActivePartsCatalog();
+      box.innerHTML = step.added.map(pid => {
+        const p = catalog.find(x => x.id === pid);
+        if (!p) return '';
+        return `<button class="step-part-chip ${selectedPartId === pid ? 'active' : ''}" onclick="window.selectPart('${pid}')">
+          <span class="part-dot" style="background:${p.color};"></span>${p.name} ${p.qty}
+        </button>`;
       }).join('');
     }
 
@@ -999,21 +1223,37 @@
     window.selectPart = (partId) => {
       // Toggle off if clicking the already-selected part
       selectedPartId = (partId && selectedPartId === partId) ? null : partId;
-      renderPartsList();
-      applyPartHighlight();
 
       const bar = document.getElementById('partDetailBar');
       if (!selectedPartId) {
-        bar.innerHTML = '<span>💡 提示：点击上方任意零件卡片，或在 3D 视口中直接点击零件，即可<strong>半透明虚化其余结构、高亮聚焦该零件</strong>并查看材质与连接方式。</span>';
+        renderPartsList();
+        renderStepPartsChips();
+        applyPartHighlight();
+        bar.innerHTML = '<span>💡 在左侧分类清单或 3D 视口中点选零件，即可在<strong>当前装配步骤内直接虚化高亮</strong>（不再强制跳转整机）。</span>';
         return;
       }
+
+      // Step-scoped inspection: NEVER force-jump to full assembly!
+      // Only if the user picks a future uninstalled part, advance strictly to that part's intro step.
+      const introStep = getPartIntroStep(selectedPartId);
+      if (introStep > curStep) {
+        window.goStep(introStep, true);
+      }
+
+      if (selectedPartId === 'wiring' && !wiringVisible) {
+        wiringVisible = true;
+        const wb = document.getElementById('btnWiring');
+        if (wb) wb.textContent = '内部线束：显示中';
+      }
+
+      renderPartsList();
+      renderStepPartsChips();
+      applyPartHighlight();
+
       const p = getActivePartsCatalog().find(x => x.id === selectedPartId);
       if (!p) return;
-      const dl = p.file ? `<a href="${p.file}" target="_blank">⬇ 打开 / 下载该零件制造文件</a>` : '<span style="color:#94a3b8; font-size:12px;">外购标准件（见 BOM）</span>';
+      const dl = p.file ? `<a href="${p.file}" target="_blank">⬇ 打开制造文件</a>` : '<span style="color:#94a3b8; font-size:11.5px;">外购标准件（见 BOM）</span>';
       bar.innerHTML = `<span><strong>${p.name}（${p.qty} · ${p.proc}）</strong> — ${p.desc}</span>${dl}`;
-
-      // Make sure complete assembly is visible when inspecting a part
-      if (curStep < 7) window.goStep(7);
 
       const autoFocus = document.getElementById('chkAutoFocus');
       if (autoFocus && autoFocus.checked && camera && controls) {
@@ -1022,6 +1262,58 @@
         camLerpActive = true;
       }
     };
+
+    window.togglePartsSidebar = () => {
+      const studio = document.getElementById('studio3d');
+      const btn = document.getElementById('btnPartsToggle');
+      if (!studio) return;
+      const collapsed = studio.classList.toggle('parts-collapsed');
+      if (btn) btn.textContent = collapsed ? '☰ 零件清单' : '☰ 隐藏零件';
+      setTimeout(resize, 240);
+    };
+
+    function syncFullscreenBtn() {
+      const studio = document.getElementById('studio3d');
+      const btn = document.getElementById('btnFullscreen');
+      const isFs = !!(document.fullscreenElement === studio || (studio && studio.classList.contains('is-fullscreen')));
+      if (btn) btn.textContent = isFs ? '✕ 退出全屏' : '⛶ 全屏';
+      setTimeout(resize, 60);
+    }
+
+    window.toggleStudioFullscreen = async () => {
+      const studio = document.getElementById('studio3d');
+      if (!studio) return;
+      if (document.fullscreenElement === studio) {
+        try { await document.exitFullscreen(); } catch (_) {}
+        studio.classList.remove('is-fullscreen');
+        syncFullscreenBtn();
+        return;
+      }
+      if (studio.classList.contains('is-fullscreen')) {
+        studio.classList.remove('is-fullscreen');
+        syncFullscreenBtn();
+        return;
+      }
+      if (studio.requestFullscreen) {
+        try {
+          await studio.requestFullscreen();
+          syncFullscreenBtn();
+          return;
+        } catch (_) {}
+      }
+      studio.classList.add('is-fullscreen');
+      syncFullscreenBtn();
+    };
+    document.addEventListener('fullscreenchange', syncFullscreenBtn);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const studio = document.getElementById('studio3d');
+        if (studio && studio.classList.contains('is-fullscreen')) {
+          studio.classList.remove('is-fullscreen');
+          syncFullscreenBtn();
+        }
+      }
+    });
 
     function init3D() {
       try {
@@ -1388,7 +1680,7 @@
       topClamp.position.set(22.6, 52.9, -10.3); motorRouteB.add(tagPart(topClamp, 'motor_clamp'));
       for (const [mx, mz] of [[28.8, -10.5], [16.0, -12.5]]) {
         const m2Head = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 1.4, 14), screwMat);
-        m2Head.position.set(mx, 54.7, mz); motorRouteB.add(tagPart(m2Head, 'hw_pins_m2'));
+        m2Head.position.set(mx, 54.7, mz); motorRouteB.add(tagPart(m2Head, 'hw_m2_bolts'));
       }
       grpMotor.add(motorRouteB);
       routeBGroups.push(motorRouteB);
@@ -1407,7 +1699,7 @@
       tagPart(motorRouteA, 'motor');
       for (const my of [23.8, 51.2]) {
         const sBolt = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 5.2, 12), screwMat);
-        sBolt.rotation.x = Math.PI / 2; sBolt.position.set(22.5, my, -15.0); motorRouteA.add(tagPart(sBolt, 'hw_pins_m2'));
+        sBolt.rotation.x = Math.PI / 2; sBolt.position.set(22.5, my, -15.0); motorRouteA.add(tagPart(sBolt, 'hw_m2_bolts'));
       }
       motorRouteA.visible = false;
       grpMotor.add(motorRouteA);
@@ -1482,6 +1774,10 @@
 
       resize();
       window.addEventListener('resize', resize);
+      const vpWrap = document.getElementById('viewportWrap');
+      if (vpWrap && typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => resize()).observe(vpWrap);
+      }
       animate();
     }
 
@@ -1540,7 +1836,7 @@
         // Sub-group 2: Stainless Steel Ø2mm Dowel Pin dead-center in rounded clevis ear & gear bore
         const pinMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 14.4, 14), pinMat);
         pinMesh.rotation.z = Math.PI / 2;
-        pivot.add(tagPart(pinMesh, 'hw_pins_m2'));
+        pivot.add(tagPart(pinMesh, 'hw_pins'));
 
         // Sub-group 3: Petal Blade (slides cleanly into stepped-out U-clamp pocket in Step 7!)
         const bladeGrp = new THREE.Group();
@@ -1570,7 +1866,7 @@
           m2BoltMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 8.2, 12), boltMat);
           m2BoltMesh.rotation.x = Math.PI / 2;
           m2BoltMesh.position.set(0, 11.2, 0);
-          pivot.add(tagPart(m2BoltMesh, 'hw_pins_m2'));
+          pivot.add(tagPart(m2BoltMesh, 'hw_m2_bolts'));
         } else {
           const shape = new THREE.Shape();
           const wMid = isInner ? 14.5 : 17.5;
@@ -1637,41 +1933,49 @@
       const parts = [
         [grpBase, 0, 0, 0],
         [grpPcb, 1, 12, 0],
-        [grpWiring, 2, 18, 0],
         [grpMidDeck, 2, 24, 0],
         [grpMotor, 2, 30, 0],
         [grpLed, 2, 34, 0],
-        [grpRack, 3, 48, R_PITCH * openRad],
-        [grpBaseUpper, 4, 62, 0],
-        [grpCollar, 4, 72, 0],
-        [grpCrown, 5, 86, 0]
+        [grpWiring, 5, 18, 0],
+        [grpRack, 7, 48, R_PITCH * openRad],
+        [grpBaseUpper, 8, 62, 0],
+        [grpCollar, 9, 72, 0],
+        [grpCrown, 10, 86, 0]
       ];
       for (const [grp, sIdx, yExp, dynY] of parts) {
         const vis = (grp === grpWiring) ? (sIdx <= curStep && wiringVisible) : (sIdx <= curStep);
         grp.visible = vis;
         const tgtY = vis ? (yExp * e + dynY) : 180;
         grp.position.y += (tgtY - grp.position.y) * 0.16;
+        if (vis && grp !== grpCrown) {
+          grp.traverse(ch => {
+            if (ch.isMesh && ch.userData.partId) {
+              ch.visible = isPartVisibleAtStep(ch.userData.partId, curStep);
+            }
+          });
+        }
       }
+      if (ledLight) ledLight.visible = (curStep >= 4);
 
       // Exact 2:1 ISO-53 pitch lock: Δy_rack = +15.0 * openRad, pinion r_p=7.5mm -> θ_pinion = -2.0 * openRad!
       pinionMesh.rotation.z = -2.0 * openRad;
 
-      // Detailed animated petal sub-assembly for Step 6 (pinning hubs) & Step 7 (sliding blades + M2 bolts)!
+      // Detailed animated petal sub-assembly for Step 11 (idx 10: hubs + steel pins) & Step 12 (idx 11: blades + M2 bolts)!
       const stepT = Math.min(1, (now - stepAnimStart) / 1100);
       const stepEase = easeOutCubic(stepT);
       for (const item of petalEntries) {
         item.pivot.rotation.x = openRad;
-        // Step 6 (idx 5): hubs visible & steel pin slides laterally (X: 16mm -> 0mm) through aligned bores!
-        item.hubGrp.visible = curStep >= 5;
-        item.pinMesh.visible = curStep >= 5;
-        item.pinMesh.position.x = (curStep === 5) ? (16.0 * (1 - stepEase)) : (e * 10.0);
+        // Step 11 (idx 10): gear hubs visible & steel pin slides laterally (X: 16mm -> 0mm) through aligned bores!
+        item.hubGrp.visible = curStep >= 10;
+        item.pinMesh.visible = curStep >= 10;
+        item.pinMesh.position.x = (curStep === 10) ? (16.0 * (1 - stepEase)) : (e * 10.0);
 
-        // Step 7 (idx 6): blades slide cleanly along local +Y into U-clamp pocket (Y: 26mm -> 0mm), M2 bolt slides in!
-        item.bladeGrp.visible = curStep >= 6;
-        item.bladeGrp.position.y = (curStep === 6) ? (26.0 * (1 - stepEase)) : (e * 14.0);
+        // Step 12 (idx 11): blades slide cleanly along local +Y into U-clamp pocket (Y: 26mm -> 0mm), M2 bolt slides in!
+        item.bladeGrp.visible = curStep >= 11;
+        item.bladeGrp.position.y = (curStep === 11) ? (26.0 * (1 - stepEase)) : (e * 14.0);
         if (item.m2BoltMesh) {
-          item.m2BoltMesh.visible = curStep >= 6;
-          item.m2BoltMesh.position.z = (curStep === 6) ? (14.0 * (1 - Math.max(0, (stepEase - 0.35) / 0.65))) : (e * 9.0);
+          item.m2BoltMesh.visible = curStep >= 11;
+          item.m2BoltMesh.position.z = (curStep === 11) ? (14.0 * (1 - Math.max(0, (stepEase - 0.35) / 0.65))) : (e * 9.0);
         }
       }
 
@@ -1697,7 +2001,7 @@
       document.getElementById('btnVarA').classList.toggle('active', vKey === 'A');
       document.getElementById('btnVarB').classList.toggle('active', vKey === 'B');
       if (grpCrown) { buildPetals(vKey); if (selectedPartId) applyPartHighlight(); }
-      renderPartsList();
+      window.goStep(curStep, true);
       window.setState(curState);
     };
 
@@ -1721,7 +2025,7 @@
       renderNetPills();
       window.renderPcbViewer();
       renderWiringDiagram();
-      renderPartsList();
+      window.goStep(curStep, true);
       if (selectedPartId) applyPartHighlight();
     };
 
@@ -1794,7 +2098,7 @@
     };
 
     window.apply3dPreset = (presetId) => {
-      if (curStep < 7) window.goStep(7);
+      const lastStep = getActiveSteps().length - 1; if (curStep < lastStep) window.goStep(lastStep);
       if (selectedPartId) window.selectPart(null);
       const presets = {
         dfma_explode:   { explode: 55, xray: false, wiring: true,  pos: [175, 142, 185], look: [0, 62, 0] },
@@ -1816,27 +2120,41 @@
       document.getElementById('studio3d').scrollIntoView({ behavior: 'smooth' });
     };
 
-    window.goStep = (idx) => {
-      curStep = idx;
+    window.goStep = (idx, keepSelection = false) => {
+      const steps = getActiveSteps();
+      curStep = Math.max(0, Math.min(steps.length - 1, idx));
+      const step = steps[curStep];
       stepAnimStart = performance.now();
+
+      // Clear selection only if not preserving it OR if the selected part isn't installed yet in this step
+      if (selectedPartId && (!keepSelection || !isPartVisibleAtStep(selectedPartId, curStep))) {
+        selectedPartId = null;
+        const bar = document.getElementById('partDetailBar');
+        if (bar) bar.innerHTML = '<span>💡 在左侧分类清单或 3D 视口中点选零件，即可在<strong>当前装配步骤内直接虚化高亮</strong>（不再强制跳转整机）。</span>';
+      }
+
       const tabs = document.getElementById('stepTabs');
-      tabs.innerHTML = STEPS.map((_, i) =>
-        `<button class="step-tab ${i === idx ? 'active' : ''}" onclick="window.goStep(${i})">${i + 1}</button>`
-      ).join('');
-      document.getElementById('asmName').textContent = STEPS[idx].name;
-      document.getElementById('asmDesc').textContent = STEPS[idx].desc;
-      if (idx <= 3 && !xrayOn) window.toggleXray();
-      if (idx === 5 || idx === 6) {
-        if (xrayOn) window.toggleXray();
-        window.setState('observing');
+      if (tabs) {
+        tabs.innerHTML = steps.map((_, i) =>
+          `<button class="step-tab ${i === curStep ? 'active' : (i < curStep ? 'done-step' : '')}" onclick="window.goStep(${i})">${i + 1}</button>`
+        ).join('');
       }
-      if (idx === 7) {
-        if (xrayOn) window.toggleXray();
-        window.setState('blooming');
+      document.getElementById('asmName').textContent = step.name;
+      document.getElementById('asmDesc').textContent = step.desc;
+
+      if (typeof step.xray === 'boolean' && xrayOn !== step.xray) {
+        xrayOn = step.xray;
+        const xb = document.getElementById('btnXray');
+        if (xb) xb.textContent = xrayOn ? '陶钵外观：透视内部' : '陶钵外观：实心陶釉';
       }
+      if (step.state) window.setState(step.state);
+
+      renderPartsList();
+      renderStepPartsChips();
+      applyPartHighlight();
     };
-    window.nextStep = () => window.goStep((curStep + 1) % STEPS.length);
-    window.prevStep = () => window.goStep((curStep - 1 + STEPS.length) % STEPS.length);
+    window.nextStep = () => window.goStep((curStep + 1) % getActiveSteps().length);
+    window.prevStep = () => window.goStep((curStep - 1 + getActiveSteps().length) % getActiveSteps().length);
     window.toggleAutoPlay = () => {
       const btn = document.getElementById('playBtn');
       if (autoTimer) { clearInterval(autoTimer); autoTimer = null; btn.textContent = '▶ 自动播放'; }
@@ -7247,7 +7565,7 @@
 
     renderPartsList();
     renderWiringDiagram();
-    window.goStep(7);
+    window.goStep(11);
     renderChecklist();
     renderNetPills();
     window.renderPcbViewer();
