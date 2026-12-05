@@ -243,21 +243,31 @@ def build_base_shell(platform: dict) -> list[Tri]:
             if not solid[zi][(si + 1) % segs]:
                 add_quad(tris, o10, i10, i11, o11)
 
+    # Lower Electronics Bay (Z=3..22mm): 4x M3 PCB standoffs ONLY — zero posts stabbing through PCB!
     for sx in (-26.0, 26.0):
         for sy in (-18.5, 18.5):
             add_hollow_cylinder(tris, 3.2, 1.5, 3.0, 9.0, segs=16, cx=sx, cy=sy)
-    # 4x M3 collar bosses at 22.5/157.5/202.5/337.5° (guaranteed >=22.5° clear of BOTH 8-petal & 6-petal forks!)
+
+    # Structural Mid-Deck Bulkhead Plate (Z=22..25mm) separating electronics bay from upper gear bay!
+    add_hollow_cylinder(tris, 42.5, 4.0, 22.0, 25.0, segs=48)
+
+    # 4x M3 Collar Bosses solidly supported by full-height gusset ribs from Mid-Deck (Z=25..56mm, ZERO floating!)
     for deg in (22.5, 157.5, 202.5, 337.5):
         rad = math.radians(deg)
-        add_hollow_cylinder(tris, 3.6, 1.6, 48.0, 56.0, segs=16, cx=28.5 * math.cos(rad), cy=28.5 * math.sin(rad))
+        bx, by = 28.5 * math.cos(rad), 28.5 * math.sin(rad)
+        add_hollow_cylinder(tris, 3.6, 1.6, 25.0, 56.0, segs=16, cx=bx, cy=by)
+        # Radial wall gusset tying boss directly into ceramic inner shell
+        gx, gy = 33.5 * math.cos(rad), 33.5 * math.sin(rad)
+        add_box(tris, gx, gy, 40.5, 6.0, 4.0, 31.0)
 
-    add_box(tris, 25.0, 0.0, 17.0, 14.0, 20.0, 28.0)
-    add_box(tris, 25.0, 11.2, 34.0, 14.0, 2.4, 12.0)
-    add_box(tris, 25.0, -11.2, 34.0, 14.0, 2.4, 12.0)
-    add_box(tris, -20.0, 0.0, 27.5, 4.0, 8.0, 49.0)
-    add_hollow_cylinder(tris, 5.5, 3.0, 3.0, 92.0, segs=24)
-    add_box(tris, 0.0, 6.0, 42.0, 2.2, 2.0, 44.0)
-    add_box(tris, 0.0, -6.0, 42.0, 2.2, 2.0, 44.0)
+    # Upper Mechanical Bay (Z=25..58mm): N20 motor cradle, limit-switch post & central LED column sit ON Mid-Deck!
+    add_box(tris, 22.5, -13.0, 28.5, 16.0, 18.0, 7.0)
+    add_box(tris, 14.5, -13.0, 37.0, 2.6, 18.0, 12.0)
+    add_box(tris, 30.5, -13.0, 37.0, 2.6, 18.0, 12.0)
+    add_box(tris, -22.5, 0.0, 40.5, 4.0, 8.0, 31.0)
+    add_hollow_cylinder(tris, 5.5, 3.0, 25.0, 92.0, segs=24)
+    add_box(tris, 0.0, 6.0, 50.0, 2.2, 2.0, 46.0)
+    add_box(tris, 0.0, -6.0, 50.0, 2.2, 2.0, 46.0)
     return tris
 
 
@@ -417,6 +427,37 @@ def build_origami_petal(genome: dict) -> list[Tri]:
     return tris
 
 
+
+def build_drive_pinion() -> list[Tri]:
+    """ISO-53 20° involute z=10, m=1.5mm drive pinion (r_p=7.5mm) with Ø3.1mm N20 D-shaft bore."""
+    z = 10
+    r_p = M_MOD * z / 2.0        # 7.50 mm
+    r_root = r_p - 1.25 * M_MOD  # 5.625 mm
+    r_tip = r_p + 0.9 * M_MOD    # 8.85 mm
+    r_base = r_p * math.cos(math.radians(20.0))
+    inv20 = math.tan(math.radians(20.0)) - math.radians(20.0)
+    half_p = (math.pi / (2.0 * z)) - (0.08 / r_p)
+
+    def inv_a(r: float) -> float:
+        if r <= r_base:
+            return 0.0
+        a = math.acos(r_base / r)
+        return math.tan(a) - a
+
+    pts: list[tuple[float, float]] = []
+    for k in range(z):
+        c = 2.0 * math.pi * k / z
+        for r in (r_root, r_base, r_p, r_tip):
+            th = c - (half_p + inv20 - inv_a(r))
+            pts.append((r * math.cos(th), r * math.sin(th)))
+        for r in (r_tip, r_p, r_base, r_root):
+            th = c + (half_p + inv20 - inv_a(r))
+            pts.append((r * math.cos(th), r * math.sin(th)))
+    tris: list[Tri] = []
+    add_extruded_ring_with_hole(tris, pts, 0.0, 0.0, 1.55, 0.0, 6.0)
+    return tris
+
+
 def main() -> int:
     platform = json.loads((GENOMES_DIR / "platform-v0.1.json").read_text(encoding="utf-8"))
     g2 = json.loads((GENOMES_DIR / "genome-02-origami-lotus.json").read_text(encoding="utf-8"))
@@ -427,7 +468,8 @@ def main() -> int:
         ("mimosa-hinge-collar-6x.stl", build_hinge_collar(platform, 6), "Mimosa v0.4.3 Drilled 6-Fork Collar"),
         ("mimosa-pushrod-hub.stl", build_vertical_rack_sleeve(), "Mimosa v0.4.3 Exact m=1.5mm Vertical Rack"),
         ("birch-gear-sector-hub.stl", build_birch_gear_sector_hub(), "Mimosa v0.4.3 Drilled PETG Gear Hub + M2 Clamp"),
-        ("origami-lotus-02-petal.stl", build_origami_petal(g2), "Mimosa v0.4.3 Drilled Geared Lotus Petal"),
+        ("origami-lotus-02-petal.stl", build_origami_petal(g2), "Mimosa v0.4.7 Drilled Geared Lotus Petal"),
+        ("mimosa-drive-pinion.stl", build_drive_pinion(), "Mimosa v0.4.7 ISO-53 z=10 m=1.5mm Drive Pinion"),
     ]
     for name, tris, hdr in models:
         out = EXPORTS_DIR / name
