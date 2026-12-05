@@ -260,36 +260,37 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="badge">v0.4 稳定传动重构</span>
-      <span>机械含羞草｜中心垂直齿条 + 扇形齿直驱 + 1218-N20 蜗轮自锁</span>
+      <span class="badge">v0.5.1 DFMA + 过线通道</span>
+      <span>机械含羞草｜3件式 DFMA + ISO-53 传动 + 5路穿线线束</span>
     </div>
     <nav class="nav">
-      <a href="#studio3d">3D 齿条直驱模型</a>
+      <a href="#studio3d">3D 结构与线束</a>
+      <a href="#wiring-diagram">器件接线与过线图</a>
       <a href="#pcb-viewer">DRV8833 0短路 PCB</a>
       <a href="#manuals">页内可读手册</a>
-      <a href="#files">5个 STL 与制造包</a>
-      <a href="#drawings">工程矢量图</a>
+      <a href="#files">9个 STL 与制造包</a>
       <a href="#checklist">现场验收清单</a>
     </nav>
   </header>
 
   <main class="container">
 
-    <!-- ==================== 1. REAL 3D WEBGL STUDIO (v0.4 DIRECT GEAR-RACK) ==================== -->
+    <!-- ==================== 1. REAL 3D WEBGL STUDIO (v0.5.1 DFMA + WIRING CHANNELS) ==================== -->
     <section id="studio3d" class="studio">
       <div class="viewport-wrap">
         <canvas id="canvas3d"></canvas>
         <div id="webglFallback">
           <strong>3D 视口需要联网加载 Three.js</strong>
           <p style="max-width:420px; font-size:13.5px; color:#94a3b8;">
-            当前处于离线环境或浏览器禁用了 WebGL。下方全部页内手册、0 短路 DRV8833 PCB 预览与 5 个 3D STL 下载仍可完整使用。
+            当前处于离线环境或浏览器禁用了 WebGL。下方全部电子器件接线图、0 短路 DRV8833 PCB 预览与 9 个流形封闭 STL 下载仍可完整使用。
           </p>
         </div>
 
         <div class="vp-overlay-top">
           <span class="vp-chip">🖱️ 左键旋转 · 滚轮缩放 · 右键平移</span>
-          <div style="display:flex; gap:8px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <span class="vp-chip"><button id="btnXray" onclick="window.toggleXray()">陶钵外观：实心陶釉</button></span>
+            <span class="vp-chip"><button id="btnWiring" onclick="window.toggleWiring()">内部线束：显示中</button></span>
             <span class="vp-chip"><button onclick="window.resetCamera()">重置视角</button></span>
           </div>
         </div>
@@ -346,7 +347,7 @@
       <div class="parts-dock">
         <div class="parts-head">
           <div class="parts-head-title">
-            <span>🧩 全部零件清单（共 14 类 · 点击列表或在 3D 模型上直接点选即可幽灵透视高亮定位）</span>
+            <span>🧩 全部零件清单（共 15 类 · 含过线通道与 5 路线束 · 点击或在 3D 中点选即可幽灵透视高亮）</span>
           </div>
           <div style="display:flex; gap:8px; align-items:center;">
             <label style="font-size:12px; color:var(--muted); cursor:pointer;">
@@ -357,7 +358,39 @@
         </div>
         <div class="parts-grid" id="partsGrid"></div>
         <div class="part-detail-bar" id="partDetailBar">
-          <span>💡 提示：点击上方任意零件卡片，或在 3D 视口中直接点击零件，即可<strong>半透明虚化其余结构、高亮聚焦该零件</strong>并查看材质与连接方式。</span>
+          <span>💡 提示：点击上方任意零件卡片（含<strong>内部线束与过线通道</strong>），或在 3D 视口中直接点击零件，即可<strong>半透明虚化其余结构、高亮聚焦该零件</strong>并查看连接与穿线路径。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 1.2 DIRECT ELECTRONIC WIRING & CABLE-CHANNEL DIAGRAM ==================== -->
+    <section id="wiring-diagram" class="section">
+      <h2>电子器件直接连接与 3D 穿线通道示意图 <span class="badge-ok" style="vertical-align:middle; margin-left:6px;">5 路接插件 · 4 处中层底盘专用过线槽</span></h2>
+      <p>逐针标注 <strong>XIAO ESP32-S3 → 电源保护 / DRV8833 → 5 路板外器件</strong> 的直接插接关系、线色定义，以及每束线穿越中层机械底盘（<code>mimosa-mid-deck.stl</code>）的具体物理过线通道尺寸（接插件可整头穿过，无需拆焊）。</p>
+
+      <div class="studio" style="grid-template-columns: 1.48fr 0.72fr; margin-bottom:0;">
+        <div style="background:#0f172a; padding:16px; display:flex; align-items:center; justify-content:center;">
+          <svg id="wiringSvg" viewBox="0 0 820 500" width="100%" style="max-width:820px; border-radius:12px;"></svg>
+        </div>
+        <div class="controls-pane">
+          <div class="box">
+            <div class="box-title">按子系统高亮接线与穿线路径</div>
+            <div class="pill-row" id="wirePills">
+              <button class="pill active" onclick="window.selectWireGroup('ALL', this)">全部 5 路接线</button>
+              <button class="pill" onclick="window.selectWireGroup('power', this)">USB 供电与保护</button>
+              <button class="pill" onclick="window.selectWireGroup('motor', this)">通道② 蜗轮电机</button>
+              <button class="pill" onclick="window.selectWireGroup('limit', this)">通道③ 双限位开关</button>
+              <button class="pill" onclick="window.selectWireGroup('led', this)">通道④ 中心灯柱</button>
+              <button class="pill" onclick="window.selectWireGroup('sensors', this)">通道① 前端双传感</button>
+            </div>
+          </div>
+          <div class="box" style="flex:1;">
+            <div class="box-title">接插件规格与 3D 物理过线说明</div>
+            <div id="wireDetailBox" style="font-size:13px; color:#334155; line-height:1.65;"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="window.focusWiringIn3D()">🔍 在上方 3D 中高亮查看线束与过线槽</button>
+          </div>
         </div>
       </div>
     </section>
@@ -441,19 +474,21 @@
 
     <!-- ==================== 3. DOWNLOADABLE FILES ==================== -->
     <section id="files" class="section">
-      <h2>v0.4 制造文件包（5 个 STL + 激光 SVG + 0 短路 PCB）</h2>
-      <p>全部机械结构、2 层 PCB、C++ 单元测试与 3D 交互页均已同步至 v0.4 中心齿条直驱架构。</p>
+      <h2>v0.5.1 制造文件包（9 个流形封闭 STL + 激光 SVG + 0 短路 PCB）</h2>
+      <p>全部 9 个 STL 均通过 <code>0 open boundary edges</code> 流形硬断言，中层底盘已内置 4 处物理过线通道。</p>
 
       <div class="grid-2">
         <div class="card">
-          <h3>3D 打印（5 个 STL）与激光切割（SVG） <span class="tag-ok">v0.4 已生成</span></h3>
+          <h3>3D 打印（9 个流形 STL）与激光切割（SVG） <span class="tag-ok">0 开放边通过</span></h3>
           <ul class="file-list">
-            <li><span>方案 A 1:1 激光图（8片桦木叶含齿座插槽，0 木连杆）</span><a href="../design/birch-mimosa-01-laser.svg" target="_blank">打开 SVG</a></li>
-            <li><span>收腰陶钵底座（含卧式 1218-N20 电机座与固定灯柱）</span><a href="../design/exports/mimosa-base-shell.stl" download>下载 STL</a></li>
-            <li><span>8 耳槽顶部铰接环（R=30 mm，配 Ø2mm 钢销轴）</span><a href="../design/exports/mimosa-hinge-collar.stl" download>下载 STL</a></li>
-            <li><span>空心中心垂直齿条（m=1.5mm，绕固定灯柱上下滑动）</span><a href="../design/exports/mimosa-pushrod-hub.stl" download>下载 STL</a></li>
-            <li><span>方案 A 统一 PETG 扇形齿座（平躺打印 8 件夹持桦木）</span><a href="../design/exports/birch-gear-sector-hub.stl" download>下载 STL</a></li>
-            <li><span>方案 B 一体齿根磨砂莲瓣（平躺打印 3内+3外）</span><a href="../design/exports/origami-lotus-02-petal.stl" download>下载 STL</a></li>
+            <li><span>方案 A 1:1 激光图（8片桦木叶含 10×6mm 榫头 + 试片梳）</span><a href="../design/birch-mimosa-01-laser.svg" target="_blank">打开 SVG</a></li>
+            <li><span>DFMA ① 下层电子碗（Ø87.2mm 宽口 + USB-C 槽 + 4×M3 底孔）</span><a href="../design/exports/mimosa-base-shell.stl" download>下载 STL</a></li>
+            <li><span>DFMA ② 开放式中层机械底盘（含 4 处专用过线槽与电机/限位座）</span><a href="../design/exports/mimosa-mid-deck.stl" download>下载 STL</a></li>
+            <li><span>DFMA ③ 套筒式上层陶钵外罩（平底 0 支撑打印）</span><a href="../design/exports/mimosa-base-upper.stl" download>下载 STL</a></li>
+            <li><span>ISO-53 z=10 驱动小齿轮（m=1.5mm + Ø3.1mm N20 D 轴孔）</span><a href="../design/exports/mimosa-drive-pinion.stl" download>下载 STL</a></li>
+            <li><span>12 齿空心中心垂直齿条（ISO-53 20° 梯形齿，绕灯柱上下滑动）</span><a href="../design/exports/mimosa-pushrod-hub.stl" download>下载 STL</a></li>
+            <li><span>开槽避让顶环（方案 A 8 叉 / 方案 B 6 叉，含 Ø2.3mm 轴孔）</span><span><a href="../design/exports/mimosa-hinge-collar.stl" download>8叉 STL</a> · <a href="../design/exports/mimosa-hinge-collar-6x.stl" download>6叉 STL</a></span></li>
+            <li><span>方案 A PETG 扇形齿座 ×8 / 方案 B 一体齿莲瓣 ×6</span><span><a href="../design/exports/birch-gear-sector-hub.stl" download>齿座 STL</a> · <a href="../design/exports/origami-lotus-02-petal.stl" download>莲瓣 STL</a></span></li>
           </ul>
         </div>
 
@@ -558,18 +593,19 @@
     };
 
     const STEPS = [
-      { name: '第 1 步｜打印下层电子碗（Ø87mm 宽口无阻装 PCB）', desc: '打印 Ø76→Ø94→Ø68 mm 陶钵外壳（含卧式电机基座、限位立柱、4 颗顶环凸台与带防转导轨的固定灯柱）。' },
-      { name: '第 2 步｜锁紧 0 短路 DRV8833 2 层 PCB', desc: '将 60×45 mm 绿板锁在 4 颗 M3 黄铜螺柱上，U1 USB-C 齐平后侧板边，U2 DRV8833 提供 25kHz 静音驱动。' },
-      { name: '第 3 步｜敞开装配中层底盘（电机/限位/传感）并锁底螺', desc: '右侧一体电机座卡入 1218-N20 蜗轮电机与金色 8 齿黄铜小齿轮；左侧立柱锁紧上下两颗微动限位开关。' },
-      { name: '第 4 步｜套入象牙白空心中心垂直齿条', desc: '9 齿空心垂直齿条（m=1.5mm）对准中心柱双防转导轨滑入，下段齿面直接咬合金色黄铜小齿轮。' },
-      { name: '第 5 步｜套下上层陶钵外罩并用顶环 4×M3 压紧合体', desc: '方案 A 扣 8 叉顶环、方案 B 扣 6 叉顶环，用 4 颗 M3 螺栓锁紧在底座止口上（每个 U 型耳叉均预留 Ø2.3mm 贯通轴孔）。' },
-      { name: '第 6 步｜装入 PETG 扇形齿座并侧向穿入钢销', desc: '【花瓣安装①】将带 Ø2.3mm 轴孔的青绿色 PETG 扇形齿座嵌入 U 型耳叉、6 齿咬合中心齿条，再从侧向穿入 Ø2mm 不锈钢销轴！' },
-      { name: '第 7 步｜花瓣榫头插入 U 型夹槽并锁 M2 螺栓', desc: '【花瓣安装②】方案 A 将贴好宣纸的桦木叶 10×6mm 榫头（含 Ø2.2mm 孔）垂直插入齿座夹槽，拧入 M2 螺栓锁紧；方案 B 错层装 3+3 一体齿莲瓣。' },
+      { name: '第 1 步｜打印下层电子碗（Ø87.2mm 宽口无阻装 PCB）', desc: '打印底碗（Z=0..18mm，后侧预留 USB-C 槽、4 颗 PCB 铜柱与 4 处底面 M3 锁壳通孔）。' },
+      { name: '第 2 步｜锁紧 0 短路 DRV8833 2 层 PCB', desc: '将 60×45 mm 绿板锁在 4 颗 M3 黄铜螺柱上，U1 USB-C 齐平后侧板边，板面 5 处 JST/Grove 接插件朝上便于直插。' },
+      { name: '第 3 步｜敞开装配中层底盘、穿线插接 5 路接插件并锁底螺', desc: '在 360° 敞开的中层底盘装好 1218-N20 电机、双限位与前传感；将 5 路线束依次穿过中层 4 处专用过线槽直插 PCB 的 J_MOTOR / J_LIM / J_LED / J_I2C / J_ANA，再用碗底 4×M3 锁紧底盘！' },
+      { name: '第 4 步｜套入象牙白 12 齿空心中心垂直齿条', desc: '12 齿空心垂直齿条（ISO-53 m=1.5mm）对准中心灯柱双防转导轨滑入，下段齿面直接咬合 z=10 驱动小齿轮。' },
+      { name: '第 5 步｜套下上层陶钵外罩并用顶环 4×M3 压紧合体', desc: '将 0 支撑平印的上层外罩从上方套入底碗赤道子母止口，扣上 8 叉/6 叉开槽顶环并用顶部 4×M3 螺栓穿透压紧。' },
+      { name: '第 6 步｜装入 PETG 扇形齿座并侧向穿入钢销', desc: '【花瓣安装①】将带 Ø2.3mm 轴孔的青绿色 PETG 扇形齿座嵌入 U 型耳叉、6 齿咬合中心齿条，再从侧向穿入 Ø2×14mm 不锈钢销轴！' },
+      { name: '第 7 步｜花瓣榫头插入 U 型夹槽并锁 M2 螺栓', desc: '【花瓣安装②】方案 A 将贴好宣纸的桦木叶 10×6mm 榫头（含 Ø2.2mm 孔）垂直插入外移夹槽，拧入 M2 螺栓锁紧；方案 B 错层装 3+3 一体齿莲瓣。' },
       { name: '第 8 步｜限流通电与 0 dB 蜗轮自锁整机验收', desc: '5.0V/150mA 空载初测后验证 0.3s 灯光先行、双限位精准停机及到位后 DRV8833 自动休眠（0 dB 零嗡鸣）。' }
     ];
 
     let stepAnimStart = 0;
-    let grpBase, grpMidDeck, grpBaseUpper, grpPcb, grpMotor, grpRack, grpCollar, grpCrown, grpLed;
+    let grpBase, grpMidDeck, grpBaseUpper, grpPcb, grpMotor, grpRack, grpCollar, grpCrown, grpLed, grpWiring;
+    let wiringVisible = true;
     let lowerShellMesh, upperShellMesh, pinionMesh, ledLight, ledCoreMat, washiMat;
     let petalEntries = [];
 
@@ -743,14 +779,15 @@
     // ==================== 3D PARTS CATALOG, GHOST-HIGHLIGHT & BIDIRECTIONAL PICKING ====================
     const PARTS_CATALOG = [
       { id: 'base_lower', name: '下层电子碗', qty: '×1', proc: '3D打印 PLA/PETG', color: '#78716c', focus: [0, 10, 0], cam: [115, 72, 130], desc: 'Z=0..18mm，Ø87.2mm 宽口无阻安装 PCB，含 4×M3 铜柱与后侧 USB-C 槽（0支撑打印）。', file: '../design/exports/mimosa-base-shell.stl' },
-      { id: 'pcb', name: '60×45mm 2层 PCB', qty: '×1', proc: '自制 FR-4 绿板', color: '#15803d', focus: [0, 11, 0], cam: [95, 58, 115], desc: 'XIAO ESP32-S3 + TI DRV8833 + D2 (1N4148W) 4.4V 灯珠供电，DRC 0 短路 0 悬空。', file: '../electronics/pcb/mimosa-base.kicad_pcb' },
-      { id: 'mid_deck', name: '开放式中层机械底盘', qty: '×1', proc: '3D打印 PETG', color: '#78716c', focus: [0, 32, 0], cam: [120, 78, 130], desc: '独立内胆骨架：由下层碗底 4 颗 M3 螺栓（45/135/225/315°）锁紧，360° 敞开装电机、限位与传感器！', file: '../design/exports/mimosa-mid-deck.stl' },
-      { id: 'base_upper', name: '套筒式上层陶钵外罩', qty: '×1', proc: '3D打印 PLA/PETG', color: '#57534e', focus: [0, 38, 0], cam: [135, 92, 150], desc: '中空锥形外罩（0 支撑）：内胆装好后从上方直接套下对准赤道子母止口，由顶环 4×M3 螺栓压紧夹持！', file: '../design/exports/mimosa-base-upper.stl' },
-      { id: 'motor', name: '1218-N20 蜗轮电机', qty: '×1', proc: '外购静音执行器', color: '#64748b', focus: [18, 45, -13], cam: [95, 65, 75], desc: '6V 236:1 全金属静音蜗轮（60mA 运行 / 120mA 堵转），天然机械自锁 0 dB 零嗡鸣。' },
+      { id: 'pcb', name: '60×45mm 2层 PCB', qty: '×1', proc: '自制 FR-4 绿板', color: '#15803d', focus: [0, 11, 0], cam: [95, 58, 115], desc: 'XIAO ESP32-S3 + TI DRV8833 + 5 处直插接插件（J_I2C / J_ANA / J_MOTOR / J_LED / J_LIM），DRC 0 短路 0 悬空。', file: '../electronics/pcb/mimosa-base.kicad_pcb' },
+      { id: 'mid_deck', name: '开放式中层机械底盘', qty: '×1', proc: '3D打印 PETG', color: '#78716c', focus: [0, 26, 0], cam: [115, 86, 125], desc: '独立内胆骨架：由底碗 4×M3 锁紧，内置 4 处物理过线通道（前传感 22×9mm / 右后电机 12×7mm / 左限位 7×9mm / 中轴 Ø8.4mm）！', file: '../design/exports/mimosa-mid-deck.stl' },
+      { id: 'wiring', name: '内部线束与过线通道', qty: '5路', proc: 'JST-PH / Grove HY2.0', color: '#38bdf8', focus: [0, 28, 8], cam: [110, 82, 120], desc: '5 路独立彩色线束经中层底盘 4 处专用过线槽直连 PCB 接插件：电机 2P、双限位 3P、静止中心灯柱 3P、ToF/光感双 4P（零穿墙干涉、零运动弯折）。' },
+      { id: 'base_upper', name: '套筒式上层陶钵外罩', qty: '×1', proc: '3D打印 PLA/PETG', color: '#57534e', focus: [0, 38, 0], cam: [135, 92, 150], desc: '中空锥形外罩（0 支撑）：内胆装好并穿线后从上方直接套下对准赤道子母止口，由顶环 4×M3 压紧夹持！', file: '../design/exports/mimosa-base-upper.stl' },
+      { id: 'motor', name: '1218-N20 蜗轮电机', qty: '×1', proc: '外购静音执行器', color: '#64748b', focus: [18, 45, -13], cam: [95, 65, 75], desc: '6V 236:1 全金属静音蜗轮（60mA 运行 / 120mA 堵转），红黑 2P 线经通道②直插 PCB J_MOTOR。' },
       { id: 'pinion', name: 'ISO-53 z=10 驱动小齿轮', qty: '×1', proc: '3D打印 PETG / 黄铜', color: '#f59e0b', focus: [22.5, 45.6, 0], cam: [85, 55, 68], desc: 'm=1.5mm、z=10、r_p=7.5mm，20°渐开线 + Ø3.1mm D轴孔，与 12 齿齿条 2:1 全程咬合。', file: '../design/exports/mimosa-drive-pinion.stl' },
-      { id: 'limit_sw', name: '上下微动限位开关', qty: '×2', proc: '外购微动开关', color: '#ef4444', focus: [-20, 44, 0], cam: [-95, 65, 78], desc: '装于左侧限位立柱（Y=33.5/53.5mm），由齿条拨片轻触触发精准停机与 DRV8833 休眠。' },
-      { id: 'sensors', name: '前端 ToF + 光感模块', qty: '×2', proc: 'Seeed Grove 3.3V', color: '#0d9488', focus: [0, 31, 39], cam: [55, 52, 130], desc: 'Grove VL53L0X ToF 测距 + 环境光传感，固定在中层隔板前支架上，外覆深色烟熏透光片。' },
-      { id: 'led_col', name: '固定中心灯柱 + LED', qty: '×1', proc: '3D打印 + WS2812B', color: '#fde047', focus: [0, 75, 0], cam: [110, 105, 125], desc: '立于中层隔板正中完全静止（零弯折导线），两侧带对置防转导轨约束中心齿条纯上下滑动。' },
+      { id: 'limit_sw', name: '上下微动限位开关', qty: '×2', proc: '外购微动开关', color: '#ef4444', focus: [-20, 44, 0], cam: [-95, 65, 78], desc: '装于左侧限位立柱（Y=33.5/53.5mm），3P 线沿立柱背侧直下穿过通道③插接 PCB J_LIM。' },
+      { id: 'sensors', name: '前端 ToF + 光感模块', qty: '×2', proc: 'Seeed Grove 3.3V', color: '#0d9488', focus: [0, 31, 39], cam: [55, 52, 130], desc: 'Grove VL53L0X ToF + 环境光传感，两根 HY2.0-4P 排线经通道①（22×9mm 宽槽）整头直插 PCB J_I2C/J_ANA。' },
+      { id: 'led_col', name: '固定中心灯柱 + LED', qty: '×1', proc: '3D打印 + WS2812B', color: '#fde047', focus: [0, 75, 0], cam: [110, 105, 125], desc: '完全静止的空心灯柱（内孔 Ø6mm），3P 硅胶线从中心通道④直上灯珠（零弯折导线）。' },
       { id: 'rack', name: '12 齿空心垂直齿条', qty: '×1', proc: '3D打印 PETG', color: '#e2e8f0', focus: [0, 58, 0], cam: [105, 82, 115], desc: 'ISO-53 20°梯形斜齿（m=1.5mm、12 齿），同时咬合驱动小齿轮与全部花瓣扇形齿。', file: '../design/exports/mimosa-pushrod-hub.stl' },
       { id: 'collar', name: '可互换花冠顶环', qty: '×1', proc: '3D打印 PETG', color: '#64748b', focus: [0, 62, 0], cam: [105, 105, 110], desc: '8叉（方案A）/ 6叉（方案B）开槽避让顶环，半圆耳叉带 Ø2.3mm 贯通轴孔，4×M3 锁底座。', file: '../design/exports/mimosa-hinge-collar.stl' },
       { id: 'gear_hub', name: 'PETG 扇形齿轮座', qty: '×8/6', proc: '3D打印 PETG 平躺', color: '#0f766e', focus: [0, 66, 30], cam: [65, 88, 92], desc: 'ISO-53 20°渐开线 6 齿（含 Ø2.3mm 轴孔），窄颈避让半圆耳，外移 U 型夹槽锁桦木叶。', file: '../design/exports/birch-gear-sector-hub.stl' },
@@ -965,17 +1002,49 @@
       tagPart(grpBase, 'base_lower');
       scene.add(grpBase);
 
-      // === DFMA Part 2: Open 360°-Accessible Internal Mid-Deck Chassis (bolts onto Lower Bowl BEFORE Upper Shell slides on!) ===
+      // === DFMA Part 2: Open 360°-Accessible Internal Mid-Deck Chassis WITH 4 REAL CABLE PASS-THROUGH CHANNELS ===
       grpMidDeck = new THREE.Group();
       const deckMat = new THREE.MeshStandardMaterial({ color: 0x67635e, roughness: 0.72 });
       const deckShape = new THREE.Shape();
       deckShape.absarc(0, 0, rEqIn - 0.2, 0, Math.PI * 2, false);
+      // Channel ④: Central Ø8.4mm hollow LED conduit
       const deckHole = new THREE.Path(); deckHole.absarc(0, 0, 4.2, 0, Math.PI * 2, true); deckShape.holes.push(deckHole);
+      // Cutout helper (note rotateX(+PI/2) maps 2D (x, y) -> 3D (x, 0, +y) matching STL 1:1!)
+      const pushRectHole = (x0, x1, y0, y1) => {
+        const h = new THREE.Path();
+        h.moveTo(x0, y0); h.lineTo(x0, y1); h.lineTo(x1, y1); h.lineTo(x1, y0); h.closePath();
+        deckShape.holes.push(h);
+      };
+      // Channel ①: Front Grove Sensors (22x9mm, fits 2x HY2.0-4P plugs)
+      pushRectHole(-11.0, 11.0, 22.0, 31.0);
+      // Channel ②: Rear-Right 1218-N20 Motor (12x7mm, fits JST-PH 2P plug)
+      pushRectHole(4.0, 16.0, -30.0, -23.0);
+      // Channel ③: Left Dual Limit Switches (7x9mm, fits JST-PH 3P plug)
+      pushRectHole(-35.5, -28.5, -4.5, 4.5);
       const deckGeo = new THREE.ExtrudeGeometry(deckShape, { depth: 3.0, bevelEnabled: false });
       deckGeo.rotateX(Math.PI / 2);
       const midDeck = new THREE.Mesh(deckGeo, deckMat);
       midDeck.position.y = 21.0;
       grpMidDeck.add(midDeck);
+
+      // Visual cable-channel grommet bezels on Mid-Deck top face (cyan highlight so channels are unmistakable!)
+      const gromMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.4, metalness: 0.2 });
+      const addSlotRim = (cx, cz, sx, sz) => {
+        const s = new THREE.Shape();
+        s.moveTo(-sx/2 - 1.1, -sz/2 - 1.1); s.lineTo(sx/2 + 1.1, -sz/2 - 1.1);
+        s.lineTo(sx/2 + 1.1, sz/2 + 1.1); s.lineTo(-sx/2 - 1.1, sz/2 + 1.1); s.closePath();
+        const h = new THREE.Path();
+        h.moveTo(-sx/2, -sz/2); h.lineTo(-sx/2, sz/2); h.lineTo(sx/2, sz/2); h.lineTo(sx/2, -sz/2); h.closePath();
+        s.holes.push(h);
+        const g = new THREE.ExtrudeGeometry(s, { depth: 0.9, bevelEnabled: false });
+        g.rotateX(Math.PI / 2);
+        const m = new THREE.Mesh(g, gromMat);
+        m.position.set(cx, 21.6, cz);
+        grpMidDeck.add(m);
+      };
+      addSlotRim(0, 26.5, 22.0, 9.0);
+      addSlotRim(10.0, -26.5, 12.0, 7.0);
+      addSlotRim(-32.0, 0.0, 7.0, 9.0);
 
       // 4x Matching M3 threaded receiving bosses on Mid-Deck at 45/135/225/315°
       for (const deg of [45, 135, 225, 315]) {
@@ -1047,11 +1116,54 @@
       const xiaoMesh = new THREE.Mesh(new THREE.BoxGeometry(18, 5, 21.5), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 }));
       xiaoMesh.position.set(0, 12.5, -11.75);
       grpPcb.add(xiaoMesh);
+      // Rear USB-C metallic shell flush at Z = -22.5mm
+      const usbcPort = new THREE.Mesh(new THREE.BoxGeometry(9.0, 3.2, 6.5), new THREE.MeshStandardMaterial({ color: 0xd4d4d8, metalness: 0.85, roughness: 0.25 }));
+      usbcPort.position.set(0, 13.0, -21.8);
+      grpPcb.add(usbcPort);
       const drvMesh = new THREE.Mesh(new THREE.BoxGeometry(7, 4, 11), new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.4 }));
       drvMesh.position.set(15, 11.8, 1.5);
       grpPcb.add(drvMesh);
+      // 5x Physical Off-Board JST-PH / Grove HY2.0 Connector Housings at exact PCB coordinates!
+      const groveMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
+      const jstMat = new THREE.MeshStandardMaterial({ color: 0xfef9c3, roughness: 0.35 });
+      const addConn = (x, z, sx, sz, mat) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(sx, 4.2, sz), mat);
+        m.position.set(x, 11.8, z);
+        grpPcb.add(m);
+      };
+      addConn(-10.0, 16.0, 10.0, 7.5, groveMat); // J_I2C (Grove ToF)
+      addConn(10.0, 16.0, 10.0, 7.5, groveMat);  // J_ANA (Grove Light)
+      addConn(24.0, 1.2, 4.2, 6.5, jstMat);      // J_MOTOR (JST-PH 2P)
+      addConn(24.0, -9.0, 4.2, 9.0, jstMat);     // J_LED (JST-PH 3P)
+      addConn(15.0, -16.5, 9.0, 4.2, jstMat);    // J_LIM (JST-PH 3P)
       tagPart(grpPcb, 'pcb');
       scene.add(grpPcb);
+
+      // === 3D INTERNAL WIRE HARNESSES (5 COLOR-CODED ROUTES PASSING CLEANLY THROUGH MID-DECK CHANNELS!) ===
+      grpWiring = new THREE.Group();
+      const addWire = (pts, hex, radius = 0.72) => {
+        const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+        const geo = new THREE.TubeGeometry(curve, 28, radius, 8, false);
+        const mat = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.45, metalness: 0.08 });
+        grpWiring.add(new THREE.Mesh(geo, mat));
+      };
+      // Route 1A: J_I2C (Grove VL53L0X ToF, 4P) -> Channel ① Front Slot (-5.5, 20, 26.5) -> Front ToF Sensor
+      addWire([[-10.0, 13.5, 16.0], [-8.5, 15.8, 22.5], [-5.5, 20.5, 26.5], [-5.5, 26.5, 33.5], [-5.0, 31.0, 37.8]], 0x14b8a6, 0.85);
+      addWire([[-8.5, 13.5, 16.0], [-7.0, 15.8, 22.5], [-4.0, 20.5, 26.5], [-4.0, 26.5, 33.5], [-3.6, 31.0, 37.8]], 0xfacc15, 0.65);
+      // Route 1B: J_ANA (Grove Light, 4P) -> Channel ① Front Slot (+5.5, 20, 26.5) -> Front Light Sensor
+      addWire([[10.0, 13.5, 16.0], [8.5, 15.8, 22.5], [5.5, 20.5, 26.5], [5.5, 26.5, 33.5], [5.0, 31.0, 37.8]], 0xf59e0b, 0.85);
+      addWire([[8.5, 13.5, 16.0], [7.0, 15.8, 22.5], [4.0, 20.5, 26.5], [4.0, 26.5, 33.5], [3.6, 31.0, 37.8]], 0xe2e8f0, 0.65);
+      // Route 2: J_MOTOR (1218-N20 2P red/black) -> under deck -> Channel ② Rear-Right Slot (10, 20, -26.5) -> Motor rear tabs
+      addWire([[24.0, 13.5, 1.2], [24.0, 15.2, -16.0], [11.2, 16.0, -26.5], [11.2, 21.5, -26.5], [10.0, 35.0, -24.5], [3.5, 45.0, -13.0]], 0xef4444, 0.72);
+      addWire([[24.0, 13.5, -0.5], [22.6, 15.2, -16.0], [9.4, 16.0, -26.5], [9.4, 21.5, -26.5], [8.2, 35.0, -24.5], [3.5, 46.6, -13.0]], 0x1e293b, 0.72);
+      // Route 3: J_LIM (Dual Micro Limit Switches 3P) -> under deck -> Channel ③ Left Slot (-32, 20, 0) -> back of limit post -> Lower & Upper Switches
+      addWire([[13.5, 13.5, -16.5], [-10.0, 15.2, -18.0], [-32.0, 15.8, -1.2], [-32.0, 21.5, -1.2], [-27.5, 33.5, -1.0], [-21.5, 33.5, 0.0]], 0x3b82f6, 0.68);
+      addWire([[16.5, 13.5, -16.5], [-12.0, 15.2, -15.5], [-32.0, 15.8, 1.2], [-32.0, 21.5, 1.2], [-27.5, 44.0, 1.0], [-27.0, 53.5, 0.8], [-21.5, 53.5, 0.0]], 0xf97316, 0.68);
+      // Route 4: J_LED (Stationary WS2812B 3P) -> under deck -> Channel ④ Center Hollow Tube (0, 20..96, 0) -> LED Core (ZERO flexing!)
+      addWire([[24.0, 13.5, -9.0], [12.0, 15.2, -6.0], [0.8, 16.5, 0.0], [0.8, 22.0, 0.0], [0.8, 60.0, 0.0], [0.8, 96.0, 0.0]], 0x22c55e, 0.70);
+      addWire([[24.0, 13.5, -7.2], [12.0, 15.2, -4.5], [-0.8, 16.5, 0.0], [-0.8, 22.0, 0.0], [-0.8, 60.0, 0.0], [-0.8, 96.0, 0.0]], 0xef4444, 0.65);
+      tagPart(grpWiring, 'wiring');
+      scene.add(grpWiring);
 
       // === EXACT 1218-N20 WORM GEARMOTOR + Ø3mm D-SHAFT + ISO-53 z=10 BRASS PINION ===
       // Center distance X = R_rack_p (15.0) + r_pinion_p (7.5) = 22.5 mm!
@@ -1306,6 +1418,7 @@
       const parts = [
         [grpBase, 0, 0, 0],
         [grpPcb, 1, 12, 0],
+        [grpWiring, 2, 18, 0],
         [grpMidDeck, 2, 24, 0],
         [grpMotor, 2, 30, 0],
         [grpLed, 2, 34, 0],
@@ -1315,7 +1428,7 @@
         [grpCrown, 5, 86, 0]
       ];
       for (const [grp, sIdx, yExp, dynY] of parts) {
-        const vis = sIdx <= curStep;
+        const vis = (grp === grpWiring) ? (sIdx <= curStep && wiringVisible) : (sIdx <= curStep);
         grp.visible = vis;
         const tgtY = vis ? (yExp * e + dynY) : 180;
         grp.position.y += (tgtY - grp.position.y) * 0.16;
@@ -1411,6 +1524,18 @@
       xrayOn = !xrayOn;
       applyXrayToShells();
       document.getElementById('btnXray').textContent = xrayOn ? '陶钵外观：透视内部' : '陶钵外观：实心陶釉';
+    };
+
+    window.toggleWiring = () => {
+      wiringVisible = !wiringVisible;
+      const btn = document.getElementById('btnWiring');
+      if (btn) btn.textContent = wiringVisible ? '内部线束：显示中' : '内部线束：已隐藏';
+    };
+
+    window.focusWiringIn3D = () => {
+      if (!wiringVisible) window.toggleWiring();
+      window.selectPart('wiring');
+      document.getElementById('studio3d').scrollIntoView({ behavior: 'smooth' });
     };
 
     window.resetCamera = () => {
@@ -3120,7 +3245,118 @@
       svg.innerHTML = out;
     };
 
+    // ==================== INTERACTIVE DIRECT ELECTRONIC WIRING & CABLE-CHANNEL DIAGRAM ====================
+    let activeWireGroup = 'ALL';
+    const WIRE_SPECS = {
+      ALL: '<strong>全部 5 路板外连接总览：</strong>所有板外器件均采用防反插接插件（Grove HY2.0-4P / JST-PH 2.0mm）直插 PCB，穿过中层机械底盘（<code>mimosa-mid-deck.stl</code>）预留的 <strong>4 处专用过线通道</strong>，无需在狭小壳内盲焊，也不存在任何运动弯折导线。',
+      power: '<strong>USB-C 5V 供电与三级保护：</strong>USB-C 口齐平后侧壳体开口（Z=9..18mm）直接供入 <code>+5V_USB</code> → <code>F1 (500mA PPTC)</code> 限流 → <code>D1 (SS14)</code> 防反接 → <code>C1 (470µF)</code> 输出 <code>5V_ACT</code> 驱动电机；再经 <code>D2 (1N4148W)</code> 降压 ~0.6V 输出 <code>5V_LED (~4.4V)</code> 供 WS2812B，确保 3.3V 逻辑可靠触发。',
+      motor: '<strong>通道②｜1218-N20 蜗轮电机（J_MOTOR · JST-PH 2P）：</strong>XIAO <code>D1/D2</code> 输出 25kHz PWM、<code>D8</code> 控制 <code>nSLEEP</code> → <code>U2 DRV8833</code> → <code>J_MOTOR</code>（红=MOT_OUT1，黑=MOT_OUT2，24AWG 硅胶线）。线束从 PCB 右侧绕行穿过中层底盘<strong>右后过线槽（12×7 mm）</strong>直上电机尾端焊片。',
+      limit: '<strong>通道③｜上下双微动限位开关（J_LIM · JST-PH 3P）：</strong><code>J_LIM</code> 引出 3 线（橙=D9 LIM_OPEN、蓝=D10 LIM_CLOSED、黑=公共 GND，低电平有效，内部上拉）。线束经底盘<strong>左侧限位过线槽（7×9 mm）</strong>紧贴限位立柱背侧垂直上行，分别接下/上两颗微动开关的 NO 与 COM 脚。',
+      led: '<strong>通道④｜中心静止 WS2812B 灯柱（J_LED · JST-PH 3P）：</strong><code>J_LED</code> 引出 3 线（红=5V_LED ~4.4V、绿=D3 经 R4 330Ω 的 LED_OUT、黑=GND，26AWG 硅胶线）。线束直接进入中层底盘正中<strong>Ø8.4mm 穿线孔 + 灯柱 Ø6mm 空心管</strong>直达顶部灯珠，灯柱完全静止，<strong>0 弯折疲劳</strong>。',
+      sensors: '<strong>通道①｜前端双传感模块（J_I2C + J_ANA · 双 Grove HY2.0-4P）：</strong><code>J_I2C</code>（SCL=D5/黄、SDA=D4/白、3V3/红、GND/黑，含 R1/R2 4.7kΩ 上拉）接 VL53L0X ToF；<code>J_ANA</code>（A0=D0/黄、NC/白、3V3/红、GND/黑）接环境光传感。两根标配 Grove 线整头穿过底盘<strong>前端宽过线槽（22×9 mm）</strong>直插前支架传感器。'
+    };
+
+    window.selectWireGroup = (grp, btn) => {
+      activeWireGroup = grp;
+      document.querySelectorAll('#wirePills .pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderWiringDiagram();
+    };
+
+    function renderWiringDiagram() {
+      const svg = document.getElementById('wiringSvg');
+      const box = document.getElementById('wireDetailBox');
+      if (box) box.innerHTML = WIRE_SPECS[activeWireGroup] || WIRE_SPECS.ALL;
+      if (!svg) return;
+
+      const op = g => (activeWireGroup === 'ALL' || activeWireGroup === g) ? '1' : '0.16';
+      const sw = g => (activeWireGroup === g) ? '3.4' : '2.2';
+      const pathEl = (d, color, grp, dashed = false) =>
+        `<path d="${d}" fill="none" stroke="${color}" stroke-width="${sw(grp)}" stroke-opacity="${op(grp)}" ${dashed ? 'stroke-dasharray="6 4"' : ''} stroke-linecap="round" stroke-linejoin="round"/>`;
+      const node = (x, y, w, h, title, sub, border, grp, fill = '#1e293b') => `
+        <g opacity="${op(grp)}">
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fill}" stroke="${border}" stroke-width="1.8"/>
+          <text x="${x + w/2}" y="${y + 21}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#f8fafc">${title}</text>
+          <text x="${x + w/2}" y="${y + 39}" text-anchor="middle" font-size="10.5" fill="#cbd5e1">${sub}</text>
+        </g>`;
+      const chBadge = (x, y, txt, grp) => `
+        <g opacity="${op(grp)}">
+          <rect x="${x}" y="${y}" width="136" height="24" rx="12" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.2"/>
+          <text x="${x + 68}" y="${y + 16}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#e0f2fe">${txt}</text>
+        </g>`;
+
+      let out = `<rect x="0" y="0" width="820" height="500" fill="#0f172a"/>`;
+      out += `<rect x="14" y="14" width="418" height="472" rx="14" fill="#111827" stroke="#15803d" stroke-width="1.4" stroke-dasharray="6 4"/>`;
+      out += `<text x="28" y="36" font-size="12" font-weight="700" fill="#4ade80">下层电子碗（Z=0..18mm）｜60×45mm 2层 PCB 板内电路</text>`;
+      out += `<rect x="446" y="14" width="156" height="472" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+      out += `<text x="524" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#38bdf8">中层底盘过线通道</text>`;
+      out += `<text x="524" y="52" text-anchor="middle" font-size="10" fill="#94a3b8">mimosa-mid-deck.stl</text>`;
+      out += `<rect x="616" y="14" width="190" height="472" rx="14" fill="#1e1b18" stroke="#a8a29e" stroke-width="1.4" stroke-dasharray="6 4"/>`;
+      out += `<text x="711" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="#fde68a">上层机械腔（Z=21..95mm）</text>`;
+
+      out += pathEl('M 122 86 L 166 86', '#ef4444', 'power');
+      out += pathEl('M 122 98 L 166 98', '#64748b', 'power');
+      out += pathEl('M 308 86 L 342 86 L 342 146', '#ef4444', 'power');
+      out += pathEl('M 342 114 L 386 114 L 386 244 L 392 244', '#f59e0b', 'power');
+      out += pathEl('M 176 218 L 266 176', '#38bdf8', 'motor');
+      out += pathEl('M 176 232 L 266 190', '#60a5fa', 'motor');
+      out += pathEl('M 176 246 L 266 204', '#a78bfa', 'motor');
+      out += pathEl('M 416 176 L 630 112', '#ef4444', 'motor');
+      out += pathEl('M 416 192 L 630 124', '#94a3b8', 'motor');
+      out += pathEl('M 176 276 L 266 266', '#f97316', 'limit');
+      out += pathEl('M 176 290 L 266 280', '#3b82f6', 'limit');
+      out += pathEl('M 416 266 L 630 202', '#f97316', 'limit');
+      out += pathEl('M 416 278 L 630 214', '#3b82f6', 'limit');
+      out += pathEl('M 416 290 L 630 226', '#64748b', 'limit');
+      out += pathEl('M 176 314 L 266 334', '#22c55e', 'led');
+      out += pathEl('M 416 326 L 630 296', '#ef4444', 'led');
+      out += pathEl('M 416 338 L 630 308', '#22c55e', 'led');
+      out += pathEl('M 416 350 L 630 320', '#64748b', 'led');
+      out += pathEl('M 176 346 L 266 394', '#14b8a6', 'sensors');
+      out += pathEl('M 176 360 L 266 408', '#facc15', 'sensors');
+      out += pathEl('M 176 374 L 266 446', '#f59e0b', 'sensors');
+      out += pathEl('M 416 394 L 630 388', '#14b8a6', 'sensors');
+      out += pathEl('M 416 406 L 630 400', '#facc15', 'sensors');
+      out += pathEl('M 416 446 L 630 448', '#f59e0b', 'sensors');
+      out += pathEl('M 416 458 L 630 460', '#e2e8f0', 'sensors');
+
+      out += node(28, 60, 94, 54, 'USB-C 5V', '后壳开口齐平', '#ef4444', 'power');
+      out += node(166, 60, 142, 54, 'F1 + D1 + C1', '500mA PPTC · SS14 · 470µF', '#f59e0b', 'power');
+      out += node(28, 162, 148, 240, 'U1 XIAO ESP32-S3', '主控 MCU (3.3V)', '#22c55e', 'ALL', '#0f291e');
+      const xPins = [
+        [218, 'D1/D2 → 25kHz PWM', '#38bdf8', 'motor'],
+        [244, 'D8 → nSLEEP 自锁', '#a78bfa', 'motor'],
+        [278, 'D9/D10 → 双限位', '#fb923c', 'limit'],
+        [314, 'D3 → R4(330Ω) LED', '#4ade80', 'led'],
+        [350, 'D4/D5 → I2C (4.7kΩ)', '#2dd4bf', 'sensors'],
+        [378, 'D0 → 光感 A0', '#fbbf24', 'sensors']
+      ];
+      for (const [py, txt, col, g] of xPins) {
+        out += `<text x="102" y="${py}" text-anchor="middle" font-size="10.2" font-family="monospace" fill="${col}" opacity="${op(g)}">${txt}</text>`;
+      }
+
+      out += node(266, 146, 150, 68, 'U2 TI DRV8833', 'J_MOTOR · JST-PH 2P', '#38bdf8', 'motor');
+      out += node(266, 246, 150, 54, 'J_LIM 限位插座', 'JST-PH 3P (OPEN/CLS/GND)', '#f97316', 'limit');
+      out += node(266, 314, 150, 54, 'D2(4.4V) + J_LED', 'JST-PH 3P (4.4V/DIN/GND)', '#22c55e', 'led');
+      out += node(266, 380, 150, 44, 'J_I2C (HY2.0-4P)', 'SCL / SDA / 3V3 / GND', '#14b8a6', 'sensors');
+      out += node(266, 432, 150, 44, 'J_ANA (HY2.0-4P)', 'LUX_A0 / NC / 3V3 / GND', '#f59e0b', 'sensors');
+
+      out += chBadge(456, 108, '通道② 右后槽 12×7mm', 'motor');
+      out += chBadge(456, 202, '通道③ 左侧槽 7×9mm', 'limit');
+      out += chBadge(456, 296, '通道④ 中轴孔 Ø8.4/6mm', 'led');
+      out += chBadge(456, 408, '通道① 前端槽 22×9mm', 'sensors');
+
+      out += node(630, 86, 162, 58, '1218-N20 蜗轮电机', '红/黑 2P · 60mA · 0dB自锁', '#ef4444', 'motor');
+      out += node(630, 180, 162, 58, '上下双微动限位 ×2', '橙/蓝/黑 3P · 立柱背侧走线', '#f97316', 'limit');
+      out += node(630, 274, 162, 58, 'WS2812B 中心灯珠', '红/绿/黑 3P · 静止零弯折', '#22c55e', 'led');
+      out += node(630, 366, 162, 48, 'Grove VL53L0X ToF', '4P 排线整头穿过通道①', '#14b8a6', 'sensors');
+      out += node(630, 426, 162, 48, 'Grove 环境光传感', '4P 排线整头穿过通道①', '#f59e0b', 'sensors');
+
+      svg.innerHTML = out;
+    }
+
     renderPartsList();
+    renderWiringDiagram();
     window.goStep(7);
     renderChecklist();
     window.renderPcbViewer();

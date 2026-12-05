@@ -266,12 +266,64 @@ def build_base_lower(platform: dict) -> list[Tri]:
     return tris
 
 
+def add_slotted_mid_deck_plate(
+    tris: list[Tri], r_in: float, r_out: float, z0: float, z1: float, r_steps: int = 16, a_steps: int = 64
+) -> None:
+    """Watertight annular Mid-Deck plate with 3 dedicated cable pass-through slots (0 open boundary edges):
+    - Channel 1 (Front Grove ToF + Light): X in [-11, 11], Y in [22, 31] (fits 2x HY2.0-4P plugs)
+    - Channel 2 (Rear-Right 1218-N20 Motor): X in [4, 16], Y in [-30, -23] (fits JST-PH 2P plug)
+    - Channel 3 (Left Dual Limit Switches): X in [-35.5, -28.5], Y in [-4.5, 4.5] (fits JST-PH 3P plug)
+    """
+    def is_cable_slot(ri: int, si: int) -> bool:
+        rm = r_in + (r_out - r_in) * (ri + 0.5) / r_steps
+        am = 2.0 * math.pi * (si + 0.5) / a_steps
+        xm, ym = rm * math.cos(am), rm * math.sin(am)
+        if abs(xm) <= 11.0 and 22.0 <= ym <= 31.0:
+            return True
+        if 4.0 <= xm <= 16.0 and -30.0 <= ym <= -23.0:
+            return True
+        if -35.5 <= xm <= -28.5 and abs(ym) <= 4.5:
+            return True
+        return False
+
+    solid = [[not is_cable_slot(ri, si) for si in range(a_steps)] for ri in range(r_steps)]
+
+    def cell_pts(ri: int, si: int):
+        r0 = r_in + (r_out - r_in) * ri / r_steps
+        r1 = r_in + (r_out - r_in) * (ri + 1) / r_steps
+        a0 = 2.0 * math.pi * si / a_steps
+        a1 = 2.0 * math.pi * ((si + 1) % a_steps) / a_steps
+        c0, s0, c1, s1 = math.cos(a0), math.sin(a0), math.cos(a1), math.sin(a1)
+        return (
+            (r0 * c0, r0 * s0, z0), (r0 * c1, r0 * s1, z0),
+            (r1 * c1, r1 * s1, z0), (r1 * c0, r1 * s0, z0),
+            (r0 * c0, r0 * s0, z1), (r0 * c1, r0 * s1, z1),
+            (r1 * c1, r1 * s1, z1), (r1 * c0, r1 * s0, z1),
+        )
+
+    for ri in range(r_steps):
+        for si in range(a_steps):
+            if not solid[ri][si]:
+                continue
+            i00, i10, o10, o00, i01, i11, o11, o01 = cell_pts(ri, si)
+            add_quad(tris, o01, o11, i11, i01)
+            add_quad(tris, i00, i10, o10, o00)
+            if ri == r_steps - 1 or not solid[ri + 1][si]:
+                add_quad(tris, o00, o10, o11, o01)
+            if ri == 0 or not solid[ri - 1][si]:
+                add_quad(tris, i10, i00, i01, i11)
+            if not solid[ri][(si - 1) % a_steps]:
+                add_quad(tris, i00, o00, o01, i01)
+            if not solid[ri][(si + 1) % a_steps]:
+                add_quad(tris, o10, i10, i11, o11)
+
+
 def build_mid_deck_chassis(platform: dict) -> list[Tri]:
-    """DFMA Part 2 — Open 360°-Accessible Internal Mid-Deck Chassis (bolts onto Lower Bowl with 4x bottom M3 screws; holds motor, switches, sensor & LED column in open air!)."""
+    """DFMA Part 2 — Open 360°-Accessible Internal Mid-Deck Chassis with 4 dedicated cable pass-through channels."""
     h = float(platform["mechanics"]["base_height_mm"])
     tris: list[Tri] = []
     r_deck = pebble_radius(18.0, h) - 3.4
-    add_hollow_cylinder(tris, r_deck, 4.2, 18.0, 21.0, segs=48)
+    add_slotted_mid_deck_plate(tris, 4.2, r_deck, 18.0, 21.0)
     # 4x M3 threaded bosses at 45/135/225/315° matching Lower Bowl bottom screws
     for deg in (45, 135, 225, 315):
         rad = math.radians(deg)
@@ -280,7 +332,7 @@ def build_mid_deck_chassis(platform: dict) -> list[Tri]:
     for deg in (22.5, 157.5, 202.5, 337.5):
         rad = math.radians(deg)
         add_hollow_cylinder(tris, 3.6, 1.6, 21.0, 56.0, segs=16, cx=28.5 * math.cos(rad), cy=28.5 * math.sin(rad))
-    # Open-air 1218-N20 motor cradle, limit-switch post, front sensor bracket & central LED guide column
+    # Open-air 1218-N20 motor cradle, limit-switch post, front sensor bracket & central hollow LED guide column
     add_box(tris, 22.5, -13.0, 30.0, 16.0, 18.0, 18.0)
     add_box(tris, 14.5, -13.0, 45.0, 2.6, 18.0, 12.0)
     add_box(tris, 30.5, -13.0, 45.0, 2.6, 18.0, 12.0)
