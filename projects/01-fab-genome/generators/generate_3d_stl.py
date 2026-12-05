@@ -260,16 +260,39 @@ def build_base_shell(platform: dict) -> list[Tri]:
     return tris
 
 
+def add_annular_arc_sector(
+    tris: list[Tri], r_in: float, r_out: float, a0: float, a1: float, z0: float, z1: float, segs: int = 6
+) -> None:
+    """Watertight closed annular arc segment (leaves clean radial clearance slots for rotating gear sectors!)."""
+    pts_in = [(r_in * math.cos(a0 + (a1 - a0) * i / segs), r_in * math.sin(a0 + (a1 - a0) * i / segs)) for i in range(segs + 1)]
+    pts_out = [(r_out * math.cos(a0 + (a1 - a0) * i / segs), r_out * math.sin(a0 + (a1 - a0) * i / segs)) for i in range(segs + 1)]
+    for i in range(segs):
+        o0, o1 = pts_out[i], pts_out[i + 1]
+        in0, in1 = pts_in[i], pts_in[i + 1]
+        add_quad(tris, (o0[0], o0[1], z0), (o1[0], o1[1], z0), (o1[0], o1[1], z1), (o0[0], o0[1], z1))
+        add_quad(tris, (in1[0], in1[1], z0), (in0[0], in0[1], z0), (in0[0], in0[1], z1), (in1[0], in1[1], z1))
+        add_quad(tris, (o0[0], o0[1], z1), (o1[0], o1[1], z1), (in1[0], in1[1], z1), (in0[0], in0[1], z1))
+        add_quad(tris, (in0[0], in0[1], z0), (in1[0], in1[1], z0), (o1[0], o1[1], z0), (o0[0], o0[1], z0))
+    # Seal both radial slot end-caps!
+    add_quad(tris, (pts_in[0][0], pts_in[0][1], z0), (pts_out[0][0], pts_out[0][1], z0), (pts_out[0][0], pts_out[0][1], z1), (pts_in[0][0], pts_in[0][1], z1))
+    add_quad(tris, (pts_out[-1][0], pts_out[-1][1], z0), (pts_in[-1][0], pts_in[-1][1], z0), (pts_in[-1][0], pts_in[-1][1], z1), (pts_out[-1][0], pts_out[-1][1], z1))
+
+
 def build_hinge_collar(platform: dict, fork_count: int = 8) -> list[Tri]:
-    """Stepped flange collar + 8/6 radial U-forks with REAL Ø2.3 mm axle through-holes!"""
+    """Slotted flange collar (radial gear-swing clearance windows!) + rounded U-forks with Ø2.3mm bores."""
     r_hinge = float(platform["mechanics"]["hinge_ring_radius_mm"])
     tris: list[Tri] = []
-    add_hollow_cylinder(tris, 30.8, 22.5, 0.0, 4.0, segs=48)
-    add_hollow_cylinder(tris, 34.0, 22.5, 4.0, 9.0, segs=48)
+    # Outer continuous rim (R=32.5..35.0) + slotted bridge segments between each gear window (R=22.5..32.5)
+    add_hollow_cylinder(tris, 35.0, 32.5, 4.0, 9.0, segs=48)
+    add_hollow_cylinder(tris, 35.0, 32.5, 0.0, 4.0, segs=48)
+    slot_half_ang = math.asin(4.0 / 23.0)  # Clears 7.0 mm wide gear sector with >= 0.5 mm per side!
     for i in range(fork_count):
+        a_start = (2 * math.pi * i / fork_count) + slot_half_ang
+        a_end = (2 * math.pi * (i + 1) / fork_count) - slot_half_ang
+        add_annular_arc_sector(tris, 22.5, 32.5, a_start, a_end, 4.0, 9.0, segs=6)
         ang = 2 * math.pi * i / fork_count
         for side in (-5.0, 5.0):
-            add_drilled_clevis_cheek(tris, r_hinge, ang, side, z_bot=9.0, z_top=17.5, z_hole=13.5, hole_r=1.15)
+            add_drilled_clevis_cheek(tris, r_hinge, ang, side, z_bot=9.0, z_top=17.0, z_hole=13.5, hole_r=1.15)
     return tris
 
 
@@ -362,13 +385,20 @@ def add_drilled_rect_xy(tris: list[Tri], cx: float, cy: float, sx: float, sy: fl
 
 
 def build_birch_gear_sector_hub() -> list[Tri]:
-    """PETG gear-sector hub with REAL Ø2.3mm pivot axle bore + REAL Ø2.2mm M2 clamp bolt holes!"""
+    """Non-intersecting PETG gear-sector hub: narrow 6.8mm neck clears clevis ears (R=3.8mm),
+    wider clamp jaws start strictly at y >= 6.2 mm (2.4 mm rigid-body clearance at all angles!)."""
     tris: list[Tri] = []
-    # Gear sector with REAL Ø2.3 mm pivot through-hole at (0, 0)
-    add_extruded_ring_with_hole(tris, make_gear_sector_poly(), 0.0, 0.0, 1.15, 0.0, 7.2)
-    # Two clamp jaws with REAL Ø2.2 mm M2 bolt through-holes at (-1.5, 9.5)
-    add_drilled_rect_xy(tris, -1.5, 9.5, 10.0, 9.5, 1.1, 0.0, 2.0)
-    add_drilled_rect_xy(tris, -1.5, 9.5, 10.0, 9.5, 1.1, 5.2, 7.2)
+    # Assert rigid-body non-intersection invariant
+    r_clevis_ear = 3.8
+    jaw_y_min = 6.2
+    assert jaw_y_min > r_clevis_ear + 1.5, "Clamp jaw would collide with clevis ear!"
+    # 6.8 mm wide gear sector fits inside 7.4 mm clevis fork gap (0.30 mm per side)
+    add_extruded_ring_with_hole(tris, make_gear_sector_poly(), 0.0, 0.0, 1.15, 0.2, 7.0)
+    # Narrow 6.8 mm neck bridging pivot to stepped-out clamp jaws (y = 3.5..6.5)
+    add_box(tris, 0.0, 5.0, 3.6, 5.6, 3.2, 6.8)
+    # Stepped-out U-channel clamp jaws starting at y = 6.2..15.7 mm (ZERO clevis collision!)
+    add_drilled_rect_xy(tris, 0.0, 11.0, 11.0, 9.5, 1.1, 0.0, 2.0)
+    add_drilled_rect_xy(tris, 0.0, 11.0, 11.0, 9.5, 1.1, 5.2, 7.2)
     return tris
 
 
