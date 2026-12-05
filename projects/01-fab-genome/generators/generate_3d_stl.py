@@ -416,7 +416,7 @@ def add_spoked_truss_mid_deck(
                 return True
         if xm <= -9.0 and abs(ym) <= 4.5:
             return True
-        if 16.0 <= xm <= 31.0 and -20.0 <= ym <= -3.5:
+        if 14.6 <= xm <= 31.0 and -20.0 <= ym <= -2.5:
             return True
         if abs(xm) <= 11.5 and ym >= 33.5:
             return True

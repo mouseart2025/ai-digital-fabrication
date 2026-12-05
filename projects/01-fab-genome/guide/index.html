@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>机械含羞草 v0.8.3｜三栏全屏 CAD 驾驶舱 · 12 步分步检视 · 双动力路线</title>
+  <title>机械含羞草 v0.8.4｜全通孔 3D 实体 · 双防转键槽齿条 · 物理防呆 12 步</title>
   <style>
     :root {
       --bg: #f5f3ee;
@@ -360,7 +360,7 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="badge">v0.8.3 三栏全屏 CAD 驾驶舱 · 12 步分步检视 · 双动力路线</span>
+      <span class="badge">v0.8.4 全通孔 3D 实体 · PCB 过孔 · 双键槽齿条 · 12 步防呆</span>
       <span>机械含羞草｜仿生感应互动灯 · 0干涉结构 · 完整丝印圆形PCB</span>
     </div>
     <nav class="nav">
@@ -487,7 +487,7 @@
       <!-- RIGHT COLUMN: Route / Variant Switchers, Motion Parameters & 12-Step Granular Assembly -->
       <div class="controls-pane">
         <div>
-          <h1 style="font-size:19px;">机械含羞草 v0.8.3（双动力路线）</h1>
+          <h1 style="font-size:19px;">机械含羞草 v0.8.4（双动力路线）</h1>
           <p class="sub" id="driveSubDesc">当前 <strong>路线 B（默认）</strong>：1218-N20 蜗轮四面槽 + PETG 顶压板 + 2×6 DRV8833，到位 0 dB 机械自锁；可一键切至路线 A。</p>
         </div>
 
@@ -820,33 +820,33 @@
           added: isB ? ['motor', 'motor_clamp', 'pinion', 'hw_m2_bolts'] : ['motor', 'pinion', 'hw_m2_bolts'], xray: true
         },
         {
-          name: isB ? '第 5 步｜安装前端双传感、WS2812B 灯珠与双微动限位' : '第 5 步｜安装前端双传感与 WS2812B 中心灯珠',
+          name: isB ? '第 5 步｜安装前端双传感与左侧双微动限位开关' : '第 5 步｜安装前端 ToF + 环境光双传感模组',
           desc: isB
-            ? '将 Grove VL53L0X ToF 与环境光模组插入中盘前导墙并扣好哑黑防串扰遮光环；顶端装 WS2812B 灯珠；左侧立柱 Y=27.0/50.2mm 固定 2 颗微动限位开关。'
-            : '将 Grove VL53L0X ToF 与环境光模组插入前传感导墙并扣好哑黑遮光环；中心静止灯柱顶端安装 WS2812B 暖光灯珠（路线 A 无需限位开关）。',
-          added: isB ? ['sensors', 'led_bulb', 'limit_sw'] : ['sensors', 'led_bulb'], xray: true
+            ? '将 Grove VL53L0X ToF 与环境光模组插入中盘前导墙并扣好哑黑防串扰遮光环；左侧立柱 Y=27.0/50.2mm 用 M2 螺钉固定 2 颗微动限位开关（顶部灯珠须等第 8 步套完齿条后再装，避免挡住齿条内孔）。'
+            : '将 Grove VL53L0X ToF 与环境光模组插入前传感导墙并扣好哑黑遮光环（顶部灯珠须等第 8 步套完空心齿条后再装）。',
+          added: isB ? ['sensors', 'limit_sw'] : ['sensors'], xray: true
         },
         {
-          name: isB ? '第 6 步｜穿接 5 路防呆线束直插圆形 PCB' : '第 6 步｜穿接 4 路全 Seeed 防呆线束直插 PCB',
+          name: isB ? '第 6 步｜穿接 5 路防呆线束经开放扇区直插 PCB' : '第 6 步｜穿接 4 路全 Seeed 防呆线束直插 PCB',
           desc: isB
-            ? '5 路 JST-PH/HY2.0 线束经轮辐 4 大开放扇区与圆心 Ø6mm 空心管直插 PCB；限位 3P 线沿立柱背侧 Z=-5.2mm 垂直引出，零刮擦齿条。'
-            : '4 路防呆线束（双传感 + Grove-Servo 4P + 中心灯柱 3P）经轮辐开放扇区与圆心空心管直插 PCB，全插拔免焊。',
+            ? '5 路 JST-PH/HY2.0 线束经轮辐 4 大开放扇区与圆心 Ø6mm 空心白管直插 PCB（灯柱 3P 线先穿至白管顶端预留）；限位 3P 线沿立柱背侧 Z=-5.2mm 垂直引出。'
+            : '4 路防呆线束（双传感 + Grove-Servo 4P + 中心灯柱 3P）经轮辐开放扇区与圆心 Ø6mm 空心白管直插 PCB，全插拔免焊。',
           added: ['wiring'], xray: true
         },
         {
           name: '第 7 步｜碗底拧入 4×M3×20mm 螺栓锁紧三明治底座',
-          desc: '从下层电子碗底面 4 处沉头孔向上穿入 4×M3×20mm 内六角螺栓，穿通 PCB 与中盘夹紧柱并拧入中盘顶部 4×M3 热熔螺母，一次锁死三明治结构。',
+          desc: '从下层电子碗底面 4 处沉头通孔向上穿入 4×M3×20mm 内六角螺栓，穿通圆形 PCB 4×Ø3.2mm 过孔与中盘夹紧柱，拧入中盘下层 4×M3 热熔螺母一次锁死。',
           added: ['hw_m3_bot'], xray: true
         },
         {
           name: '第 8 步｜沿双防转导轨套入 12 齿空心中心垂直齿条',
-          desc: '将内孔带前后双防转键槽的 PETG 12 齿垂直齿条沿中心灯柱导轨平滑滑入，下段 2:1 精准咬合 z=10 驱动小齿轮，手拨核验全行程顺滑无卡滞。',
+          desc: '趁中心白柱顶端未装灯珠，将带前后双防转键槽（R=7.45mm，单边留 +0.45mm 间隙）的 12 齿空心齿条对准白柱两侧导轨（R=7.0mm）顺滑套入，下段 2:1 咬合小齿轮。',
           added: ['rack'], xray: true
         },
         {
-          name: '第 9 步｜嵌入 2mm 茶色光学视窗并套下上层陶钵外罩',
-          desc: '在上层陶钵外罩前侧 28° 真实开窗沉台装入 2.0mm 茶色亚克力视窗片（距 ToF 1.2mm），再从上方套入下碗 1.5mm 赤道子母止口同心定位。',
-          added: ['base_upper', 'optical_window'], xray: false
+          name: '第 9 步｜安装顶部 WS2812B 灯珠、嵌茶色视窗并套上罩',
+          desc: '齿条就位后，将 WS2812B 顶部灯珠接好 3P 线装至中心白柱顶端；在上罩前 28° 沉台装入 2.0mm 茶色亚克力视窗（距 ToF 1.2mm），再套入下碗 1.5mm 赤道止口。',
+          added: ['led_bulb', 'base_upper', 'optical_window'], xray: false
         },
         {
           name: isVarA ? '第 10 步｜扣合 8 叉花冠顶环并锁紧 4×M3×10mm 螺栓' : '第 10 步｜扣合 6 叉避让顶环并锁紧 4×M3×10mm 螺栓',
@@ -965,8 +965,115 @@
       return geo;
     }
 
-    function makeIsoInvolutePinionGeo(z, depth) {
-      // True ISO-53 20° involute pinion (m=1.5mm, z=10, r_p=7.5mm) with Ø3.1mm N20 shaft bore!
+    // Reusable hollow vertical tube along Y (y in [0, h] centered on XZ) so EVERY M3/LED bore is genuinely see-through!
+    function makeHollowTubeY(rOut, rIn, h, segs = 24) {
+      const s = new THREE.Shape();
+      s.absarc(0, 0, rOut, 0, Math.PI * 2, false);
+      const hole = new THREE.Path();
+      hole.absarc(0, 0, rIn, 0, Math.PI * 2, true);
+      s.holes.push(hole);
+      const geo = new THREE.ExtrudeGeometry(s, { depth: h, curveSegments: segs, bevelEnabled: false });
+      geo.rotateX(-Math.PI / 2); // local Y spans [0, h]
+      return geo;
+    }
+
+    // Reusable drilled horizontal plate along Y (XZ rectangle with real vertical circular through-holes)
+    function makeDrilledPlateY(wX, dZ, hY, holesXZ = []) {
+      const s = new THREE.Shape();
+      s.moveTo(-wX / 2, -dZ / 2); s.lineTo(wX / 2, -dZ / 2);
+      s.lineTo(wX / 2, dZ / 2); s.lineTo(-wX / 2, dZ / 2); s.closePath();
+      for (const [hx, hz, hr] of holesXZ) {
+        const hp = new THREE.Path();
+        // Because rotateX(-Math.PI/2) maps shape (x, y) -> world (x, z = -y), pass -hz!
+        hp.absarc(hx, -hz, hr, 0, Math.PI * 2, true);
+        s.holes.push(hp);
+      }
+      const geo = new THREE.ExtrudeGeometry(s, { depth: hY, curveSegments: 18, bevelEnabled: false });
+      geo.rotateX(-Math.PI / 2);
+      return geo;
+    }
+
+    // Reusable drilled vertical wall facing Z (XY rectangle with real Z-axis through-holes)
+    function makeDrilledPlateZ(wX, hY, tZ, holesXY = []) {
+      const s = new THREE.Shape();
+      s.moveTo(-wX / 2, -hY / 2); s.lineTo(wX / 2, -hY / 2);
+      s.lineTo(wX / 2, hY / 2); s.lineTo(-wX / 2, hY / 2); s.closePath();
+      for (const [hx, hy, hr] of holesXY) {
+        const hp = new THREE.Path();
+        hp.absarc(hx, hy, hr, 0, Math.PI * 2, true);
+        s.holes.push(hp);
+      }
+      const geo = new THREE.ExtrudeGeometry(s, { depth: tZ, curveSegments: 16, bevelEnabled: false });
+      geo.translate(0, 0, -tZ / 2);
+      return geo;
+    }
+
+    // True v0.8.4 Dual-Keyway Hollow 12-Tooth Vertical Rack (matches mimosa-pushrod-hub.stl 1-to-1!):
+    // Inner bore R=6.2mm with REAL ±Z longitudinal anti-rotation keyways recessed to R=7.45mm (clears R=7.0mm rails by +0.45mm!)
+    function makeKeywayRackGeo() {
+      const rInBase = 6.2;
+      const rKeyway = 7.45;
+      const rTipRack = R_PITCH + 0.9 * M_MOD; // 16.35 mm
+      const tan20 = Math.tan((20 * Math.PI) / 180);
+      const halfP = CIRC_PITCH / 4.0 - 0.08;
+      const hRoot = halfP + (R_PITCH - R_ROOT) * tan20;
+      const hTip = halfP - (rTipRack - R_PITCH) * tan20;
+
+      const yBot = 64.5 + (-10.0) * CIRC_PITCH - hRoot;
+      const yTop = 64.5 + (1.5) * CIRC_PITCH + hRoot + 1.5;
+
+      // Outer radial profile (y, rOuter)
+      const prof = [[yBot, R_ROOT]];
+      for (let j = -10; j <= 1; j++) {
+        const yc = 64.5 + (j + 0.5) * CIRC_PITCH;
+        prof.push([yc - hRoot, R_ROOT]);
+        prof.push([yc - hTip, rTipRack]);
+        prof.push([yc + hTip, rTipRack]);
+        prof.push([yc + hRoot, R_ROOT]);
+      }
+      prof.push([yTop, R_ROOT]);
+
+      // Angular inner-radius function with crisp ±Z keyway channels (half-width 1.45mm -> clears 2.2mm wide rail!)
+      const nAng = 96;
+      const innerRAt = (a) => {
+        // World (x = r*cos(a), z = r*sin(a)): ±Z is sin(a) ≈ ±1, cos(a) ≈ 0!
+        const c = Math.abs(Math.cos(a));
+        return (c < 0.24) ? rKeyway : rInBase;
+      };
+
+      const pos = [];
+      const pushTri = (a, b, c) => {
+        pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+      };
+      const pushQuad = (a, b, c, d) => { pushTri(a, b, c); pushTri(a, c, d); };
+
+      const pt = (r, y, a) => [r * Math.cos(a), y, r * Math.sin(a)];
+      for (let k = 0; k < nAng; k++) {
+        const a0 = (2 * Math.PI * k) / nAng;
+        const a1 = (2 * Math.PI * (k + 1)) / nAng;
+        const ri0 = innerRAt(a0), ri1 = innerRAt(a1);
+
+        // Outer toothed wall
+        for (let i = 0; i < prof.length - 1; i++) {
+          const [y0, r0] = prof[i], [y1, r1] = prof[i + 1];
+          pushQuad(pt(r0, y0, a0), pt(r0, y0, a1), pt(r1, y1, a1), pt(r1, y1, a0));
+        }
+        // Inner keyed wall (inward normal)
+        pushQuad(pt(ri0, yBot, a0), pt(ri0, yTop, a0), pt(ri1, yTop, a1), pt(ri1, yBot, a1));
+        // Bottom cap (yBot, normal -Y)
+        pushQuad(pt(ri0, yBot, a0), pt(ri1, yBot, a1), pt(R_ROOT, yBot, a1), pt(R_ROOT, yBot, a0));
+        // Top cap (yTop, normal +Y)
+        pushQuad(pt(ri0, yTop, a0), pt(R_ROOT, yTop, a0), pt(R_ROOT, yTop, a1), pt(ri1, yTop, a1));
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    function makeIsoInvolutePinionGeo(z, depth, isServo = false) {
+      // True ISO-53 20° involute pinion (m=1.5mm, z=10, r_p=7.5mm) with REAL D-shaft flat bore (Route B) or Ø4.8mm spline bore (Route A)!
       const rP = (M_MOD * z) / 2.0;          // 7.50 mm
       const rRoot = rP - 1.25 * M_MOD;       // 5.625 mm
       const rTip = rP + 0.9 * M_MOD;         // 8.85 mm
@@ -978,7 +1085,6 @@
       const s = new THREE.Shape();
       let started = false;
       for (let k = 0; k < z; k++) {
-        // Tooth 0 centered at 180° (-X) so it meshes dead-center into the central rack valley at φ=0!
         const c = Math.PI + (2 * Math.PI * k) / z;
         for (const r of [rRoot, rBase, rP, rTip]) {
           const th = c - (halfP + inv20 - invAt(r));
@@ -991,8 +1097,28 @@
         }
       }
       s.closePath();
+
       const bore = new THREE.Path();
-      bore.absarc(0, 0, 1.55, 0, Math.PI * 2, true);
+      if (isServo) {
+        // Route A: Grove-Servo Ø4.8mm 21-tooth spline bore
+        const rSp = 2.4;
+        for (let i = 0; i <= 42; i++) {
+          const th = -(2 * Math.PI * i) / 42;
+          const r = (i % 2 === 0) ? rSp : (rSp - 0.28);
+          if (i === 0) bore.moveTo(r * Math.cos(th), r * Math.sin(th));
+          else bore.lineTo(r * Math.cos(th), r * Math.sin(th));
+        }
+      } else {
+        // Route B: 1218-N20 real Ø3.1mm D-shaft flat bore (flat clipped at x = +1.05mm!)
+        const rD = 1.55, flatX = 1.05;
+        const nB = 36;
+        for (let i = 0; i <= nB; i++) {
+          const th = -(2 * Math.PI * i) / nB;
+          const bx = Math.min(flatX, rD * Math.cos(th));
+          const by = rD * Math.sin(th);
+          if (i === 0) bore.moveTo(bx, by); else bore.lineTo(bx, by);
+        }
+      }
       s.holes.push(bore);
 
       const geo = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: 0.15, bevelSize: 0.12, bevelSegments: 1 });
@@ -1019,6 +1145,8 @@
 
       const phase = forkCount === 6 ? (Math.PI / 6) : 0; // +30° phase for 6-fork so ALL 4 M3 bolts clear every cheek!
       const slotHalfAng = Math.asin(4.1 / 23.0);
+      const normAng = a => ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const collarBoltDegs = [67.5, 112.5, 247.5, 292.5];
       for (let i = 0; i < forkCount; i++) {
         const a0 = phase + (2 * Math.PI * i) / forkCount - Math.PI / 2 + slotHalfAng;
         const a1 = phase + (2 * Math.PI * (i + 1)) / forkCount - Math.PI / 2 - slotHalfAng;
@@ -1026,6 +1154,18 @@
         seg.absarc(0, 0, 32.7, a0, a1, false);
         seg.absarc(0, 0, 22.5, a1, a0, true);
         seg.closePath();
+        // Punch real Ø3.4mm M3 through-holes into whichever collar segment spans each R=28.5mm bolt angle!
+        // Note: rotateX(+Math.PI/2) maps shape (x, y) -> world (x, z = +y), so shape angle == world atan2(z, x)!
+        const n0 = normAng(a0), span = a1 - a0;
+        for (const deg of collarBoltDegs) {
+          const rad = (deg * Math.PI) / 180;
+          const diff = normAng(rad - n0);
+          if (diff > 0.04 && diff < span - 0.04) {
+            const mh = new THREE.Path();
+            mh.absarc(28.5 * Math.cos(rad), 28.5 * Math.sin(rad), 1.7, 0, Math.PI * 2, true);
+            seg.holes.push(mh);
+          }
+        }
         const segGeo = new THREE.ExtrudeGeometry(seg, { depth: 5.2, bevelEnabled: false });
         segGeo.rotateX(Math.PI / 2);
         const segMesh = new THREE.Mesh(segGeo, collarMat);
@@ -1408,12 +1548,13 @@
       const shelfGeo = new THREE.ExtrudeGeometry(shelfShape, { depth: 5.0, bevelEnabled: false });
       shelfGeo.rotateX(Math.PI / 2);
       const shelfMesh = new THREE.Mesh(shelfGeo, structMat); shelfMesh.position.y = 8.0; grpBase.add(shelfMesh);
-      // 4x Lower Bowl PCB seating bosses (Y=3..8mm, R=34mm) — PCB drops cleanly onto these 4 pads + 360° ledge (no mystery tall poles!)
+      // 4x Lower Bowl HOLLOW PCB seating bosses (Y=3..8mm, R=34mm, REAL Ø3.4mm M3 through-bore -> 100% see-through!)
+      const lowerBossGeo = makeHollowTubeY(3.6, 1.7, 5.0, 20);
       for (const deg of [45, 135, 225, 315]) {
         const rad = (deg * Math.PI) / 180;
         const bx = 34.0 * Math.cos(rad), bz = 34.0 * Math.sin(rad);
-        const jb = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 5.0, 16), structMat);
-        jb.position.set(bx, 5.5, bz);
+        const jb = new THREE.Mesh(lowerBossGeo, structMat);
+        jb.position.set(bx, 3.0, bz);
         grpBase.add(jb);
       }
       tagPart(grpBase, 'base_lower');
@@ -1444,55 +1585,65 @@
       }
       const limSpoke = new THREE.Mesh(new THREE.BoxGeometry(28.0, 3.0, 9.0), deckMat);
       limSpoke.position.set(-24.5, 19.5, 0); grpMidDeck.add(limSpoke);
-      const motBed = new THREE.Mesh(new THREE.BoxGeometry(15.0, 3.0, 16.5), deckMat);
-      motBed.position.set(23.5, 19.5, -11.75); grpMidDeck.add(motBed);
+      // Widened motor bed (X=14.6..31.0, Z=-20.0..-2.5 -> 100% flush support under cradleIn & cradleFront, zero overhang!)
+      const motBed = new THREE.Mesh(new THREE.BoxGeometry(16.4, 3.0, 17.5), deckMat);
+      motBed.position.set(22.8, 19.5, -11.25); grpMidDeck.add(motBed);
       const senBridge = new THREE.Mesh(new THREE.BoxGeometry(23.0, 3.0, 6.0), deckMat);
       senBridge.position.set(0, 19.5, 36.2); grpMidDeck.add(senBridge);
-      // 4x Unified R=34.0mm Structural M3 Sandwich Joints: Lower Bowl -> PCB -> Mid-Deck Clamping Leg -> Knurled Brass M3 Heat-Set Insert + M3x20mm Steel Bolt!
-      const insertShape = new THREE.Shape(); insertShape.absarc(0, 0, 2.6, 0, Math.PI * 2, false);
-      const insertHole = new THREE.Path(); insertHole.absarc(0, 0, 1.5, 0, Math.PI * 2, true); insertShape.holes.push(insertHole);
-      const insertGeo = new THREE.ExtrudeGeometry(insertShape, { depth: 4.0, bevelEnabled: false }); insertGeo.rotateX(Math.PI / 2);
+      // 4x Unified R=34.0mm Structural M3 Sandwich Joints: ALL HOLLOW tubes (Ø3.4mm clearance + Ø4.0mm heat-set pocket)!
+      const insertGeo = makeHollowTubeY(2.6, 1.5, 4.0, 20);
+      const padLugGeo = makeHollowTubeY(5.2, 1.7, 3.0, 20);
+      const clampLegGeo = makeHollowTubeY(3.6, 1.7, 8.4, 20);
+      const nutBossGeo = makeHollowTubeY(3.6, 2.0, 4.0, 20);
       for (const deg of [45, 135, 225, 315]) {
         const rad = (deg * Math.PI) / 180;
         const cx = 34.0 * Math.cos(rad), cz = 34.0 * Math.sin(rad);
-        const padLug = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.2, 3.0, 16), deckMat);
-        padLug.position.set(cx, 19.5, cz); grpMidDeck.add(padLug);
-        const clampLeg = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 8.4, 16), structMat);
-        clampLeg.position.set(cx, 13.8, cz); grpMidDeck.add(clampLeg);
-        const nutBoss = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 4.0, 16), structMat);
-        nutBoss.position.set(cx, 23.0, cz); grpMidDeck.add(nutBoss);
-        // Visible hollow brass M3 heat-set threaded insert embedded in top of Mid-Deck boss + stainless M3x20 bolt shaft rising from bowl bottom!
+        const padLug = new THREE.Mesh(padLugGeo, deckMat);
+        padLug.position.set(cx, 18.0, cz); grpMidDeck.add(padLug);
+        const clampLeg = new THREE.Mesh(clampLegGeo, structMat);
+        clampLeg.position.set(cx, 9.6, cz); grpMidDeck.add(clampLeg);
+        const nutBoss = new THREE.Mesh(nutBossGeo, structMat);
+        nutBoss.position.set(cx, 21.0, cz); grpMidDeck.add(nutBoss);
         const brassInsert = new THREE.Mesh(insertGeo, brassMat);
-        brassInsert.position.set(cx, 25.1, cz); grpMidDeck.add(tagPart(brassInsert, 'hw_inserts'));
+        brassInsert.position.set(cx, 21.1, cz); grpMidDeck.add(tagPart(brassInsert, 'hw_inserts'));
         const m3Shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 23.5, 12), screwMat);
         m3Shaft.position.set(cx, 13.5, cz); grpMidDeck.add(tagPart(m3Shaft, 'hw_m3_bot'));
         const m3BotHead = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 2.2, 16), screwMat);
         m3BotHead.position.set(cx, 1.2, cz); grpMidDeck.add(tagPart(m3BotHead, 'hw_m3_bot'));
       }
+      const tallBossGeo = makeHollowTubeY(3.4, 2.0, 35.0, 20);
+      const gussetGeo = makeHollowTubeY(5.2, 2.0, 4.5, 20);
       for (const deg of [67.5, 112.5, 247.5, 292.5]) {
         const rad = (deg * Math.PI) / 180;
         const bx = 28.5 * Math.cos(rad), bz = 28.5 * Math.sin(rad);
-        const boss = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 35.0, 16), structMat);
-        boss.position.set(bx, 38.5, bz); grpMidDeck.add(tagPart(boss, 'mid_deck'));
+        const boss = new THREE.Mesh(tallBossGeo, structMat);
+        boss.position.set(bx, 21.0, bz); grpMidDeck.add(tagPart(boss, 'mid_deck'));
         const topInsert = new THREE.Mesh(insertGeo, brassMat);
-        topInsert.position.set(bx, 56.1, bz); grpMidDeck.add(tagPart(topInsert, 'hw_inserts'));
-        const gusset = new THREE.Mesh(new THREE.CylinderGeometry(5.0, 5.5, 4.5, 16), structMat);
-        gusset.position.set(bx, 23.25, bz); grpMidDeck.add(tagPart(gusset, 'mid_deck'));
+        topInsert.position.set(bx, 52.1, bz); grpMidDeck.add(tagPart(topInsert, 'hw_inserts'));
+        const gusset = new THREE.Mesh(gussetGeo, structMat);
+        gusset.position.set(bx, 21.0, bz); grpMidDeck.add(tagPart(gusset, 'mid_deck'));
       }
       // Tag all base structural meshes of grpMidDeck WITHOUT overwriting hw_inserts / hw_m3_bot!
       grpMidDeck.traverse(ch => { if (ch.isMesh && !ch.userData.partId) ch.userData.partId = 'mid_deck'; });
 
-      // Route B printed walls + limit post ('mid_deck') vs purchased micro-switches ('limit_sw')
+      // Route B printed walls (with REAL top M2 screw bores!) + drilled limit post ('mid_deck') vs purchased micro-switches ('limit_sw')
       const midDeckRouteB = new THREE.Group();
-      const cradleOut = new THREE.Mesh(new THREE.BoxGeometry(2.4, 30.8, 10.0), structMat);
-      cradleOut.position.set(29.2, 36.4, -10.5); midDeckRouteB.add(tagPart(cradleOut, 'mid_deck'));
+      const cradleOutBot = new THREE.Mesh(new THREE.BoxGeometry(2.4, 24.8, 10.0), structMat);
+      cradleOutBot.position.set(29.2, 33.4, -10.5); midDeckRouteB.add(tagPart(cradleOutBot, 'mid_deck'));
+      const cradleOutTop = new THREE.Mesh(makeDrilledPlateY(3.6, 7.0, 6.0, [[0, 0, 1.1]]), structMat);
+      cradleOutTop.position.set(28.8, 45.8, -10.5); midDeckRouteB.add(tagPart(cradleOutTop, 'mid_deck'));
       const cradleBack = new THREE.Mesh(new THREE.BoxGeometry(11.0, 29.0, 2.2), structMat);
       cradleBack.position.set(22.5, 35.5, -18.2); midDeckRouteB.add(tagPart(cradleBack, 'mid_deck'));
-      const cradleIn = new THREE.Mesh(new THREE.BoxGeometry(2.0, 30.8, 8.5), structMat);
-      cradleIn.position.set(15.9, 36.4, -12.75); midDeckRouteB.add(tagPart(cradleIn, 'mid_deck'));
+      const cradleInBot = new THREE.Mesh(new THREE.BoxGeometry(2.0, 24.8, 8.5), structMat);
+      cradleInBot.position.set(15.9, 33.4, -12.75); midDeckRouteB.add(tagPart(cradleInBot, 'mid_deck'));
+      const cradleInTop = new THREE.Mesh(makeDrilledPlateY(3.6, 7.0, 6.0, [[0, 0, 1.1]]), structMat);
+      cradleInTop.position.set(16.0, 45.8, -12.5); midDeckRouteB.add(tagPart(cradleInTop, 'mid_deck'));
       const cradleFront = new THREE.Mesh(new THREE.BoxGeometry(11.0, 15.0, 2.0), structMat);
       cradleFront.position.set(22.5, 28.5, -3.5); midDeckRouteB.add(tagPart(cradleFront, 'mid_deck'));
-      const limPost = new THREE.Mesh(new THREE.BoxGeometry(3.6, 33.5, 8.0), structMat);
+      // Limit switch post with real M2 mounting holes at Y=27.0 and Y=50.2
+      const limPostGeo = makeDrilledPlateZ(8.0, 33.5, 3.6, [[0, -10.75, 1.1], [0, 12.45, 1.1]]);
+      limPostGeo.rotateY(Math.PI / 2);
+      const limPost = new THREE.Mesh(limPostGeo, structMat);
       limPost.position.set(-26.2, 37.75, 0); midDeckRouteB.add(tagPart(limPost, 'mid_deck'));
       const swBodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
       const swLeverMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 });
@@ -1511,9 +1662,9 @@
       srvOut.position.set(29.8, 36.5, -11.5); midDeckRouteA.add(srvOut);
       const srvIn = new THREE.Mesh(new THREE.BoxGeometry(2.0, 31.0, 9.0), structMat);
       srvIn.position.set(16.0, 36.5, -13.0); midDeckRouteA.add(srvIn);
-      const srvBossBot = new THREE.Mesh(new THREE.BoxGeometry(14.0, 4.0, 5.0), structMat);
+      const srvBossBot = new THREE.Mesh(makeDrilledPlateZ(14.0, 4.0, 5.0, [[0, 0.8, 1.1]]), structMat);
       srvBossBot.position.set(22.5, 23.0, -15.5); midDeckRouteA.add(srvBossBot);
-      const srvBossTop = new THREE.Mesh(new THREE.BoxGeometry(14.0, 3.5, 5.0), structMat);
+      const srvBossTop = new THREE.Mesh(makeDrilledPlateZ(14.0, 3.5, 5.0, [[0, 0.45, 1.1]]), structMat);
       srvBossTop.position.set(22.5, 50.75, -15.5); midDeckRouteA.add(srvBossTop);
       tagPart(midDeckRouteA, 'mid_deck');
       midDeckRouteA.visible = false;
@@ -1565,11 +1716,35 @@
         if (i === 0) pcbShape.moveTo(px, py); else pcbShape.lineTo(px, py);
       }
       pcbShape.closePath();
+      // Punch 4x REAL Ø3.2mm M3 mounting through-holes (MH1..MH4 at 45/135/225/315°, R=34mm)!
+      for (const deg of [45, 135, 225, 315]) {
+        const rad = (deg * Math.PI) / 180;
+        const mh = new THREE.Path();
+        // rotateX(-Math.PI/2) maps shape (x, y) -> world (x, z = -y)
+        mh.absarc(34.0 * Math.cos(rad), -34.0 * Math.sin(rad), 1.6, 0, Math.PI * 2, true);
+        pcbShape.holes.push(mh);
+      }
       const pcbGeo = new THREE.ExtrudeGeometry(pcbShape, { depth: 1.6, bevelEnabled: false });
       pcbGeo.rotateX(-Math.PI / 2);
       const pcbMesh = new THREE.Mesh(pcbGeo, new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.38 }));
       pcbMesh.position.y = 8.0;
       grpPcb.add(pcbMesh);
+      // Visible golden Ø6.4mm annular pads around all 4x M3 mounting holes + 6x GND stitching vias!
+      const goldPadMat = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.78, roughness: 0.25 });
+      const viaRingMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.55, roughness: 0.3 });
+      const mhRingGeo = makeHollowTubeY(3.2, 1.6, 1.72, 24);
+      for (const deg of [45, 135, 225, 315]) {
+        const rad = (deg * Math.PI) / 180;
+        const ring = new THREE.Mesh(mhRingGeo, goldPadMat);
+        ring.position.set(34.0 * Math.cos(rad), 7.94, 34.0 * Math.sin(rad));
+        grpPcb.add(ring);
+      }
+      const viaGeo = makeHollowTubeY(0.75, 0.35, 1.76, 12);
+      for (const [vx, vz] of [[10.5, -22.2], [17.5, -4.2], [11.0, 18.2], [4.5, -0.5], [-25.5, 2.0], [-3.5, 28.0]]) {
+        const vm = new THREE.Mesh(viaGeo, viaRingMat);
+        vm.position.set(vx, 7.92, vz);
+        grpPcb.add(vm);
+      }
       const xiaoMesh = new THREE.Mesh(new THREE.BoxGeometry(18, 5, 21.5), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 }));
       xiaoMesh.position.set(0, 12.1, -27.25);
       grpPcb.add(xiaoMesh);
@@ -1676,8 +1851,9 @@
       tagPart(motorRouteB, 'motor');
       // Independent printable PETG Top Clamp ('motor_clamp') + 2x M2 bolts ('hw_pins_m2')
       const clampMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.42 });
-      const topClamp = new THREE.Mesh(new THREE.BoxGeometry(14.2, 2.2, 6.4), clampMat);
-      topClamp.position.set(22.6, 52.9, -10.3); motorRouteB.add(tagPart(topClamp, 'motor_clamp'));
+      const clampGeo = makeDrilledPlateY(16.8, 6.4, 2.2, [[-6.4, -1.0, 1.1], [6.4, 1.0, 1.1]]);
+      const topClamp = new THREE.Mesh(clampGeo, clampMat);
+      topClamp.position.set(22.4, 51.8, -11.5); motorRouteB.add(tagPart(topClamp, 'motor_clamp'));
       for (const [mx, mz] of [[28.8, -10.5], [16.0, -12.5]]) {
         const m2Head = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 1.4, 14), screwMat);
         m2Head.position.set(mx, 54.7, mz); motorRouteB.add(tagPart(m2Head, 'hw_m2_bolts'));
@@ -1716,9 +1892,9 @@
       buildCollarForks(8);
 
       grpLed = new THREE.Group();
-      // Stationary LED column + anti-rotation guide rails start cleanly ON Mid-Deck (y=25..95mm, ZERO PCB penetration!)
-      const ledPost = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 5.5, 78, 24), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.45 }));
-      ledPost.position.y = 60;
+      // Stationary HOLLOW LED column (R_out=5.5mm, R_in=3.0mm Ø6mm center wire bore!) + ±Z anti-rotation rails
+      const ledPost = new THREE.Mesh(makeHollowTubeY(5.5, 3.0, 78, 28), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.45 }));
+      ledPost.position.y = 21;
       grpLed.add(tagPart(ledPost, 'mid_deck'));
       for (const rz of [-6.0, 6.0]) {
         const rail = new THREE.Mesh(new THREE.BoxGeometry(2.2, 46, 2.0), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.5 }));
@@ -1745,22 +1921,8 @@
       const hRoot = halfP + (R_PITCH - R_ROOT) * tan20;
       const hTip = halfP - (rTipRack - R_PITCH) * tan20;
 
-      const rackLathe = [];
-      const yBot = 64.5 + (-10.0) * CIRC_PITCH - hRoot;
-      const yTop = 64.5 + (1.5) * CIRC_PITCH + hRoot + 1.5;
-      rackLathe.push(new THREE.Vector2(6.4, yBot));
-      rackLathe.push(new THREE.Vector2(R_ROOT, yBot));
-      for (let j = -10; j <= 1; j++) {
-        const yc = 64.5 + (j + 0.5) * CIRC_PITCH; // Exact half-pitch offset -> valley dead-center at 64.5 when φ=0!
-        rackLathe.push(new THREE.Vector2(R_ROOT, yc - hRoot));
-        rackLathe.push(new THREE.Vector2(rTipRack, yc - hTip));
-        rackLathe.push(new THREE.Vector2(rTipRack, yc + hTip));
-        rackLathe.push(new THREE.Vector2(R_ROOT, yc + hRoot));
-      }
-      rackLathe.push(new THREE.Vector2(R_ROOT, yTop));
-      rackLathe.push(new THREE.Vector2(6.4, yTop));
-      rackLathe.push(new THREE.Vector2(6.4, yBot));
-      grpRack.add(new THREE.Mesh(new THREE.LatheGeometry(rackLathe, 48), rackMat));
+      // True v0.8.4 Dual-Keyway Hollow Rack: R_in=6.2mm + ±Z keyways at R=7.45mm -> clears R=7.0mm rails by +0.45mm!
+      grpRack.add(new THREE.Mesh(makeKeywayRackGeo(), rackMat));
 
       const limTab = new THREE.Mesh(new THREE.BoxGeometry(4.0, 2.4, 3.4), rackMat);
       limTab.position.set(-16.8, 27.5, 0);
@@ -1955,7 +2117,7 @@
           });
         }
       }
-      if (ledLight) ledLight.visible = (curStep >= 4);
+      if (ledLight) ledLight.visible = (curStep >= 8);
 
       // Exact 2:1 ISO-53 pitch lock: Δy_rack = +15.0 * openRad, pinion r_p=7.5mm -> θ_pinion = -2.0 * openRad!
       pinionMesh.rotation.z = -2.0 * openRad;
@@ -2010,6 +2172,7 @@
       ['btnDriveB', 'btnPcbDriveB'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('active', driveMode === 'B'); });
       ['btnDriveA', 'btnPcbDriveA'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('active', driveMode === 'A'); });
       for (const g of routeBGroups) g.visible = (driveMode === 'B');
+      if (pinionMesh) { pinionMesh.geometry.dispose(); pinionMesh.geometry = makeIsoInvolutePinionGeo(10, 6.0, driveMode === 'A'); }
       for (const g of routeAGroups) g.visible = (driveMode === 'A');
       const sub = document.getElementById('driveSubDesc');
       if (sub) {
