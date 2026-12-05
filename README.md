@@ -2,8 +2,9 @@
 
 > 从 Fab Academy 的能力骨架出发，研究 AI 如何改变数字制造，并用可复现的实验与真实项目公开验证。
 
-### 👉 人类读者推荐直接打开：[交互式图解设计与动画装配指南（HTML 版）](projects/01-fab-genome/guide/index.html)
-> 内含**实时互动原理模拟器**（拖动距离滑块看花瓣害羞合拢与舒展）、**6 步分步装配动画**、**高清矢量图纸放大**、**源文件一键直达**与**可勾选现场验收进度表**，离线和 GitHub Pages 均可直接打开。
+### 👉 人类读者推荐直接打开：[交互式 3D 驾驶舱与 Maker 复刻指南（在线网页版）](https://mouseart2025.github.io/ai-digital-fabrication/projects/01-fab-genome/guide/)
+> 内含**实时 Three.js 3D 视口与双动力路线切换**（路线 B 1218-N20 蜗轮四面锁紧 / 路线 A Seeed Grove-Servo 全Seeed极简版）、**8 步装配动画**、**Live 3D 工程视图**、**9/9 DRC 圆形 PCB 与丝印检视器**、**11 个水密 STL 下载**与 **G1–G5 现场验收进度表**。
+> （离线本地查看可直接用浏览器打开 [`projects/01-fab-genome/guide/index.html`](projects/01-fab-genome/guide/index.html)｜公开文档站：[mouseart2025.github.io/ai-digital-fabrication](https://mouseart2025.github.io/ai-digital-fabrication/)）
 
 ---
 
@@ -46,7 +47,7 @@ Fab Academy 提供传统能力基线；AI 研究、工具调用、自动验证�
 
 ## 从这里开始
 
-- **[交互式图解设计与动画装配指南（HTML 版）](projects/01-fab-genome/guide/index.html)**（推荐先看这个）
+- **[交互式 3D 驾驶舱与 Maker 复刻指南（在线网页版）](https://mouseart2025.github.io/ai-digital-fabrication/projects/01-fab-genome/guide/)**（推荐先看这个；源码见 [`projects/01-fab-genome/guide/index.html`](projects/01-fab-genome/guide/index.html)）
 - [物理制造与整机验收总清单（Markdown 版）](projects/01-fab-genome/reproduction/verification-checklist.md)
 - [Log 00｜创意发散与先例调研（机械含羞草）](projects/01-fab-genome/log/log-00-ideation-and-precedents.md)
 - [Log 01｜仓库治理与 GitHub Pages 上线](projects/01-fab-genome/log/log-01-git-and-public-site.md)

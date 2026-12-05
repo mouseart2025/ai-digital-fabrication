@@ -47,6 +47,7 @@ markdown_extensions:
 
 nav:
   - 首页: README.md
+  - 3D 交互驾驶舱: https://mouseart2025.github.io/ai-digital-fabrication/projects/01-fab-genome/guide/
   - 实战日志 (Build Log):
       - Log 00｜创意与先例（机械含羞草）: projects/01-fab-genome/log/log-00-ideation-and-precedents.md
       - Log 01｜仓库治理与公开站上线: projects/01-fab-genome/log/log-01-git-and-public-site.md
