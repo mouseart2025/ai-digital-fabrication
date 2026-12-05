@@ -247,45 +247,55 @@ def build_pebble_section(h_total: float, z_start: float, z_end: float, z_steps: 
 
 
 def build_base_lower(platform: dict) -> list[Tri]:
-    """DFMA Part 1 — Lower Ceramic Electronics Bowl (Z=0..18mm, Ø87.2mm wide-open top > 75mm PCB diagonal!)."""
+    """DFMA Part 1 — Lower Ceramic Bowl (Z=0..18mm) with stepped equatorial spigot lip + 4x M3 bottom-access bosses at 45/135/225/315° (clear of USB-C & PCB!)."""
     h = float(platform["mechanics"]["base_height_mm"])
     tris: list[Tri] = []
     add_hollow_cylinder(tris, pebble_radius(0.0, h), 3.0, 0.0, 3.0, segs=48)
     tris.extend(build_pebble_section(h, 3.0, 18.0, z_steps=6, cutouts=True))
+    # Stepped equatorial locating rabbet/spigot lip (Z=18..19.5mm) for concentric alignment!
+    r_eq_in = pebble_radius(18.0, h) - 3.2
+    add_hollow_cylinder(tris, r_eq_in + 1.4, r_eq_in, 18.0, 19.5, segs=48)
     # 4x M3 PCB standoffs (Z=3..8mm)
     for sx in (-26.0, 26.0):
         for sy in (-18.5, 18.5):
             add_hollow_cylinder(tris, 3.2, 1.5, 3.0, 8.0, segs=16, cx=sx, cy=sy)
-    # 4x Perimeter shell-join screw bosses (outside 60x45mm PCB!) at 0°, 90°, 180°, 270°
-    for deg in (0, 90, 180, 270):
+    # 4x Shell-join M3 through-bosses at 45/135/225/315°, R=38.5mm (6.7mm clear of PCB, 0 interference with front window/USB-C!)
+    for deg in (45, 135, 225, 315):
         rad = math.radians(deg)
-        add_hollow_cylinder(tris, 3.5, 1.6, 3.0, 18.0, segs=16, cx=39.5 * math.cos(rad), cy=39.5 * math.sin(rad))
+        add_hollow_cylinder(tris, 3.6, 1.65, 3.0, 18.0, segs=16, cx=38.5 * math.cos(rad), cy=38.5 * math.sin(rad))
     return tris
 
 
-def build_base_upper(platform: dict) -> list[Tri]:
-    """DFMA Part 2 — Upper Ceramic Dome + Integrated Flat Mid-Deck (Z=18..58mm, prints flat on Z=18 with 0 supports!)."""
+def build_mid_deck_chassis(platform: dict) -> list[Tri]:
+    """DFMA Part 2 — Open 360°-Accessible Internal Mid-Deck Chassis (bolts onto Lower Bowl with 4x bottom M3 screws; holds motor, switches, sensor & LED column in open air!)."""
     h = float(platform["mechanics"]["base_height_mm"])
     tris: list[Tri] = []
-    # Integrated Mid-Deck Bulkhead Plate (Z=18..21mm) — sits directly on printer bed!
-    add_hollow_cylinder(tris, pebble_radius(18.0, h) - 3.2, 4.2, 18.0, 21.0, segs=48)
-    tris.extend(build_pebble_section(h, 18.0, h, z_steps=12, cutouts=True))
-
-    # 4x Full-Height M3 Collar Bosses + Wall Gussets (22.5/157.5/202.5/337.5°, Z=21..56mm)
+    r_deck = pebble_radius(18.0, h) - 3.4
+    add_hollow_cylinder(tris, r_deck, 4.2, 18.0, 21.0, segs=48)
+    # 4x M3 threaded bosses at 45/135/225/315° matching Lower Bowl bottom screws
+    for deg in (45, 135, 225, 315):
+        rad = math.radians(deg)
+        add_hollow_cylinder(tris, 3.6, 1.5, 21.0, 26.0, segs=16, cx=38.5 * math.cos(rad), cy=38.5 * math.sin(rad))
+    # 4x Full-Height M3 Collar Standoffs at 22.5/157.5/202.5/337.5° (Z=21..56mm) clamping Upper Ceramic Shell + Collar!
     for deg in (22.5, 157.5, 202.5, 337.5):
         rad = math.radians(deg)
         add_hollow_cylinder(tris, 3.6, 1.6, 21.0, 56.0, segs=16, cx=28.5 * math.cos(rad), cy=28.5 * math.sin(rad))
-        add_box(tris, 33.5 * math.cos(rad), 33.5 * math.sin(rad), 38.5, 6.0, 4.0, 35.0)
-
-    # Elevated 1218-N20 Worm Motor Cradle aligned to Y_PINION = 45.65 mm (zero disengagement across 6°..75°!)
+    # Open-air 1218-N20 motor cradle, limit-switch post, front sensor bracket & central LED guide column
     add_box(tris, 22.5, -13.0, 30.0, 16.0, 18.0, 18.0)
     add_box(tris, 14.5, -13.0, 45.0, 2.6, 18.0, 12.0)
     add_box(tris, 30.5, -13.0, 45.0, 2.6, 18.0, 12.0)
     add_box(tris, -23.5, 0.0, 38.5, 4.0, 8.0, 35.0)
+    add_box(tris, 0.0, 36.5, 31.0, 20.0, 3.0, 12.0)
     add_hollow_cylinder(tris, 5.5, 3.0, 21.0, 95.0, segs=24)
     add_box(tris, 0.0, 6.0, 50.0, 2.2, 2.0, 52.0)
     add_box(tris, 0.0, -6.0, 50.0, 2.2, 2.0, 52.0)
     return tris
+
+
+def build_base_upper(platform: dict) -> list[Tri]:
+    """DFMA Part 3 — Slide-Over Upper Ceramic Shell (Z=18..58mm, open hollow dome drops over assembled Mid-Deck & clamps under Top Collar, 0 supports!)."""
+    h = float(platform["mechanics"]["base_height_mm"])
+    return build_pebble_section(h, 18.0, h, z_steps=12, cutouts=True)
 
 
 def add_annular_arc_sector(
@@ -481,7 +491,8 @@ def main() -> int:
 
     models = [
         ("mimosa-base-shell.stl", build_base_lower(platform), "Mimosa v0.4.8 DFMA Lower Electronics Bowl (Z=0..18)"),
-        ("mimosa-base-upper.stl", build_base_upper(platform), "Mimosa v0.4.8 DFMA Upper Dome + Mid-Deck (Z=18..58)"),
+        ("mimosa-mid-deck.stl", build_mid_deck_chassis(platform), "Mimosa v0.5.0 Open 360-Deg Mid-Deck Chassis"),
+        ("mimosa-base-upper.stl", build_base_upper(platform), "Mimosa v0.5.0 Slide-Over Upper Ceramic Shell"),
         ("mimosa-hinge-collar.stl", build_hinge_collar(platform, 8), "Mimosa v0.4.3 Drilled 8-Fork Collar"),
         ("mimosa-hinge-collar-6x.stl", build_hinge_collar(platform, 6), "Mimosa v0.4.3 Drilled 6-Fork Collar"),
         ("mimosa-pushrod-hub.stl", build_vertical_rack_sleeve(), "Mimosa v0.4.3 Exact m=1.5mm Vertical Rack"),
