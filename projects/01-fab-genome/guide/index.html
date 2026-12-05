@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>机械含羞草 v0.8.1｜双动力路线 · 3D 交互与 Maker 复刻指南</title>
+  <title>机械含羞草 v0.8.2｜严格分件清单 · 全通孔流形 STL · 双动力路线</title>
   <style>
     :root {
       --bg: #f5f3ee;
@@ -260,7 +260,7 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="badge">v0.8.1 双动力路线 · 真实封装丝印 · 四面电机锁紧</span>
+      <span class="badge">v0.8.2 全通孔射线门禁 · 严格分件清单 · 双动力路线</span>
       <span>机械含羞草｜仿生感应互动灯 · 0干涉结构 · 完整丝印圆形PCB</span>
     </div>
     <nav class="nav">
@@ -293,7 +293,7 @@
             <span class="tag-ok">✓ 3D 11帧全行程 0 刚体穿越</span>
             <span class="tag-ok">✓ PCB 9/9 硬 DRC（含完整 F.SilkS 丝印）</span>
             <span class="tag-ok">✓ constraints.yaml 单源驱动</span>
-            <span class="tag-ok">✓ 11 个水密 STL（含顶压板 &amp; 路线 A 底盘）</span>
+            <span class="tag-ok">✓ 12 个水密 STL（40 处通孔射线校验畅通）</span>
           </div>
         </div>
 
@@ -407,7 +407,7 @@
       <div class="parts-dock">
         <div class="parts-head">
           <div class="parts-head-title">
-            <span>🧩 全部零件清单（共 15 类 · 含过线通道与 5 路线束 · 点击或在 3D 中点选即可幽灵透视高亮）</span>
+            <span id="partsDockTitle">🧩 严格分件零件清单（按 3D打印件 / 激光光学 / 电子模块 / 标准五金 一一独立拆分 · 点击或 3D 点选高亮）</span>
           </div>
           <div style="display:flex; gap:8px; align-items:center;">
             <label style="font-size:12px; color:var(--muted); cursor:pointer;">
@@ -545,20 +545,20 @@
 
     <!-- ==================== 3. DOWNLOADABLE FILES (v0.8.0) ==================== -->
     <section id="files" class="section">
-      <h2>v0.8.1 双路线制造文件包（11 个水密 STL + 激光 SVG + 双路线 9 项门禁 PCB）</h2>
-      <p>全部 11 个 STL 通过 <code>0 open boundary edges</code> 与 <strong>11 帧全行程 0 刚体穿越</strong>断言；路线 B 与路线 A 两块圆形 PCB 均通过 <strong>9/9 确定性 DRC 门禁</strong>并共享 <code>constraints.yaml</code> 单源约束。</p>
+      <h2>v0.8.2 双路线制造文件包（12 个全通孔水密 STL + 激光 SVG + 双路线 9 项门禁 PCB）</h2>
+      <p>全部 12 个 STL 通过 <code>0 open boundary edges</code>、<strong>40 处螺孔/键槽射线穿刺畅通</strong>与 <strong>11 帧全行程 0 刚体穿越</strong>三重门禁；双路线 PCB 均通过 <strong>9/9 确定性 DRC</strong>。</p>
 
       <div class="grid-2">
         <div class="card">
-          <h3>3D 打印（11 个流形 STL）与激光切割（SVG） <span class="tag-ok">0 开放边 · 0 穿越</span></h3>
+          <h3>3D 打印（12 个全通孔流形 STL）与激光切割（SVG） <span class="tag-ok">0 开放边 · 40孔畅通</span></h3>
           <ul class="file-list">
             <li><span>方案 A 1:1 激光图（8片桦木叶含 10×6mm 榫头 + 试片梳）</span><a href="../design/birch-mimosa-01-laser.svg" target="_blank">打开 SVG</a></li>
-            <li><span>DFMA ① 下层电子碗（Ø87.2mm 宽口 + 360° 托台 + 后 USB-C 槽）</span><a href="../design/exports/mimosa-base-shell.stl" download>下载 STL</a></li>
+            <li><span>DFMA ① 下层电子碗（底面 4×M3 沉头贯通孔 + 360° 托台 + 后 USB-C 槽）</span><a href="../design/exports/mimosa-base-shell.stl" download>下载 STL</a></li>
             <li><span>DFMA ② 路线 B 中层底盘（四面 N20 定位槽 + 减重 38.1%）+ PETG 顶压板</span><span><a href="../design/exports/mimosa-mid-deck.stl" download>底盘 STL</a> · <a href="../design/exports/mimosa-motor-clamp.stl" download>顶压板 STL</a></span></li>
             <li><span>DFMA ②-A 路线 A 中层底盘（Grove-Servo 9g 直装舵机塔 · 免限位柱）</span><a href="../design/exports/mimosa-mid-deck-servo.stl" download>下载 STL</a></li>
             <li><span>DFMA ③ 上层陶钵外罩（平底 0 支撑 · 28° 真实前光学视窗开孔）</span><a href="../design/exports/mimosa-base-upper.stl" download>下载 STL</a></li>
-            <li><span>ISO-53 z=10 驱动小齿轮（m=1.5mm + Ø3.1mm N20 D 轴孔）</span><a href="../design/exports/mimosa-drive-pinion.stl" download>下载 STL</a></li>
-            <li><span>12 齿空心中心垂直齿条（ISO-53 20° 梯形齿，绕静止灯柱滑动）</span><a href="../design/exports/mimosa-pushrod-hub.stl" download>下载 STL</a></li>
+            <li><span>ISO-53 z=10 驱动小齿轮（路线 B 真实 D 扁孔 / 路线 A 花键孔）</span><span><a href="../design/exports/mimosa-drive-pinion.stl" download>路线 B STL</a> · <a href="../design/exports/mimosa-drive-pinion-servo.stl" download>路线 A STL</a></span></li>
+            <li><span>12 齿空心中心垂直齿条（ISO-53 20° 梯形齿 + 前后双防转键槽）</span><a href="../design/exports/mimosa-pushrod-hub.stl" download>下载 STL</a></li>
             <li><span>开槽避让顶环（方案 A 8 叉 / 方案 B 6 叉，67.5°/112.5° 避让螺孔）</span><span><a href="../design/exports/mimosa-hinge-collar.stl" download>8叉 STL</a> · <a href="../design/exports/mimosa-hinge-collar-6x.stl" download>6叉 STL</a></span></li>
             <li><span>方案 A PETG 扇形齿座 ×8 / 方案 B 一体齿莲瓣 ×6</span><span><a href="../design/exports/birch-gear-sector-hub.stl" download>齿座 STL</a> · <a href="../design/exports/origami-lotus-02-petal.stl" download>莲瓣 STL</a></span></li>
           </ul>
@@ -818,11 +818,11 @@
       rimMesh.position.y = 60.5;
       grpCollar.add(rimMesh);
 
-      const slotHalfAng = Math.asin(4.1 / 23.0); // 8.2mm clear radial slot for 6.8mm gear sector!
+      const phase = forkCount === 6 ? (Math.PI / 6) : 0; // +30° phase for 6-fork so ALL 4 M3 bolts clear every cheek!
+      const slotHalfAng = Math.asin(4.1 / 23.0);
       for (let i = 0; i < forkCount; i++) {
-        // NOTE: rotateX(PI/2) maps 2D +Y -> 3D +Z, so radial angle matches theta!
-        const a0 = (2 * Math.PI * i) / forkCount - Math.PI / 2 + slotHalfAng;
-        const a1 = (2 * Math.PI * (i + 1)) / forkCount - Math.PI / 2 - slotHalfAng;
+        const a0 = phase + (2 * Math.PI * i) / forkCount - Math.PI / 2 + slotHalfAng;
+        const a1 = phase + (2 * Math.PI * (i + 1)) / forkCount - Math.PI / 2 - slotHalfAng;
         const seg = new THREE.Shape();
         seg.absarc(0, 0, 32.7, a0, a1, false);
         seg.absarc(0, 0, 22.5, a1, a0, true);
@@ -834,55 +834,68 @@
         grpCollar.add(segMesh);
       }
 
-      // 4x M3x10mm Hex Socket Cap Screws at exact fork-gap bisectors 67.5°/112.5°/247.5°/292.5° (>4.7mm clear of ALL 8 & 6 cheeks!)
-      const hexHoleMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
-      for (const deg of [67.5, 112.5, 247.5, 292.5]) {
-        const rad = (deg * Math.PI) / 180;
-        const bx = 28.5 * Math.cos(rad), bz = 28.5 * Math.sin(rad);
-        const boltHead = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 2.2, 18), steelMat);
-        boltHead.position.set(bx, 61.6, bz);
-        grpCollar.add(boltHead);
-        const hexSocket = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.5, 6), hexHoleMat);
-        hexSocket.position.set(bx, 62.6, bz);
-        grpCollar.add(hexSocket);
-      }
-
       const cheekGeo = makeDrilledCheekGeo();
       for (let i = 0; i < forkCount; i++) {
-        const theta = (2 * Math.PI * i) / forkCount;
+        const theta = phase + (2 * Math.PI * i) / forkCount;
         const forkGrp = new THREE.Group();
         forkGrp.rotation.y = theta;
         for (const side of [-5.0, 5.0]) {
           const cheek = new THREE.Mesh(cheekGeo, collarMat);
-          // Hole is centered at exact pivot height y = 64.5 mm!
           cheek.position.set(side, 64.5, 30.0);
           forkGrp.add(cheek);
         }
         grpCollar.add(forkGrp);
       }
       tagPart(grpCollar, 'collar');
+
+      // 4x M3x10mm Top Collar Bolts tagged strictly as separate hardware ('hw_m3_top')!
+      const hexHoleMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
+      const topBoltsGrp = new THREE.Group();
+      for (const deg of [67.5, 112.5, 247.5, 292.5]) {
+        const rad = (deg * Math.PI) / 180;
+        const bx = 28.5 * Math.cos(rad), bz = 28.5 * Math.sin(rad);
+        const boltHead = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 2.2, 18), steelMat);
+        boltHead.position.set(bx, 61.6, bz); topBoltsGrp.add(boltHead);
+        const hexSocket = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.5, 6), hexHoleMat);
+        hexSocket.position.set(bx, 62.6, bz); topBoltsGrp.add(hexSocket);
+      }
+      grpCollar.add(tagPart(topBoltsGrp, 'hw_m3_top'));
       if (false) {
       }
     }
 
-    // ==================== 3D PARTS CATALOG, GHOST-HIGHLIGHT & BIDIRECTIONAL PICKING ====================
-    const PARTS_CATALOG = [
-      { id: 'base_lower', name: '下层电子碗', qty: '×1', proc: '3D打印 PLA/PETG', color: '#78716c', focus: [0, 10, 0], cam: [115, 72, 130], desc: 'Z=0..18mm，后侧真实开放式 USB-C 槽 + 360° 内部托台（Z=8mm）+ 4×M3（R=34mm）共孔结构柱，取消多余 4 颗独立 PCB 铜柱。', file: '../design/exports/mimosa-base-shell.stl' },
-      { id: 'pcb', name: 'Ø78mm 圆形结构 PCB', qty: '×1', proc: '1.6mm FR-4 结构隔板', color: '#15803d', focus: [0, 11, 0], cam: [95, 58, 115], desc: 'Ø78mm 圆形板（后弦平切贴壳 USB-C）作为高刚度夹心隔板被 4×M3 夹紧；四象限就近接口 + 底层 GND 铺铜 + 完整 F.SilkS 丝印 + 9/9 确定性 DRC 通过。', file: '../electronics/pcb/mimosa-base.kicad_pcb' },
-      { id: 'mid_deck', name: '轮辐桁架中层底盘', qty: '×1', proc: '3D打印 PETG (-38.1%用料)', color: '#78716c', focus: [0, 26, 0], cam: [115, 86, 125], desc: '轮辐式轻量化内胆（减重 38.1%，4 大开放走线扇区），内置 8 颗 M3 黄铜热熔螺母，底部 4 根 R=34mm 下探压紧柱直接夹紧 Ø78mm 圆形 FR-4 结构板。', file: '../design/exports/mimosa-mid-deck.stl' },
-      { id: 'wiring', name: '内部线束与过线通道', qty: '5路', proc: 'JST-PH / Grove HY2.0', color: '#38bdf8', focus: [0, 28, 8], cam: [110, 82, 120], desc: '5 路防呆彩色线束经轮辐中盘 4 大开放扇区与圆心空心管直连 PCB：电机 2P（底出线）、双限位 3P（立柱背侧 Z=-5.2mm 出线）、中心灯柱 3P、ToF/光感双 4P（零穿墙、零弯折）。' },
-      { id: 'base_upper', name: '套筒式上层陶钵外罩', qty: '×1', proc: '3D打印 PLA/PETG', color: '#57534e', focus: [0, 38, 0], cam: [135, 92, 150], desc: '中空锥形外罩（0 支撑）：内胆装好并穿线后从上方直接套下对准赤道子母止口，由顶环 4×M3 压紧夹持！', file: '../design/exports/mimosa-base-upper.stl' },
-      { id: 'motor', name: '1218-N20 蜗轮电机', qty: '×1', proc: '外购静音执行器', color: '#64748b', focus: [18, 45, -13], cam: [95, 65, 75], desc: '6V 236:1 全金属静音蜗轮（60mA 运行 / 120mA 堵转），红黑 2P 线经通道②直插 PCB J_MOTOR。' },
-      { id: 'pinion', name: 'ISO-53 z=10 驱动小齿轮', qty: '×1', proc: '3D打印 PETG / 黄铜', color: '#f59e0b', focus: [22.5, 45.6, 0], cam: [85, 55, 68], desc: 'm=1.5mm、z=10、r_p=7.5mm，20°渐开线 + Ø3.1mm D轴孔，与 12 齿齿条 2:1 全程咬合。', file: '../design/exports/mimosa-drive-pinion.stl' },
-      { id: 'limit_sw', name: '上下微动限位开关', qty: '×2', proc: '外购微动开关', color: '#ef4444', focus: [-20, 44, 0], cam: [-95, 65, 78], desc: '装于全包络左侧限位立柱（Y=27.0/50.2mm，立柱高至 Y=54.5mm），3P 线沿立柱背侧 Z=-5.2mm 垂直引出直插 PCB J_LIM（零顶面穿出）。' },
-      { id: 'sensors', name: '前端 ToF + 光感模块', qty: '×2', proc: 'Seeed Grove 3.3V', color: '#0d9488', focus: [0, 31, 39], cam: [55, 52, 130], desc: 'Grove VL53L0X ToF + 环境光传感，由两侧 PCB 定位导墙与哑黑遮光环定位于 2mm 茶色视窗后 1.2mm 处，两根 HY2.0-4P 排线经前开放扇区直插 PCB。' },
-      { id: 'led_col', name: '固定中心灯柱 + LED', qty: '×1', proc: '3D打印 + WS2812B', color: '#fde047', focus: [0, 75, 0], cam: [110, 105, 125], desc: '完全静止的空心灯柱（内孔 Ø6mm），3P 硅胶线从中心通道④直上灯珠（零弯折导线）。' },
-      { id: 'rack', name: '12 齿空心垂直齿条', qty: '×1', proc: '3D打印 PETG', color: '#e2e8f0', focus: [0, 58, 0], cam: [105, 82, 115], desc: 'ISO-53 20°梯形斜齿（m=1.5mm、12 齿），同时咬合驱动小齿轮与全部花瓣扇形齿。', file: '../design/exports/mimosa-pushrod-hub.stl' },
-      { id: 'collar', name: '可互换花冠顶环', qty: '×1', proc: '3D打印 PETG', color: '#64748b', focus: [0, 62, 0], cam: [105, 105, 110], desc: '8叉（方案A）/ 6叉（方案B）开槽避让顶环，半圆耳叉带 Ø2.3mm 贯通轴孔，4×M3 锁底座。', file: '../design/exports/mimosa-hinge-collar.stl' },
-      { id: 'gear_hub', name: 'PETG 扇形齿轮座', qty: '×8/6', proc: '3D打印 PETG 平躺', color: '#0f766e', focus: [0, 66, 30], cam: [65, 88, 92], desc: 'ISO-53 20°渐开线 6 齿（含 Ø2.3mm 轴孔），窄颈避让半圆耳，外移 U 型夹槽锁桦木叶。', file: '../design/exports/birch-gear-sector-hub.stl' },
-      { id: 'pins', name: 'Ø2mm 销轴 + M2 螺栓', qty: '×8套', proc: '不锈钢标准五金', color: '#94a3b8', focus: [0, 68, 30], cam: [60, 82, 85], desc: 'Ø2×14mm 不锈钢销轴穿入耳叉与齿座轴孔；M2 螺栓穿孔锁紧桦木榫头，拔销即可换冠。' },
-      { id: 'blades', name: '花瓣叶片（桦木/莲瓣）', qty: '×8/6', proc: '激光桦木 / 磨砂PETG', color: '#d6ad7b', focus: [0, 92, 38], cam: [145, 130, 165], desc: '方案A为 3mm 桦木+宣纸内衬（10×6mm 榫头）；方案B为 3内+3外错层磨砂半透折纸莲瓣。', file: '../design/birch-mimosa-01-laser.svg' }
-    ];
+    // ==================== STRICT 1-TO-1 PHYSICAL PARTS CATALOG (v0.8.2 — 4 CATEGORIES, ROUTE-AWARE) ====================
+    function getActivePartsCatalog() {
+      const isB = driveMode === 'B';
+      const isVarA = curVariant === 'A';
+      const items = [
+        // 1. 3D 打印件（严格一一对应 STL 文件）
+        { id: 'base_lower', cat: '① 3D 打印件（一一对应 STL）', name: '下层电子碗', qty: '×1', proc: 'STL · 哑光陶灰', color: '#78716c', focus: [0, 10, 0], cam: [115, 42, 130], desc: 'Z=0..18mm：碗底真实预留 4×Ø3.4mm M3 过孔 + 底面 Ø6.0mm 沉头窝（45/135/225/315°, R=34mm）+ 360° 托台 + 后 USB-C 槽。', file: '../design/exports/mimosa-base-shell.stl' },
+        { id: 'mid_deck', cat: '① 3D 打印件（一一对应 STL）', name: isB ? '轮辐中层底盘（路线B）' : '轮辐中层底盘（路线A舵机塔）', qty: '×1', proc: 'STL · PETG (-40%)', color: '#67635e', focus: [0, 32, 0], cam: [120, 88, 130], desc: isB ? '一体打印轮辐底盘、中心静止空心灯柱+双防转导轨、前传感导墙、四面 N20 电机槽（带 2×M2 孔）与左限位柱（带 M2 孔）；8 处 M3 孔已全通并扩 Ø4.0mm 热熔孔。' : '路线 A 专用中盘：一体打印轮辐底盘、中心灯柱+导轨、前传感导墙与右侧 9g Grove-Servo 直装塔（带 2×M2 固定耳孔），免左限位柱。', file: isB ? '../design/exports/mimosa-mid-deck.stl' : '../design/exports/mimosa-mid-deck-servo.stl' },
+        ...(isB ? [{ id: 'motor_clamp', cat: '① 3D 打印件（一一对应 STL）', name: 'PETG 电机顶压板', qty: '×1', proc: 'STL · PETG 独立件', color: '#0f766e', focus: [22.5, 53, -10.5], cam: [80, 76, 52], desc: '路线 B 独立打印件：跨压在 1218-N20 齿轮箱顶部，配 2 个真实 Ø2.2mm M2 贯通孔，用 2×M2×10mm 螺栓锁入中盘电机槽壁。', file: '../design/exports/mimosa-motor-clamp.stl' }] : []),
+        { id: 'base_upper', cat: '① 3D 打印件（一一对应 STL）', name: '上层陶钵外罩', qty: '×1', proc: 'STL · 0支撑打印', color: '#57534e', focus: [0, 38, 0], cam: [135, 92, 150], desc: '中空锥形外罩（仅打印壳体，不含亚克力镜片）：底口对准下碗 1.5mm 赤道止口，前侧带 28° 真实光学开窗，由顶环轴向压紧。', file: '../design/exports/mimosa-base-upper.stl' },
+        { id: 'rack', cat: '① 3D 打印件（一一对应 STL）', name: '12 齿空心垂直齿条', qty: '×1', proc: 'STL · PETG', color: '#e2e8f0', focus: [0, 58, 0], cam: [105, 82, 115], desc: 'ISO-53 20° 梯形齿（m=1.5mm），内孔已开前后双防转键槽（R=7.45mm，单边 +0.35mm 间隙），与中盘中心导轨精确滑配。', file: '../design/exports/mimosa-pushrod-hub.stl' },
+        { id: 'pinion', cat: '① 3D 打印件（一一对应 STL）', name: isB ? '驱动小齿轮（D 扁孔）' : '驱动小齿轮（舵机花键）', qty: '×1', proc: 'STL · PETG 平躺', color: '#f59e0b', focus: [22.5, 45.6, 0], cam: [85, 55, 68], desc: isB ? 'ISO-53 z=10 渐开线小齿轮，中心为真实 Ø3.1mm D 型扁孔（防 1218-N20 空转打滑）。' : 'ISO-53 z=10 渐开线小齿轮，中心为 Grove-Servo 专用 Ø4.8mm 花键窝 + Ø2.2mm 紧固螺孔。', file: isB ? '../design/exports/mimosa-drive-pinion.stl' : '../design/exports/mimosa-drive-pinion-servo.stl' },
+        { id: 'collar', cat: '① 3D 打印件（一一对应 STL）', name: isVarA ? '8 叉花冠顶环' : '6 叉花冠顶环', qty: '×1', proc: 'STL · PETG', color: '#64748b', focus: [0, 62, 0], cam: [105, 105, 110], desc: isVarA ? '8 叉开槽避让顶环（不含螺栓）：67.5/112.5/247.5/292.5° 已钻 4×Ø3.4mm 真实 M3 通孔，耳叉带 Ø2.3mm 贯通销孔。' : '6 叉顶环（耳叉已相位旋转 +30° 避让全部 4×M3 螺孔），与 8 叉共用同一底座 4 根立柱免改孔互换。', file: isVarA ? '../design/exports/mimosa-hinge-collar.stl' : '../design/exports/mimosa-hinge-collar-6x.stl' },
+        ...(isVarA ? [{ id: 'gear_hub', cat: '① 3D 打印件（一一对应 STL）', name: 'PETG 扇形齿轮座', qty: '×8', proc: 'STL · PETG 平躺', color: '#0f766e', focus: [0, 66, 30], cam: [65, 88, 92], desc: '方案 A 独立打印件：6 齿渐开线（含 Ø2.3mm 销孔）+ 外移 U 型夹槽（含 Ø2.2mm M2 孔），零耳叉碰撞。', file: '../design/exports/birch-gear-sector-hub.stl' }] : []),
+        // 2. 激光切割与光学件
+        { id: 'blades', cat: '② 激光切割与光学件', name: isVarA ? '桦木宣纸花瓣叶片' : '磨砂折纸一体莲瓣', qty: isVarA ? '×8' : '×6', proc: isVarA ? 'SVG · 3mm桦木+宣纸' : 'STL · 磨砂PETG', color: '#d6ad7b', focus: [0, 92, 38], cam: [145, 130, 165], desc: isVarA ? '3mm 桦木激光切割叶片（含 10×6mm 榫头与 Ø2.2mm 孔）+ 内衬宣纸柔光层。' : '3 内 + 3 外错层磨砂半透 PETG 一体齿莲瓣（含 Ø2.3mm 轴孔），30 秒拔销换装。', file: isVarA ? '../design/birch-mimosa-01-laser.svg' : '../design/exports/origami-lotus-02-petal.stl' },
+        { id: 'optical_window', cat: '② 激光切割与光学件', name: '2mm 茶色亚克力视窗', qty: '×1', proc: '激光切割 20×11mm', color: '#1c1917', focus: [0, 31, 42], cam: [48, 46, 112], desc: '独立光学镜片（嵌装于上罩前 28° 沉台开口），透红外防可见光杂散，距 ToF 芯片 1.2mm。' },
+        // 3. 电子与执行器模块
+        { id: 'pcb', cat: '③ 电子与执行器模块', name: isB ? 'Ø78mm 圆形 PCB（路线B）' : 'Ø78mm 圆形 PCB（路线A）', qty: '×1', proc: '2层 FR-4 · 9/9 DRC', color: '#15803d', focus: [0, 11, 0], cam: [95, 58, 115], desc: isB ? '含 XIAO ESP32-S3 + 真实 2×6 DRV8833 + 2.00mm JST-PH/HY2.0 + 90° 竖排丝印，通过 9/9 DRC。' : '路线 A 极简板：取消 DRV8833 与限位口，新增 Grove HY2.0-4P 舵机口 + 1A PPTC，通过 9/9 DRC。', file: isB ? '../electronics/pcb/mimosa-base.kicad_pcb' : '../electronics/pcb/mimosa-base-servo.kicad_pcb' },
+        { id: 'motor', cat: '③ 电子与执行器模块', name: isB ? '1218-N20 蜗轮电机' : 'Seeed Grove-Servo 舵机', qty: '×1', proc: isB ? '外购 6V 236:1' : '外购 SKU 316010005', color: isB ? '#475569' : '#2563eb', focus: [22.5, 40, -10.5], cam: [95, 65, 75], desc: isB ? '仅电机本体（6V 236:1 全金属静音蜗轮，60mA 运行 / 120mA 堵转，Ø3mm D 轴），由四面槽 + 顶压板锁死。' : 'Seeed 原装 9g 舵机（4.8–6V，含 Grove 线），直装于路线 A 舵机塔，到位后 detach() 断脉静音。' },
+        ...(isB ? [{ id: 'limit_sw', cat: '③ 电子与执行器模块', name: '上下微动限位开关', qty: '×2', proc: '外购微动 (NO/COM)', color: '#ef4444', focus: [-22, 39, 0], cam: [-95, 65, 78], desc: '仅 2 颗外购微动开关本体（不含打印立柱），用 M2 螺钉装于左立柱 Y=27.0 / 50.2mm，背侧 Z=-5.2mm 出线。' }] : []),
+        { id: 'sensors', cat: '③ 电子与执行器模块', name: 'ToF + 环境光双传感', qty: '×2', proc: 'Seeed Grove 3.3V', color: '#0d9488', focus: [0, 31, 39], cam: [55, 52, 130], desc: '仅 Grove VL53L0X ToF 与环境光 PCB 模块 + 哑黑防串扰遮光环（不含中盘打印支架）。' },
+        { id: 'led_bulb', cat: '③ 电子与执行器模块', name: 'WS2812B 中心灯珠', qty: '×1', proc: '外购 5V/4.4V LED', color: '#fde047', focus: [0, 104, 0], cam: [95, 120, 110], desc: '仅顶部光源灯珠（装于中盘一体静止空心柱顶端，3P 硅胶线直穿零弯折）。' },
+        { id: 'wiring', cat: '③ 电子与执行器模块', name: isB ? '5 路防呆彩色线束' : '4 路防呆彩色线束', qty: isB ? '5路' : '4路', proc: 'JST-PH / Grove 2.0mm', color: '#38bdf8', focus: [0, 28, 8], cam: [110, 82, 120], desc: isB ? '前端双传感 4P×2 + 电机 2P + 限位背侧 3P + 中心灯柱 3P，经轮辐 4 大开放扇区直插 PCB。' : '前端双传感 4P×2 + Grove-Servo 4P + 中心灯柱 3P，全 Seeed 插拔免焊。' },
+        // 4. 标准五金紧固件（全部独立高亮，清晰可见穿孔路径）
+        { id: 'hw_m3_bot', cat: '④ 标准五金紧固件', name: 'M3×20mm 碗底螺栓', qty: '×4', proc: '不锈钢内六角', color: '#cbd5e1', focus: [24, 14, 24], cam: [95, 38, 95], desc: '从下层电子碗底面沉头孔向上穿通 Ø78mm PCB 与中盘夹紧柱，拧入中盘顶部 4×M3 热熔螺母，一次锁紧三明治。' },
+        { id: 'hw_m3_top', cat: '④ 标准五金紧固件', name: 'M3×10mm 顶环螺栓', qty: '×4', proc: '不锈钢内六角', color: '#94a3b8', focus: [11, 61, 26], cam: [88, 96, 88], desc: '在 67.5/112.5/247.5/292.5° 穿通花冠顶环 4×Ø3.4mm 通孔，向下拧入中盘立柱顶端 4×M3 热熔螺母，同步压紧上罩。' },
+        { id: 'hw_inserts', cat: '④ 标准五金紧固件', name: 'M3×4mm 黄铜热熔螺母', qty: '×8', proc: '外径 4.2–4.5mm', color: '#d97706', focus: [0, 38, 0], cam: [112, 85, 112], desc: '热熔压入中盘 8 处 Ø4.0mm 预埋孔（下层 R=34mm×4 锁 PCB、上立柱顶 R=28.5mm×4 锁顶环）。' },
+        { id: 'hw_pins_m2', cat: '④ 标准五金紧固件', name: 'Ø2×14 钢销 + M2 螺栓', qty: isVarA ? '8销+10螺' : '6销+2螺', proc: '不锈钢标准件', color: '#64748b', focus: [0, 64, 30], cam: [75, 86, 92], desc: 'Ø2×14mm 钢销穿通顶环耳叉与齿座轴孔（30 秒免工具换冠）；M2×10mm 螺栓用于锁紧电机顶压板（路线B）/舵机耳（路线A）与桦木榫头。' }
+      ];
+      return items;
+    }
 
     let selectedPartId = null;
     let savedMatStates = new Map();
@@ -903,15 +916,28 @@
     function renderPartsList() {
       const grid = document.getElementById('partsGrid');
       if (!grid) return;
-      grid.innerHTML = PARTS_CATALOG.map(p => `
-        <button class="part-chip ${selectedPartId === p.id ? 'active' : ''}" onclick="window.selectPart('${p.id}')">
-          <div class="part-chip-top">
-            <span style="display:flex; align-items:center; gap:6px;"><span class="part-dot" style="background:${p.color};"></span>${p.name}</span>
-            <span style="color:var(--teal); font-size:11.5px;">${p.qty}</span>
+      const catalog = getActivePartsCatalog();
+      const cats = [...new Set(catalog.map(p => p.cat))];
+      grid.style.display = 'flex';
+      grid.style.flexDirection = 'column';
+      grid.style.gap = '10px';
+      grid.innerHTML = cats.map(cat => {
+        const list = catalog.filter(p => p.cat === cat);
+        return `<div>
+          <div style="font-size:11.5px; font-weight:700; color:var(--teal); margin-bottom:5px;">${cat}（${list.length} 项）</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(175px, 1fr)); gap:7px;">
+            ${list.map(p => `
+              <button class="part-chip ${selectedPartId === p.id ? 'active' : ''}" onclick="window.selectPart('${p.id}')">
+                <div class="part-chip-top">
+                  <span style="display:flex; align-items:center; gap:6px;"><span class="part-dot" style="background:${p.color};"></span>${p.name}</span>
+                  <span style="color:var(--teal); font-size:11.5px;">${p.qty}</span>
+                </div>
+                <div class="part-chip-sub"><span>${p.proc}</span><span>${selectedPartId === p.id ? '高亮中' : '定位'}</span></div>
+              </button>
+            `).join('')}
           </div>
-          <div class="part-chip-sub"><span>${p.proc}</span><span>${selectedPartId === p.id ? '高亮中' : '定位'}</span></div>
-        </button>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
     function applyPartHighlight() {
@@ -981,7 +1007,7 @@
         bar.innerHTML = '<span>💡 提示：点击上方任意零件卡片，或在 3D 视口中直接点击零件，即可<strong>半透明虚化其余结构、高亮聚焦该零件</strong>并查看材质与连接方式。</span>';
         return;
       }
-      const p = PARTS_CATALOG.find(x => x.id === selectedPartId);
+      const p = getActivePartsCatalog().find(x => x.id === selectedPartId);
       if (!p) return;
       const dl = p.file ? `<a href="${p.file}" target="_blank">⬇ 打开 / 下载该零件制造文件</a>` : '<span style="color:#94a3b8; font-size:12px;">外购标准件（见 BOM）</span>';
       bar.innerHTML = `<span><strong>${p.name}（${p.qty} · ${p.proc}）</strong> — ${p.desc}</span>${dl}`;
@@ -1043,11 +1069,24 @@
       grpBase = new THREE.Group();
       const rAt = t => 38 + 9 * Math.sin(Math.PI * Math.pow(t, 0.82)) - 4 * Math.pow(t, 2.2);
       const lowerMat = new THREE.MeshPhysicalMaterial({ color: 0x57534e, roughness: 0.78, metalness: 0.04, clearcoat: 0.12, transparent: true, opacity: 0.96, side: THREE.DoubleSide });
-      const floorPts = [new THREE.Vector2(3.0, 0)];
-      for (let i = 0; i <= 4; i++) { const y = (i / 4) * 8.5; floorPts.push(new THREE.Vector2(rAt(y / 58), y)); }
-      floorPts.push(new THREE.Vector2(rAt(8.5 / 58) - 3.2, 8.5));
-      for (let i = 4; i >= 1; i--) { const y = Math.max(3.0, (i / 4) * 8.5); floorPts.push(new THREE.Vector2(rAt(y / 58) - 3.2, y)); }
-      floorPts.push(new THREE.Vector2(3.0, 3.0), new THREE.Vector2(3.0, 0));
+      // v0.8.2 Lower Bowl floor with REAL 4x M3 bottom counterbored holes (R=34mm, 45/135/225/315°)!
+      const baseFloorShape = new THREE.Shape();
+      baseFloorShape.absarc(0, 0, rAt(0), 0, Math.PI * 2, false);
+      const centerHole = new THREE.Path(); centerHole.absarc(0, 0, 3.0, 0, Math.PI * 2, true); baseFloorShape.holes.push(centerHole);
+      for (const deg of [45, 135, 225, 315]) {
+        const rad = (deg * Math.PI) / 180;
+        const mh = new THREE.Path();
+        mh.absarc(34.0 * Math.cos(rad), 34.0 * Math.sin(rad), 2.8, 0, Math.PI * 2, true);
+        baseFloorShape.holes.push(mh);
+      }
+      const baseFloorGeo = new THREE.ExtrudeGeometry(baseFloorShape, { depth: 3.0, bevelEnabled: false });
+      baseFloorGeo.rotateX(-Math.PI / 2);
+      const baseFloorMesh = new THREE.Mesh(baseFloorGeo, lowerMat);
+      grpBase.add(baseFloorMesh);
+      const floorPts = [];
+      for (let i = 0; i <= 4; i++) { const y = 3.0 + (i / 4) * 5.5; floorPts.push(new THREE.Vector2(rAt(y / 58), y)); }
+      for (let i = 4; i >= 0; i--) { const y = 3.0 + (i / 4) * 5.5; floorPts.push(new THREE.Vector2(rAt(y / 58) - 3.2, y)); }
+      floorPts.push(new THREE.Vector2(rAt(3.0 / 58), 3.0));
       lowerShellMesh = new THREE.Mesh(new THREE.LatheGeometry(floorPts, 64), lowerMat);
       grpBase.add(lowerShellMesh);
       const wallPts = [];
@@ -1132,39 +1171,37 @@
         nutBoss.position.set(cx, 23.0, cz); grpMidDeck.add(nutBoss);
         // Visible hollow brass M3 heat-set threaded insert embedded in top of Mid-Deck boss + stainless M3x20 bolt shaft rising from bowl bottom!
         const brassInsert = new THREE.Mesh(insertGeo, brassMat);
-        brassInsert.position.set(cx, 25.1, cz); grpMidDeck.add(brassInsert);
+        brassInsert.position.set(cx, 25.1, cz); grpMidDeck.add(tagPart(brassInsert, 'hw_inserts'));
         const m3Shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 23.5, 12), screwMat);
-        m3Shaft.position.set(cx, 13.5, cz); grpMidDeck.add(m3Shaft);
+        m3Shaft.position.set(cx, 13.5, cz); grpMidDeck.add(tagPart(m3Shaft, 'hw_m3_bot'));
         const m3BotHead = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 2.2, 16), screwMat);
-        m3BotHead.position.set(cx, 1.4, cz); grpMidDeck.add(m3BotHead);
+        m3BotHead.position.set(cx, 1.2, cz); grpMidDeck.add(tagPart(m3BotHead, 'hw_m3_bot'));
       }
       for (const deg of [67.5, 112.5, 247.5, 292.5]) {
         const rad = (deg * Math.PI) / 180;
         const bx = 28.5 * Math.cos(rad), bz = 28.5 * Math.sin(rad);
         const boss = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 35.0, 16), structMat);
-        boss.position.set(bx, 38.5, bz);
-        grpMidDeck.add(boss);
+        boss.position.set(bx, 38.5, bz); grpMidDeck.add(tagPart(boss, 'mid_deck'));
         const topInsert = new THREE.Mesh(insertGeo, brassMat);
-        topInsert.position.set(bx, 56.1, bz);
-        grpMidDeck.add(topInsert);
+        topInsert.position.set(bx, 56.1, bz); grpMidDeck.add(tagPart(topInsert, 'hw_inserts'));
         const gusset = new THREE.Mesh(new THREE.CylinderGeometry(5.0, 5.5, 4.5, 16), structMat);
-        gusset.position.set(bx, 23.25, bz);
-        grpMidDeck.add(gusset);
+        gusset.position.set(bx, 23.25, bz); grpMidDeck.add(tagPart(gusset, 'mid_deck'));
       }
-      // v0.8.1 Route B: 4-Wall Structural 1218-N20 Motor Pocket + Full-Envelope Limit Post
+      // Tag all base structural meshes of grpMidDeck WITHOUT overwriting hw_inserts / hw_m3_bot!
+      grpMidDeck.traverse(ch => { if (ch.isMesh && !ch.userData.partId) ch.userData.partId = 'mid_deck'; });
+
+      // Route B printed walls + limit post ('mid_deck') vs purchased micro-switches ('limit_sw')
       const midDeckRouteB = new THREE.Group();
       const cradleOut = new THREE.Mesh(new THREE.BoxGeometry(2.4, 30.8, 10.0), structMat);
-      cradleOut.position.set(29.2, 36.4, -10.5); midDeckRouteB.add(cradleOut);
+      cradleOut.position.set(29.2, 36.4, -10.5); midDeckRouteB.add(tagPart(cradleOut, 'mid_deck'));
       const cradleBack = new THREE.Mesh(new THREE.BoxGeometry(11.0, 29.0, 2.2), structMat);
-      cradleBack.position.set(22.5, 35.5, -18.2); midDeckRouteB.add(cradleBack);
+      cradleBack.position.set(22.5, 35.5, -18.2); midDeckRouteB.add(tagPart(cradleBack, 'mid_deck'));
       const cradleIn = new THREE.Mesh(new THREE.BoxGeometry(2.0, 30.8, 8.5), structMat);
-      cradleIn.position.set(15.9, 36.4, -12.75); midDeckRouteB.add(cradleIn);
+      cradleIn.position.set(15.9, 36.4, -12.75); midDeckRouteB.add(tagPart(cradleIn, 'mid_deck'));
       const cradleFront = new THREE.Mesh(new THREE.BoxGeometry(11.0, 15.0, 2.0), structMat);
-      cradleFront.position.set(22.5, 28.5, -3.5); midDeckRouteB.add(cradleFront);
-      tagPart(midDeckRouteB, 'mid_deck');
-
+      cradleFront.position.set(22.5, 28.5, -3.5); midDeckRouteB.add(tagPart(cradleFront, 'mid_deck'));
       const limPost = new THREE.Mesh(new THREE.BoxGeometry(3.6, 33.5, 8.0), structMat);
-      limPost.position.set(-26.2, 37.75, 0); midDeckRouteB.add(tagPart(limPost, 'limit_sw'));
+      limPost.position.set(-26.2, 37.75, 0); midDeckRouteB.add(tagPart(limPost, 'mid_deck'));
       const swBodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
       const swLeverMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 });
       for (const sy of [27.0, 50.2]) {
@@ -1176,7 +1213,7 @@
       grpMidDeck.add(midDeckRouteB);
       routeBGroups.push(midDeckRouteB);
 
-      // v0.8.1 Route A: Standard 9g Grove-Servo Vertical Mounting Tower (2x M2 screw bosses, no limit post!)
+      // Route A printed 9g Grove-Servo tower ('mid_deck')
       const midDeckRouteA = new THREE.Group();
       const srvOut = new THREE.Mesh(new THREE.BoxGeometry(2.2, 31.0, 13.0), structMat);
       srvOut.position.set(29.8, 36.5, -11.5); midDeckRouteA.add(srvOut);
@@ -1190,10 +1227,6 @@
       midDeckRouteA.visible = false;
       grpMidDeck.add(midDeckRouteA);
       routeAGroups.push(midDeckRouteA);
-
-      tagPart(grpMidDeck, 'mid_deck');
-      // Re-tag limit switches inside midDeckRouteB so clicking them still highlights limit_sw!
-      tagPart(limPost, 'limit_sw');
       scene.add(grpMidDeck);
 
       // === DFMA Part 3: Upper Ceramic Shell with REAL Open Front Optical Window Cutout + Recessed Bezel & Light Baffle (LSN-0010) ===
@@ -1216,16 +1249,17 @@
       makeBand(37.5, 58.0, 8, 0, Math.PI * 2);
 
       // Flush-recessed 2.0mm dark smoked acrylic lens seated cleanly INSIDE the open window (zero protrusion!)
+      tagPart(grpBaseUpper, 'base_upper');
       const bezelMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.55 });
-      const winFrameTop = new THREE.Mesh(new THREE.BoxGeometry(22.0, 1.4, 3.6), bezelMat); winFrameTop.position.set(0, 37.2, 42.4); grpBaseUpper.add(winFrameTop);
-      const winFrameBot = new THREE.Mesh(new THREE.BoxGeometry(22.0, 1.4, 3.6), bezelMat); winFrameBot.position.set(0, 24.8, 43.2); grpBaseUpper.add(winFrameBot);
+      const winGrp = new THREE.Group();
+      const winFrameTop = new THREE.Mesh(new THREE.BoxGeometry(22.0, 1.4, 3.6), bezelMat); winFrameTop.position.set(0, 37.2, 42.4); winGrp.add(winFrameTop);
+      const winFrameBot = new THREE.Mesh(new THREE.BoxGeometry(22.0, 1.4, 3.6), bezelMat); winFrameBot.position.set(0, 24.8, 43.2); winGrp.add(winFrameBot);
       const smokedWin = new THREE.Mesh(
         new THREE.BoxGeometry(20.4, 11.4, 2.0),
         new THREE.MeshPhysicalMaterial({ color: 0x0c0a09, roughness: 0.12, metalness: 0.08, clearcoat: 1.0, transparent: true, opacity: 0.72 })
       );
-      smokedWin.position.set(0, 31.0, 42.2);
-      grpBaseUpper.add(smokedWin);
-      tagPart(grpBaseUpper, 'base_upper');
+      smokedWin.position.set(0, 31.0, 42.2); winGrp.add(smokedWin);
+      grpBaseUpper.add(tagPart(winGrp, 'optical_window'));
       scene.add(grpBaseUpper);
 
       // === v0.6.0 Ø78mm CIRCULAR STRUCTURAL FR-4 PCB (flat rear chord Z=-38.0mm for shell-flush USB-C + 4-quadrant connectors!) ===
@@ -1322,11 +1356,11 @@
       // Front ToF + Light sensor module located by PCB guide walls + inner matte-black light-baffle shroud (<=1.5mm to window, LSN-0010!)
       const sensorMount = new THREE.Mesh(new THREE.BoxGeometry(20, 12, 3.0), structMat);
       sensorMount.position.set(0, 31, 35.5);
-      grpMotor.add(tagPart(sensorMount, 'sensors'));
+      grpMotor.add(tagPart(sensorMount, 'mid_deck'));
       for (const gx of [-10.2, 10.2]) {
         const guide = new THREE.Mesh(new THREE.BoxGeometry(2.0, 12.0, 3.6), structMat);
         guide.position.set(gx, 31, 37.2);
-        grpMotor.add(tagPart(guide, 'sensors'));
+        grpMotor.add(tagPart(guide, 'mid_deck'));
       }
       const sensorMesh = new THREE.Mesh(new THREE.BoxGeometry(18, 10, 2.0), new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.35 }));
       sensorMesh.position.set(0, 31, 38.0);
@@ -1347,18 +1381,19 @@
       n20Can.position.set(22.5, 32.0, -10.5); motorRouteB.add(n20Can);
       const dShaft = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 7.5, 16), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.15 }));
       dShaft.rotation.x = Math.PI / 2; dShaft.position.set(22.5, Y_PINION, -0.75); motorRouteB.add(dShaft);
-      // Printable PETG Top Clamp (mimosa-motor-clamp.stl) + 2x M2x10mm stainless bolts
+      tagPart(motorRouteB, 'motor');
+      // Independent printable PETG Top Clamp ('motor_clamp') + 2x M2 bolts ('hw_pins_m2')
       const clampMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.42 });
       const topClamp = new THREE.Mesh(new THREE.BoxGeometry(14.2, 2.2, 6.4), clampMat);
-      topClamp.position.set(22.6, 52.9, -10.3); motorRouteB.add(topClamp);
+      topClamp.position.set(22.6, 52.9, -10.3); motorRouteB.add(tagPart(topClamp, 'motor_clamp'));
       for (const [mx, mz] of [[28.8, -10.5], [16.0, -12.5]]) {
         const m2Head = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 1.4, 14), screwMat);
-        m2Head.position.set(mx, 54.7, mz); motorRouteB.add(m2Head);
+        m2Head.position.set(mx, 54.7, mz); motorRouteB.add(tagPart(m2Head, 'hw_pins_m2'));
       }
-      grpMotor.add(tagPart(motorRouteB, 'motor'));
+      grpMotor.add(motorRouteB);
       routeBGroups.push(motorRouteB);
 
-      // v0.8.1 Route A: Seeed Grove - Servo (SKU 316010005, 9g micro servo 12.2x22.8x22.5mm) + Mounting Ears + 2x M2 Screws!
+      // Route A: Seeed Grove - Servo ('motor') + 2x M2 Screws ('hw_pins_m2')
       const motorRouteA = new THREE.Group();
       const servoBlueMat = new THREE.MeshPhysicalMaterial({ color: 0x2563eb, roughness: 0.28, metalness: 0.05, clearcoat: 0.6, transparent: true, opacity: 0.88 });
       const servoBody = new THREE.Mesh(new THREE.BoxGeometry(12.2, 22.8, 16.5), servoBlueMat);
@@ -1369,12 +1404,13 @@
       servoBoss.rotation.x = Math.PI / 2; servoBoss.position.set(22.5, Y_PINION, -4.5); motorRouteA.add(servoBoss);
       const servoSpline = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 6.0, 16), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 }));
       servoSpline.rotation.x = Math.PI / 2; servoSpline.position.set(22.5, Y_PINION, -1.5); motorRouteA.add(servoSpline);
+      tagPart(motorRouteA, 'motor');
       for (const my of [23.8, 51.2]) {
         const sBolt = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 5.2, 12), screwMat);
-        sBolt.rotation.x = Math.PI / 2; sBolt.position.set(22.5, my, -15.0); motorRouteA.add(sBolt);
+        sBolt.rotation.x = Math.PI / 2; sBolt.position.set(22.5, my, -15.0); motorRouteA.add(tagPart(sBolt, 'hw_pins_m2'));
       }
       motorRouteA.visible = false;
-      grpMotor.add(tagPart(motorRouteA, 'motor'));
+      grpMotor.add(motorRouteA);
       routeAGroups.push(motorRouteA);
 
       // True ISO-53 20° involute z=10 brass pinion at (22.5, Y_PINION, 0) -> 1:1 zero-collision rack mesh!
@@ -1391,21 +1427,20 @@
       // Stationary LED column + anti-rotation guide rails start cleanly ON Mid-Deck (y=25..95mm, ZERO PCB penetration!)
       const ledPost = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 5.5, 78, 24), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.45 }));
       ledPost.position.y = 60;
-      grpLed.add(ledPost);
+      grpLed.add(tagPart(ledPost, 'mid_deck'));
       for (const rz of [-6.0, 6.0]) {
         const rail = new THREE.Mesh(new THREE.BoxGeometry(2.2, 46, 2.0), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.5 }));
         rail.position.set(0, 48, rz);
-        grpLed.add(rail);
+        grpLed.add(tagPart(rail, 'mid_deck'));
       }
       ledCoreMat = new THREE.MeshStandardMaterial({ color: 0xfff7ed, emissive: 0xff8c24, emissiveIntensity: 1.4, roughness: 0.25 });
       const ledBulb = new THREE.Mesh(new THREE.SphereGeometry(11.5, 28, 28), ledCoreMat);
       ledBulb.scale.set(1, 1.25, 1);
       ledBulb.position.y = 104;
-      grpLed.add(ledBulb);
+      grpLed.add(tagPart(ledBulb, 'led_bulb'));
       ledLight = new THREE.PointLight(0xff8c24, 210, 280, 1.45);
       ledLight.position.set(0, 105, 0);
       grpLed.add(ledLight);
-      tagPart(grpLed, 'led_col');
       scene.add(grpLed);
 
       // True ISO-53 20° trapezoidal-flank annular rack built via closed LatheGeometry!
@@ -1481,7 +1516,7 @@
 
       for (let i = 0; i < n; i++) {
         const isInner = (variant === 'B') && (i % 2 === 1);
-        const theta = (2 * Math.PI * i) / n;
+        const theta = (variant === 'B' ? (Math.PI / 6) : 0) + (2 * Math.PI * i) / n;
         const pLen = variant === 'A' ? 72 : (isInner ? 66 : 78);
 
         const radialHolder = new THREE.Group();
@@ -1505,7 +1540,7 @@
         // Sub-group 2: Stainless Steel Ø2mm Dowel Pin dead-center in rounded clevis ear & gear bore
         const pinMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 14.4, 14), pinMat);
         pinMesh.rotation.z = Math.PI / 2;
-        pivot.add(tagPart(pinMesh, 'pins'));
+        pivot.add(tagPart(pinMesh, 'hw_pins_m2'));
 
         // Sub-group 3: Petal Blade (slides cleanly into stepped-out U-clamp pocket in Step 7!)
         const bladeGrp = new THREE.Group();
@@ -1535,7 +1570,7 @@
           m2BoltMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 8.2, 12), boltMat);
           m2BoltMesh.rotation.x = Math.PI / 2;
           m2BoltMesh.position.set(0, 11.2, 0);
-          pivot.add(tagPart(m2BoltMesh, 'pins'));
+          pivot.add(tagPart(m2BoltMesh, 'hw_pins_m2'));
         } else {
           const shape = new THREE.Shape();
           const wMid = isInner ? 14.5 : 17.5;
@@ -1662,6 +1697,7 @@
       document.getElementById('btnVarA').classList.toggle('active', vKey === 'A');
       document.getElementById('btnVarB').classList.toggle('active', vKey === 'B');
       if (grpCrown) { buildPetals(vKey); if (selectedPartId) applyPartHighlight(); }
+      renderPartsList();
       window.setState(curState);
     };
 
@@ -1685,6 +1721,7 @@
       renderNetPills();
       window.renderPcbViewer();
       renderWiringDiagram();
+      renderPartsList();
       if (selectedPartId) applyPartHighlight();
     };
 
