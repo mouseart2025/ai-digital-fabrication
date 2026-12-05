@@ -7,20 +7,29 @@
 1. [README.md](README.md)：项目定位、四类核心产物与目录总览。
 2. [docs/PRD-v0.1.md](docs/PRD-v0.1.md)：范围边界、双轴评价（M0–M4 / E0–E3）与安全原则。
 3. [context/lab-profile.md](context/lab-profile.md)：真实设备、材料、库存与板厂工艺约束（涉及具体硬件或制造任务时必读）。
-4. [knowledge/reviews/REVIEW-0001-project01-design-complete.md](knowledge/reviews/REVIEW-0001-project01-design-complete.md) 与 `knowledge/lessons/`：先读既有实战经验与反模式，避免重复踩坑。
+4. [knowledge/reviews/REVIEW-0001-project01-design-complete.md](knowledge/reviews/REVIEW-0001-project01-design-complete.md)、[REVIEW-0002](knowledge/reviews/REVIEW-0002-project01-mechanical-dfma-iteration.md) 与 `knowledge/lessons/`：先读既有实战经验与反模式，避免重复踩坑。
 5. 对应任务上下文：
    - 能力映射与研究：[skills/skill-tree-v0.1.md](skills/skill-tree-v0.1.md)、[knowledge/README.md](knowledge/README.md)、[knowledge/research-queue.md](knowledge/research-queue.md)
    - 项目方案与日志：`projects/<project>/experiment-plan.md` 与 `projects/<project>/log/`
 
 ## 2. 标准项目执行范式（两步法 + 双界面交付）
 
-经 Project 01 实战沉淀（见 [LSN-0001](knowledge/lessons/LSN-0001-dual-surface-delivery.md)～[LSN-0004](knowledge/lessons/LSN-0004-mkdocs-and-ideation-gate.md)），后续新项目统一按以下范式推进：
+经 Project 01 实战沉淀（见 [LSN-0001](knowledge/lessons/LSN-0001-dual-surface-delivery.md)～[LSN-0007](knowledge/lessons/LSN-0007-interactive-3d-inspection-ux.md)），后续新项目统一按以下范式推进：
 
 1. **门禁 1｜创意与边界拍板（人工主导）**：先通过 1 轮轻对话完成难度分级、先例拆解、安全边界与造型拍板（`Log 00`），严禁跳过人类拍板直接生成全套占位工程。
-2. **自主迭代｜交付“交互式设计完成态”（AI 主导）**：创意拍板后，AI 自主迭代生成全套同源资产，并标配双界面交付：
-   - **给 Git / Agent 看**：`platform.json` + `genome.json` + 零依赖 Python 生成器（2D 激光 SVG 含试片梳与件数断言、3D 二进制 STL、2 层 KiCad `.kicad_pcb` 草案、C++ 平台无关状态机与主动激励单元测试）+ CI 自动门禁。
-   - **给人类检视与制造看**：单页交互式 **`projects/<project>/guide/index.html`**——内含 3D WebGL 实时形态与爆炸装配动画、交互式 2 层 PCB 分层检视器、页内格式化操作手册（**严禁链接裸 `.md` 文件**）、全套可下载制造文件与持久化现场验收勾选表。
+2. **自主迭代｜交付“工程级交互式设计完成态”（AI 主导）**：创意拍板后，AI 自主迭代生成全套同源资产，并标配双界面交付：
+   - **给 Git / Agent 看**：`platform.json` + `genome.json` + 零依赖 Python 生成器（2D 激光 SVG 含试片梳与件数断言、3D 流形封闭二进制 STL、2 层 KiCad `.kicad_pcb` 草案与零短路 DRC 检查、C++ 平台无关状态机与主动激励单元测试）+ CI 自动门禁。
+   - **给人类检视与制造看**：单页交互式 **`projects/<project>/guide/index.html`**——内含 3D WebGL 实时形态与微动作爆炸装配动画、交互式 CAD 零件目录（Ghost & Glow 幽灵高亮 + 3D 双向拾取）、交互式 2 层 PCB 分层检视器、页内格式化操作手册（**严禁链接裸 `.md` 文件**）、全套可下载制造文件与持久化现场验收勾选表。
 3. **门禁 2｜物理制造与实测回写（人工主导）**：人类在浏览器检视完成后，照单执行试片、切割、打印、KiCad ERC/DRC 复核、限流通电与 30 分钟连续运行，将实测误差回写 JSON 并晋级技能卡至 `E3`。
+
+### 2.1 首版工程硬门禁（严禁“概念图充当结构设计”）
+
+在提交 3D 模型、STL 或交互指南给人类检视前，AI 必须先自检通过以下 4 条硬门禁（详见 [REVIEW-0002](knowledge/reviews/REVIEW-0002-project01-mechanical-dfma-iteration.md)）：
+
+1. **选型先于建模（[LSN-0006](knowledge/lessons/LSN-0006-dfma-assemblability-and-quiet-actuators.md)）**：先查数据手册核定执行器噪声、堵转电流、供电预算与机械自锁需求，再定传动结构；桌面静音场景禁用存在死区蜂鸣且堵转超限的玩具舵机。
+2. **DFMA 可装配性前置（[LSN-0006](knowledge/lessons/LSN-0006-dfma-assemblability-and-quiet-actuators.md)）**：核对 `壳体开口内径 > 内部最大刚性件对角线 + 4 mm`；严禁悬空螺柱与壳内盲操；明确每个壳体分型面的免支撑打印底面与每颗螺丝的工具可达夹紧路径。
+3. **流形封闭、真实轴孔与刚体零干涉（[LSN-0005](knowledge/lessons/LSN-0005-mechanical-cad-and-gear-mesh-engineering.md)）**：所有导出 STL 必须通过 `open_boundary_edges == 0` 断言；所有铰链/紧固处必须挖真实贯通孔并配实体销/螺栓；齿轮传动采用标准渐开线与相位方程并校核最小/最大双极限姿态下的刚体零相交与剩余啮合齿数（`≥ 2` 齿），同时校验多变体紧固件角度不冲突。
+4. **3D 交互诊断标配与材质状态解耦（[LSN-0007](knowledge/lessons/LSN-0007-interactive-3d-inspection-ux.md)）**：独立零件超过 8 个时标配零件目录 + Ghost & Glow（`13%` 幽灵透视）+ 3D 双向点击拾取；透视（X-Ray）、高亮与变体切换必须操作实时网格材质，交付前交叉回归“高亮 → 透视 → 取消高亮 → 切变体”。
 
 ## 3. 目录与文件命名约定
 
