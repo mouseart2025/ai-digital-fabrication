@@ -273,25 +273,75 @@ def build_hinge_collar(platform: dict, fork_count: int = 8) -> list[Tri]:
     return tris
 
 
+def add_lathe_closed(tris: list[Tri], profile_rz: list[tuple[float, float]], segs: int = 48) -> None:
+    """Watertight closed solid of revolution from a closed CCW (r, z) polyline."""
+    n = len(profile_rz)
+    for i in range(segs):
+        a0 = 2 * math.pi * i / segs
+        a1 = 2 * math.pi * ((i + 1) % segs) / segs
+        c0, s0, c1, s1 = math.cos(a0), math.sin(a0), math.cos(a1), math.sin(a1)
+        for k in range(n):
+            r0, z0 = profile_rz[k]
+            r1, z1 = profile_rz[(k + 1) % n]
+            add_quad(
+                tris,
+                (r0 * c0, r0 * s0, z0),
+                (r0 * c1, r0 * s1, z0),
+                (r1 * c1, r1 * s1, z1),
+                (r1 * c0, r1 * s0, z1),
+            )
+
+
 def build_vertical_rack_sleeve() -> list[Tri]:
+    """ISO-53 20° trapezoidal-flank annular rack (m=1.5mm, p=4.7124mm, 0.15mm backlash, 9 teeth)."""
     tris: list[Tri] = []
-    add_hollow_cylinder(tris, R_ROOT, 6.4, 0.0, 46.0, segs=36)
+    r_in = 6.4
+    r_tip = R_PITCH + 0.9 * M_MOD   # 16.35 mm (slight stubbing prevents tip interference)
+    tan20 = math.tan(math.radians(20.0))
+    half_pitch_tooth = (CIRC_PITCH / 4.0) - 0.08  # 0.16 mm total backlash on rack
+    half_root = half_pitch_tooth + (R_PITCH - R_ROOT) * tan20
+    half_tip = half_pitch_tooth - (r_tip - R_PITCH) * tan20
+
+    prof: list[tuple[float, float]] = [(r_in, 0.0), (R_ROOT, 0.0)]
     for k in range(9):
-        zt = 2.0 + k * CIRC_PITCH
-        add_hollow_cylinder(tris, R_TIP, R_ROOT, zt, zt + 2.1, segs=36)
-    add_box(tris, 0.0, 13.2, 23.0, 2.6, 2.6, 46.0)
-    add_box(tris, 0.0, -13.2, 23.0, 2.6, 2.6, 46.0)
+        zc = 3.0 + k * CIRC_PITCH
+        prof.extend([
+            (R_ROOT, zc - half_root),
+            (r_tip, zc - half_tip),
+            (r_tip, zc + half_tip),
+            (R_ROOT, zc + half_root),
+        ])
+    z_top = 3.0 + 8 * CIRC_PITCH + half_root + 1.5
+    prof.extend([(R_ROOT, z_top), (r_in, z_top)])
+    add_lathe_closed(tris, prof, segs=48)
     add_box(tris, -16.5, 0.0, 12.0, 5.0, 4.0, 4.0)
     return tris
 
 
 def make_gear_sector_poly() -> list[tuple[float, float]]:
+    """True ISO-53 20° involute 6-tooth gear sector (m=1.5mm, z=20, r_p=15mm, 0.15mm backlash)."""
+    r_tip = R_PITCH + 0.9 * M_MOD   # 16.35 mm
+    r_base = R_PITCH * math.cos(math.radians(20.0))  # 14.095 mm
+    inv20 = math.tan(math.radians(20.0)) - math.radians(20.0)
+    half_tooth_p = (math.pi / (2.0 * 20.0)) - (0.08 / R_PITCH)
+
+    def inv_angle(r: float) -> float:
+        if r <= r_base:
+            return 0.0
+        a = math.acos(r_base / r)
+        return math.tan(a) - a
+
     pts: list[tuple[float, float]] = [(-4.5, -4.5)]
     for k in range(6):
-        a_deg = -86.0 + k * 18.0
-        for off, r in ((0.0, R_ROOT), (4.0, R_TIP), (10.5, R_TIP), (14.5, R_ROOT)):
-            rad = math.radians(a_deg + off)
-            pts.append((r * math.cos(rad), r * math.sin(rad)))
+        c_rad = math.radians(-90.0 + k * 18.0)  # Exact multiples of 18° for zero phase error!
+        # Rising flank (root -> base -> pitch -> tip)
+        for r in (R_ROOT, r_base, R_PITCH, r_tip):
+            theta = c_rad - (half_tooth_p + inv20 - inv_angle(r))
+            pts.append((r * math.cos(theta), r * math.sin(theta)))
+        # Falling flank (tip -> pitch -> base -> root)
+        for r in (r_tip, R_PITCH, r_base, R_ROOT):
+            theta = c_rad + (half_tooth_p + inv20 - inv_angle(r))
+            pts.append((r * math.cos(theta), r * math.sin(theta)))
     pts.append((0.0, 5.0))
     pts.append((-4.5, 5.0))
     return pts

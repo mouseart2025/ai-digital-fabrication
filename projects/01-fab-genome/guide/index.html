@@ -528,15 +528,25 @@
     const CIRC_PITCH = Math.PI * M_MOD;    // 4.7124 mm
 
     function makeClosedGearSectorGeo(thickness) {
-      // Exact m=1.5mm 6-tooth gear sector with REAL Ø2.3mm circular pivot axle through-hole at (0,0)!
+      // True ISO-53 20° involute 6-tooth gear sector (m=1.5mm, z=20, r_p=15mm, 0.16mm backlash, 0.9m stubbed tip)
+      // Tooth centers at exact multiples of 18° (-90°, -72°, -54°, -36°, -18°, 0°) + REAL Ø2.3mm pivot bore!
+      const rTip = R_PITCH + 0.9 * M_MOD; // 16.35 mm
+      const rBase = R_PITCH * Math.cos((20 * Math.PI) / 180); // 14.095 mm
+      const inv20 = Math.tan((20 * Math.PI) / 180) - (20 * Math.PI) / 180;
+      const halfToothP = Math.PI / 40.0 - 0.08 / R_PITCH;
+      const invAt = r => (r <= rBase ? 0 : Math.tan(Math.acos(rBase / r)) - Math.acos(rBase / r));
+
       const s = new THREE.Shape();
       s.moveTo(-4.5, -4.5);
       for (let k = 0; k < 6; k++) {
-        const aDeg = -86 + k * 18.0;
-        const pts = [[aDeg + 0.0, R_ROOT], [aDeg + 4.0, R_TIP], [aDeg + 10.5, R_TIP], [aDeg + 14.5, R_ROOT]];
-        for (const [deg, r] of pts) {
-          const rad = (deg * Math.PI) / 180;
-          s.lineTo(r * Math.cos(rad), r * Math.sin(rad));
+        const cRad = ((-90.0 + k * 18.0) * Math.PI) / 180;
+        for (const r of [R_ROOT, rBase, R_PITCH, rTip]) {
+          const th = cRad - (halfToothP + inv20 - invAt(r));
+          s.lineTo(r * Math.cos(th), r * Math.sin(th));
+        }
+        for (const r of [rTip, R_PITCH, rBase, R_ROOT]) {
+          const th = cRad + (halfToothP + inv20 - invAt(r));
+          s.lineTo(r * Math.cos(th), r * Math.sin(th));
         }
       }
       s.lineTo(0, 5.0);
@@ -546,7 +556,7 @@
       bore.absarc(0, 0, 1.15, 0, Math.PI * 2, true);
       s.holes.push(bore);
 
-      const geo = new THREE.ExtrudeGeometry(s, { depth: thickness, bevelEnabled: true, bevelThickness: 0.2, bevelSize: 0.15, bevelSegments: 1 });
+      const geo = new THREE.ExtrudeGeometry(s, { depth: thickness, bevelEnabled: true, bevelThickness: 0.15, bevelSize: 0.12, bevelSegments: 1 });
       geo.translate(0, 0, -thickness / 2);
       geo.rotateY(Math.PI / 2);
       return geo;
@@ -775,31 +785,34 @@
       grpLed.add(ledLight);
       scene.add(grpLed);
 
+      // True ISO-53 20° trapezoidal-flank annular rack built via closed LatheGeometry!
+      // Phase-locked so at openRad = 0, a RACK VALLEY sits dead-center at Y_pivot = 64.5 mm (teeth at 64.5 + (j+0.5)*P)!
       grpRack = new THREE.Group();
-      const rackBodyMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.35, metalness: 0.22 });
-      const rackToothMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.28, metalness: 0.18 });
-      const rackShape = new THREE.Shape();
-      rackShape.absarc(0, 0, R_ROOT, 0, Math.PI * 2, false);
-      const rackHole = new THREE.Path();
-      rackHole.absarc(0, 0, 6.4, 0, Math.PI * 2, true);
-      rackShape.holes.push(rackHole);
-      const rackBodyGeo = new THREE.ExtrudeGeometry(rackShape, { depth: 44, bevelEnabled: false });
-      rackBodyGeo.rotateX(Math.PI / 2);
-      const rackBody = new THREE.Mesh(rackBodyGeo, rackBodyMat);
-      rackBody.position.y = 74;
-      grpRack.add(rackBody);
+      const rackMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.30, metalness: 0.18 });
+      const rTipRack = R_PITCH + 0.9 * M_MOD; // 16.35 mm
+      const tan20 = Math.tan((20 * Math.PI) / 180);
+      const halfP = CIRC_PITCH / 4.0 - 0.08;
+      const hRoot = halfP + (R_PITCH - R_ROOT) * tan20;
+      const hTip = halfP - (rTipRack - R_PITCH) * tan20;
 
-      const toothShape = new THREE.Shape();
-      toothShape.absarc(0, 0, R_TIP, 0, Math.PI * 2, false);
-      toothShape.holes.push(rackHole);
-      const toothGeo = new THREE.ExtrudeGeometry(toothShape, { depth: 2.0, bevelEnabled: true, bevelThickness: 0.25, bevelSize: 0.2 });
-      toothGeo.rotateX(Math.PI / 2);
-      for (let k = 0; k < 9; k++) {
-        const tooth = new THREE.Mesh(toothGeo, rackToothMat);
-        tooth.position.y = 33.5 + k * CIRC_PITCH;
-        grpRack.add(tooth);
+      const rackLathe = [];
+      const yBot = 64.5 + (-7.5) * CIRC_PITCH - hRoot - 1.5;
+      const yTop = 64.5 + (1.5) * CIRC_PITCH + hRoot + 1.5;
+      rackLathe.push(new THREE.Vector2(6.4, yBot));
+      rackLathe.push(new THREE.Vector2(R_ROOT, yBot));
+      for (let j = -7; j <= 1; j++) {
+        const yc = 64.5 + (j + 0.5) * CIRC_PITCH; // Exact half-pitch offset -> valley dead-center at 64.5 when φ=0!
+        rackLathe.push(new THREE.Vector2(R_ROOT, yc - hRoot));
+        rackLathe.push(new THREE.Vector2(rTipRack, yc - hTip));
+        rackLathe.push(new THREE.Vector2(rTipRack, yc + hTip));
+        rackLathe.push(new THREE.Vector2(R_ROOT, yc + hRoot));
       }
-      const limTab = new THREE.Mesh(new THREE.BoxGeometry(5.5, 3.0, 4.0), rackToothMat);
+      rackLathe.push(new THREE.Vector2(R_ROOT, yTop));
+      rackLathe.push(new THREE.Vector2(6.4, yTop));
+      rackLathe.push(new THREE.Vector2(6.4, yBot));
+      grpRack.add(new THREE.Mesh(new THREE.LatheGeometry(rackLathe, 48), rackMat));
+
+      const limTab = new THREE.Mesh(new THREE.BoxGeometry(5.5, 3.0, 4.0), rackMat);
       limTab.position.set(-17.0, 38, 0);
       grpRack.add(limTab);
       scene.add(grpRack);
@@ -964,7 +977,7 @@
         [grpBase, 0, 0, 0],
         [grpPcb, 1, 20, 0],
         [grpMotor, 2, 36, 0],
-        [grpRack, 3, 64, rackStrokeMm - 9.0],
+        [grpRack, 3, 64, R_PITCH * openRad],
         [grpCollar, 4, 56, 0],
         [grpLed, 0, 84, 0],
         [grpCrown, 5, 72, 0]
