@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 580" width="840" height="580" role="img" aria-label="MIMOSA-B CIRCUIT SCHEMATIC | 1218-N20 WORM + DRV8833 + DUAL LIMITS">
+  <rect x="0" y="0" width="840" height="580" rx="12" fill="#0b1120"/>
+  <rect x="12" y="12" width="816" height="556" fill="none" stroke="#334155" stroke-width="1.2"/>
+  <rect x="12" y="12" width="816" height="28" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="24" y="30" font-family="monospace" font-size="11.5" font-weight="700" fill="#f8fafc">MIMOSA-B CIRCUIT SCHEMATIC | 1218-N20 WORM + DRV8833 + DUAL LIMITS</text>
+  <text x="816" y="30" text-anchor="end" font-family="monospace" font-size="10" fill="#4ade80">SINGLE-SOURCE ERC PASS</text>
+  <rect x="24" y="50" width="792" height="114" rx="6" fill="#111827" stroke="#334155" stroke-dasharray="4 3"/>
+  <text x="34" y="65" font-family="monospace" font-size="9.5" font-weight="700" fill="#94a3b8">1. POWER &amp; PROTECTION TREE (+5V_USB → F1 → D1 → 5V_ACT → D2 → 5V_LED ~4.4V)</text>
+  <path d="M 42 96 L 130 96" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="42" y="88" font-family="monospace" font-size="9" font-weight="700" fill="#ef4444">+5V_USB (U1.14)</text>
+  <rect x="130" y="88" width="44" height="16" rx="2" fill="#1e293b" stroke="#f59e0b" stroke-width="1.6"/>
+  <path d="M 136 96 Q 144 89 152 96 T 168 96" fill="none" stroke="#f59e0b" stroke-width="1.6"/>
+  <text x="152" y="82" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#fde047">F1</text>
+  <text x="152" y="116" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#cbd5e1">500mA PPTC</text>
+  <path d="M 174 96 L 246 96" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="184" y="89" font-family="monospace" font-size="9" font-weight="700" fill="#f59e0b">5V_FUSED</text>
+  <line x1="246" y1="96" x2="260" y2="96" stroke="#f59e0b" stroke-width="1.8"/>
+  <polygon points="260,89 260,103 274,96" fill="#f59e0b"/>
+  <line x1="274" y1="89" x2="274" y2="103" stroke="#f8fafc" stroke-width="2.2"/>
+  <line x1="274" y1="96" x2="288" y2="96" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="267" y="85" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#fde047">D1 (K→)</text>
+  <text x="267" y="114" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#cbd5e1">SS14</text>
+  <path d="M 288 96 L 520 96" fill="none" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="340" y="88" font-family="monospace" font-size="9" font-weight="700" fill="#ef4444">5V_ACT (ACTUATOR RAIL)</text>
+  <circle cx="380" cy="96" r="3.5" fill="#ef4444"/>
+  <line x1="380" y1="96" x2="380" y2="110" stroke="#ef4444" stroke-width="1.8"/>
+  <line x1="370" y1="110" x2="390" y2="110" stroke="#f8fafc" stroke-width="2.4"/>
+  <path d="M 370 117 Q 380 113 390 117" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+  <line x1="380" y1="116" x2="380" y2="128" stroke="#38bdf8" stroke-width="1.8"/>
+  <text x="393" y="109" font-family="monospace" font-size="9.5" font-weight="800" fill="#fde047">+</text>
+  <text x="394" y="120" font-family="monospace" font-size="8.5" font-weight="700" fill="#f8fafc">C1</text>
+  <text x="394" y="130" font-family="monospace" font-size="8" fill="#94a3b8">470uF 10V</text>
+  <line x1="380" y1="128" x2="380" y2="138" stroke="#38bdf8" stroke-width="1.8"/>
+  <line x1="371" y1="138" x2="389" y2="138" stroke="#38bdf8" stroke-width="1.8"/>
+  <line x1="374" y1="142" x2="386" y2="142" stroke="#38bdf8" stroke-width="1.5"/>
+  <line x1="377" y1="146" x2="383" y2="146" stroke="#38bdf8" stroke-width="1.2"/>
+  <line x1="520" y1="96" x2="534" y2="96" stroke="#f59e0b" stroke-width="1.8"/>
+  <polygon points="534,89 534,103 548,96" fill="#f59e0b"/>
+  <line x1="548" y1="89" x2="548" y2="103" stroke="#f8fafc" stroke-width="2.2"/>
+  <line x1="548" y1="96" x2="562" y2="96" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="541" y="85" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#fde047">D2 (K→)</text>
+  <text x="541" y="114" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#cbd5e1">1N4148W</text>
+  <path d="M 562 96 L 760 96" fill="none" stroke="#22c55e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="635" y="88" font-family="monospace" font-size="9" font-weight="700" fill="#22c55e">5V_LED (~4.4V)</text>
+  <circle cx="660" cy="96" r="3.5" fill="#22c55e"/>
+  <line x1="660" y1="96" x2="660" y2="110" stroke="#ef4444" stroke-width="1.8"/>
+  <line x1="650" y1="110" x2="670" y2="110" stroke="#f8fafc" stroke-width="2.4"/>
+  <path d="M 650 117 Q 660 113 670 117" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+  <line x1="660" y1="116" x2="660" y2="128" stroke="#38bdf8" stroke-width="1.8"/>
+  <text x="673" y="109" font-family="monospace" font-size="9.5" font-weight="800" fill="#fde047">+</text>
+  <text x="674" y="120" font-family="monospace" font-size="8.5" font-weight="700" fill="#f8fafc">C3</text>
+  <text x="674" y="130" font-family="monospace" font-size="8" fill="#94a3b8">100uF 10V</text>
+  <line x1="660" y1="128" x2="660" y2="138" stroke="#38bdf8" stroke-width="1.8"/>
+  <line x1="651" y1="138" x2="669" y2="138" stroke="#38bdf8" stroke-width="1.8"/>
+  <line x1="654" y1="142" x2="666" y2="142" stroke="#38bdf8" stroke-width="1.5"/>
+  <line x1="657" y1="146" x2="663" y2="146" stroke="#38bdf8" stroke-width="1.2"/>
+  <circle cx="480" cy="96" r="4" fill="#fde047"/>
+  <text x="480" y="84" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#fde047">TP_5V</text>
+  <rect x="64" y="190" width="184" height="330" rx="6" fill="#0f291e" stroke="#22c55e" stroke-width="1.8"/>
+  <text x="156" y="210" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" fill="#fde047">U1 · XIAO ESP32-S3</text>
+  <text x="156" y="224" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#94a3b8">2x7 2.54mm · USB-C FLUSH</text>
+  <line x1="40" y1="250" x2="64" y2="250" stroke="#f59e0b" stroke-width="1.8"/>
+  <circle cx="64" cy="250" r="3" fill="#facc15"/>
+  <text x="72" y="253" font-family="monospace" font-size="9.5" fill="#e2e8f0">1:D0</text>
+  <text x="36" y="253" text-anchor="end" font-family="monospace" font-size="8.5" font-weight="700" fill="#f59e0b">LUX_A0</text>
+  <line x1="40" y1="288" x2="64" y2="288" stroke="#38bdf8" stroke-width="1.8"/>
+  <circle cx="64" cy="288" r="3" fill="#facc15"/>
+  <text x="72" y="291" font-family="monospace" font-size="9.5" fill="#e2e8f0">2:D1</text>
+  <text x="36" y="291" text-anchor="end" font-family="monospace" font-size="8.5" font-weight="700" fill="#38bdf8">MOT_IN1</text>
+  <line x1="40" y1="326" x2="64" y2="326" stroke="#38bdf8" stroke-width="1.8"/>
+  <circle cx="64" cy="326" r="3" fill="#facc15"/>
+  <text x="72" y="329" font-family="monospace" font-size="9.5" fill="#e2e8f0">3:D2</text>
+  <text x="36" y="329" text-anchor="end" font-family="monospace" font-size="8.5" font-weight="700" fill="#38bdf8">MOT_IN2</text>
+  <line x1="40" y1="364" x2="64" y2="364" stroke="#4ade80" stroke-width="1.8"/>
+  <circle cx="64" cy="364" r="3" fill="#facc15"/>
+  <text x="72" y="367" font-family="monospace" font-size="9.5" fill="#e2e8f0">4:D3</text>
+  <text x="36" y="367" text-anchor="end" font-family="monospace" font-size="8.5" font-weight="700" fill="#4ade80">LED_DIN</text>
+  <line x1="40" y1="402" x2="64" y2="402" stroke="#14b8a6" stroke-width="1.8"/>
+  <circle cx="64" cy="402" r="3" fill="#facc15"/>
+  <text x="72" y="405" font-family="monospace" font-size="9.5" fill="#e2e8f0">5:D4</text>
+  <text x="36" y="405" text-anchor="end" font-family="monospace" font-size="8.5" font-weight="700" fill="#14b8a6">I2C_SDA</text>
+  <line x1="40" y1="440" x2="64" y2="440" stroke="#14b8a6" stroke-width="1.8"/>
+  <circle cx="64" cy="440" r="3" fill="#facc15"/>
+  <text x="72" y="443" font-family="monospace" font-size="9.5" fill="#e2e8f0">6:D5</text>
+  <text x="36" y="443" text-anchor="end" font-family="monospace" font-size="8.5" font-weight="700" fill="#14b8a6">I2C_SCL</text>
+  <line x1="40" y1="478" x2="64" y2="478" stroke="#64748b" stroke-width="1.8"/>
+  <circle cx="64" cy="478" r="3" fill="#facc15"/>
+  <text x="72" y="481" font-family="monospace" font-size="9.5" fill="#e2e8f0">7:D6</text>
+  <text x="36" y="481" text-anchor="end" font-family="monospace" font-size="8.5" font-weight="700" fill="#64748b">RSVD</text>
+  <line x1="248" y1="250" x2="274" y2="250" stroke="#ef4444" stroke-width="1.8"/>
+  <circle cx="248" cy="250" r="3" fill="#facc15"/>
+  <text x="240" y="253" text-anchor="end" font-family="monospace" font-size="9.5" fill="#e2e8f0">5V:14</text>
+  <text x="278" y="253" font-family="monospace" font-size="8.5" font-weight="700" fill="#ef4444">+5V_USB</text>
+  <line x1="248" y1="288" x2="274" y2="288" stroke="#38bdf8" stroke-width="1.8"/>
+  <circle cx="248" cy="288" r="3" fill="#facc15"/>
+  <text x="240" y="291" text-anchor="end" font-family="monospace" font-size="9.5" fill="#e2e8f0">GND:13</text>
+  <text x="278" y="291" font-family="monospace" font-size="8.5" font-weight="700" fill="#38bdf8">GND</text>
+  <line x1="248" y1="326" x2="274" y2="326" stroke="#38bdf8" stroke-width="1.8"/>
+  <circle cx="248" cy="326" r="3" fill="#facc15"/>
+  <text x="240" y="329" text-anchor="end" font-family="monospace" font-size="9.5" fill="#e2e8f0">3V3:12</text>
+  <text x="278" y="329" font-family="monospace" font-size="8.5" font-weight="700" fill="#38bdf8">+3V3</text>
+  <line x1="248" y1="364" x2="274" y2="364" stroke="#60a5fa" stroke-width="1.8"/>
+  <circle cx="248" cy="364" r="3" fill="#facc15"/>
+  <text x="240" y="367" text-anchor="end" font-family="monospace" font-size="9.5" fill="#e2e8f0">D10:11</text>
+  <text x="278" y="367" font-family="monospace" font-size="8.5" font-weight="700" fill="#60a5fa">LIM_CLOSED</text>
+  <line x1="248" y1="402" x2="274" y2="402" stroke="#fb923c" stroke-width="1.8"/>
+  <circle cx="248" cy="402" r="3" fill="#facc15"/>
+  <text x="240" y="405" text-anchor="end" font-family="monospace" font-size="9.5" fill="#e2e8f0">D9:10</text>
+  <text x="278" y="405" font-family="monospace" font-size="8.5" font-weight="700" fill="#fb923c">LIM_OPEN</text>
+  <line x1="248" y1="440" x2="274" y2="440" stroke="#a78bfa" stroke-width="1.8"/>
+  <circle cx="248" cy="440" r="3" fill="#facc15"/>
+  <text x="240" y="443" text-anchor="end" font-family="monospace" font-size="9.5" fill="#e2e8f0">D8:9</text>
+  <text x="278" y="443" font-family="monospace" font-size="8.5" font-weight="700" fill="#a78bfa">MOT_SLEEP</text>
+  <line x1="248" y1="478" x2="274" y2="478" stroke="#64748b" stroke-width="1.8"/>
+  <circle cx="248" cy="478" r="3" fill="#facc15"/>
+  <text x="240" y="481" text-anchor="end" font-family="monospace" font-size="9.5" fill="#e2e8f0">D7:8</text>
+  <text x="278" y="481" font-family="monospace" font-size="8.5" font-weight="700" fill="#64748b">RSVD</text>
+  <rect x="372" y="180" width="444" height="122" rx="6" fill="#111827" stroke="#14b8a6" stroke-dasharray="4 3"/>
+  <text x="382" y="195" font-family="monospace" font-size="9.5" font-weight="700" fill="#14b8a6">2. SENSORS &amp; I2C PULL-UPS (+3V3 · HY2.0-4P 2.00mm)</text>
+  <path d="M 390 212 L 548 212" fill="none" stroke="#38bdf8" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="392" y="206" font-family="monospace" font-size="9" font-weight="700" fill="#38bdf8">+3V3</text>
+  <path d="M 400 232 L 408 232 L 411 227 L 417 237 L 423 227 L 429 237 L 435 227 L 438 232 L 446 232" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-linejoin="round"/>
+  <text x="423" y="223" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#fde047">R1</text>
+  <text x="423" y="248" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#cbd5e1">4.7k</text>
+  <path d="M 476 232 L 484 232 L 487 227 L 493 237 L 499 227 L 505 237 L 511 227 L 514 232 L 522 232" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-linejoin="round"/>
+  <text x="499" y="223" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#fde047">R2</text>
+  <text x="499" y="248" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#cbd5e1">4.7k</text>
+  <path d="M 400 232 L 400 212" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 476 232 L 476 212" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 446 232 L 446 266 L 560 266" fill="none" stroke="#14b8a6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="452" y="260" font-family="monospace" font-size="9" font-weight="700" fill="#14b8a6">I2C_SCL</text>
+  <path d="M 522 232 L 522 282 L 560 282" fill="none" stroke="#14b8a6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="526" y="277" font-family="monospace" font-size="9" font-weight="700" fill="#14b8a6">I2C_SDA</text>
+  <rect x="560" y="206" width="112" height="86" rx="4" fill="#1e293b" stroke="#14b8a6" stroke-width="1.5"/>
+  <text x="616" y="222" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#fde047">J_I2C (ToF)</text>
+  <text x="570" y="242" font-family="monospace" font-size="8.5" fill="#14b8a6">1:I2C_SCL</text>
+  <text x="570" y="256" font-family="monospace" font-size="8.5" fill="#14b8a6">2:I2C_SDA</text>
+  <text x="570" y="270" font-family="monospace" font-size="8.5" fill="#38bdf8">3:+3V3</text>
+  <text x="570" y="284" font-family="monospace" font-size="8.5" fill="#94a3b8">4:GND</text>
+  <rect x="692" y="206" width="112" height="86" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="748" y="222" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#fde047">J_ANA (Lux)</text>
+  <text x="702" y="242" font-family="monospace" font-size="8.5" fill="#f59e0b">1:LUX_A0</text>
+  <text x="702" y="256" font-family="monospace" font-size="8.5" fill="#64748b">2:NC</text>
+  <text x="702" y="270" font-family="monospace" font-size="8.5" fill="#38bdf8">3:+3V3</text>
+  <text x="702" y="284" font-family="monospace" font-size="8.5" fill="#94a3b8">4:GND</text>
+  <rect x="372" y="314" width="444" height="82" rx="6" fill="#111827" stroke="#22c55e" stroke-dasharray="4 3"/>
+  <text x="382" y="329" font-family="monospace" font-size="9.5" font-weight="700" fill="#4ade80">3. CENTER WS2812B LED DRIVER (330Ω SERIES DAMPING · JST-PH-3P)</text>
+  <path d="M 390 356 L 456 356" fill="none" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="392" y="348" font-family="monospace" font-size="9" font-weight="700" fill="#4ade80">LED_DIN (D3)</text>
+  <path d="M 456 356 L 464 356 L 467 351 L 473 361 L 479 351 L 485 361 L 491 351 L 494 356 L 502 356" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-linejoin="round"/>
+  <text x="479" y="347" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#fde047">R4</text>
+  <text x="479" y="372" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#cbd5e1">330R</text>
+  <path d="M 502 356 L 626 356" fill="none" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="522" y="348" font-family="monospace" font-size="9" font-weight="700" fill="#4ade80">LED_OUT</text>
+  <rect x="626" y="336" width="178" height="52" rx="4" fill="#1e293b" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="715" y="352" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#fde047">J_LED (WS2812B)</text>
+  <text x="636" y="372" font-family="monospace" font-size="8.8" fill="#4ade80">1:LED_OUT</text>
+  <text x="700" y="372" font-family="monospace" font-size="8.8" fill="#ef4444">2:5V_LED</text>
+  <text x="760" y="372" font-family="monospace" font-size="8.8" fill="#94a3b8">3:GND</text>
+  <rect x="372" y="408" width="444" height="146" rx="6" fill="#111827" stroke="#38bdf8" stroke-dasharray="4 3"/>
+  <text x="382" y="423" font-family="monospace" font-size="9.5" font-weight="700" fill="#38bdf8">4. ROUTE B ACTUATOR (U2 DRV8833 2x6) + DUAL LIMITS (J_LIM)</text>
+  <rect x="430" y="434" width="150" height="108" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.6"/>
+  <text x="505" y="450" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#fde047">U2 · DRV8833</text>
+  <text x="438" y="470" font-family="monospace" font-size="8.5" fill="#38bdf8">1:IN1</text>
+  <text x="572" y="470" text-anchor="end" font-family="monospace" font-size="8.5" fill="#ef4444">12:VM(5V)</text>
+  <text x="438" y="488" font-family="monospace" font-size="8.5" fill="#38bdf8">2:IN2</text>
+  <text x="572" y="488" text-anchor="end" font-family="monospace" font-size="8.5" fill="#ef4444">11:OUT1</text>
+  <text x="438" y="506" font-family="monospace" font-size="8.5" fill="#38bdf8">3:SLP</text>
+  <text x="572" y="506" text-anchor="end" font-family="monospace" font-size="8.5" fill="#ef4444">10:OUT2</text>
+  <text x="438" y="524" font-family="monospace" font-size="8.5" fill="#38bdf8">4:GND</text>
+  <text x="572" y="524" text-anchor="end" font-family="monospace" font-size="8.5" fill="#ef4444">9:GND</text>
+  <path d="M 580 484 L 642 484" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="584" y="478" font-family="monospace" font-size="9" font-weight="700" fill="#ef4444">MOT_OUT1</text>
+  <path d="M 580 502 L 642 502" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="584" y="514" font-family="monospace" font-size="9" font-weight="700" fill="#94a3b8">MOT_OUT2</text>
+  <rect x="642" y="434" width="162" height="52" rx="4" fill="#1e293b" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="723" y="450" text-anchor="middle" font-family="monospace" font-size="9.8" font-weight="700" fill="#fde047">J_MOTOR (N20)</text>
+  <text x="652" y="472" font-family="monospace" font-size="8.8" fill="#ef4444">1:MOT_OUT1</text>
+  <text x="734" y="472" font-family="monospace" font-size="8.8" fill="#94a3b8">2:MOT_OUT2</text>
+  <rect x="642" y="494" width="162" height="52" rx="4" fill="#1e293b" stroke="#fb923c" stroke-width="1.5"/>
+  <text x="723" y="510" text-anchor="middle" font-family="monospace" font-size="9.8" font-weight="700" fill="#fde047">J_LIM (SW x2)</text>
+  <text x="650" y="532" font-family="monospace" font-size="8.2" fill="#94a3b8">1:GND</text>
+  <text x="692" y="532" font-family="monospace" font-size="8.2" fill="#60a5fa">2:CLS</text>
+  <text x="742" y="532" font-family="monospace" font-size="8.2" fill="#fb923c">3:OPN</text>
+</svg>

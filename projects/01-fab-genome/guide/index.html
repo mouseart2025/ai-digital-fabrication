@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>机械含羞草 v0.8.9｜6 叉/8 叉顶环螺孔精准对齐 · 零件矩阵</title>
+  <title>机械含羞草 v0.9.0｜原理图 + 2 层布线图 + 丝印三视图核验</title>
   <style>
     :root {
       --bg: #f5f3ee;
@@ -372,7 +372,7 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="badge">v0.8.9 6 叉/8 叉顶环螺孔精准对齐 · 零件矩阵模式</span>
+      <span class="badge">v0.9.0 原理图 · 2层布线图 · 丝印三视图 + 零件矩阵</span>
       <span>机械含羞草｜仿生感应互动灯 · 0干涉结构 · 完整丝印圆形PCB</span>
     </div>
     <nav class="nav">
@@ -504,7 +504,7 @@
       <!-- RIGHT COLUMN: Route / Variant Switchers, Motion Parameters & 12-Step Granular Assembly -->
       <div class="controls-pane">
         <div>
-          <h1 style="font-size:19px;">机械含羞草 v0.8.9（双动力路线）</h1>
+          <h1 style="font-size:19px;">机械含羞草 v0.9.0（双动力路线）</h1>
           <p class="sub" id="driveSubDesc">当前 <strong>路线 B（默认）</strong>：1218-N20 蜗轮四面槽 + PETG 顶压板 + 2×6 DRV8833，到位 0 dB 机械自锁；可一键切至路线 A。</p>
         </div>
 
@@ -586,14 +586,19 @@
       </div>
     </section>
 
-    <!-- ==================== 1.5 INTERACTIVE 2-LAYER PCB LAYER VIEWER (v0.8.0) ==================== -->
+    <!-- ==================== 1.5 INTERACTIVE SCHEMATIC + ROUTING + PCB SILKSCREEN INSPECTOR (v0.9.0) ==================== -->
     <section id="pcb-viewer" class="section">
-      <h2>v0.8.1 双路线圆形结构 PCB 与丝印工艺检视器 <span class="badge-ok" style="vertical-align:middle; margin-left:6px;">真实 2.00mm 间距 · 90° 竖排丝印 · 9/9 DRC</span></h2>
-      <p id="pcbSectionDesc">遵循 <strong>RES-0010 / RES-0014 / LSN-0013</strong>：由 <code>constraints.yaml</code> 单源驱动的 <strong>Ø78 mm 圆形 FR-4 结构板</strong>；已按真实数据手册修正 <strong>2.00 mm JST-PH/HY2.0 间距</strong>、<strong>真实 2×6 DRV8833 排针</strong>、<strong>90° 竖排防粘连脚位丝印</strong>与 <strong>XIAO 14 脚全丝印 + USB-C 金属壳轮廓</strong>，支持路线 B / 路线 A 实时切换。</p>
+      <h2>v0.9.0 双路线电路原理图、2 层布线图与丝印工艺检视器 <span class="badge-ok" style="vertical-align:middle; margin-left:6px;">原理图 ERC + 布线图 + 丝印三视图 · 10/10 门禁</span></h2>
+      <p id="pcbSectionDesc">由 <code>generate_pcb.py</code> + <code>constraints.yaml</code> 单源管线同步产出<strong>电路原理图（Schematic）</strong>、<strong>2 层铜箔布线图（F.Cu/B.Cu）</strong>与<strong>实物丝印 PCB</strong>；支持路线 B / A 实时切换、跨视图电气网络联动高亮与点击器件核验。</p>
 
-      <div class="studio" style="grid-template-columns: 1.35fr 0.85fr; margin-bottom:0;">
-        <div style="background:#0f172a; padding:18px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
-          <svg id="pcbSvg" viewBox="0 0 720 560" width="100%" style="max-width:700px; border-radius:12px;"></svg>
+      <div class="studio" style="grid-template-columns: 1.38fr 0.82fr; margin-bottom:0;">
+        <div style="background:#0b1120; padding:14px 16px 16px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:10px;">
+          <div class="seg" style="width:100%; max-width:720px; background:#1e293b; border-color:#334155;">
+            <button id="btnPcbTabPcb" class="active" onclick="window.setPcbViewMode('pcb')" style="font-size:12.5px;">🧩 PCB 实物与丝印</button>
+            <button id="btnPcbTabSch" onclick="window.setPcbViewMode('schematic')" style="font-size:12.5px;">📐 电路原理图 (Schematic)</button>
+            <button id="btnPcbTabRoute" onclick="window.setPcbViewMode('routing')" style="font-size:12.5px;">🔀 2 层铜箔布线图 (F.Cu/B.Cu)</button>
+          </div>
+          <svg id="pcbSvg" viewBox="0 0 720 560" width="100%" style="max-width:720px; border-radius:12px;"></svg>
         </div>
 
         <div class="controls-pane">
@@ -641,9 +646,11 @@
           </div>
 
           <div class="btn-row">
-            <a class="btn btn-primary" id="btnDlKicad" href="../electronics/pcb/mimosa-base.kicad_pcb" download>⬇ KiCad 板文件 (.kicad_pcb)</a>
+            <a class="btn btn-primary" id="btnDlKicad" href="../electronics/pcb/mimosa-base.kicad_pcb" download>⬇ KiCad (.kicad_pcb)</a>
+            <a class="btn" id="btnDlSchSvg" href="../electronics/pcb/mimosa-base-schematic.svg" target="_blank">📐 原理图 SVG</a>
+            <a class="btn" id="btnDlRouteSvg" href="../electronics/pcb/mimosa-base-routing.svg" target="_blank">🔀 布线图 SVG</a>
+            <a class="btn" id="btnDlPcbSvg" href="../electronics/pcb/mimosa-base-render.svg" target="_blank">丝印渲染图</a>
             <a class="btn" href="../electronics/pcb/constraints.yaml" target="_blank">constraints.yaml</a>
-            <a class="btn" id="btnDlPcbSvg" href="../electronics/pcb/mimosa-base-render.svg" target="_blank">1:1 渲染图</a>
           </div>
         </div>
       </div>
@@ -699,8 +706,8 @@
           <h3>约束文件、固件与 9 项门禁圆形 PCB <span class="tag-ok">单测 + 9/9 DRC 通过</span></h3>
           <ul class="file-list">
             <li><span>PCB 约束单一真相源文件（机械/DFM/丝印/去耦规则）</span><a href="../electronics/pcb/constraints.yaml" target="_blank">打开 YAML</a></li>
-            <li><span>路线 B 圆形板（1218-N20 + 2×6 DRV8833 · 9/9 DRC）</span><span><a href="../electronics/pcb/mimosa-base.kicad_pcb" download>下载 .kicad_pcb</a> · <a href="../electronics/pcb/mimosa-base-render.svg" target="_blank">渲染图</a></span></li>
-            <li><span>路线 A 圆形板（Grove-Servo 全Seeed极简 · 1A PPTC · 9/9 DRC）</span><span><a href="../electronics/pcb/mimosa-base-servo.kicad_pcb" download>下载 .kicad_pcb</a> · <a href="../electronics/pcb/mimosa-base-servo-render.svg" target="_blank">渲染图</a></span></li>
+            <li><span>路线 B 圆形板（1218-N20 + 2×6 DRV8833 · 10/10 DRC+ERC）</span><span><a href="../electronics/pcb/mimosa-base.kicad_pcb" download>.kicad_pcb</a> · <a href="../electronics/pcb/mimosa-base-schematic.svg" target="_blank">原理图</a> · <a href="../electronics/pcb/mimosa-base-routing.svg" target="_blank">布线图</a> · <a href="../electronics/pcb/mimosa-base-render.svg" target="_blank">丝印图</a></span></li>
+            <li><span>路线 A 圆形板（Grove-Servo 全Seeed极简 · 10/10 DRC+ERC）</span><span><a href="../electronics/pcb/mimosa-base-servo.kicad_pcb" download>.kicad_pcb</a> · <a href="../electronics/pcb/mimosa-base-servo-schematic.svg" target="_blank">原理图</a> · <a href="../electronics/pcb/mimosa-base-servo-routing.svg" target="_blank">布线图</a> · <a href="../electronics/pcb/mimosa-base-servo-render.svg" target="_blank">丝印图</a></span></li>
             <li><span>DRV8833 25kHz 固件与蜗轮自锁休眠状态机</span><span><a href="../firmware/src/mimosa_fsm.h" target="_blank">状态机</a> · <a href="../firmware/src/main.cpp" target="_blank">主程序</a></span></li>
             <li><span>电子 BOM 清单（含 1218-N20 + DRV8833 + 双限位）</span><a href="../electronics/pcb/bom.csv" download>下载 CSV</a></li>
             <li><span>方案 A / B 正式基因参数 JSON</span><span><a href="../genomes/genome-01-birch-mimosa.json" target="_blank">方案 A</a> · <a href="../genomes/genome-02-origami-lotus.json" target="_blank">方案 B</a></span></li>
@@ -2497,10 +2504,15 @@
           ? '当前 <strong>路线 B（默认）</strong>：1218-N20 蜗轮四面槽 + PETG 顶压板锁紧 + 2×6 DRV8833，到位 0 dB 机械自锁；可一键切至路线 A。'
           : '当前 <strong>路线 A（全Seeed极简）</strong>：Seeed Grove-Servo (SKU 316010005, 5V) 直插 HY2.0-4P + 1A PPTC，免驱动板与限位开关，到位 <code>detach()</code> 断脉静音。';
       }
+      const stem = driveMode === 'B' ? 'mimosa-base' : 'mimosa-base-servo';
       const kBtn = document.getElementById('btnDlKicad');
       const sBtn = document.getElementById('btnDlPcbSvg');
-      if (kBtn) kBtn.href = driveMode === 'B' ? '../electronics/pcb/mimosa-base.kicad_pcb' : '../electronics/pcb/mimosa-base-servo.kicad_pcb';
-      if (sBtn) sBtn.href = driveMode === 'B' ? '../electronics/pcb/mimosa-base-render.svg' : '../electronics/pcb/mimosa-base-servo-render.svg';
+      const schBtn = document.getElementById('btnDlSchSvg');
+      const rtBtn = document.getElementById('btnDlRouteSvg');
+      if (kBtn) kBtn.href = `../electronics/pcb/${stem}.kicad_pcb`;
+      if (sBtn) sBtn.href = `../electronics/pcb/${stem}-render.svg`;
+      if (schBtn) schBtn.href = `../electronics/pcb/${stem}-schematic.svg`;
+      if (rtBtn) rtBtn.href = `../electronics/pcb/${stem}-routing.svg`;
       activeNet = 'ALL';
       renderNetPills();
       window.renderPcbViewer();
@@ -7724,6 +7736,205 @@
 };
     const getCurPcb = () => (driveMode === 'A' ? PCB_DATA_A : PCB_DATA_B);
     let activeNet = 'ALL';
+    let pcbViewMode = 'pcb'; // 'pcb' | 'schematic' | 'routing'
+
+    window.setPcbViewMode = (mode) => {
+      pcbViewMode = mode;
+      const map = { pcb: 'btnPcbTabPcb', schematic: 'btnPcbTabSch', routing: 'btnPcbTabRoute' };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', k === mode);
+      });
+      window.renderPcbViewer();
+    };
+
+    function renderInteractiveSchematic(svg, PCB_DATA) {
+      svg.setAttribute('viewBox', '0 0 840 580');
+      const isB = driveMode === 'B';
+      const hi = (net) => (activeNet === 'ALL' || activeNet === net);
+      const wireCol = (net, baseCol) => hi(net) ? (activeNet === 'ALL' ? baseCol : '#fde047') : '#334155';
+      const wireOp = (net) => hi(net) ? '1' : '0.25';
+      const wPath = (d, net, baseCol, lbl = '', lx = 0, ly = 0, sw = 2.1) => {
+        const c = wireCol(net, baseCol);
+        return `<g opacity="${wireOp(net)}"><path d="${d}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>` +
+          (lbl ? `<text x="${lx}" y="${ly}" font-family="monospace" font-size="9" font-weight="700" fill="${c}">${lbl}</text>` : '') + `</g>`;
+      };
+      const gnd = (x, y) => {
+        const c = wireCol('GND', '#38bdf8');
+        return `<g opacity="${wireOp('GND')}"><line x1="${x}" y1="${y}" x2="${x}" y2="${y+10}" stroke="${c}" stroke-width="1.8"/><line x1="${x-9}" y1="${y+10}" x2="${x+9}" y2="${y+10}" stroke="${c}" stroke-width="1.8"/><line x1="${x-6}" y1="${y+14}" x2="${x+6}" y2="${y+14}" stroke="${c}" stroke-width="1.5"/><line x1="${x-3}" y1="${y+18}" x2="${x+3}" y2="${y+18}" stroke="${c}" stroke-width="1.2"/></g>`;
+      };
+      const resH = (x, y, ref, val) =>
+        `<g style="cursor:pointer;" onclick="window.inspectComp('${ref}')"><rect x="${x}" y="${y-10}" width="46" height="24" fill="transparent"/>` +
+        `<path d="M ${x} ${y} L ${x+8} ${y} L ${x+11} ${y-5} L ${x+17} ${y+5} L ${x+23} ${y-5} L ${x+29} ${y+5} L ${x+35} ${y-5} L ${x+38} ${y} L ${x+46} ${y}" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-linejoin="round"/>` +
+        `<text x="${x+23}" y="${y-9}" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#fde047">${ref}</text>` +
+        `<text x="${x+23}" y="${y+16}" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#cbd5e1">${val}</text></g>`;
+      const diodeH = (x, y, ref, val) =>
+        `<g style="cursor:pointer;" onclick="window.inspectComp('${ref}')"><rect x="${x}" y="${y-12}" width="42" height="28" fill="transparent"/>` +
+        `<line x1="${x}" y1="${y}" x2="${x+14}" y2="${y}" stroke="#f59e0b" stroke-width="1.8"/><polygon points="${x+14},${y-7} ${x+14},${y+7} ${x+28},${y}" fill="#f59e0b"/>` +
+        `<line x1="${x+28}" y1="${y-7}" x2="${x+28}" y2="${y+7}" stroke="#f8fafc" stroke-width="2.2"/><line x1="${x+28}" y1="${y}" x2="${x+42}" y2="${y}" stroke="#f59e0b" stroke-width="1.8"/>` +
+        `<text x="${x+21}" y="${y-11}" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#fde047">${ref} (K→)</text>` +
+        `<text x="${x+21}" y="${y+18}" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#cbd5e1">${val}</text></g>`;
+      const capV = (x, y, ref, val, topNet) =>
+        `<g style="cursor:pointer;" onclick="window.inspectComp('${ref}')"><rect x="${x-14}" y="${y}" width="64" height="44" fill="transparent"/>` +
+        `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+14}" stroke="${wireCol(topNet, '#ef4444')}" stroke-width="1.8"/>` +
+        `<line x1="${x-10}" y1="${y+14}" x2="${x+10}" y2="${y+14}" stroke="#f8fafc" stroke-width="2.4"/>` +
+        `<path d="M ${x-10} ${y+21} Q ${x} ${y+17} ${x+10} ${y+21}" fill="none" stroke="#38bdf8" stroke-width="2.2"/>` +
+        `<line x1="${x}" y1="${y+20}" x2="${x}" y2="${y+32}" stroke="${wireCol('GND', '#38bdf8')}" stroke-width="1.8"/>` +
+        `<text x="${x+13}" y="${y+13}" font-family="monospace" font-size="9.5" font-weight="800" fill="#fde047">+</text>` +
+        `<text x="${x+14}" y="${y+24}" font-family="monospace" font-size="8.5" font-weight="700" fill="#f8fafc">${ref}</text>` +
+        `<text x="${x+14}" y="${y+34}" font-family="monospace" font-size="8" fill="#94a3b8">${val}</text></g>` + gnd(x, y + 32);
+
+      const title = isB
+        ? 'MIMOSA-B CIRCUIT SCHEMATIC | 1218-N20 + DRV8833 + DUAL LIMITS'
+        : 'MIMOSA-A CIRCUIT SCHEMATIC | SEEED GROVE-SERVO (SKU 316010005)';
+      let out = `<rect x="0" y="0" width="840" height="580" fill="#0b1120"/>`;
+      out += `<rect x="12" y="12" width="816" height="556" fill="none" stroke="#334155" stroke-width="1.2"/>`;
+      out += `<rect x="12" y="12" width="816" height="28" fill="#1e293b" stroke="#334155" stroke-width="1"/>`;
+      out += `<text x="24" y="30" font-family="monospace" font-size="11.5" font-weight="700" fill="#f8fafc">${title}</text>`;
+      out += `<text x="816" y="30" text-anchor="end" font-family="monospace" font-size="10" fill="#4ade80">单源 ERC 1:1 校验 · 点击器件核验</text>`;
+
+      // 1. Power & Protection
+      out += `<rect x="24" y="50" width="792" height="114" rx="6" fill="#111827" stroke="#334155" stroke-dasharray="4 3"/>`;
+      out += `<text x="34" y="65" font-family="monospace" font-size="9.5" font-weight="700" fill="#94a3b8">1. POWER &amp; PROTECTION TREE (+5V_USB → F1 → D1 → 5V_ACT → D2 → 5V_LED ~4.4V)</text>`;
+      out += wPath('M 42 96 L 130 96', '+5V_USB', '#ef4444', '+5V_USB (U1.14)', 42, 88, 2.4);
+      out += `<g style="cursor:pointer;" onclick="window.inspectComp('F1')"><rect x="130" y="88" width="44" height="16" rx="2" fill="#1e293b" stroke="#f59e0b" stroke-width="1.6"/><path d="M 136 96 Q 144 89 152 96 T 168 96" fill="none" stroke="#f59e0b" stroke-width="1.6"/><text x="152" y="82" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#fde047">F1</text><text x="152" y="116" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#cbd5e1">${isB ? '500mA PPTC' : '1.0A PPTC'}</text></g>`;
+      out += wPath('M 174 96 L 246 96', '5V_FUSED', '#f59e0b', '5V_FUSED', 184, 89, 2.2);
+      out += diodeH(246, 96, 'D1', 'SS14');
+      out += wPath('M 288 96 L 520 96', '5V_ACT', '#ef4444', '5V_ACT (ACTUATOR RAIL)', 340, 88, 2.6);
+      out += `<circle cx="380" cy="96" r="3.5" fill="${wireCol('5V_ACT', '#ef4444')}"/>` + capV(380, 96, 'C1', '470uF 10V', '5V_ACT');
+      out += diodeH(520, 96, 'D2', '1N4148W');
+      out += wPath('M 562 96 L 760 96', '5V_LED', '#22c55e', '5V_LED (~4.4V)', 635, 88, 2.2);
+      out += `<circle cx="660" cy="96" r="3.5" fill="${wireCol('5V_LED', '#22c55e')}"/>` + capV(660, 96, 'C3', '100uF 10V', '5V_LED');
+      out += `<circle cx="480" cy="96" r="4" fill="#fde047"/><text x="480" y="84" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#fde047">TP_5V</text>`;
+
+      // 2. U1 MCU
+      out += `<g style="cursor:pointer;" onclick="window.inspectComp('U1')"><rect x="64" y="190" width="184" height="330" rx="6" fill="#0f291e" stroke="#22c55e" stroke-width="1.8"/><text x="156" y="210" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" fill="#fde047">U1 · XIAO ESP32-S3</text><text x="156" y="224" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#94a3b8">2x7 2.54mm · USB-C FLUSH</text></g>`;
+      const u1L = [
+        ['1','D0','LUX_A0','#f59e0b'], ['2','D1',isB?'MOT_IN1':'SERVO_PWM','#38bdf8'], ['3','D2',isB?'MOT_IN2':'NC',isB?'#38bdf8':'#64748b'],
+        ['4','D3','LED_DIN','#4ade80'], ['5','D4','I2C_SDA','#14b8a6'], ['6','D5','I2C_SCL','#14b8a6'], ['7','D6','RSVD','#64748b']
+      ];
+      const u1R = [
+        ['14','5V','+5V_USB','#ef4444'], ['13','GND','GND','#38bdf8'], ['12','3V3','+3V3','#38bdf8'],
+        ['11','D10',isB?'LIM_CLOSED':'RSVD',isB?'#60a5fa':'#64748b'], ['10','D9',isB?'LIM_OPEN':'RSVD',isB?'#fb923c':'#64748b'],
+        ['9','D8',isB?'MOT_SLEEP':'RSVD',isB?'#a78bfa':'#64748b'], ['8','D7','RSVD','#64748b']
+      ];
+      u1L.forEach(([num, pin, net, col], i) => {
+        const py = 250 + i * 38;
+        const c = wireCol(net, col);
+        out += `<g opacity="${wireOp(net)}"><line x1="40" y1="${py}" x2="64" y2="${py}" stroke="${c}" stroke-width="1.8"/><circle cx="64" cy="${py}" r="3" fill="#facc15"/><text x="72" y="${py+3}" font-family="monospace" font-size="9.5" fill="#e2e8f0">${num}:${pin}</text><text x="36" y="${py+3}" text-anchor="end" font-family="monospace" font-size="8.5" font-weight="700" fill="${c}">${net}</text></g>`;
+      });
+      u1R.forEach(([num, pin, net, col], i) => {
+        const py = 250 + i * 38;
+        const c = wireCol(net, col);
+        out += `<g opacity="${wireOp(net)}"><line x1="248" y1="${py}" x2="274" y2="${py}" stroke="${c}" stroke-width="1.8"/><circle cx="248" cy="${py}" r="3" fill="#facc15"/><text x="240" y="${py+3}" text-anchor="end" font-family="monospace" font-size="9.5" fill="#e2e8f0">${pin}:${num}</text><text x="278" y="${py+3}" font-family="monospace" font-size="8.5" font-weight="700" fill="${c}">${net}</text></g>`;
+      });
+
+      // 3. Sensors + I2C Pull-Ups
+      out += `<rect x="372" y="180" width="444" height="122" rx="6" fill="#111827" stroke="#14b8a6" stroke-dasharray="4 3"/>`;
+      out += `<text x="382" y="195" font-family="monospace" font-size="9.5" font-weight="700" fill="#14b8a6">2. SENSORS &amp; I2C PULL-UPS (+3V3 · HY2.0-4P 2.00mm)</text>`;
+      out += wPath('M 390 212 L 548 212', '+3V3', '#38bdf8', '+3V3', 392, 206, 2.0);
+      out += resH(400, 232, 'R1', '4.7k') + resH(476, 232, 'R2', '4.7k');
+      out += wPath('M 400 232 L 400 212', '+3V3', '#38bdf8', '', 0, 0, 1.5);
+      out += wPath('M 476 232 L 476 212', '+3V3', '#38bdf8', '', 0, 0, 1.5);
+      out += wPath('M 446 232 L 446 266 L 560 266', 'I2C_SCL', '#14b8a6', 'I2C_SCL', 452, 260, 1.8);
+      out += wPath('M 522 232 L 522 282 L 560 282', 'I2C_SDA', '#14b8a6', 'I2C_SDA', 526, 277, 1.8);
+      out += `<g style="cursor:pointer;" onclick="window.inspectComp('J_I2C')"><rect x="560" y="206" width="112" height="86" rx="4" fill="#1e293b" stroke="#14b8a6" stroke-width="1.5"/><text x="616" y="222" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#fde047">J_I2C (ToF)</text><text x="570" y="242" font-family="monospace" font-size="8.5" fill="#14b8a6">1:I2C_SCL</text><text x="570" y="256" font-family="monospace" font-size="8.5" fill="#14b8a6">2:I2C_SDA</text><text x="570" y="270" font-family="monospace" font-size="8.5" fill="#38bdf8">3:+3V3</text><text x="570" y="284" font-family="monospace" font-size="8.5" fill="#94a3b8">4:GND</text></g>`;
+      out += `<g style="cursor:pointer;" onclick="window.inspectComp('J_ANA')"><rect x="692" y="206" width="112" height="86" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/><text x="748" y="222" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#fde047">J_ANA (Lux)</text><text x="702" y="242" font-family="monospace" font-size="8.5" fill="#f59e0b">1:LUX_A0</text><text x="702" y="256" font-family="monospace" font-size="8.5" fill="#64748b">2:NC</text><text x="702" y="270" font-family="monospace" font-size="8.5" fill="#38bdf8">3:+3V3</text><text x="702" y="284" font-family="monospace" font-size="8.5" fill="#94a3b8">4:GND</text></g>`;
+
+      // 4. LED Driver
+      out += `<rect x="372" y="314" width="444" height="82" rx="6" fill="#111827" stroke="#22c55e" stroke-dasharray="4 3"/>`;
+      out += `<text x="382" y="329" font-family="monospace" font-size="9.5" font-weight="700" fill="#4ade80">3. CENTER WS2812B LED DRIVER (330Ω SERIES DAMPING · JST-PH-3P)</text>`;
+      out += wPath('M 390 356 L 456 356', 'LED_DIN', '#4ade80', 'LED_DIN (D3)', 392, 348, 1.8);
+      out += resH(456, 356, 'R4', '330R');
+      out += wPath('M 502 356 L 626 356', 'LED_OUT', '#4ade80', 'LED_OUT', 522, 348, 1.8);
+      out += `<g style="cursor:pointer;" onclick="window.inspectComp('J_LED')"><rect x="626" y="336" width="178" height="52" rx="4" fill="#1e293b" stroke="#22c55e" stroke-width="1.5"/><text x="715" y="352" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#fde047">J_LED (WS2812B)</text><text x="636" y="372" font-family="monospace" font-size="8.8" fill="#4ade80">1:LED_OUT</text><text x="700" y="372" font-family="monospace" font-size="8.8" fill="#ef4444">2:5V_LED</text><text x="760" y="372" font-family="monospace" font-size="8.8" fill="#94a3b8">3:GND</text></g>`;
+
+      // 5. Actuator & Limits
+      out += `<rect x="372" y="408" width="444" height="146" rx="6" fill="#111827" stroke="#38bdf8" stroke-dasharray="4 3"/>`;
+      if (isB) {
+        out += `<text x="382" y="423" font-family="monospace" font-size="9.5" font-weight="700" fill="#38bdf8">4. ROUTE B ACTUATOR (U2 DRV8833 2x6) + DUAL LIMITS (J_LIM)</text>`;
+        out += `<g style="cursor:pointer;" onclick="window.inspectComp('U2')"><rect x="430" y="434" width="150" height="108" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.6"/><text x="505" y="450" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#fde047">U2 · DRV8833</text>`;
+        [['1:IN1','12:VM(5V)'],['2:IN2','11:OUT1'],['3:SLP','10:OUT2'],['4:GND','9:GND']].forEach(([l, r], idx) => {
+          const yy = 470 + idx * 18;
+          out += `<text x="438" y="${yy}" font-family="monospace" font-size="8.5" fill="#38bdf8">${l}</text><text x="572" y="${yy}" text-anchor="end" font-family="monospace" font-size="8.5" fill="#ef4444">${r}</text>`;
+        });
+        out += `</g>`;
+        out += wPath('M 580 484 L 642 484', 'MOT_OUT1', '#ef4444', 'MOT_OUT1', 584, 478, 2.2);
+        out += wPath('M 580 502 L 642 502', 'MOT_OUT2', '#94a3b8', 'MOT_OUT2', 584, 514, 2.2);
+        out += `<g style="cursor:pointer;" onclick="window.inspectComp('J_MOTOR')"><rect x="642" y="434" width="162" height="52" rx="4" fill="#1e293b" stroke="#ef4444" stroke-width="1.5"/><text x="723" y="450" text-anchor="middle" font-family="monospace" font-size="9.8" font-weight="700" fill="#fde047">J_MOTOR (N20)</text><text x="652" y="472" font-family="monospace" font-size="8.8" fill="#ef4444">1:MOT_OUT1</text><text x="734" y="472" font-family="monospace" font-size="8.8" fill="#94a3b8">2:MOT_OUT2</text></g>`;
+        out += `<g style="cursor:pointer;" onclick="window.inspectComp('J_LIM')"><rect x="642" y="494" width="162" height="52" rx="4" fill="#1e293b" stroke="#fb923c" stroke-width="1.5"/><text x="723" y="510" text-anchor="middle" font-family="monospace" font-size="9.8" font-weight="700" fill="#fde047">J_LIM (SW x2)</text><text x="650" y="532" font-family="monospace" font-size="8.2" fill="#94a3b8">1:GND</text><text x="692" y="532" font-family="monospace" font-size="8.2" fill="#60a5fa">2:CLS</text><text x="742" y="532" font-family="monospace" font-size="8.2" fill="#fb923c">3:OPN</text></g>`;
+      } else {
+        out += `<text x="382" y="423" font-family="monospace" font-size="9.5" font-weight="700" fill="#38bdf8">4. ROUTE A ACTUATOR (SEEED GROVE-SERVO HY2.0-4P · NO LIMITS)</text>`;
+        out += wPath('M 396 462 L 560 462', 'SERVO_PWM', '#facc15', 'SERVO_PWM (U1.2 / D1)', 402, 454, 2.2);
+        out += wPath('M 396 498 L 560 498', '5V_ACT', '#ef4444', '5V_ACT (1.0A PPTC + 470uF)', 402, 490, 2.4);
+        out += wPath('M 396 516 L 560 516', 'GND', '#38bdf8', 'GND', 402, 530, 2.0);
+        out += `<g style="cursor:pointer;" onclick="window.inspectComp('J_SERVO')"><rect x="560" y="440" width="234" height="96" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.6"/><text x="677" y="458" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#fde047">J_SERVO (Grove HY2.0-4P)</text><text x="574" y="480" font-family="monospace" font-size="9" fill="#facc15">Pin 1: SERVO_PWM (D1 · 50Hz)</text><text x="574" y="496" font-family="monospace" font-size="9" fill="#64748b">Pin 2: NC</text><text x="574" y="512" font-family="monospace" font-size="9" fill="#ef4444">Pin 3: 5V_ACT (4.8–6.0V)</text><text x="574" y="528" font-family="monospace" font-size="9" fill="#38bdf8">Pin 4: GND (B.Cu Plane)</text></g>`;
+      }
+      svg.innerHTML = out;
+    }
+
+    function renderInteractiveRouting(svg, PCB_DATA) {
+      svg.setAttribute('viewBox', '0 0 720 560');
+      const showFCu = document.getElementById('lyFCu').checked;
+      const showBCu = document.getElementById('lyBCu').checked;
+      const s = 6.2, ox = 112, oy = 32;
+      const sx = x => (ox + x * s).toFixed(1);
+      const sy = y => (oy + y * s).toFixed(1);
+      const polyPts = (PCB_DATA.board_mm.outline || []).map(([x,y]) => `${sx(x)},${sy(y)}`).join(' ');
+      const fCnt = PCB_DATA.traces.filter(t => t.layer === 'F.Cu').length;
+      const bCnt = PCB_DATA.traces.filter(t => t.layer === 'B.Cu').length;
+
+      let out = `<rect x="0" y="0" width="720" height="560" fill="#090d16"/>`;
+      out += `<polygon points="${polyPts}" fill="#0f172a" stroke="#475569" stroke-width="1.8" stroke-dasharray="6 4"/>`;
+      for (const c of PCB_DATA.components) {
+        const bx = ox + (c.x - c.w/2)*s, by = oy + (c.y - c.h/2)*s, bw = c.w*s, bh = c.h*s;
+        out += `<g style="cursor:pointer;" onclick="window.inspectComp('${c.ref}')"><rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="transparent" stroke="#334155" stroke-width="1" stroke-dasharray="3 2"/></g>`;
+        const [rx, ry] = c.ref_pos || [c.x, c.y];
+        out += `<text x="${sx(rx)}" y="${sy(ry)}" text-anchor="middle" dominant-baseline="middle" font-family="monospace" font-size="8.5" fill="#64748b" style="pointer-events:none;">${c.ref}</text>`;
+      }
+      for (const mh of PCB_DATA.mounting_holes) {
+        out += `<circle cx="${sx(mh.x)}" cy="${sy(mh.y)}" r="${(mh.pad/2*s).toFixed(1)}" fill="none" stroke="#eab308" stroke-width="1.4" stroke-dasharray="3 2"/>`;
+        out += `<circle cx="${sx(mh.x)}" cy="${sy(mh.y)}" r="${(mh.drill/2*s).toFixed(1)}" fill="#090d16" stroke="#eab308" stroke-width="1"/>`;
+      }
+      const labeled = new Set();
+      const drawCopper = (layer, col) => {
+        for (const tr of PCB_DATA.traces) {
+          if (tr.layer !== layer) continue;
+          const match = activeNet === 'ALL' || tr.net === activeNet;
+          const stroke = match ? (activeNet === 'ALL' ? col : '#fde047') : '#334155';
+          const op = match ? '0.96' : '0.18';
+          const pts = tr.pts.map(([x, y]) => `${sx(x)},${sy(y)}`).join(' ');
+          out += `<polyline points="${pts}" fill="none" stroke="${stroke}" stroke-opacity="${op}" stroke-width="${Math.max(1.8, tr.width*s).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+          if (match && !labeled.has(tr.net) && tr.pts.length >= 2) {
+            const mx = (tr.pts[0][0] + tr.pts[tr.pts.length - 1][0]) / 2;
+            const my = (tr.pts[0][1] + tr.pts[tr.pts.length - 1][1]) / 2;
+            out += `<text x="${sx(mx)}" y="${(oy + my * s - 4).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="${stroke}" style="pointer-events:none;">${tr.net}</text>`;
+            labeled.add(tr.net);
+          }
+        }
+      };
+      if (showBCu) drawCopper('B.Cu', '#38bdf8');
+      if (showFCu) drawCopper('F.Cu', '#f87171');
+      for (const c of PCB_DATA.components) {
+        out += `<g style="cursor:pointer;" onclick="window.inspectComp('${c.ref}')">`;
+        for (const p of c.pads) {
+          const isHot = activeNet !== 'ALL' && p.net === activeNet;
+          const col = isHot ? '#fef08a' : (p.net === 'GND' ? '#38bdf8' : '#facc15');
+          out += `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="${(p.size/2*s).toFixed(1)}" fill="${col}" fill-opacity="0.88" stroke="#090d16" stroke-width="0.8"/>`;
+          if (p.drill > 0) out += `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="${(p.drill/2*s).toFixed(1)}" fill="#090d16"/>`;
+        }
+        out += `</g>`;
+      }
+      for (const v of (PCB_DATA.vias || [])) {
+        const isHot = activeNet !== 'ALL' && v.net === activeNet;
+        const ring = isHot ? '#fde047' : (v.stitch ? '#38bdf8' : '#fde047');
+        out += `<circle cx="${sx(v.x)}" cy="${sy(v.y)}" r="${(v.size/2*s + 1.0).toFixed(1)}" fill="${ring}" stroke="#fff" stroke-width="0.9"/>`;
+        out += `<circle cx="${sx(v.x)}" cy="${sy(v.y)}" r="${(v.drill/2*s).toFixed(1)}" fill="#090d16"/>`;
+      }
+      out += `<text x="360" y="18" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#e2e8f0">2 层铜箔布线核验图（F.Cu 红 ${fCnt} 条 · B.Cu 蓝 ${bCnt} 条 · 过孔 ${PCB_DATA.vias.length} 颗 · 无绿油遮挡）</text>`;
+      out += `<text x="360" y="548" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#94a3b8">线宽：5V/电机 0.8mm ｜ 3.3V 0.5mm ｜ 信号 0.25mm ｜ 全部 45° 倒角 · 黄环=换层过孔 · 蓝环=GND缝合过孔</text>`;
+      svg.innerHTML = out;
+    }
 
     function renderNetPills() {
       const box = document.getElementById('netPills');
@@ -7771,6 +7982,9 @@
         ).join('');
       }
       if (!svg) return;
+      if (pcbViewMode === 'schematic') { renderInteractiveSchematic(svg, PCB_DATA); return; }
+      if (pcbViewMode === 'routing') { renderInteractiveRouting(svg, PCB_DATA); return; }
+      svg.setAttribute('viewBox', '0 0 720 560');
       const showMask = document.getElementById('lyMask').checked;
       const showFCu = document.getElementById('lyFCu').checked;
       const showBCu = document.getElementById('lyBCu').checked;

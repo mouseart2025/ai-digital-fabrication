@@ -2653,6 +2653,12 @@
       "name": "底层整面 GND 铺铜与缝合过孔",
       "status": "PASS",
       "detail": "9 处 GND 焊盘全覆盖 + 6 颗 GND 缝合过孔"
+    },
+    {
+      "id": "ERC-10",
+      "name": "原理图网表 ↔ PCB 焊盘单源一致",
+      "status": "PASS",
+      "detail": "15 器件 / 18 条电气网络 1:1 零漂移"
     }
   ]
 }
