@@ -503,9 +503,9 @@
     };
 
     const STEPS = [
-      { name: '第 1 步｜打印收腰陶钵底座与固定灯柱', desc: '打印 Ø76→Ø94→Ø68 mm 陶钵外壳（含卧式电机基座、限位立柱、4 颗顶环凸台与带防转导轨的固定灯柱）。' },
+      { name: '第 1 步｜打印下层电子碗（Ø87mm 宽口无阻装 PCB）', desc: '打印 Ø76→Ø94→Ø68 mm 陶钵外壳（含卧式电机基座、限位立柱、4 颗顶环凸台与带防转导轨的固定灯柱）。' },
       { name: '第 2 步｜锁紧 0 短路 DRV8833 2 层 PCB', desc: '将 60×45 mm 绿板锁在 4 颗 M3 黄铜螺柱上，U1 USB-C 齐平后侧板边，U2 DRV8833 提供 25kHz 静音驱动。' },
-      { name: '第 3 步｜装入卧式 1218-N20 蜗轮电机与双限位', desc: '右侧一体电机座卡入 1218-N20 蜗轮电机与金色 8 齿黄铜小齿轮；左侧立柱锁紧上下两颗微动限位开关。' },
+      { name: '第 3 步｜扣合上层陶钵隔板（0支撑）并装蜗轮电机', desc: '右侧一体电机座卡入 1218-N20 蜗轮电机与金色 8 齿黄铜小齿轮；左侧立柱锁紧上下两颗微动限位开关。' },
       { name: '第 4 步｜套入象牙白空心中心垂直齿条', desc: '9 齿空心垂直齿条（m=1.5mm）对准中心柱双防转导轨滑入，下段齿面直接咬合金色黄铜小齿轮。' },
       { name: '第 5 步｜扣装可互换花冠顶环并锁 4 颗 M3 螺栓', desc: '方案 A 扣 8 叉顶环、方案 B 扣 6 叉顶环，用 4 颗 M3 螺栓锁紧在底座止口上（每个 U 型耳叉均预留 Ø2.3mm 贯通轴孔）。' },
       { name: '第 6 步｜装入 PETG 扇形齿座并侧向穿入钢销', desc: '【花瓣安装①】将带 Ø2.3mm 轴孔的青绿色 PETG 扇形齿座嵌入 U 型耳叉、6 齿咬合中心齿条，再从侧向穿入 Ø2mm 不锈钢销轴！' },
@@ -514,8 +514,8 @@
     ];
 
     let stepAnimStart = 0;
-    let grpBase, grpPcb, grpMotor, grpRack, grpCollar, grpCrown, grpLed;
-    let baseShellMat, pinionMesh, ledLight, ledCoreMat, washiMat;
+    let grpBase, grpBaseUpper, grpPcb, grpMotor, grpRack, grpCollar, grpCrown, grpLed;
+    let baseShellMat, baseUpperMat, pinionMesh, ledLight, ledCoreMat, washiMat;
     let petalEntries = [];
 
     const easeInOutCubic = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -710,107 +710,119 @@
       scene.add(rimLight);
       scene.add(new THREE.GridHelper(320, 16, 0x44403c, 0x292524));
 
+      // === DFMA SPLIT CERAMIC VESSEL: Part 1 Lower Bowl (y=0..18mm, Ø87.2mm wide-open > 75mm PCB!) ===
       grpBase = new THREE.Group();
-      const lathePts = [];
       const rAt = t => 38 + 9 * Math.sin(Math.PI * Math.pow(t, 0.82)) - 4 * Math.pow(t, 2.2);
-      lathePts.push(new THREE.Vector2(3.0, 0));
-      for (let i = 0; i <= 24; i++) lathePts.push(new THREE.Vector2(rAt(i / 24), (i / 24) * 58));
-      lathePts.push(new THREE.Vector2(rAt(1) - 3.2, 58));
-      for (let i = 24; i >= 1; i--) lathePts.push(new THREE.Vector2(rAt(i / 24) - 3.2, Math.max(3.0, (i / 24) * 58)));
-      lathePts.push(new THREE.Vector2(3.0, 3.0));
-      lathePts.push(new THREE.Vector2(3.0, 0));
+      const lowerPts = [new THREE.Vector2(3.0, 0)];
+      for (let i = 0; i <= 8; i++) { const y = (i / 8) * 18; lowerPts.push(new THREE.Vector2(rAt(y / 58), y)); }
+      lowerPts.push(new THREE.Vector2(rAt(18 / 58) - 3.2, 18));
+      for (let i = 8; i >= 1; i--) { const y = Math.max(3.0, (i / 8) * 18); lowerPts.push(new THREE.Vector2(rAt(y / 58) - 3.2, y)); }
+      lowerPts.push(new THREE.Vector2(3.0, 3.0), new THREE.Vector2(3.0, 0));
 
-      baseShellMat = new THREE.MeshPhysicalMaterial({
-        color: 0x57534e, roughness: 0.78, metalness: 0.04, clearcoat: 0.12, transparent: true, opacity: 0.96
-      });
-      grpBase.add(new THREE.Mesh(new THREE.LatheGeometry(lathePts, 64), baseShellMat));
+      baseShellMat = new THREE.MeshPhysicalMaterial({ color: 0x57534e, roughness: 0.78, metalness: 0.04, clearcoat: 0.12, transparent: true, opacity: 0.96 });
+      grpBase.add(new THREE.Mesh(new THREE.LatheGeometry(lowerPts, 64), baseShellMat));
+
+      const usbBezel = new THREE.Mesh(new THREE.BoxGeometry(13, 8, 3.0), new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.5 }));
+      usbBezel.position.set(0, 12.5, -45.5);
+      grpBase.add(usbBezel);
+
+      const brassMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.68, roughness: 0.3 });
+      for (const sx of [-26, 26]) for (const sz of [-18.5, 18.5]) {
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 5.0, 16), brassMat);
+        st.position.set(sx, 5.5, sz);
+        grpBase.add(st);
+      }
+      const structMat = new THREE.MeshStandardMaterial({ color: 0x44403c, roughness: 0.7 });
+      for (const deg of [0, 90, 180, 270]) {
+        const rad = (deg * Math.PI) / 180;
+        const jb = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 15.0, 16), structMat);
+        jb.position.set(39.5 * Math.cos(rad), 10.5, 39.5 * Math.sin(rad));
+        grpBase.add(jb);
+      }
+      scene.add(grpBase);
+
+      // === DFMA Part 2: Upper Ceramic Dome + Integrated Flat Mid-Deck (y=18..58mm, prints flat with 0 supports!) ===
+      grpBaseUpper = new THREE.Group();
+      const upperPts = [];
+      for (let i = 0; i <= 16; i++) { const y = 18.4 + (i / 16) * 39.6; upperPts.push(new THREE.Vector2(rAt(y / 58), y)); }
+      upperPts.push(new THREE.Vector2(rAt(1) - 3.2, 58));
+      for (let i = 16; i >= 0; i--) { const y = 18.4 + (i / 16) * 39.6; upperPts.push(new THREE.Vector2(rAt(y / 58) - 3.2, y)); }
+      upperPts.push(new THREE.Vector2(rAt(18.4 / 58), 18.4));
+      baseUpperMat = new THREE.MeshPhysicalMaterial({ color: 0x57534e, roughness: 0.78, metalness: 0.04, clearcoat: 0.12, transparent: true, opacity: 0.96 });
+      grpBaseUpper.add(new THREE.Mesh(new THREE.LatheGeometry(upperPts, 64), baseUpperMat));
+
+      // Integrated Mid-Deck Bulkhead Plate (y=18..21mm) — flat bottom face of Upper Dome!
+      const deckMat = new THREE.MeshStandardMaterial({ color: 0x67635e, roughness: 0.72, transparent: true, opacity: 0.90 });
+      const deckShape = new THREE.Shape();
+      deckShape.absarc(0, 0, 42.8, 0, Math.PI * 2, false);
+      const deckHole = new THREE.Path(); deckHole.absarc(0, 0, 4.2, 0, Math.PI * 2, true); deckShape.holes.push(deckHole);
+      const deckGeo = new THREE.ExtrudeGeometry(deckShape, { depth: 3.0, bevelEnabled: false });
+      deckGeo.rotateX(Math.PI / 2);
+      const midDeck = new THREE.Mesh(deckGeo, deckMat);
+      midDeck.position.y = 21.0;
+      grpBaseUpper.add(midDeck);
 
       const smokedWin = new THREE.Mesh(
         new THREE.BoxGeometry(24, 15, 3.0),
         new THREE.MeshPhysicalMaterial({ color: 0x0c0a09, roughness: 0.12, metalness: 0.1, clearcoat: 1.0, transparent: true, opacity: 0.9 })
       );
-      smokedWin.position.set(0, 29, 45.8);
-      grpBase.add(smokedWin);
+      smokedWin.position.set(0, 31, 45.6);
+      grpBaseUpper.add(smokedWin);
 
-      const usbBezel = new THREE.Mesh(new THREE.BoxGeometry(13, 8, 3.0), new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.5 }));
-      usbBezel.position.set(0, 15, -44.8);
-      grpBase.add(usbBezel);
-
-      const brassMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.68, roughness: 0.3 });
-      for (const sx of [-26, 26]) for (const sz of [-18.5, 18.5]) {
-        const st = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 6, 16), brassMat);
-        st.position.set(sx, 6, sz);
-        grpBase.add(st);
-      }
-      const structMat = new THREE.MeshStandardMaterial({ color: 0x44403c, roughness: 0.7 });
-      // === DOUBLE-DECK ENGINEERING BULKHEAD (Separates Lower PCB Bay from Upper Gear Bay!) ===
-      const deckMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.72, transparent: true, opacity: 0.86 });
-      const deckShape = new THREE.Shape();
-      deckShape.absarc(0, 0, 41.5, 0, Math.PI * 2, false);
-      // Central wire bore + rear cable slot
-      const deckHole = new THREE.Path(); deckHole.absarc(0, 0, 4.2, 0, Math.PI * 2, true); deckShape.holes.push(deckHole);
-      const deckGeo = new THREE.ExtrudeGeometry(deckShape, { depth: 3.0, bevelEnabled: false });
-      deckGeo.rotateX(Math.PI / 2);
-      const midDeck = new THREE.Mesh(deckGeo, deckMat);
-      midDeck.position.y = 25.0; // Sits cleanly at y=22..25mm ABOVE the PCB & XIAO (y=9..18mm)!
-      grpBase.add(midDeck);
-
-      // 4x FULL-HEIGHT M3 Collar Bosses + Wall Gussets rising solidly from Mid-Deck (y=25..56mm, ZERO floating!)
+      // 4x Full-Height M3 Collar Bosses + Wall Gussets rising solidly from Mid-Deck (y=21..56mm)
       for (const deg of [22.5, 157.5, 202.5, 337.5]) {
         const rad = (deg * Math.PI) / 180;
-        const bx = 28.5 * Math.cos(rad), bz = 28.5 * Math.sin(rad);
-        const boss = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 31.0, 16), structMat);
-        boss.position.set(bx, 40.5, bz);
-        grpBase.add(boss);
-        // Radial gusset rib tying boss cleanly to outer ceramic wall
-        const gusset = new THREE.Mesh(new THREE.BoxGeometry(7.0, 28.0, 3.2), structMat);
-        gusset.position.set(33.5 * Math.cos(rad), 39.0, 33.5 * Math.sin(rad));
+        const boss = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 35.0, 16), structMat);
+        boss.position.set(28.5 * Math.cos(rad), 38.5, 28.5 * Math.sin(rad));
+        grpBaseUpper.add(boss);
+        const gusset = new THREE.Mesh(new THREE.BoxGeometry(7.0, 32.0, 3.2), structMat);
+        gusset.position.set(33.5 * Math.cos(rad), 37.5, 33.5 * Math.sin(rad));
         gusset.rotation.y = -rad;
-        grpBase.add(gusset);
+        grpBaseUpper.add(gusset);
       }
 
-      // Upper Bay 1218-N20 Motor Cradle rising solidly from Mid-Deck (y=25..42mm, ZERO PCB penetration!)
-      const cradleBase = new THREE.Mesh(new THREE.BoxGeometry(16.0, 7.0, 18.0), structMat);
-      cradleBase.position.set(22.5, 28.5, -13.0);
-      grpBase.add(cradleBase);
+      // Elevated 1218-N20 Motor Cradle aligned to Y_PINION = 45.65 mm!
+      const cradleBase = new THREE.Mesh(new THREE.BoxGeometry(16.0, 18.0, 18.0), structMat);
+      cradleBase.position.set(22.5, 30.0, -13.0);
+      grpBaseUpper.add(cradleBase);
       for (const sx of [14.5, 30.5]) {
         const clampWall = new THREE.Mesh(new THREE.BoxGeometry(2.6, 12.0, 18.0), structMat);
-        clampWall.position.set(sx, 37.0, -13.0);
-        grpBase.add(clampWall);
+        clampWall.position.set(sx, 45.0, -13.0);
+        grpBaseUpper.add(clampWall);
       }
 
-      // Upper Bay Limit-Switch Post rising solidly from Mid-Deck (-X side, y=25..56mm, ZERO PCB penetration!)
-      const limPost = new THREE.Mesh(new THREE.BoxGeometry(4.0, 31.0, 8.0), structMat);
-      limPost.position.set(-23.5, 40.5, 0);
-      grpBase.add(limPost);
+      // Limit-Switch Post & Dual Micro Switches rising from Mid-Deck (y=21..56mm)
+      const limPost = new THREE.Mesh(new THREE.BoxGeometry(4.0, 35.0, 8.0), structMat);
+      limPost.position.set(-23.5, 38.5, 0);
+      grpBaseUpper.add(limPost);
       const swBodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
       const swLeverMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 });
-      for (const sy of [34.5, 53.5]) {
+      for (const sy of [33.5, 53.5]) {
         const sw = new THREE.Mesh(new THREE.BoxGeometry(4.2, 5.5, 6.0), swBodyMat);
         sw.position.set(-20.0, sy, 0);
-        grpBase.add(sw);
+        grpBaseUpper.add(sw);
         const lv = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.0, 3.0), swLeverMat);
         lv.position.set(-17.2, sy, 0);
-        grpBase.add(lv);
+        grpBaseUpper.add(lv);
       }
-      scene.add(grpBase);
+      scene.add(grpBaseUpper);
 
       grpPcb = new THREE.Group();
       const pcbMesh = new THREE.Mesh(new THREE.BoxGeometry(60, 1.8, 45), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.4 }));
-      pcbMesh.position.y = 10;
+      pcbMesh.position.y = 8.8;
       grpPcb.add(pcbMesh);
       const xiaoMesh = new THREE.Mesh(new THREE.BoxGeometry(18, 5, 21.5), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 }));
-      xiaoMesh.position.set(0, 14, -11.75);
+      xiaoMesh.position.set(0, 12.5, -11.75);
       grpPcb.add(xiaoMesh);
       const drvMesh = new THREE.Mesh(new THREE.BoxGeometry(7, 4, 11), new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.4 }));
-      drvMesh.position.set(15, 13, 1.5);
+      drvMesh.position.set(15, 11.8, 1.5);
       grpPcb.add(drvMesh);
       scene.add(grpPcb);
 
       // === EXACT 1218-N20 WORM GEARMOTOR + Ø3mm D-SHAFT + ISO-53 z=10 BRASS PINION ===
       // Center distance X = R_rack_p (15.0) + r_pinion_p (7.5) = 22.5 mm!
       // Exact phase height Y_pinion = 64.5 - 6 * CIRC_PITCH = 36.226 mm (meshes dead-center into rack valley j=-6!)
-      const Y_PINION = 64.5 - 6.0 * CIRC_PITCH;
+      const Y_PINION = 64.5 - 4.0 * CIRC_PITCH; // 45.65mm: engaged with >=2 teeth even at full 75° bloom!
       grpMotor = new THREE.Group();
       // Front ToF + Light sensor module mounted cleanly on Mid-Deck bracket behind smoked window
       const sensorMount = new THREE.Mesh(new THREE.BoxGeometry(20, 12, 3), structMat);
@@ -847,7 +859,7 @@
 
       grpLed = new THREE.Group();
       // Stationary LED column + anti-rotation guide rails start cleanly ON Mid-Deck (y=25..95mm, ZERO PCB penetration!)
-      const ledPost = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 5.5, 70, 24), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.45 }));
+      const ledPost = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 5.5, 78, 24), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.45 }));
       ledPost.position.y = 60;
       grpLed.add(ledPost);
       for (const rz of [-6.0, 6.0]) {
@@ -858,10 +870,10 @@
       ledCoreMat = new THREE.MeshStandardMaterial({ color: 0xfff7ed, emissive: 0xff8c24, emissiveIntensity: 1.4, roughness: 0.25 });
       const ledBulb = new THREE.Mesh(new THREE.SphereGeometry(11.5, 28, 28), ledCoreMat);
       ledBulb.scale.set(1, 1.25, 1);
-      ledBulb.position.y = 99;
+      ledBulb.position.y = 104;
       grpLed.add(ledBulb);
       ledLight = new THREE.PointLight(0xff8c24, 210, 280, 1.45);
-      ledLight.position.set(0, 100, 0);
+      ledLight.position.set(0, 105, 0);
       grpLed.add(ledLight);
       scene.add(grpLed);
 
@@ -876,11 +888,11 @@
       const hTip = halfP - (rTipRack - R_PITCH) * tan20;
 
       const rackLathe = [];
-      const yBot = 64.5 + (-7.5) * CIRC_PITCH - hRoot - 1.5;
+      const yBot = 64.5 + (-10.0) * CIRC_PITCH - hRoot;
       const yTop = 64.5 + (1.5) * CIRC_PITCH + hRoot + 1.5;
       rackLathe.push(new THREE.Vector2(6.4, yBot));
       rackLathe.push(new THREE.Vector2(R_ROOT, yBot));
-      for (let j = -7; j <= 1; j++) {
+      for (let j = -10; j <= 1; j++) {
         const yc = 64.5 + (j + 0.5) * CIRC_PITCH; // Exact half-pitch offset -> valley dead-center at 64.5 when φ=0!
         rackLathe.push(new THREE.Vector2(R_ROOT, yc - hRoot));
         rackLathe.push(new THREE.Vector2(rTipRack, yc - hTip));
@@ -1057,7 +1069,8 @@
       const e = explodeFactor;
       const parts = [
         [grpBase, 0, 0, 0],
-        [grpPcb, 1, 20, 0],
+        [grpPcb, 1, 14, 0],
+        [grpBaseUpper, 2, 28, 0],
         [grpMotor, 2, 36, 0],
         [grpRack, 3, 64, R_PITCH * openRad],
         [grpCollar, 4, 56, 0],
@@ -1141,7 +1154,8 @@
 
     window.toggleXray = () => {
       xrayOn = !xrayOn;
-      if (baseShellMat) baseShellMat.opacity = xrayOn ? 0.28 : 0.96;
+      if (baseShellMat) baseShellMat.opacity = xrayOn ? 0.26 : 0.96;
+      if (baseUpperMat) baseUpperMat.opacity = xrayOn ? 0.26 : 0.96;
       document.getElementById('btnXray').textContent = xrayOn ? '陶钵外观：透视内部' : '陶钵外观：实心陶釉';
     };
 

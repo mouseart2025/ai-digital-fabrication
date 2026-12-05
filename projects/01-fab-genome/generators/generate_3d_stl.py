@@ -198,24 +198,25 @@ def pebble_radius(z: float, h: float) -> float:
     return 38.0 + 9.0 * math.sin(math.pi * (t ** 0.82)) - 4.0 * (t ** 2.2)
 
 
-def build_base_shell(platform: dict) -> list[Tri]:
-    h = float(platform["mechanics"]["base_height_mm"])
+def build_pebble_section(h_total: float, z_start: float, z_end: float, z_steps: int, cutouts: bool = True) -> list[Tri]:
+    """Watertight sculpted pebble wall section between z_start and z_end with sealed cutouts."""
     wall = 3.2
-    segs, z_steps = 48, 16
+    segs = 48
     tris: list[Tri] = []
-    add_hollow_cylinder(tris, pebble_radius(0.0, h), 3.0, 0.0, 3.0, segs=segs)
 
     def is_cutout(zi: int, si: int) -> bool:
-        zm = 3.0 + (h - 3.0) * (zi + 0.5) / z_steps
+        if not cutouts:
+            return False
+        zm = z_start + (z_end - z_start) * (zi + 0.5) / z_steps
         am = 360.0 * (si + 0.5) / segs
-        return ((72.0 <= am <= 108.0) and (21.0 <= zm <= 36.0)) or ((255.0 <= am <= 285.0) and (10.0 <= zm <= 20.0))
+        return ((72.0 <= am <= 108.0) and (24.0 <= zm <= 38.0)) or ((255.0 <= am <= 285.0) and (9.0 <= zm <= 18.0))
 
     solid = [[not is_cutout(zi, si) for si in range(segs)] for zi in range(z_steps)]
 
     def cell_pts(zi: int, si: int):
-        z0 = 3.0 + (h - 3.0) * zi / z_steps
-        z1 = 3.0 + (h - 3.0) * (zi + 1) / z_steps
-        ro0, ro1 = pebble_radius(z0, h), pebble_radius(z1, h)
+        z0 = z_start + (z_end - z_start) * zi / z_steps
+        z1 = z_start + (z_end - z_start) * (zi + 1) / z_steps
+        ro0, ro1 = pebble_radius(z0, h_total), pebble_radius(z1, h_total)
         ri0, ri1 = ro0 - wall, ro1 - wall
         a0 = 2 * math.pi * si / segs
         a1 = 2 * math.pi * ((si + 1) % segs) / segs
@@ -242,32 +243,48 @@ def build_base_shell(platform: dict) -> list[Tri]:
                 add_quad(tris, i00, o00, o01, i01)
             if not solid[zi][(si + 1) % segs]:
                 add_quad(tris, o10, i10, i11, o11)
+    return tris
 
-    # Lower Electronics Bay (Z=3..22mm): 4x M3 PCB standoffs ONLY — zero posts stabbing through PCB!
+
+def build_base_lower(platform: dict) -> list[Tri]:
+    """DFMA Part 1 — Lower Ceramic Electronics Bowl (Z=0..18mm, Ø87.2mm wide-open top > 75mm PCB diagonal!)."""
+    h = float(platform["mechanics"]["base_height_mm"])
+    tris: list[Tri] = []
+    add_hollow_cylinder(tris, pebble_radius(0.0, h), 3.0, 0.0, 3.0, segs=48)
+    tris.extend(build_pebble_section(h, 3.0, 18.0, z_steps=6, cutouts=True))
+    # 4x M3 PCB standoffs (Z=3..8mm)
     for sx in (-26.0, 26.0):
         for sy in (-18.5, 18.5):
-            add_hollow_cylinder(tris, 3.2, 1.5, 3.0, 9.0, segs=16, cx=sx, cy=sy)
+            add_hollow_cylinder(tris, 3.2, 1.5, 3.0, 8.0, segs=16, cx=sx, cy=sy)
+    # 4x Perimeter shell-join screw bosses (outside 60x45mm PCB!) at 0°, 90°, 180°, 270°
+    for deg in (0, 90, 180, 270):
+        rad = math.radians(deg)
+        add_hollow_cylinder(tris, 3.5, 1.6, 3.0, 18.0, segs=16, cx=39.5 * math.cos(rad), cy=39.5 * math.sin(rad))
+    return tris
 
-    # Structural Mid-Deck Bulkhead Plate (Z=22..25mm) separating electronics bay from upper gear bay!
-    add_hollow_cylinder(tris, 42.5, 4.0, 22.0, 25.0, segs=48)
 
-    # 4x M3 Collar Bosses solidly supported by full-height gusset ribs from Mid-Deck (Z=25..56mm, ZERO floating!)
+def build_base_upper(platform: dict) -> list[Tri]:
+    """DFMA Part 2 — Upper Ceramic Dome + Integrated Flat Mid-Deck (Z=18..58mm, prints flat on Z=18 with 0 supports!)."""
+    h = float(platform["mechanics"]["base_height_mm"])
+    tris: list[Tri] = []
+    # Integrated Mid-Deck Bulkhead Plate (Z=18..21mm) — sits directly on printer bed!
+    add_hollow_cylinder(tris, pebble_radius(18.0, h) - 3.2, 4.2, 18.0, 21.0, segs=48)
+    tris.extend(build_pebble_section(h, 18.0, h, z_steps=12, cutouts=True))
+
+    # 4x Full-Height M3 Collar Bosses + Wall Gussets (22.5/157.5/202.5/337.5°, Z=21..56mm)
     for deg in (22.5, 157.5, 202.5, 337.5):
         rad = math.radians(deg)
-        bx, by = 28.5 * math.cos(rad), 28.5 * math.sin(rad)
-        add_hollow_cylinder(tris, 3.6, 1.6, 25.0, 56.0, segs=16, cx=bx, cy=by)
-        # Radial wall gusset tying boss directly into ceramic inner shell
-        gx, gy = 33.5 * math.cos(rad), 33.5 * math.sin(rad)
-        add_box(tris, gx, gy, 40.5, 6.0, 4.0, 31.0)
+        add_hollow_cylinder(tris, 3.6, 1.6, 21.0, 56.0, segs=16, cx=28.5 * math.cos(rad), cy=28.5 * math.sin(rad))
+        add_box(tris, 33.5 * math.cos(rad), 33.5 * math.sin(rad), 38.5, 6.0, 4.0, 35.0)
 
-    # Upper Mechanical Bay (Z=25..58mm): N20 motor cradle, limit-switch post & central LED column sit ON Mid-Deck!
-    add_box(tris, 22.5, -13.0, 28.5, 16.0, 18.0, 7.0)
-    add_box(tris, 14.5, -13.0, 37.0, 2.6, 18.0, 12.0)
-    add_box(tris, 30.5, -13.0, 37.0, 2.6, 18.0, 12.0)
-    add_box(tris, -22.5, 0.0, 40.5, 4.0, 8.0, 31.0)
-    add_hollow_cylinder(tris, 5.5, 3.0, 25.0, 92.0, segs=24)
-    add_box(tris, 0.0, 6.0, 50.0, 2.2, 2.0, 46.0)
-    add_box(tris, 0.0, -6.0, 50.0, 2.2, 2.0, 46.0)
+    # Elevated 1218-N20 Worm Motor Cradle aligned to Y_PINION = 45.65 mm (zero disengagement across 6°..75°!)
+    add_box(tris, 22.5, -13.0, 30.0, 16.0, 18.0, 18.0)
+    add_box(tris, 14.5, -13.0, 45.0, 2.6, 18.0, 12.0)
+    add_box(tris, 30.5, -13.0, 45.0, 2.6, 18.0, 12.0)
+    add_box(tris, -23.5, 0.0, 38.5, 4.0, 8.0, 35.0)
+    add_hollow_cylinder(tris, 5.5, 3.0, 21.0, 95.0, segs=24)
+    add_box(tris, 0.0, 6.0, 50.0, 2.2, 2.0, 52.0)
+    add_box(tris, 0.0, -6.0, 50.0, 2.2, 2.0, 52.0)
     return tris
 
 
@@ -337,7 +354,7 @@ def build_vertical_rack_sleeve() -> list[Tri]:
     half_tip = half_pitch_tooth - (r_tip - R_PITCH) * tan20
 
     prof: list[tuple[float, float]] = [(r_in, 0.0), (R_ROOT, 0.0)]
-    for k in range(9):
+    for k in range(12):
         zc = 3.0 + k * CIRC_PITCH
         prof.extend([
             (R_ROOT, zc - half_root),
@@ -345,7 +362,7 @@ def build_vertical_rack_sleeve() -> list[Tri]:
             (r_tip, zc + half_tip),
             (R_ROOT, zc + half_root),
         ])
-    z_top = 3.0 + 8 * CIRC_PITCH + half_root + 1.5
+    z_top = 3.0 + 11 * CIRC_PITCH + half_root + 1.5
     prof.extend([(R_ROOT, z_top), (r_in, z_top)])
     add_lathe_closed(tris, prof, segs=48)
     add_box(tris, -16.5, 0.0, 12.0, 5.0, 4.0, 4.0)
@@ -463,7 +480,8 @@ def main() -> int:
     g2 = json.loads((GENOMES_DIR / "genome-02-origami-lotus.json").read_text(encoding="utf-8"))
 
     models = [
-        ("mimosa-base-shell.stl", build_base_shell(platform), "Mimosa v0.4.3 Watertight Base + N20 Pedestal"),
+        ("mimosa-base-shell.stl", build_base_lower(platform), "Mimosa v0.4.8 DFMA Lower Electronics Bowl (Z=0..18)"),
+        ("mimosa-base-upper.stl", build_base_upper(platform), "Mimosa v0.4.8 DFMA Upper Dome + Mid-Deck (Z=18..58)"),
         ("mimosa-hinge-collar.stl", build_hinge_collar(platform, 8), "Mimosa v0.4.3 Drilled 8-Fork Collar"),
         ("mimosa-hinge-collar-6x.stl", build_hinge_collar(platform, 6), "Mimosa v0.4.3 Drilled 6-Fork Collar"),
         ("mimosa-pushrod-hub.stl", build_vertical_rack_sleeve(), "Mimosa v0.4.3 Exact m=1.5mm Vertical Rack"),
