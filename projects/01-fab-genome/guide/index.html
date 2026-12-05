@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>机械含羞草 v0.8.7｜3D 零件矩阵平铺模式 · 全局分类检视</title>
+  <title>机械含羞草 v0.8.8｜柱底零悬空 · 舵机免遮挡插槽 · 零件矩阵</title>
   <style>
     :root {
       --bg: #f5f3ee;
@@ -372,7 +372,7 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="badge">v0.8.7 3D 零件矩阵平铺模式 · 12 步防呆 · 双动力路线</span>
+      <span class="badge">v0.8.8 柱底零悬空 · 舵机免遮挡插槽 · 零件矩阵模式</span>
       <span>机械含羞草｜仿生感应互动灯 · 0干涉结构 · 完整丝印圆形PCB</span>
     </div>
     <nav class="nav">
@@ -504,7 +504,7 @@
       <!-- RIGHT COLUMN: Route / Variant Switchers, Motion Parameters & 12-Step Granular Assembly -->
       <div class="controls-pane">
         <div>
-          <h1 style="font-size:19px;">机械含羞草 v0.8.7（双动力路线）</h1>
+          <h1 style="font-size:19px;">机械含羞草 v0.8.8（双动力路线）</h1>
           <p class="sub" id="driveSubDesc">当前 <strong>路线 B（默认）</strong>：1218-N20 蜗轮四面槽 + PETG 顶压板 + 2×6 DRV8833，到位 0 dB 机械自锁；可一键切至路线 A。</p>
         </div>
 
@@ -833,7 +833,7 @@
           name: isB ? '第 4 步｜装入 1218-N20 电机、PETG 顶压板与 D 扁孔小齿轮' : '第 4 步｜装入 Grove-Servo 舵机与花键小齿轮',
           desc: isB
             ? '将 1218-N20 蜗轮电机立式装入四面定位槽，跨扣独立打印件 PETG 顶压板并用 2×M2×10mm 螺栓锁死，再将真实 D 型扁孔 z=10 小齿轮压装至 Ø3mm D 轴。'
-            : '将 Seeed Grove-Servo（SKU 316010005）装入舵机塔并用 2×M2 螺钉锁紧固定耳，中位校准后压装花键窝 z=10 驱动小齿轮。',
+            : '将 Seeed Grove-Servo（SKU 316010005）底部固定耳顺滑插入底部 U 型限位槽（免底螺钉，彻底避开后方 M3 凸台遮挡），顶部无遮挡孔位用 1×M2 螺钉锁紧，再压装花键窝 z=10 小齿轮。',
           added: isB ? ['motor', 'motor_clamp', 'pinion', 'hw_m2_bolts'] : ['motor', 'pinion', 'hw_m2_bolts'], xray: true
         },
         {
@@ -1838,17 +1838,17 @@
       rimGeo.rotateX(Math.PI / 2);
       const outerRim = new THREE.Mesh(rimGeo, deckMat); outerRim.position.y = 21.0; grpMidDeck.add(outerRim);
 
-      // LSN-0014 Continuous Wide Sector Bridges tying every R=34mm M3 boss (45/135/225/315°) into its adjacent main spoke & outer rim (with real drilled M3 holes)!
-      for (const [d0, d1, boltDeg, pilDeg] of [[34, 74, 45, 67.5], [106, 146, 135, 112.5], [214, 254, 225, 247.5], [286, 326, 315, 292.5]]) {
+      // v0.8.8 Continuous Wide Sector Bridges (±13.5° past every pillar -> 100% zero overhang under all 4 conical roots!)
+      for (const [d0, d1, boltDeg, pilDeg] of [[34, 81, 45, 67.5], [99, 146, 135, 112.5], [214, 261, 225, 247.5], [279, 326, 315, 292.5]]) {
         const a0 = (d0 * Math.PI) / 180, a1 = (d1 * Math.PI) / 180;
         const bShape = new THREE.Shape();
         bShape.absarc(0, 0, rEqIn - 0.6, a0, a1, false);
-        bShape.absarc(0, 0, 22.0, a1, a0, true);
+        bShape.absarc(0, 0, 21.5, a1, a0, true);
         bShape.closePath();
         const bRad = (boltDeg * Math.PI) / 180, pRad = (pilDeg * Math.PI) / 180;
         const bh = new THREE.Path(); bh.absarc(34.0 * Math.cos(bRad), 34.0 * Math.sin(bRad), 1.85, 0, Math.PI * 2, true); bShape.holes.push(bh);
         const ph = new THREE.Path(); ph.absarc(28.5 * Math.cos(pRad), 28.5 * Math.sin(pRad), 1.85, 0, Math.PI * 2, true); bShape.holes.push(ph);
-        const bGeo = new THREE.ExtrudeGeometry(bShape, { depth: 3.0, curveSegments: 20, bevelEnabled: false });
+        const bGeo = new THREE.ExtrudeGeometry(bShape, { depth: 3.0, curveSegments: 24, bevelEnabled: false });
         bGeo.rotateX(Math.PI / 2);
         const bMesh = new THREE.Mesh(bGeo, deckMat); bMesh.position.y = 21.0; grpMidDeck.add(bMesh);
       }
@@ -1861,13 +1861,17 @@
       const centerHub = new THREE.Mesh(hubGeo, deckMat); centerHub.position.y = 21.0; grpMidDeck.add(centerHub);
       const ledRootCollar = new THREE.Mesh(makeHollowFrustumY(9.0, 6.2, 5.5, 4.5, 24), structMat);
       ledRootCollar.position.set(0, 21.0, 0); grpMidDeck.add(ledRootCollar);
-      // Widened 12.6mm main spokes (100% backs Ø11.6mm tapered pillar base with zero overhang!)
+      // Full-length 12.6mm main spokes + Ø12.8mm drilled circular pillar backing pads (0% overhang!)
+      const pilPadGeo = makeHollowTubeY(6.4, 1.85, 3.0, 24);
       for (const deg of [67.5, 112.5, 247.5, 292.5]) {
         const rad = (deg * Math.PI) / 180;
-        const sp = new THREE.Mesh(new THREE.BoxGeometry(20.0, 3.0, 12.6), deckMat);
-        sp.position.set(16.5 * Math.cos(rad), 19.5, 16.5 * Math.sin(rad));
+        const sp = new THREE.Mesh(new THREE.BoxGeometry(24.0, 3.0, 12.6), deckMat);
+        sp.position.set(19.0 * Math.cos(rad), 19.5, 19.0 * Math.sin(rad));
         sp.rotation.y = -rad;
         grpMidDeck.add(sp);
+        const pPad = new THREE.Mesh(pilPadGeo, deckMat);
+        pPad.position.set(28.5 * Math.cos(rad), 18.0, 28.5 * Math.sin(rad));
+        grpMidDeck.add(pPad);
       }
       const limSpoke = new THREE.Mesh(new THREE.BoxGeometry(28.0, 3.0, 9.0), deckMat);
       limSpoke.position.set(-24.5, 19.5, 0); grpMidDeck.add(limSpoke);
@@ -1970,8 +1974,12 @@
       const gInShape = new THREE.Shape(); gInShape.moveTo(0, 0); gInShape.lineTo(-3.2, 0); gInShape.lineTo(0, 5.5); gInShape.closePath();
       const gInGeo = new THREE.ExtrudeGeometry(gInShape, { depth: 8.0, bevelEnabled: false }); gInGeo.translate(0, 0, -4.0);
       const gInMesh = new THREE.Mesh(gInGeo, structMat); gInMesh.position.set(15.0, 21.0, -13.0); midDeckRouteA.add(gInMesh);
-      const srvBossBot = new THREE.Mesh(makeDrilledPlateZ(14.0, 4.0, 5.0, [[0, 0.8, 1.1]]), structMat);
-      srvBossBot.position.set(22.5, 23.0, -15.5); midDeckRouteA.add(srvBossBot);
+      // v0.8.8 Drop-in bottom-ear retention pocket (rear stop + front retaining lip -> ZERO blocked bottom screw!)
+      const srvPocketBack = new THREE.Mesh(new THREE.BoxGeometry(14.0, 5.0, 2.4), structMat);
+      srvPocketBack.position.set(22.5, 23.5, -16.8); midDeckRouteA.add(srvPocketBack);
+      const srvPocketFront = new THREE.Mesh(new THREE.BoxGeometry(14.0, 4.4, 2.0), structMat);
+      srvPocketFront.position.set(22.5, 23.2, -11.6); midDeckRouteA.add(srvPocketFront);
+      // Unobstructed top M2 screw bridge (Y=50.75mm, 26mm above R=34mm M3 boss -> 100% screwdriver clear!)
       const srvBossTop = new THREE.Mesh(makeDrilledPlateZ(14.0, 3.5, 5.0, [[0, 0.45, 1.1]]), structMat);
       srvBossTop.position.set(22.5, 50.75, -15.5); midDeckRouteA.add(srvBossTop);
       tagPart(midDeckRouteA, 'mid_deck');
@@ -2181,7 +2189,7 @@
       const servoSpline = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 6.0, 16), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 }));
       servoSpline.rotation.x = Math.PI / 2; servoSpline.position.set(22.5, Y_PINION, -1.5); motorRouteA.add(servoSpline);
       tagPart(motorRouteA, 'motor');
-      for (const my of [23.8, 51.2]) {
+      for (const my of [51.2]) {
         const sBolt = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 5.2, 12), screwMat);
         sBolt.rotation.x = Math.PI / 2; sBolt.position.set(22.5, my, -15.0); motorRouteA.add(tagPart(sBolt, 'hw_m2_bolts'));
       }

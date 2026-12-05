@@ -454,7 +454,7 @@ def add_spoked_truss_mid_deck(
             return True
         # Wide continuous sector bridges tying each R=34mm clamping boss (45/135/225/315°) into its adjacent main spoke & outer rim!
         deg_m = (math.degrees(am) + 360.0) % 360.0
-        for a_lo, a_hi in ((34.0, 74.0), (106.0, 146.0), (214.0, 254.0), (286.0, 326.0)):
+        for a_lo, a_hi in ((34.0, 81.0), (99.0, 146.0), (214.0, 261.0), (279.0, 326.0)):
             if a_lo <= deg_m <= a_hi and rm >= 22.0:
                 return True
         for bx, by in bolt_pts:
@@ -629,16 +629,48 @@ def add_side_gusset_x(tris: list[Tri], x_wall: float, dx: float, cy: float, sy: 
         add_quad(tris, p2, p0, q0, q2)
 
 
+def add_drilled_wall_y(
+    tris: list[Tri], cx: float, cy: float, cz: float, sx: float, sy: float, sz: float, hole_r: float
+) -> None:
+    """Watertight vertical wall panel with a REAL horizontal through-hole along Y axis at (cx, cz)."""
+    y0, y1 = cy - sy / 2.0, cy + sy / 2.0
+    hx, hz = sx / 2.0, sz / 2.0
+    segs = 16
+    outer_xz: list[tuple[float, float]] = []
+    inner_xz: list[tuple[float, float]] = []
+    for i in range(segs):
+        a = 2 * math.pi * i / segs
+        ca_, sa_ = math.cos(a), math.sin(a)
+        tx = hx / abs(ca_) if abs(ca_) > 1e-6 else 1e9
+        tz = hz / abs(sa_) if abs(sa_) > 1e-6 else 1e9
+        t = min(tx, tz)
+        outer_xz.append((cx + t * ca_, cz + t * sa_))
+        inner_xz.append((cx + hole_r * ca_, cz + hole_r * sa_))
+    for i in range(segs):
+        j = (i + 1) % segs
+        ox0, oz0 = outer_xz[i]
+        ox1, oz1 = outer_xz[j]
+        ix0, iz0 = inner_xz[i]
+        ix1, iz1 = inner_xz[j]
+        add_quad(tris, (ox0, y0, oz0), (ox0, y1, oz0), (ox1, y1, oz1), (ox1, y0, oz1))
+        add_quad(tris, (ix1, y0, iz1), (ix1, y1, iz1), (ix0, y1, iz0), (ix0, y0, iz0))
+        add_quad(tris, (ox0, y1, oz0), (ix0, y1, iz0), (ix1, y1, iz1), (ox1, y1, oz1))
+        add_quad(tris, (ix0, y0, iz0), (ox0, y0, oz0), (ox1, y0, oz1), (ix1, y0, iz1))
+
+
 def build_mid_deck_servo(platform: dict) -> list[Tri]:
-    """v0.8.6 Route A Mid-Deck — Seeed Grove-Servo (SKU 316010005) 9g Direct-Mount Tower with 45° side buttress ribs + 2x M2 bores."""
+    """v0.8.8 Route A Mid-Deck — Seeed Grove-Servo 9g Tower with Drop-In Bottom-Ear Retention Pocket (zero screwdriver obstruction!) + Unobstructed Top M2 Bore."""
     tris: list[Tri] = []
     _add_mid_deck_common(tris, platform)
     add_box(tris, 29.8, -11.5, 36.5, 2.2, 13.0, 31.0)
     add_box(tris, 16.0, -13.0, 36.5, 2.0, 9.0, 31.0)
     add_side_gusset_x(tris, 30.9, +4.2, -11.5, 11.0, 21.0, 27.5)
     add_side_gusset_x(tris, 15.0, -3.2, -13.0, 8.0, 21.0, 26.5)
-    add_drilled_rect_xy(tris, 22.5, -15.5, 14.0, 5.0, 1.0, 21.0, 25.0)
-    add_drilled_rect_xy(tris, 22.5, -15.5, 14.0, 5.0, 1.0, 49.0, 52.5)
+    # Bottom retention pocket (captures servo bottom ear at Y=-14.2±1.1, Z=21..26mm with ZERO blocked bottom screw!)
+    add_box(tris, 22.5, -16.8, 23.5, 14.0, 2.4, 5.0)   # Rear backing stop wall
+    add_box(tris, 22.5, -11.6, 23.2, 14.0, 2.0, 4.4)   # Front retaining lip (leaves 2.8mm drop-in ear slot!)
+    # Unobstructed top M2 mounting bridge (Z=49.0..52.5, 26mm above R=34mm M3 boss -> 100% screwdriver clear!)
+    add_drilled_wall_y(tris, 22.5, -15.5, 50.75, 14.0, 5.0, 3.5, 1.05)
     return tris
 
 
