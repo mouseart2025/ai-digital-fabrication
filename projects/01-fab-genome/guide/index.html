@@ -209,6 +209,42 @@
       background: var(--amber-soft); border-left: 4px solid var(--amber); padding: 10px 14px; border-radius: 8px; margin: 12px 0;
     }
     .modal-body code { background: var(--bg); padding: 2px 6px; border-radius: 5px; font-size: 12.5px; }
+
+    /* Integrated 3D Parts List & Ghost-Highlight Inspector */
+    .parts-dock {
+      grid-column: 1 / -1;
+      border-top: 1px solid var(--line);
+      background: #fcfbf8;
+      padding: 16px 20px 18px;
+    }
+    .parts-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .parts-head-title { font-size: 13.5px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+    .parts-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px;
+    }
+    .part-chip {
+      display: flex; flex-direction: column; gap: 2px; text-align: left;
+      background: #fff; border: 1.5px solid var(--line); border-radius: 11px;
+      padding: 8px 10px; cursor: pointer; transition: all 0.16s;
+    }
+    .part-chip:hover { border-color: #0ea5e9; transform: translateY(-1px); }
+    .part-chip.active {
+      border-color: #0284c7; background: #f0f9ff;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16);
+    }
+    .part-chip-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+    .part-chip-sub { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+    .part-dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+    .part-detail-bar {
+      margin-top: 10px; padding: 10px 14px; border-radius: 11px;
+      background: #0f172a; color: #e2e8f0; font-size: 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .part-detail-bar strong { color: #38bdf8; }
+    .part-detail-bar a { color: #5eead4; font-size: 12.5px; }
   </style>
 
   <script type="importmap">
@@ -303,6 +339,25 @@
             <button class="btn btn-primary" onclick="window.nextStep()">下一步 →</button>
             <button class="btn" id="playBtn" onclick="window.toggleAutoPlay()">▶ 自动播放</button>
           </div>
+        </div>
+      </div>
+
+      <!-- Integrated 3D Parts List (Ghost-Others + Glow + Auto-Focus + 3D Click Picking) -->
+      <div class="parts-dock">
+        <div class="parts-head">
+          <div class="parts-head-title">
+            <span>🧩 全部零件清单（共 13 类 · 点击列表或在 3D 模型上直接点选即可幽灵透视高亮定位）</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <label style="font-size:12px; color:var(--muted); cursor:pointer;">
+              <input type="checkbox" id="chkAutoFocus" checked /> 点击自动推近对焦
+            </label>
+            <button class="btn" onclick="window.selectPart(null)">显示全部 / 取消高亮</button>
+          </div>
+        </div>
+        <div class="parts-grid" id="partsGrid"></div>
+        <div class="part-detail-bar" id="partDetailBar">
+          <span>💡 提示：点击上方任意零件卡片，或在 3D 视口中直接点击零件，即可<strong>半透明虚化其余结构、高亮聚焦该零件</strong>并查看材质与连接方式。</span>
         </div>
       </div>
     </section>
@@ -680,7 +735,141 @@
         }
         grpCollar.add(forkGrp);
       }
+      tagPart(grpCollar, 'collar');
+      if (false) {
+      }
     }
+
+    // ==================== 3D PARTS CATALOG, GHOST-HIGHLIGHT & BIDIRECTIONAL PICKING ====================
+    const PARTS_CATALOG = [
+      { id: 'base_lower', name: '下层电子碗', qty: '×1', proc: '3D打印 PLA/PETG', color: '#78716c', focus: [0, 10, 0], cam: [115, 72, 130], desc: 'Z=0..18mm，Ø87.2mm 宽口无阻安装 PCB，含 4×M3 铜柱与后侧 USB-C 槽（0支撑打印）。', file: '../design/exports/mimosa-base-shell.stl' },
+      { id: 'pcb', name: '60×45mm 2层 PCB', qty: '×1', proc: '自制 FR-4 绿板', color: '#15803d', focus: [0, 11, 0], cam: [95, 58, 115], desc: 'XIAO ESP32-S3 + TI DRV8833 + D2 (1N4148W) 4.4V 灯珠供电，DRC 0 短路 0 悬空。', file: '../electronics/pcb/mimosa-base.kicad_pcb' },
+      { id: 'base_upper', name: '上层陶钵与中层隔板', qty: '×1', proc: '3D打印 PLA/PETG', color: '#57534e', focus: [0, 38, 0], cam: [130, 88, 145], desc: 'Z=18..58mm，一体中层隔板平贴热床 0 支撑打印；含 4 颗全高加强筋凸台与前窗。', file: '../design/exports/mimosa-base-upper.stl' },
+      { id: 'motor', name: '1218-N20 蜗轮电机', qty: '×1', proc: '外购静音执行器', color: '#64748b', focus: [18, 45, -13], cam: [95, 65, 75], desc: '6V 236:1 全金属静音蜗轮（60mA 运行 / 120mA 堵转），天然机械自锁 0 dB 零嗡鸣。' },
+      { id: 'pinion', name: 'ISO-53 z=10 驱动小齿轮', qty: '×1', proc: '3D打印 PETG / 黄铜', color: '#f59e0b', focus: [22.5, 45.6, 0], cam: [85, 55, 68], desc: 'm=1.5mm、z=10、r_p=7.5mm，20°渐开线 + Ø3.1mm D轴孔，与 12 齿齿条 2:1 全程咬合。', file: '../design/exports/mimosa-drive-pinion.stl' },
+      { id: 'limit_sw', name: '上下微动限位开关', qty: '×2', proc: '外购微动开关', color: '#ef4444', focus: [-20, 44, 0], cam: [-95, 65, 78], desc: '装于左侧限位立柱（Y=33.5/53.5mm），由齿条拨片轻触触发精准停机与 DRV8833 休眠。' },
+      { id: 'sensors', name: '前端 ToF + 光感模块', qty: '×2', proc: 'Seeed Grove 3.3V', color: '#0d9488', focus: [0, 31, 39], cam: [55, 52, 130], desc: 'Grove VL53L0X ToF 测距 + 环境光传感，固定在中层隔板前支架上，外覆深色烟熏透光片。' },
+      { id: 'led_col', name: '固定中心灯柱 + LED', qty: '×1', proc: '3D打印 + WS2812B', color: '#fde047', focus: [0, 75, 0], cam: [110, 105, 125], desc: '立于中层隔板正中完全静止（零弯折导线），两侧带对置防转导轨约束中心齿条纯上下滑动。' },
+      { id: 'rack', name: '12 齿空心垂直齿条', qty: '×1', proc: '3D打印 PETG', color: '#e2e8f0', focus: [0, 58, 0], cam: [105, 82, 115], desc: 'ISO-53 20°梯形斜齿（m=1.5mm、12 齿），同时咬合驱动小齿轮与全部花瓣扇形齿。', file: '../design/exports/mimosa-pushrod-hub.stl' },
+      { id: 'collar', name: '可互换花冠顶环', qty: '×1', proc: '3D打印 PETG', color: '#64748b', focus: [0, 62, 0], cam: [105, 105, 110], desc: '8叉（方案A）/ 6叉（方案B）开槽避让顶环，半圆耳叉带 Ø2.3mm 贯通轴孔，4×M3 锁底座。', file: '../design/exports/mimosa-hinge-collar.stl' },
+      { id: 'gear_hub', name: 'PETG 扇形齿轮座', qty: '×8/6', proc: '3D打印 PETG 平躺', color: '#0f766e', focus: [0, 66, 30], cam: [65, 88, 92], desc: 'ISO-53 20°渐开线 6 齿（含 Ø2.3mm 轴孔），窄颈避让半圆耳，外移 U 型夹槽锁桦木叶。', file: '../design/exports/birch-gear-sector-hub.stl' },
+      { id: 'pins', name: 'Ø2mm 销轴 + M2 螺栓', qty: '×8套', proc: '不锈钢标准五金', color: '#94a3b8', focus: [0, 68, 30], cam: [60, 82, 85], desc: 'Ø2×14mm 不锈钢销轴穿入耳叉与齿座轴孔；M2 螺栓穿孔锁紧桦木榫头，拔销即可换冠。' },
+      { id: 'blades', name: '花瓣叶片（桦木/莲瓣）', qty: '×8/6', proc: '激光桦木 / 磨砂PETG', color: '#d6ad7b', focus: [0, 92, 38], cam: [145, 130, 165], desc: '方案A为 3mm 桦木+宣纸内衬（10×6mm 榫头）；方案B为 3内+3外错层磨砂半透折纸莲瓣。', file: '../design/birch-mimosa-01-laser.svg' }
+    ];
+
+    let selectedPartId = null;
+    let savedMatStates = new Map();
+    let camLerpActive = false;
+    let camTargetPos = new THREE.Vector3();
+    let camTargetLook = new THREE.Vector3();
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    let pointerDownXY = { x: 0, y: 0 };
+
+    function tagPart(obj, partId) {
+      obj.traverse(ch => {
+        if (ch.isMesh) ch.userData.partId = partId;
+      });
+      return obj;
+    }
+
+    function renderPartsList() {
+      const grid = document.getElementById('partsGrid');
+      if (!grid) return;
+      grid.innerHTML = PARTS_CATALOG.map(p => `
+        <button class="part-chip ${selectedPartId === p.id ? 'active' : ''}" onclick="window.selectPart('${p.id}')">
+          <div class="part-chip-top">
+            <span style="display:flex; align-items:center; gap:6px;"><span class="part-dot" style="background:${p.color};"></span>${p.name}</span>
+            <span style="color:var(--teal); font-size:11.5px;">${p.qty}</span>
+          </div>
+          <div class="part-chip-sub"><span>${p.proc}</span><span>${selectedPartId === p.id ? '高亮中' : '定位'}</span></div>
+        </button>
+      `).join('');
+    }
+
+    function applyPartHighlight() {
+      if (!scene) return;
+      // Restore all previously modified materials cleanly first
+      for (const [mat, st] of savedMatStates.entries()) {
+        mat.transparent = st.transparent;
+        mat.opacity = st.opacity;
+        mat.depthWrite = st.depthWrite;
+        if (mat.emissive && st.emissiveHex !== null) {
+          mat.emissive.setHex(st.emissiveHex);
+          mat.emissiveIntensity = st.emissiveIntensity;
+        }
+      }
+      savedMatStates.clear();
+
+      if (!selectedPartId) {
+        if (baseShellMat) baseShellMat.opacity = xrayOn ? 0.26 : 0.96;
+        if (baseUpperMat) baseUpperMat.opacity = xrayOn ? 0.26 : 0.96;
+        return;
+      }
+
+      // Clone shared materials per mesh if needed on first highlight so individual parts can glow independently
+      scene.traverse(obj => {
+        if (!obj.isMesh || !obj.userData.partId) return;
+        if (!obj.userData._uniqueMat) {
+          obj.material = obj.material.clone();
+          obj.userData._uniqueMat = true;
+        }
+        const mat = obj.material;
+        if (!savedMatStates.has(mat)) {
+          savedMatStates.set(mat, {
+            transparent: mat.transparent,
+            opacity: mat.opacity,
+            depthWrite: mat.depthWrite,
+            emissiveHex: mat.emissive ? mat.emissive.getHex() : null,
+            emissiveIntensity: mat.emissive ? mat.emissiveIntensity : 0
+          });
+        }
+        if (obj.userData.partId === selectedPartId) {
+          mat.transparent = false;
+          mat.opacity = 1.0;
+          mat.depthWrite = true;
+          if (mat.emissive) {
+            mat.emissive.setHex(0x0ea5e9);
+            mat.emissiveIntensity = 0.55;
+          }
+        } else {
+          // Ghost all non-selected parts so internal components are 100% unobstructed!
+          mat.transparent = true;
+          mat.opacity = 0.13;
+          mat.depthWrite = false;
+          if (mat.emissive) {
+            mat.emissiveIntensity = 0.05;
+          }
+        }
+      });
+    }
+
+    window.selectPart = (partId) => {
+      // Toggle off if clicking the already-selected part
+      selectedPartId = (partId && selectedPartId === partId) ? null : partId;
+      renderPartsList();
+      applyPartHighlight();
+
+      const bar = document.getElementById('partDetailBar');
+      if (!selectedPartId) {
+        bar.innerHTML = '<span>💡 提示：点击上方任意零件卡片，或在 3D 视口中直接点击零件，即可<strong>半透明虚化其余结构、高亮聚焦该零件</strong>并查看材质与连接方式。</span>';
+        return;
+      }
+      const p = PARTS_CATALOG.find(x => x.id === selectedPartId);
+      if (!p) return;
+      const dl = p.file ? `<a href="${p.file}" target="_blank">⬇ 打开 / 下载该零件制造文件</a>` : '<span style="color:#94a3b8; font-size:12px;">外购标准件（见 BOM）</span>';
+      bar.innerHTML = `<span><strong>${p.name}（${p.qty} · ${p.proc}）</strong> — ${p.desc}</span>${dl}`;
+
+      // Make sure complete assembly is visible when inspecting a part
+      if (curStep < 7) window.goStep(7);
+
+      const autoFocus = document.getElementById('chkAutoFocus');
+      if (autoFocus && autoFocus.checked && camera && controls) {
+        camTargetLook.set(...p.focus);
+        camTargetPos.set(...p.cam);
+        camLerpActive = true;
+      }
+    };
 
     function init3D() {
       try {
@@ -700,6 +889,20 @@
       controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
       controls.target.set(0, 74, 0);
+      controls.addEventListener('start', () => { camLerpActive = false; });
+
+      // Bidirectional 3D Click Picking: click any part directly in 3D to highlight & inspect!
+      canvas.addEventListener('pointerdown', (ev) => { pointerDownXY = { x: ev.clientX, y: ev.clientY }; });
+      canvas.addEventListener('pointerup', (ev) => {
+        if (Math.hypot(ev.clientX - pointerDownXY.x, ev.clientY - pointerDownXY.y) > 5) return;
+        const rect = canvas.getBoundingClientRect();
+        pointerNdc.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNdc.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerNdc, camera);
+        const hits = raycaster.intersectObjects(scene.children, true).filter(h => h.object.visible && h.object.userData.partId);
+        if (hits.length > 0) window.selectPart(hits[0].object.userData.partId);
+        else if (selectedPartId) window.selectPart(null);
+      });
 
       scene.add(new THREE.AmbientLight(0xf5efe6, 0.65));
       const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.18);
@@ -739,6 +942,7 @@
         jb.position.set(39.5 * Math.cos(rad), 10.5, 39.5 * Math.sin(rad));
         grpBase.add(jb);
       }
+      tagPart(grpBase, 'base_lower');
       scene.add(grpBase);
 
       // === DFMA Part 2: Upper Ceramic Dome + Integrated Flat Mid-Deck (y=18..58mm, prints flat with 0 supports!) ===
@@ -794,16 +998,17 @@
       // Limit-Switch Post & Dual Micro Switches rising from Mid-Deck (y=21..56mm)
       const limPost = new THREE.Mesh(new THREE.BoxGeometry(4.0, 35.0, 8.0), structMat);
       limPost.position.set(-23.5, 38.5, 0);
-      grpBaseUpper.add(limPost);
+      tagPart(grpBaseUpper, 'base_upper');
+      grpBaseUpper.add(tagPart(limPost, 'limit_sw'));
       const swBodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
       const swLeverMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 });
       for (const sy of [33.5, 53.5]) {
         const sw = new THREE.Mesh(new THREE.BoxGeometry(4.2, 5.5, 6.0), swBodyMat);
         sw.position.set(-20.0, sy, 0);
-        grpBaseUpper.add(sw);
+        grpBaseUpper.add(tagPart(sw, 'limit_sw'));
         const lv = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.0, 3.0), swLeverMat);
         lv.position.set(-17.2, sy, 0);
-        grpBaseUpper.add(lv);
+        grpBaseUpper.add(tagPart(lv, 'limit_sw'));
       }
       scene.add(grpBaseUpper);
 
@@ -817,6 +1022,7 @@
       const drvMesh = new THREE.Mesh(new THREE.BoxGeometry(7, 4, 11), new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.4 }));
       drvMesh.position.set(15, 11.8, 1.5);
       grpPcb.add(drvMesh);
+      tagPart(grpPcb, 'pcb');
       scene.add(grpPcb);
 
       // === EXACT 1218-N20 WORM GEARMOTOR + Ø3mm D-SHAFT + ISO-53 z=10 BRASS PINION ===
@@ -827,30 +1033,30 @@
       // Front ToF + Light sensor module mounted cleanly on Mid-Deck bracket behind smoked window
       const sensorMount = new THREE.Mesh(new THREE.BoxGeometry(20, 12, 3), structMat);
       sensorMount.position.set(0, 31, 36.5);
-      grpMotor.add(sensorMount);
+      grpMotor.add(tagPart(sensorMount, 'sensors'));
       const sensorMesh = new THREE.Mesh(new THREE.BoxGeometry(18, 10, 3), new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.35 }));
       sensorMesh.position.set(0, 31, 39.2);
-      grpMotor.add(sensorMesh);
+      grpMotor.add(tagPart(sensorMesh, 'sensors'));
 
       // 1218-N20 right-angle worm gearbox seated solidly inside cradle (Z = -13mm)
       const n20Box = new THREE.Mesh(new THREE.BoxGeometry(13.5, 12.0, 17.5), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.78, roughness: 0.28 }));
       n20Box.position.set(22.5, Y_PINION, -13.0);
-      grpMotor.add(n20Box);
+      grpMotor.add(tagPart(n20Box, 'motor'));
       const n20Can = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.2, 15.0, 24), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6, roughness: 0.35 }));
       n20Can.rotation.z = Math.PI / 2;
       n20Can.position.set(10.0, Y_PINION, -13.0);
-      grpMotor.add(n20Can);
+      grpMotor.add(tagPart(n20Can, 'motor'));
 
       // Visible Ø3mm stainless steel output D-shaft + brass coupling hub connecting gearbox to pinion!
       const dShaft = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 14.0, 16), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.15 }));
       dShaft.rotation.x = Math.PI / 2;
       dShaft.position.set(22.5, Y_PINION, -3.0);
-      grpMotor.add(dShaft);
+      grpMotor.add(tagPart(dShaft, 'motor'));
 
       // True ISO-53 20° involute z=10 brass pinion at (22.5, Y_PINION, 0) -> 1:1 zero-collision rack mesh!
       pinionMesh = new THREE.Mesh(makeIsoInvolutePinionGeo(10, 6.0), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.75, roughness: 0.22 }));
       pinionMesh.position.set(22.5, Y_PINION, 0);
-      grpMotor.add(pinionMesh);
+      grpMotor.add(tagPart(pinionMesh, 'pinion'));
       scene.add(grpMotor);
 
       grpCollar = new THREE.Group();
@@ -875,6 +1081,7 @@
       ledLight = new THREE.PointLight(0xff8c24, 210, 280, 1.45);
       ledLight.position.set(0, 105, 0);
       grpLed.add(ledLight);
+      tagPart(grpLed, 'led_col');
       scene.add(grpLed);
 
       // True ISO-53 20° trapezoidal-flank annular rack built via closed LatheGeometry!
@@ -907,6 +1114,7 @@
       const limTab = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.6, 3.6), rackMat);
       limTab.position.set(-15.5, 34.5, 0);
       grpRack.add(limTab);
+      tagPart(grpRack, 'rack');
       scene.add(grpRack);
 
       grpCrown = new THREE.Group();
@@ -968,12 +1176,12 @@
           const jawF = new THREE.Mesh(jawGeo, hubMat); jawF.position.set(0, 11.0, 2.5); hubGrp.add(jawF);
           const jawB = new THREE.Mesh(jawGeo, hubMat); jawB.position.set(0, 11.0, -2.5); hubGrp.add(jawB);
         }
-        pivot.add(hubGrp);
+        pivot.add(tagPart(hubGrp, 'gear_hub'));
 
         // Sub-group 2: Stainless Steel Ø2mm Dowel Pin dead-center in rounded clevis ear & gear bore
         const pinMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 14.4, 14), pinMat);
         pinMesh.rotation.z = Math.PI / 2;
-        pivot.add(pinMesh);
+        pivot.add(tagPart(pinMesh, 'pins'));
 
         // Sub-group 3: Petal Blade (slides cleanly into stepped-out U-clamp pocket in Step 7!)
         const bladeGrp = new THREE.Group();
@@ -1003,7 +1211,7 @@
           m2BoltMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 8.2, 12), boltMat);
           m2BoltMesh.rotation.x = Math.PI / 2;
           m2BoltMesh.position.set(0, 11.2, 0);
-          pivot.add(m2BoltMesh);
+          pivot.add(tagPart(m2BoltMesh, 'pins'));
         } else {
           const shape = new THREE.Shape();
           const wMid = isInner ? 14.5 : 17.5;
@@ -1014,7 +1222,7 @@
           geo.translate(0, 3.5, isInner ? -2.4 : 1.0);
           bladeGrp.add(new THREE.Mesh(geo, isInner ? lotusInnerMat : lotusOuterMat));
         }
-        pivot.add(bladeGrp);
+        pivot.add(tagPart(bladeGrp, 'blades'));
 
         radialHolder.add(pivot);
         grpCrown.add(radialHolder);
@@ -1108,6 +1316,13 @@
 
       document.getElementById('roStroke').textContent = rackStrokeMm.toFixed(1) + ' mm';
       document.getElementById('roDriver').textContent = isMoving ? '25kHz 静音驱动中 (~60mA)' : '休眠自锁 0 dB (1.6 µA)';
+      if (camLerpActive) {
+        camera.position.lerp(camTargetPos, 0.10);
+        controls.target.lerp(camTargetLook, 0.12);
+        if (camera.position.distanceTo(camTargetPos) < 0.8 && controls.target.distanceTo(camTargetLook) < 0.4) {
+          camLerpActive = false;
+        }
+      }
       controls.update();
       renderer.render(scene, camera);
     }
@@ -1116,7 +1331,7 @@
       curVariant = vKey;
       document.getElementById('btnVarA').classList.toggle('active', vKey === 'A');
       document.getElementById('btnVarB').classList.toggle('active', vKey === 'B');
-      if (grpCrown) buildPetals(vKey);
+      if (grpCrown) { buildPetals(vKey); if (selectedPartId) applyPartHighlight(); }
       window.setState(curState);
     };
 
@@ -2866,6 +3081,7 @@
       svg.innerHTML = out;
     };
 
+    renderPartsList();
     window.goStep(7);
     renderChecklist();
     window.renderPcbViewer();
