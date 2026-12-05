@@ -246,9 +246,10 @@ def build_base_shell(platform: dict) -> list[Tri]:
     for sx in (-26.0, 26.0):
         for sy in (-18.5, 18.5):
             add_hollow_cylinder(tris, 3.2, 1.5, 3.0, 9.0, segs=16, cx=sx, cy=sy)
-    for deg in (45, 135, 225, 315):
+    # 4x M3 collar bosses at 22.5/157.5/202.5/337.5° (guaranteed >=22.5° clear of BOTH 8-petal & 6-petal forks!)
+    for deg in (22.5, 157.5, 202.5, 337.5):
         rad = math.radians(deg)
-        add_hollow_cylinder(tris, 3.8, 1.6, 48.0, 56.0, segs=16, cx=29.5 * math.cos(rad), cy=29.5 * math.sin(rad))
+        add_hollow_cylinder(tris, 3.6, 1.6, 48.0, 56.0, segs=16, cx=28.5 * math.cos(rad), cy=28.5 * math.sin(rad))
 
     add_box(tris, 25.0, 0.0, 17.0, 14.0, 20.0, 28.0)
     add_box(tris, 25.0, 11.2, 34.0, 14.0, 2.4, 12.0)

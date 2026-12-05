@@ -641,10 +641,11 @@
         grpCollar.add(segMesh);
       }
 
-      for (const deg of [45, 135, 225, 315]) {
+      // 4x M3 cap screws at 22.5°/157.5°/202.5°/337.5° (dead-center on solid collar bridges, >=22.5° clear of BOTH 8 & 6 forks!)
+      for (const deg of [22.5, 157.5, 202.5, 337.5]) {
         const rad = (deg * Math.PI) / 180;
-        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 2.6, 16), steelMat);
-        bolt.position.set(33.2 * Math.cos(rad), 61.8, 33.2 * Math.sin(rad));
+        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 2.2, 16), steelMat);
+        bolt.position.set(28.5 * Math.cos(rad), 61.6, 28.5 * Math.sin(rad));
         grpCollar.add(bolt);
       }
 
@@ -724,10 +725,11 @@
         grpBase.add(st);
       }
       const structMat = new THREE.MeshStandardMaterial({ color: 0x44403c, roughness: 0.7 });
-      for (const deg of [45, 135, 225, 315]) {
+      // Coaxial with collar M3 bolts at 22.5°/157.5°/202.5°/337.5°, R=28.5mm (ZERO fork interference!)
+      for (const deg of [22.5, 157.5, 202.5, 337.5]) {
         const rad = (deg * Math.PI) / 180;
         const boss = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 8, 16), structMat);
-        boss.position.set(29.5 * Math.cos(rad), 52, 29.5 * Math.sin(rad));
+        boss.position.set(28.5 * Math.cos(rad), 51.5, 28.5 * Math.sin(rad));
         grpBase.add(boss);
       }
 
