@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>机械含羞草 v0.8.8｜柱底零悬空 · 舵机免遮挡插槽 · 零件矩阵</title>
+  <title>机械含羞草 v0.8.9｜6 叉/8 叉顶环螺孔精准对齐 · 零件矩阵</title>
   <style>
     :root {
       --bg: #f5f3ee;
@@ -372,7 +372,7 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="badge">v0.8.8 柱底零悬空 · 舵机免遮挡插槽 · 零件矩阵模式</span>
+      <span class="badge">v0.8.9 6 叉/8 叉顶环螺孔精准对齐 · 零件矩阵模式</span>
       <span>机械含羞草｜仿生感应互动灯 · 0干涉结构 · 完整丝印圆形PCB</span>
     </div>
     <nav class="nav">
@@ -504,7 +504,7 @@
       <!-- RIGHT COLUMN: Route / Variant Switchers, Motion Parameters & 12-Step Granular Assembly -->
       <div class="controls-pane">
         <div>
-          <h1 style="font-size:19px;">机械含羞草 v0.8.8（双动力路线）</h1>
+          <h1 style="font-size:19px;">机械含羞草 v0.8.9（双动力路线）</h1>
           <p class="sub" id="driveSubDesc">当前 <strong>路线 B（默认）</strong>：1218-N20 蜗轮四面槽 + PETG 顶压板 + 2×6 DRV8833，到位 0 dB 机械自锁；可一键切至路线 A。</p>
         </div>
 
@@ -1186,7 +1186,7 @@
       rimMesh.position.y = 60.5;
       grpCollar.add(rimMesh);
 
-      const phase = forkCount === 6 ? (Math.PI / 6) : 0; // +30° phase for 6-fork so ALL 4 M3 bolts clear every cheek!
+      const phase = 0; // Three.js +Z base already places 6 forks at 30/90/150/210/270/330° -> 22.5° clearance from all 4 M3 bolts!
       const slotHalfAng = Math.asin(4.1 / 23.0);
       const normAng = a => ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
       const collarBoltDegs = [67.5, 112.5, 247.5, 292.5];
@@ -2290,7 +2290,7 @@
 
       for (let i = 0; i < n; i++) {
         const isInner = (variant === 'B') && (i % 2 === 1);
-        const theta = (variant === 'B' ? (Math.PI / 6) : 0) + (2 * Math.PI * i) / n;
+        const theta = (2 * Math.PI * i) / n; // Matches buildCollarForks (30/90/150/210/270/330° for 6x, 0/45/... for 8x)
         const pLen = variant === 'A' ? 72 : (isInner ? 66 : 78);
 
         const radialHolder = new THREE.Group();
