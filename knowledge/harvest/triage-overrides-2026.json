@@ -1,0 +1,26 @@
+{
+  "bottrop/nico-freiherr": {
+    "triage_score": 9,
+    "triage_reason": "deep-read：ToF 视窗完整因果链（开孔过小影响读数 → 白蜡木内部反射更严重 → 扩大开孔 + 玻璃片紧贴传感器 + 热熔螺母适配器）+ 布局计算（FoV 25°/倾角 12°/间距 115 mm/500 mm）+ XSHUT 分配 I²C 地址 + 集成测试表 + 阻燃胶带走线"
+  },
+  "aalto/tomi-nieminen": {
+    "triage_score": 9,
+    "triage_reason": "deep-read：多条连通性失败链（布局修改后地未连铺铜、导出前 5 条违规含 pin 9 未接、防呆接插件线序错致重做 PCB、I²C 引脚用错）+ 铺铜前清零 Unconnected items 的流程教训 + ratsnest 用法"
+  },
+  "bottrop/annasophia-brokuf": {
+    "triage_score": 9,
+    "triage_reason": "deep-read（2026 版 week13）：干簧管 + 臂端磁铁非接触限位、回零到位后复核开关状态失败自动重跑、步数计数器复位；焊接前先画接线草图；flexible wood CNC 断裂改 3D 打印"
+  },
+  "barcelona/yara-thomas": {
+    "triage_score": 8,
+    "triage_reason": "deep-read：两条硬件故障完整链（3 个 3.3 V 引脚只连 1 个致整机不上电、复位上拉连接不可靠致反复重启）+ 验证顺序方法论（电源→通断→烧录→逐外设）；系统集成深度中等"
+  },
+  "barcelona/gabriel-staceychartrand": {
+    "triage_score": 8,
+    "triage_reason": "deep-read：琥珀色半透明亚克力盖板 + 热熔螺母做光电管透光窗、ratsnest 复核未连接网络、封装按本实验室孔径修订、齿轮机构 binding/扭矩/轴支撑断裂；量化实测中等"
+  },
+  "charlotte/maxwell-negrin": {
+    "triage_score": 7,
+    "triage_reason": "deep-read：限位开关按商品页尺寸自建封装（焊盘间距 8.8/7.3 mm）、NO 与 NC 分接两引脚并按安装朝向选脚、PCB 上为限位预留专用排针；整体实测与源文件有限"
+  }
+}

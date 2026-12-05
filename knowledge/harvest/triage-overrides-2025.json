@@ -1,0 +1,22 @@
+{
+  "isafjordur/johannes-andresson": {
+    "triage_score": 10,
+    "triage_reason": "deep-read：铣削参数实测（0.4/0.8 mm 刀、4 mm/s、切深 0.1 mm）+ 6 条完整失败链（间距=刀径短路、5 V 轨漏连线、USB 反向灌电 250 mA、按键无下拉、UART 标签漏重复、DBV 封装太小）+ 同封装不同 pinout + 系统集成（PCB 插槽免工具取出、接插件在背面）"
+  },
+  "leon/david-fernandez": {
+    "triage_score": 9,
+    "triage_reason": "deep-read：户外级系统集成（端子排/叉形端子/热缩+编织套管+线夹/MC4/热熔螺母/拆 3 块面板可检修）+ 行程 100 mm 超限与过冲拉断零件的因果链 + 光电管挡板与真空成型透明罩；量化公差表较少"
+  },
+  "bottrop/annasophia-brokuf": {
+    "triage_score": 9,
+    "triage_reason": "deep-read：分体壳加接缝防漏光 + 模块化 PCB tower + DRV8825 换 TMC2209 + 24 V 冷压端头与按接线图系统接线；2026 版另有干簧管回零与到位校验"
+  },
+  "reykjavik/magnus-petursson": {
+    "triage_score": 8,
+    "triage_reason": "deep-read：VL53L1X 实测 5 mm 精度与 940 nm 受日光影响 + 搬运拉断限位线并提出接插件改造 + 燕尾榫模块化与走线矛盾；BOM/源文件完整度中等"
+  },
+  "egypt/doaa-elbess": {
+    "triage_score": 8,
+    "triage_reason": "deep-read：回零退刀 10 mm + 撞限位仍继续走需软件上限 + 扎带固定与螺丝空间教训 + 卡尺实测后自建开关座；工程源文件完整度中等"
+  }
+}

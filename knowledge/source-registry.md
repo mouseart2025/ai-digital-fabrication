@@ -23,6 +23,8 @@
 | SRC-PYTEST-EMB | [espressif/pytest-embedded](https://github.com/espressif/pytest-embedded) & [wokwi/wokwi-cli](https://github.com/wokwi/wokwi-cli/releases) | 仿真与 HIL 测试框架 | FA-03、FA-14、AI-04、AI-05 | Wokwi MCP / XIAO 仿真支持与 `pytest-embedded` 驱动更新 | P0 | 事件驱动 | 2026-12-03 | active |
 | SRC-BENCHCAD | [BenchCAD (arXiv:2605.10865v1)](https://arxiv.org/html/2605.10865v1) | 学术基准论文 | FA-01、AI-02、AI-04 | 参数化 CAD 编辑失效模式与新基准发布 | P1 | 里程碑复核 | 2026-12-03 | watch |
 | SRC-EMBEDGYM | [EmbedGym (arXiv:2611.21845v1)](https://arxiv.org/html/2611.21845v1) | 学术基准论文 | FA-03、FA-05、AI-01、AI-04、AI-05 | 嵌入式仿真/HIL 评测与数据手册驱动生成开源进展 | P1 | 里程碑复核 | 2026-12-03 | watch |
+| SRC-FAB-STUDENT-SITES | [Fab Academy 学员站点（2024–2026 三届 597 人）](https://fabacademy.org/2025/people.html) | 学员一手实录 | FA-01～FA-18（重点 FA-05、FA-07、FA-08、FA-11、FA-14、FA-16） | 新增/更新 System Integration、Final Project、Input/Output Devices 页面与实验室小组实测表 | P0 | 里程碑复核 | 2026-12-05 | active |
+| SRC-FAB-NUEVAL | [Fab Academy 评估标准（Final Project / System Integration / General Essentials / Electronics Design）](https://fabacademy.org/2025/nueval/project_requirements.html) | 官方评估标准 | FA-14、FA-16、FA-18 | 15 问、BOM/视频/幻灯片要求与 packaging 定义变更 | P1 | 里程碑复核 | 2026-12-05 | active |
 
 ## 待登记的来源类别
 
@@ -46,3 +48,5 @@
 |---|---|---|---|
 | 2026-12-04 | MODULE | 建立注册表；仅登记已实际核验的两条 Fab Academy 来源 | 后续来源需按检查规则进入 |
 | 2026-12-04 | SRC-BUILD123D～SRC-EMBEDGYM | 完成首轮前沿技术调研，登记 8 组 P0/P1 一手工具与基准论文来源，并生成 `RES-0001`～`RES-0008` | 支撑 `Q-0002`、`Q-0003`、`Q-0004`、`Q-0006` 进入本地复现实验阶段 |
+| 2026-12-05 | SRC-FAB-STUDENT-SITES、SRC-FAB-NUEVAL | 新增两条例外来源：学员一手实录站点（2024–2026 三届）与官方评估标准；同步证伪「GitLab 源码捷径」 | 生成 `RES-0011`～`RES-0013` 与 `LSN-0009`～`LSN-0012`，回写 `FA-05`（新增网络连通图 DRC 与铣板间距门禁）；全部为 `evidence: E1` |
+| 2026-12-05 | SRC-FAB-STUDENT-SITES | 补完 2024 届定向交叉验证（`extractions-2024.jsonl` 9 条 / 7 URL；三届合计 79 条抽取、38 位独立学员） | 新建 `FA-11`（机械／机器设计）与 `FA-14`（系统集成）draft 卡（`maturity: M1` / `evidence: E1`）；把限位完整包络、嵌入式光学视窗、线缆出口净空与 EE 标准接线图、PCB 网络连通图（BFS/并查集零孤岛）回写为 `AGENTS.md` §2.1 第 7–9 条与第 6 项硬 DRC；4 张 LSN 与 2 张新技能卡均未升级 |

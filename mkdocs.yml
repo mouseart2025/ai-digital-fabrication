@@ -68,6 +68,11 @@ nav:
       - LSN-0006｜DFMA 可装配性与静音执行器选型: knowledge/lessons/LSN-0006-dfma-assemblability-and-quiet-actuators.md
       - LSN-0007｜3D 交互零件目录与材质状态解耦: knowledge/lessons/LSN-0007-interactive-3d-inspection-ux.md
       - LSN-0008｜圆形结构化 PCB 与五项布局硬 DRC: knowledge/lessons/LSN-0008-circular-structural-pcb-and-layout-drc.md
+      - LSN-0009｜限位开关与回零包络: knowledge/lessons/LSN-0009-limit-switch-and-homing-envelope.md
+      - LSN-0010｜光感／ToF 视窗与漏光: knowledge/lessons/LSN-0010-optical-sensor-window-and-light-leakage.md
+      - LSN-0011｜线束、接插件与可维护性: knowledge/lessons/LSN-0011-harness-connectors-and-serviceability.md
+      - LSN-0012｜PCB 网络连通性与铣削公差: knowledge/lessons/LSN-0012-pcb-net-connectivity-and-milling-tolerance.md
+      - Fab Academy 研读与知识蒸馏管线: knowledge/harvest/README.md
   - 前沿研究:
       - RES-0001｜build123d & MCP: research/RES-0001-build123d-and-mcp.md
       - RES-0002｜KiCad 10 & MCP: research/RES-0002-kicad10-cli-and-mcp.md
@@ -79,6 +84,9 @@ nav:
       - RES-0008｜SchGen / EmbedGym / DS2Agent: research/RES-0008-schgen-pcbschemagen-embedgym.md
       - RES-0009｜仿生花朵传动机构与静音执行器调研: research/RES-0009-kinetic-flower-transmissions-and-actuators.md
       - RES-0010｜圆形结构化 PCB 与 2 层布线 DFM 准则: research/RES-0010-circular-structural-pcb-and-2layer-layout-rules.md
+      - RES-0011｜Fab Academy 实录：系统集成（视窗／限位／线束）: research/RES-0011-fabacademy-system-integration-window-limit-harness.md
+      - RES-0012｜Fab Academy 实录：2 层板高频 Bug 与铣削公差: research/RES-0012-fabacademy-kicad-2layer-bugs-and-rework.md
+      - RES-0013｜Fab Academy 实录：接线图与文档范式: research/RES-0013-fabacademy-wiring-diagram-and-doc-standards.md
   - 能力树与技能卡:
       - AI 数字制造技能树 v0.1: skills/skill-tree-v0.1.md
       - Fab Academy 2026 基线: skills/fab-academy-2026.md
@@ -86,6 +94,8 @@ nav:
       - FA-01｜参数化 CAD: skills/nodes/FA-01-parametric-cad.md
       - FA-03｜嵌入式编程: skills/nodes/FA-03-embedded-programming.md
       - FA-05｜电路与 EDA: skills/nodes/FA-05-electronics-design.md
+      - FA-11｜机械／机器设计: skills/nodes/FA-11-mechanical-machine-design.md
+      - FA-14｜系统集成: skills/nodes/FA-14-system-integration.md
   - 实验记录:
       - EXP-0102｜Genome Schema 与边界校验: experiments/EXP-0102-genome-schema-and-boundaries.md
   - 方法与知识库:
