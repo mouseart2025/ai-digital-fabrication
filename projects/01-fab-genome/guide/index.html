@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>机械含羞草 v0.8.6｜去尖角加固舵机座 · 闭合实体双键槽齿条</title>
+  <title>机械含羞草 v0.8.7｜3D 零件矩阵平铺模式 · 全局分类检视</title>
   <style>
     :root {
       --bg: #f5f3ee;
@@ -101,6 +101,18 @@
     .parts-sb-tools {
       display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--muted);
     }
+    .matrix-switch {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #fff; border: 1.5px solid var(--line); border-radius: 10px;
+      padding: 6px 9px; cursor: pointer; transition: 0.16s; font-size: 12px; font-weight: 700; color: var(--ink);
+    }
+    .matrix-switch:hover { border-color: var(--teal); }
+    .matrix-switch.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .matrix-pill {
+      font-size: 10.5px; padding: 2px 7px; border-radius: 999px;
+      background: var(--bg); color: var(--muted); font-weight: 700;
+    }
+    .matrix-switch.active .matrix-pill { background: rgba(255,255,255,0.22); color: #fff; }
     .parts-sb-scroll {
       flex: 1; overflow-y: auto; padding: 10px 10px 14px;
       display: flex; flex-direction: column; gap: 10px;
@@ -360,7 +372,7 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="badge">v0.8.6 去尖角加固舵机座 · 闭合实体双键槽齿条 · 12 步防呆</span>
+      <span class="badge">v0.8.7 3D 零件矩阵平铺模式 · 12 步防呆 · 双动力路线</span>
       <span>机械含羞草｜仿生感应互动灯 · 0干涉结构 · 完整丝印圆形PCB</span>
     </div>
     <nav class="nav">
@@ -439,6 +451,10 @@
             <span>🧩 分类零件清单 <span id="partsCountBadge" style="color:var(--teal); font-size:11.5px;"></span></span>
             <button class="btn" style="padding:3px 8px; font-size:11.5px;" onclick="window.togglePartsSidebar()" title="收起左侧零件清单">◀ 收起</button>
           </div>
+          <button class="matrix-switch" id="btnMatrixSwitch" onclick="window.toggleMatrixMode()" title="隐藏主体整机，将全部零件按 4 大类别平铺为 3D 矩阵进行全局检视">
+            <span>⊞ 零件矩阵平铺模式</span>
+            <span class="matrix-pill" id="matrixSwitchState">关闭</span>
+          </button>
           <div class="parts-sb-tools">
             <label style="cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
               <input type="checkbox" id="chkAutoFocus" checked /> 自动推近对焦
@@ -463,6 +479,7 @@
           <div class="vp-overlay-top">
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
               <span class="vp-chip"><button id="btnPartsToggle" onclick="window.togglePartsSidebar()">☰ 隐藏零件</button></span>
+              <span class="vp-chip"><button id="btnMatrixTop" onclick="window.toggleMatrixMode()">⊞ 零件矩阵：关</button></span>
               <span class="vp-chip">🖱️ 旋转 · 缩放 · 平移</span>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
@@ -487,7 +504,7 @@
       <!-- RIGHT COLUMN: Route / Variant Switchers, Motion Parameters & 12-Step Granular Assembly -->
       <div class="controls-pane">
         <div>
-          <h1 style="font-size:19px;">机械含羞草 v0.8.6（双动力路线）</h1>
+          <h1 style="font-size:19px;">机械含羞草 v0.8.7（双动力路线）</h1>
           <p class="sub" id="driveSubDesc">当前 <strong>路线 B（默认）</strong>：1218-N20 蜗轮四面槽 + PETG 顶压板 + 2×6 DRV8833，到位 0 dB 机械自锁；可一键切至路线 A。</p>
         </div>
 
@@ -886,7 +903,10 @@
     }
 
     let stepAnimStart = 0;
-    let grpBase, grpMidDeck, grpBaseUpper, grpPcb, grpMotor, grpRack, grpCollar, grpCrown, grpLed, grpWiring;
+    let grpBase, grpMidDeck, grpBaseUpper, grpPcb, grpMotor, grpRack, grpCollar, grpCrown, grpLed, grpWiring, grpMatrix;
+    let matrixMode = false;
+    let matrixCellMap = new Map();
+    let matrixCenter = { x: 0, z: 0 };
     let routeBGroups = [], routeAGroups = [];
     let wiringVisible = true;
     let lowerShellMesh, lowerWallMesh, upperShellMesh, upperShellMeshes = [], pinionMesh, ledLight, ledCoreMat, washiMat;
@@ -1327,6 +1347,224 @@
       }).join('');
     }
 
+    function makeLabelPlane(text, subText, accentHex, widthMm = 92, heightMm = 20) {
+      const cvs = document.createElement('canvas');
+      cvs.width = 512; cvs.height = 112;
+      const ctx = cvs.getContext('2d');
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+      ctx.fillRect(0, 0, cvs.width, cvs.height);
+      ctx.fillStyle = accentHex || '#14b8a6';
+      ctx.fillRect(0, 0, 12, cvs.height);
+      ctx.font = 'bold 34px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(text, 24, 48);
+      if (subText) {
+        ctx.font = '600 24px ui-monospace, SFMono-Regular, monospace';
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(subText, 24, 88);
+      }
+      const tex = new THREE.CanvasTexture(cvs);
+      tex.needsUpdate = true;
+      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(widthMm, heightMm), mat);
+      mesh.rotation.x = -Math.PI / 2;
+      return mesh;
+    }
+
+    function isUnderInactiveRoute(obj) {
+      let cur = obj;
+      while (cur) {
+        if (driveMode === 'B' && routeAGroups.includes(cur)) return true;
+        if (driveMode === 'A' && routeBGroups.includes(cur)) return true;
+        cur = cur.parent;
+      }
+      return false;
+    }
+
+    function buildPartsMatrix() {
+      if (!scene) return;
+      if (!grpMatrix) {
+        grpMatrix = new THREE.Group();
+        grpMatrix.visible = false;
+        scene.add(grpMatrix);
+      }
+      while (grpMatrix.children.length > 0) {
+        grpMatrix.remove(grpMatrix.children[0]);
+      }
+      matrixCellMap.clear();
+
+      // Ensure assembly world matrices are up to date at neutral pose before cloning
+      const asmGroups = [grpBase, grpPcb, grpMidDeck, grpMotor, grpLed, grpWiring, grpRack, grpBaseUpper, grpCollar, grpCrown];
+      for (const g of asmGroups) { if (g) g.updateMatrixWorld(true); }
+
+      const catalog = getActivePartsCatalog();
+      const cats = [...new Set(catalog.map(p => p.cat))];
+      const tileW = 104, tileD = 112, gapX = 18, gapZ = 34;
+      const stepX = tileW + gapX;
+      const stepZ = tileD + gapZ;
+      const maxCols = Math.max(...cats.map(c => catalog.filter(p => p.cat === c).length));
+      const totalW = maxCols * stepX - gapX;
+      const totalD = cats.length * stepZ - gapZ;
+      const startX = -totalW / 2 + tileW / 2;
+      const startZ = -totalD / 2 + tileD / 2;
+      matrixCenter = { x: 0, z: 0 };
+
+      // Helper to collect meshes for a given partId from active assembly groups
+      const singleSpecimenIds = new Set(['gear_hub', 'blades', 'hw_pins']);
+      const smallHardwareIds = new Set(['hw_m3_bot', 'hw_m3_top', 'hw_inserts', 'hw_m2_bolts']);
+
+      cats.forEach((cat, rIdx) => {
+        const rowItems = catalog.filter(p => p.cat === cat);
+        const cz = startZ + rIdx * stepZ;
+
+        // Category Row Banner on the left of each row
+        const catBanner = makeLabelPlane(cat, `${rowItems.length} 项零件`, '#0f766e', 110, 26);
+        catBanner.position.set(startX - tileW / 2 - 72, 1.4, cz);
+        grpMatrix.add(catBanner);
+
+        rowItems.forEach((p, cIdx) => {
+          const cx = startX + cIdx * stepX;
+          const cellGrp = new THREE.Group();
+          cellGrp.position.set(cx, 0, cz);
+
+          // Pedestal tile + colored edge strip (clickable!)
+          const pedMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.78, metalness: 0.08 });
+          const ped = new THREE.Mesh(new THREE.BoxGeometry(tileW, 2.0, tileD), pedMat);
+          ped.position.y = 1.0;
+          ped.userData.partId = p.id;
+          ped.userData.isMatrixPedestal = true;
+          cellGrp.add(ped);
+
+          const rimStrip = new THREE.Mesh(
+            new THREE.BoxGeometry(tileW + 0.6, 2.2, 2.4),
+            new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.4 })
+          );
+          rimStrip.position.set(0, 1.1, -tileD / 2 + 1.2);
+          rimStrip.userData.partId = p.id;
+          cellGrp.add(rimStrip);
+
+          // Front label plate on the pedestal
+          const lbl = makeLabelPlane(`${p.name} ${p.qty}`, p.proc, p.color, tileW - 6, 20);
+          lbl.position.set(0, 2.25, tileD / 2 - 12);
+          lbl.userData.partId = p.id;
+          cellGrp.add(lbl);
+
+          // Clone representative 3D meshes for this partId
+          const partHolder = new THREE.Group();
+          let sourceMeshes = [];
+          if (singleSpecimenIds.has(p.id) && petalEntries.length > 0) {
+            const firstEntry = petalEntries[0];
+            const srcObj = p.id === 'gear_hub' ? firstEntry.hubGrp : (p.id === 'blades' ? firstEntry.bladeGrp : firstEntry.pinMesh);
+            if (srcObj) {
+              srcObj.traverse(ch => { if (ch.isMesh && ch.userData.partId === p.id) sourceMeshes.push(ch); });
+            }
+          } else {
+            for (const g of asmGroups) {
+              if (!g) continue;
+              g.traverse(ch => {
+                if (ch.isMesh && ch.userData.partId === p.id && !isUnderInactiveRoute(ch)) {
+                  sourceMeshes.push(ch);
+                }
+              });
+            }
+            // For small bolts/inserts, take 1 representative bolt/insert cluster so it displays huge & crisp instead of a sparse 68mm ring!
+            if (smallHardwareIds.has(p.id) && sourceMeshes.length > 2) {
+              const firstPos = new THREE.Vector3();
+              sourceMeshes[0].getWorldPosition(firstPos);
+              sourceMeshes = sourceMeshes.filter(m => {
+                const mp = new THREE.Vector3();
+                m.getWorldPosition(mp);
+                return Math.hypot(mp.x - firstPos.x, mp.z - firstPos.z) < 6.0;
+              });
+            }
+          }
+
+          const rawGrp = new THREE.Group();
+          for (const sm of sourceMeshes) {
+            const cl = new THREE.Mesh(sm.geometry, sm.material.clone());
+            // Apply world transform relative to assembly group's neutral pose (subtract current group Y offset)
+            sm.updateWorldMatrix(true, false);
+            cl.applyMatrix4(sm.matrixWorld);
+            // Remove any dynamic explode/step Y offset from parent assembly group
+            let rootAsm = sm;
+            while (rootAsm.parent && rootAsm.parent !== scene) rootAsm = rootAsm.parent;
+            if (rootAsm && rootAsm.position.y) cl.position.y -= rootAsm.position.y;
+            cl.userData.partId = p.id;
+            cl.userData._uniqueMat = true;
+            cl.material.transparent = false;
+            cl.material.opacity = 1.0;
+            cl.material.depthWrite = true;
+            if (cl.material.emissive && p.id !== 'led_bulb') cl.material.emissiveIntensity = 0.08;
+            rawGrp.add(cl);
+          }
+
+          // Auto-center & normalize scale cleanly onto pedestal (leaving space for front label!)
+          const box = new THREE.Box3().setFromObject(rawGrp);
+          if (!box.isEmpty()) {
+            const size = new THREE.Vector3();
+            const center = new THREE.Vector3();
+            box.getSize(size);
+            box.getCenter(center);
+            const maxDim = Math.max(size.x, size.y, size.z, 1);
+            let sc = 1.0;
+            if (maxDim > 78) sc = 78 / maxDim;
+            else if (maxDim < 22) sc = Math.min(2.6, 36 / maxDim);
+            rawGrp.position.set(-center.x * sc, -box.min.y * sc + 2.6, -center.z * sc - 8.0);
+            rawGrp.scale.setScalar(sc);
+            partHolder.add(rawGrp);
+            cellGrp.add(partHolder);
+            matrixCellMap.set(p.id, {
+              x: cx, z: cz,
+              h: Math.max(18, size.y * sc),
+              r: Math.max(36, Math.max(size.x, size.z) * sc * 0.65)
+            });
+          } else {
+            matrixCellMap.set(p.id, { x: cx, z: cz, h: 24, r: 44 });
+          }
+
+          grpMatrix.add(cellGrp);
+        });
+      });
+    }
+
+    window.toggleMatrixMode = (forceVal = null) => {
+      const next = (typeof forceVal === 'boolean') ? forceVal : !matrixMode;
+      if (next === matrixMode) return;
+      matrixMode = next;
+
+      const sw = document.getElementById('btnMatrixSwitch');
+      const st = document.getElementById('matrixSwitchState');
+      const topBtn = document.getElementById('btnMatrixTop');
+      if (sw) sw.classList.toggle('active', matrixMode);
+      if (st) st.textContent = matrixMode ? '开启中' : '关闭';
+      if (topBtn) topBtn.textContent = matrixMode ? '🧩 返回整机视图' : '⊞ 零件矩阵：关';
+
+      if (matrixMode) {
+        if (autoTimer) window.toggleAutoPlay();
+        buildPartsMatrix();
+        if (grpMatrix) grpMatrix.visible = true;
+        if (selectedPartId) applyPartHighlight();
+        if (camera && controls) {
+          camTargetLook.set(matrixCenter.x, 4, matrixCenter.z + 10);
+          camTargetPos.set(matrixCenter.x, 420, matrixCenter.z + 390);
+          camLerpActive = true;
+        }
+        const bar = document.getElementById('partDetailBar');
+        if (bar && !selectedPartId) {
+          bar.innerHTML = '<span>⊞ <strong>零件矩阵全局检视模式</strong>：已隐藏主体整机，按 4 大物理类别平铺全部零件。点击任意底座或左侧清单可 360° 推近单件检视。</span>';
+        }
+      } else {
+        if (grpMatrix) grpMatrix.visible = false;
+        if (selectedPartId) applyPartHighlight();
+        window.resetCamera();
+        const bar = document.getElementById('partDetailBar');
+        if (bar && !selectedPartId) {
+          bar.innerHTML = '<span>💡 在左侧分类清单或 3D 视口中点选零件，即可在<strong>当前装配步骤内直接虚化高亮</strong>（不再强制跳转整机）。</span>';
+        }
+      }
+      renderPartsList();
+    };
+
     function applyPartHighlight() {
       if (!scene) return;
       // Restore all previously modified materials cleanly first
@@ -1342,13 +1580,14 @@
       savedMatStates.clear();
 
       if (!selectedPartId) {
-        applyXrayToShells();
+        if (!matrixMode) applyXrayToShells();
         return;
       }
 
-      // Clone shared materials per mesh if needed on first highlight so individual parts can glow independently
-      scene.traverse(obj => {
+      const targetRoot = (matrixMode && grpMatrix) ? grpMatrix : scene;
+      targetRoot.traverse(obj => {
         if (!obj.isMesh || !obj.userData.partId) return;
+        if (!matrixMode && grpMatrix && obj.parent && obj.parent.parent === grpMatrix) return;
         if (!obj.userData._uniqueMat) {
           obj.material = obj.material.clone();
           obj.userData._uniqueMat = true;
@@ -1396,17 +1635,17 @@
         return;
       }
 
-      // Step-scoped inspection: NEVER force-jump to full assembly!
-      // Only if the user picks a future uninstalled part, advance strictly to that part's intro step.
-      const introStep = getPartIntroStep(selectedPartId);
-      if (introStep > curStep) {
-        window.goStep(introStep, true);
-      }
-
-      if (selectedPartId === 'wiring' && !wiringVisible) {
-        wiringVisible = true;
-        const wb = document.getElementById('btnWiring');
-        if (wb) wb.textContent = '内部线束：显示中';
+      if (!matrixMode) {
+        // Step-scoped inspection: NEVER force-jump to full assembly!
+        const introStep = getPartIntroStep(selectedPartId);
+        if (introStep > curStep) {
+          window.goStep(introStep, true);
+        }
+        if (selectedPartId === 'wiring' && !wiringVisible) {
+          wiringVisible = true;
+          const wb = document.getElementById('btnWiring');
+          if (wb) wb.textContent = '内部线束：显示中';
+        }
       }
 
       renderPartsList();
@@ -1420,9 +1659,16 @@
 
       const autoFocus = document.getElementById('chkAutoFocus');
       if (autoFocus && autoFocus.checked && camera && controls) {
-        camTargetLook.set(...p.focus);
-        camTargetPos.set(...p.cam);
-        camLerpActive = true;
+        if (matrixMode && matrixCellMap.has(selectedPartId)) {
+          const cell = matrixCellMap.get(selectedPartId);
+          camTargetLook.set(cell.x, cell.h * 0.45, cell.z - 4);
+          camTargetPos.set(cell.x + 68, Math.max(72, cell.h * 1.4 + 45), cell.z + 96);
+          camLerpActive = true;
+        } else {
+          camTargetLook.set(...p.focus);
+          camTargetPos.set(...p.cam);
+          camLerpActive = true;
+        }
       }
     };
 
@@ -1490,7 +1736,7 @@
       }
 
       scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(38, canvas.clientWidth / canvas.clientHeight, 1, 1500);
+      camera = new THREE.PerspectiveCamera(38, canvas.clientWidth / canvas.clientHeight, 1, 2600);
       camera.position.set(170, 158, 198);
 
       controls = new OrbitControls(camera, renderer.domElement);
@@ -2167,7 +2413,7 @@
         [grpCrown, 10, 86, 0]
       ];
       for (const [grp, sIdx, yExp, dynY] of parts) {
-        const vis = (grp === grpWiring) ? (sIdx <= curStep && wiringVisible) : (sIdx <= curStep);
+        const vis = matrixMode ? false : ((grp === grpWiring) ? (sIdx <= curStep && wiringVisible) : (sIdx <= curStep));
         grp.visible = vis;
         const tgtY = vis ? (yExp * e + dynY) : 180;
         grp.position.y += (tgtY - grp.position.y) * 0.16;
@@ -2179,7 +2425,8 @@
           });
         }
       }
-      if (ledLight) ledLight.visible = (curStep >= 8);
+      if (grpMatrix) grpMatrix.visible = matrixMode;
+      if (ledLight) ledLight.visible = (!matrixMode && curStep >= 8);
 
       // Exact 2:1 ISO-53 pitch lock: Δy_rack = +15.0 * openRad, pinion r_p=7.5mm -> θ_pinion = -2.0 * openRad!
       pinionMesh.rotation.z = -2.0 * openRad;
@@ -2224,7 +2471,7 @@
       curVariant = vKey;
       document.getElementById('btnVarA').classList.toggle('active', vKey === 'A');
       document.getElementById('btnVarB').classList.toggle('active', vKey === 'B');
-      if (grpCrown) { buildPetals(vKey); if (selectedPartId) applyPartHighlight(); }
+      if (grpCrown) { buildPetals(vKey); if (matrixMode) buildPartsMatrix(); if (selectedPartId) applyPartHighlight(); }
       window.goStep(curStep, true);
       window.setState(curState);
     };
@@ -2250,6 +2497,7 @@
       renderNetPills();
       window.renderPcbViewer();
       renderWiringDiagram();
+      if (matrixMode) buildPartsMatrix();
       window.goStep(curStep, true);
       if (selectedPartId) applyPartHighlight();
     };
@@ -2318,11 +2566,17 @@
     window.resetCamera = () => {
       if (!camera || !controls) return;
       camLerpActive = false;
-      camera.position.set(170, 155, 198);
-      controls.target.set(0, 74, 0);
+      if (matrixMode) {
+        camera.position.set(matrixCenter.x, 420, matrixCenter.z + 390);
+        controls.target.set(matrixCenter.x, 4, matrixCenter.z + 10);
+      } else {
+        camera.position.set(170, 155, 198);
+        controls.target.set(0, 74, 0);
+      }
     };
 
     window.apply3dPreset = (presetId) => {
+      if (matrixMode) window.toggleMatrixMode(false);
       const lastStep = getActiveSteps().length - 1; if (curStep < lastStep) window.goStep(lastStep);
       if (selectedPartId) window.selectPart(null);
       const presets = {
