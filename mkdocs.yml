@@ -67,6 +67,7 @@ nav:
       - LSN-0005｜3D 机械建模、流形与渐开线啮合硬门禁: knowledge/lessons/LSN-0005-mechanical-cad-and-gear-mesh-engineering.md
       - LSN-0006｜DFMA 可装配性与静音执行器选型: knowledge/lessons/LSN-0006-dfma-assemblability-and-quiet-actuators.md
       - LSN-0007｜3D 交互零件目录与材质状态解耦: knowledge/lessons/LSN-0007-interactive-3d-inspection-ux.md
+      - LSN-0008｜圆形结构化 PCB 与五项布局硬 DRC: knowledge/lessons/LSN-0008-circular-structural-pcb-and-layout-drc.md
   - 前沿研究:
       - RES-0001｜build123d & MCP: research/RES-0001-build123d-and-mcp.md
       - RES-0002｜KiCad 10 & MCP: research/RES-0002-kicad10-cli-and-mcp.md
@@ -77,6 +78,7 @@ nav:
       - RES-0007｜BenchCAD & Embodied CAD: research/RES-0007-benchcad-and-embodied-cad.md
       - RES-0008｜SchGen / EmbedGym / DS2Agent: research/RES-0008-schgen-pcbschemagen-embedgym.md
       - RES-0009｜仿生花朵传动机构与静音执行器调研: research/RES-0009-kinetic-flower-transmissions-and-actuators.md
+      - RES-0010｜圆形结构化 PCB 与 2 层布线 DFM 准则: research/RES-0010-circular-structural-pcb-and-2layer-layout-rules.md
   - 能力树与技能卡:
       - AI 数字制造技能树 v0.1: skills/skill-tree-v0.1.md
       - Fab Academy 2026 基线: skills/fab-academy-2026.md

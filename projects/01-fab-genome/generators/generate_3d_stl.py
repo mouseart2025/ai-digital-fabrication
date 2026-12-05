@@ -247,7 +247,7 @@ def build_pebble_section(h_total: float, z_start: float, z_end: float, z_steps: 
 
 
 def build_base_lower(platform: dict) -> list[Tri]:
-    """DFMA Part 1 — Lower Ceramic Bowl (Z=0..18mm) with real rear USB-C cutout, 4x M3 PCB standoffs + 5th USB-C tongue support & 4x M3 shell-join bosses."""
+    """DFMA Part 1 — Lower Ceramic Bowl (Z=0..18mm) with real rear USB-C cutout, 360° internal PCB seating ledge (Z=8.0mm) & 4x unified R=34.0mm structural M3 bosses clamping the Ø78mm FR-4 Circular PCB!"""
     h = float(platform["mechanics"]["base_height_mm"])
     tris: list[Tri] = []
     add_hollow_cylinder(tris, pebble_radius(0.0, h), 3.0, 0.0, 3.0, segs=48)
@@ -255,15 +255,12 @@ def build_base_lower(platform: dict) -> list[Tri]:
     # Stepped equatorial locating rabbet/spigot lip (Z=18..19.5mm) for concentric alignment!
     r_eq_in = pebble_radius(18.0, h) - 3.2
     add_hollow_cylinder(tris, r_eq_in + 1.4, r_eq_in, 18.0, 19.5, segs=48)
-    # 4x M3 PCB standoffs matching T-shaped main body (±26, ±16 mm) + 5th anti-flex support under Rear USB-C Tongue!
-    for sx in (-26.0, 26.0):
-        for sy in (-16.0, 16.0):
-            add_hollow_cylinder(tris, 3.2, 1.5, 3.0, 8.0, segs=16, cx=sx, cy=sy)
-    add_hollow_cylinder(tris, 3.5, 1.4, 3.0, 8.0, segs=16, cx=0.0, cy=-32.0)
-    # 4x Shell-join M3 through-bosses at 45/135/225/315°, R=38.5mm (clear of T-PCB & rear USB-C cutout!)
+    # 360° internal circular seating ledge (Z=3.0..8.0mm, R=36.5..39.8mm) supporting the Ø78mm FR-4 structural disc!
+    add_hollow_cylinder(tris, 39.8, 36.5, 3.0, 8.0, segs=48)
+    # 4x Unified Structural M3 Bosses at 45/135/225/315°, R=34.0mm (Z=3.0..8.0mm) — eliminates 4 redundant separate PCB standoffs!
     for deg in (45, 135, 225, 315):
         rad = math.radians(deg)
-        add_hollow_cylinder(tris, 3.6, 1.65, 3.0, 18.0, segs=16, cx=38.5 * math.cos(rad), cy=38.5 * math.sin(rad))
+        add_hollow_cylinder(tris, 3.6, 1.65, 3.0, 8.0, segs=16, cx=34.0 * math.cos(rad), cy=34.0 * math.sin(rad))
     return tris
 
 
@@ -271,34 +268,39 @@ def add_spoked_truss_mid_deck(
     tris: list[Tri], r_in: float, r_out: float, z0: float, z1: float, r_steps: int = 20, a_steps: int = 72
 ) -> float:
     """Topology-optimized Spoked-Truss Mid-Deck Spider Frame (0 open boundary edges):
-    Replaces a heavy solid punched disc with load-bearing Outer Rim + Center Hub + 6 Radial Spokes + Motor/Sensor Pads,
-    saving ~45% filament while providing 4 massive open fan-shaped wiring & airflow bays!"""
+    Replaces a heavy solid punched disc with load-bearing Outer Rim + Center Hub + 6 Radial Spokes + 4x R=34mm M3 Gusset Pads + Motor/Sensor Pads,
+    saving ~40%+ filament while providing 4 massive open fan-shaped wiring & airflow bays!"""
     spoke_angles = [math.radians(d) for d in (22.5, 157.5, 202.5, 337.5)]
+    bolt_pts = [(34.0 * math.cos(math.radians(d)), 34.0 * math.sin(math.radians(d))) for d in (45, 135, 225, 315)]
 
     def is_truss_solid(ri: int, si: int) -> bool:
         rm = r_in + (r_out - r_in) * (ri + 0.5) / r_steps
         am = 2.0 * math.pi * (si + 0.5) / a_steps
         xm, ym = rm * math.cos(am), rm * math.sin(am)
-        # 1. Outer Structural Rim Ring (carries 4x shell-join bosses & seats on Lower Bowl lip)
+        # 1. Outer Structural Rim Ring (seats on Lower Bowl equatorial lip)
         if rm >= r_out - 5.8:
             return True
-        # 2. Central Hub Ring (anchors stationary LED column & rack guide rails)
+        # 2. 4x Unified R=34.0mm M3 Structural Bolt Gusset Pads (ties clamping pillars solidly into Outer Rim!)
+        for bx, by in bolt_pts:
+            if math.hypot(xm - bx, ym - by) <= 5.2:
+                return True
+        # 3. Central Hub Ring (anchors stationary LED column & rack guide rails)
         if rm <= 11.2:
             return True
-        # 3. 4x Primary Hub-to-Rim Radial Spokes directly under the 4x Full-Height Collar Standoffs (8.4mm wide)
+        # 4. 4x Primary Hub-to-Rim Radial Spokes directly under the 4x Full-Height Collar Standoffs (8.4mm wide)
         for sa in spoke_angles:
             ca, sn = math.cos(sa), math.sin(sa)
             along = xm * ca + ym * sn
             perp = abs(-xm * sn + ym * ca)
             if along >= 0.0 and perp <= 4.2:
                 return True
-        # 4. Left Limit-Switch Radial Spoke (180°, supports Limit-Switch Post at X=-23.5, Y=0)
+        # 5. Left Limit-Switch Radial Spoke (180°, supports Limit-Switch Post at X=-23.5, Y=0)
         if xm <= -9.0 and abs(ym) <= 4.5:
             return True
-        # 5. Right-Rear Motor Cradle Structural Bed (rigidly supports 1218-N20 gearbox torque)
+        # 6. Right-Rear Motor Cradle Structural Bed (rigidly supports 1218-N20 gearbox torque)
         if 13.5 <= xm <= 31.5 and -22.5 <= ym <= -3.5:
             return True
-        # 6. Front Sensor Cross-Bridge (supports Front ToF + Light Bracket at Y=36.5)
+        # 7. Front Sensor Cross-Bridge (supports Front ToF + Light Bracket at Y=36.5)
         if abs(xm) <= 11.5 and ym >= 33.5:
             return True
         return False
@@ -345,16 +347,18 @@ def add_spoked_truss_mid_deck(
 
 
 def build_mid_deck_chassis(platform: dict) -> list[Tri]:
-    """DFMA Part 2 — Spoked-Truss Lightweight Mid-Deck Chassis (~45% less filament, gusseted columns, 4 open wiring/airflow bays)."""
+    """DFMA Part 2 — Spoked-Truss Lightweight Mid-Deck Chassis with 4x downward R=34.0mm clamping pillars pressing the Ø78mm FR-4 Circular PCB into a rigid structural sandwich!"""
     h = float(platform["mechanics"]["base_height_mm"])
     tris: list[Tri] = []
     r_deck = pebble_radius(18.0, h) - 3.4
     saved_ratio = add_spoked_truss_mid_deck(tris, 4.2, r_deck, 18.0, 21.0)
     print(f"[MID-DECK TRUSS] Open-bay material reduction: {saved_ratio * 100:.1f}% filament saved vs solid disc!")
-    # 4x M3 threaded bosses at 45/135/225/315° matching Lower Bowl bottom screws
+    # 4x Unified R=34.0mm Structural M3 Clamping Pillars (Z=9.6..25.0mm) — clamp Ø78mm FR-4 PCB between Lower Bowl & Mid-Deck!
     for deg in (45, 135, 225, 315):
         rad = math.radians(deg)
-        add_hollow_cylinder(tris, 3.6, 1.5, 21.0, 26.0, segs=16, cx=38.5 * math.cos(rad), cy=38.5 * math.sin(rad))
+        cx, cy = 34.0 * math.cos(rad), 34.0 * math.sin(rad)
+        add_hollow_cylinder(tris, 3.6, 1.5, 9.6, 18.0, segs=16, cx=cx, cy=cy)
+        add_hollow_cylinder(tris, 3.6, 1.5, 21.0, 25.0, segs=16, cx=cx, cy=cy)
     # 4x Full-Height M3 Collar Standoffs at 22.5/157.5/202.5/337.5° + stepped base stiffening collars (Z=21..26mm)
     for deg in (22.5, 157.5, 202.5, 337.5):
         rad = math.radians(deg)

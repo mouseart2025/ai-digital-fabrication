@@ -31,6 +31,7 @@
 3. **流形封闭、真实轴孔与刚体零干涉（[LSN-0005](knowledge/lessons/LSN-0005-mechanical-cad-and-gear-mesh-engineering.md)）**：所有导出 STL 必须通过 `open_boundary_edges == 0` 断言；所有铰链/紧固处必须挖真实贯通孔并配实体销/螺栓；齿轮传动采用标准渐开线与相位方程并校核最小/最大双极限姿态下的刚体零相交与剩余啮合齿数（`≥ 2` 齿），同时校验多变体紧固件角度不冲突。
 4. **机电线束与过线通道显性化（[LSN-0006](knowledge/lessons/LSN-0006-dfma-assemblability-and-quiet-actuators.md)）**：凡包含板外电机、开关、传感器或灯珠的项目，必须同时交付**电子器件直接接线示意图（含接插件规格与逐针线色）**，并在 3D 结构与 STL 中为每束线预留**能让接插件整头穿过的物理过线槽/空心穿线管**，同时在 3D 视图中渲染真实彩色线束，严禁出现“隔板无孔、导线穿墙”。
 5. **3D 交互诊断标配与材质状态解耦（[LSN-0007](knowledge/lessons/LSN-0007-interactive-3d-inspection-ux.md)）**：独立零件超过 8 个时标配零件目录（含线束/过线通道）+ Ghost & Glow（`13%` 幽灵透视）+ 3D 双向点击拾取；透视（X-Ray）、高亮与变体切换必须操作实时网格材质，交付前交叉回归“高亮 → 透视 → 取消高亮 → 切变体”。
+6. **圆形/结构化 PCB 与五项布局硬 DRC（[LSN-0008](knowledge/lessons/LSN-0008-circular-structural-pcb-and-layout-drc.md)）**：圆柱壳体优先用圆形 FR-4 结构板与壳体螺栓共轴承重；PCB 生成器必须通过 **5 项硬断言**——0 同层短路、0 悬空焊盘、0 器件/安装孔 Courtyard 重叠、0 90° 直角折线（全板 45° 倒角）、全铜皮距板边 `≥ 0.8 mm`；2 层板默认底层整面 GND 铺铜并按 3D 方位四象限就近布设板外接插件。
 
 ## 3. 目录与文件命名约定
 
