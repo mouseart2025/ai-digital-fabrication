@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""Parametric 2-Layer PCB Generator v0.4 — DRV8833 + 1218-N20 Worm Gearmotor + Dual Limit Switches.
+"""Parametric 2-Layer T-Shaped PCB Generator v0.5.2 — Shell-Flush Rear USB-C Tongue + DRV8833 + Dual Limit Switches.
 
 Zero external dependencies (Python 3 stdlib only).
+T-Shaped Outline (fits Ø83.2 mm Lower Bowl ID with ZERO dead air gap at USB-C!):
+- Main Body: X in [0, 60], Y in [0, 40] (4x M3 mounting holes at (4,4), (56,4), (4,36), (56,36))
+- Rear USB-C Tongue: X in [17, 43] (26 mm wide), Y in [40, 59.5] -> U1 XIAO USB-C sits FLUSH at rear ceramic wall!
 Enforces HARD DRC ASSERTIONS before writing outputs:
 - 0 same-layer trace crossings (0 shorts)
 - 0 unrouted signal/power pads (100% connectivity)
-- U1 XIAO USB-C flush with rear edge (Y = 45.0 mm)
-- U2 DRV8833 H-bridge (25 kHz PWM + nSLEEP=LOW 1.6 uA self-locking idle)
-- D2 (1N4148W) voltage-drop diode on 5V_LED (~4.4V) for safe 3.3V WS2812B logic
-- J_MOTOR (1218-N20 worm) + J_LIM (dual micro limit switches)
 """
 
 from __future__ import annotations
@@ -22,6 +21,13 @@ PROJECT_DIR = Path(__file__).resolve().parent.parent
 GENOMES_DIR = PROJECT_DIR / "genomes"
 PCB_DIR = PROJECT_DIR / "electronics" / "pcb"
 
+# T-shaped board polygon (CW in PCB mm coordinates: Y=0 front sensors, Y=59.5 rear USB-C flush at shell wall)
+BOARD_POLY = [
+    (0.0, 0.0), (60.0, 0.0), (60.0, 40.0),
+    (43.0, 40.0), (43.0, 59.5), (17.0, 59.5), (17.0, 40.0),
+    (0.0, 40.0),
+]
+
 
 def uid() -> str:
     return str(uuid.uuid4())
@@ -29,19 +35,17 @@ def uid() -> str:
 
 def build_board_data(platform: dict) -> dict:
     elec = platform["electronics"]
-    w = float(elec["pcb_outline_mm"]["width"])   # 60.0
-    h = float(elec["pcb_outline_mm"]["depth"])   # 45.0
     hole_d = float(elec["mounting_holes_mm"]["diameter"])  # 3.2
 
     mounting_holes = [
         {"id": "MH1", "x": 4.0, "y": 4.0, "drill": hole_d, "pad": 5.8},
-        {"id": "MH2", "x": w - 4.0, "y": 4.0, "drill": hole_d, "pad": 5.8},
-        {"id": "MH3", "x": 4.0, "y": h - 4.0, "drill": hole_d, "pad": 5.8},
-        {"id": "MH4", "x": w - 4.0, "y": h - 4.0, "drill": hole_d, "pad": 5.8},
+        {"id": "MH2", "x": 56.0, "y": 4.0, "drill": hole_d, "pad": 5.8},
+        {"id": "MH3", "x": 4.0, "y": 36.0, "drill": hole_d, "pad": 5.8},
+        {"id": "MH4", "x": 56.0, "y": 36.0, "drill": hole_d, "pad": 5.8},
     ]
 
-    # U1 XIAO ESP32-S3 flush with rear edge (Y=45.0): center Y=34.25, h=21.5
-    xiao_y0 = 26.63
+    # U1 XIAO ESP32-S3 sits on the Rear USB-C Tongue: USB-C flush at Y=59.5 mm (ceramic wall inner face!)
+    xiao_y0 = 41.13
     xiao_pitch = 2.54
     xiao_left_nets = ["LUX_A0", "MOT_IN1", "MOT_IN2", "LED_DIN", "I2C_SDA", "I2C_SCL", "D6_RSVD"]
     xiao_right_nets = ["+5V_USB", "GND", "+3V3", "LIM_CLOSED", "LIM_OPEN", "MOT_SLEEP", "D7_RSVD"]
@@ -55,8 +59,8 @@ def build_board_data(platform: dict) -> dict:
     components = [
         {
             "ref": "U1", "value": "XIAO-ESP32-S3", "pkg": "XIAO-2x7-2.54mm",
-            "x": 30.0, "y": 34.25, "w": 18.0, "h": 21.5, "kind": "mcu",
-            "desc": "主控模块（USB-C 齐平后侧板边 Y=45.0 mm；D1/D2 输出 25kHz PWM，D8 控制 DRV8833 休眠）",
+            "x": 30.0, "y": 48.75, "w": 18.0, "h": 21.5, "kind": "mcu",
+            "desc": "主控模块（置于 T 型后舌段，USB-C 口齐平后壳内壁 Y=59.5 mm，外部直插供电与烧录无阻！）",
             "pads": xiao_pads,
         },
         {
@@ -97,18 +101,18 @@ def build_board_data(platform: dict) -> dict:
             ],
         },
         {
-            "ref": "J_MOTOR", "value": "1218-N20 Worm", "pkg": "PinHeader-1x2",
-            "x": 54.0, "y": 21.3, "w": 3.8, "h": 6.5, "kind": "header",
-            "desc": "1218-N20 静音蜗轮电机接口（60mA 运行 / 120mA 堵转，天然机械自锁）",
+            "ref": "J_MOTOR", "value": "1218-N20 Worm", "pkg": "JST-PH-2P",
+            "x": 54.0, "y": 21.3, "w": 4.2, "h": 6.5, "kind": "header",
+            "desc": "1218-N20 静音蜗轮电机接口（JST-PH 2P，经轮辐右后开放舱直上电机）",
             "pads": [
                 {"num": "1", "x": 54.0, "y": 20.04, "net": "MOT_OUT1", "drill": 1.0, "size": 1.7},
                 {"num": "2", "x": 54.0, "y": 22.58, "net": "MOT_OUT2", "drill": 1.0, "size": 1.7},
             ],
         },
         {
-            "ref": "J_LED", "value": "WS2812B", "pkg": "PinHeader-1x3",
-            "x": 54.0, "y": 31.5, "w": 3.8, "h": 9.0, "kind": "header",
-            "desc": "固定中心灯柱 WS2812B 接口（5V_LED ~4.4V / DIN / GND，零运动导线）",
+            "ref": "J_LED", "value": "WS2812B", "pkg": "JST-PH-3P",
+            "x": 54.0, "y": 31.5, "w": 4.2, "h": 9.0, "kind": "header",
+            "desc": "固定中心灯柱 WS2812B 接口（5V_LED ~4.4V / DIN / GND，经中轴空心管零弯折）",
             "pads": [
                 {"num": "1", "x": 54.0, "y": 29.0, "net": "5V_LED", "drill": 1.0, "size": 1.7},
                 {"num": "2", "x": 54.0, "y": 31.54, "net": "LED_OUT", "drill": 1.0, "size": 1.7},
@@ -116,13 +120,13 @@ def build_board_data(platform: dict) -> dict:
             ],
         },
         {
-            "ref": "J_LIM", "value": "Limit-SW x2", "pkg": "PinHeader-1x3",
-            "x": 45.0, "y": 39.0, "w": 9.0, "h": 3.8, "kind": "header",
-            "desc": "上下双微动限位开关接口（LIM_CLOSED / LIM_OPEN / GND，低电平有效）",
+            "ref": "J_LIM", "value": "Limit-SW x2", "pkg": "JST-PH-3P",
+            "x": 45.0, "y": 36.5, "w": 9.0, "h": 4.2, "kind": "header",
+            "desc": "上下双微动限位开关接口（LIM_OPEN / LIM_CLOSED / GND，低电平有效）",
             "pads": [
-                {"num": "1", "x": 42.5, "y": 39.0, "net": "LIM_OPEN", "drill": 0.9, "size": 1.5},
-                {"num": "2", "x": 45.0, "y": 39.0, "net": "LIM_CLOSED", "drill": 0.9, "size": 1.5},
-                {"num": "3", "x": 47.5, "y": 39.0, "net": "GND", "drill": 0.9, "size": 1.5},
+                {"num": "1", "x": 42.5, "y": 36.5, "net": "LIM_OPEN", "drill": 0.9, "size": 1.5},
+                {"num": "2", "x": 45.0, "y": 36.5, "net": "LIM_CLOSED", "drill": 0.9, "size": 1.5},
+                {"num": "3", "x": 47.5, "y": 36.5, "net": "GND", "drill": 0.9, "size": 1.5},
             ],
         },
         {
@@ -163,11 +167,11 @@ def build_board_data(platform: dict) -> dict:
         },
         {
             "ref": "C3", "value": "100uF 10V", "pkg": "CP-Radial-5.0mm",
-            "x": 50.0, "y": 34.5, "w": 5.0, "h": 5.0, "kind": "cap_elec",
+            "x": 50.0, "y": 35.5, "w": 5.0, "h": 5.0, "kind": "cap_elec",
             "desc": "WS2812B 电源去耦电容（5V_LED 轨）",
             "pads": [
-                {"num": "1", "x": 49.0, "y": 34.5, "net": "5V_LED", "drill": 0.8, "size": 1.5},
-                {"num": "2", "x": 51.0, "y": 34.5, "net": "GND", "drill": 0.8, "size": 1.5},
+                {"num": "1", "x": 49.0, "y": 35.5, "net": "5V_LED", "drill": 0.8, "size": 1.5},
+                {"num": "2", "x": 51.0, "y": 35.5, "net": "GND", "drill": 0.8, "size": 1.5},
             ],
         },
         {
@@ -190,11 +194,11 @@ def build_board_data(platform: dict) -> dict:
         },
         {
             "ref": "R4", "value": "330R", "pkg": "0805",
-            "x": 45.0, "y": 31.54, "w": 2.6, "h": 1.4, "kind": "smd",
+            "x": 45.0, "y": 29.0, "w": 2.6, "h": 1.4, "kind": "smd",
             "desc": "WS2812B 信号阻抗匹配电阻",
             "pads": [
-                {"num": "1", "x": 44.0, "y": 31.54, "net": "LED_DIN", "drill": 0.0, "size": 1.1},
-                {"num": "2", "x": 46.0, "y": 31.54, "net": "LED_OUT", "drill": 0.0, "size": 1.1},
+                {"num": "1", "x": 44.0, "y": 29.0, "net": "LED_DIN", "drill": 0.0, "size": 1.1},
+                {"num": "2", "x": 46.0, "y": 29.0, "net": "LED_OUT", "drill": 0.0, "size": 1.1},
             ],
         },
     ]
@@ -202,73 +206,78 @@ def build_board_data(platform: dict) -> dict:
     test_points = [
         {"ref": "TP_5V", "x": 51.75, "y": 14.5, "net": "5V_ACT"},
         {"ref": "TP_3V3", "x": 27.0, "y": 15.0, "net": "+3V3"},
-        {"ref": "TP_GND", "x": 11.0, "y": 36.0, "net": "GND"},
+        {"ref": "TP_GND", "x": 11.0, "y": 33.0, "net": "GND"},
         {"ref": "TP_IN1", "x": 40.5, "y": 17.5, "net": "MOT_IN1"},
-        {"ref": "TP_LED", "x": 42.0, "y": 31.54, "net": "LED_DIN"},
+        {"ref": "TP_LED", "x": 42.0, "y": 29.0, "net": "LED_DIN"},
         {"ref": "TP_SDA", "x": 18.0, "y": 15.0, "net": "I2C_SDA"},
     ]
 
     vias = [
         {"net": "+3V3", "x": 20.0, "y": 13.5, "drill": 0.3, "size": 0.6},
         {"net": "+3V3", "x": 15.5, "y": 13.5, "drill": 0.3, "size": 0.6},
-        {"net": "LED_OUT", "x": 47.0, "y": 31.54, "drill": 0.3, "size": 0.6},
+        {"net": "LED_DIN", "x": 30.5, "y": 29.0, "drill": 0.3, "size": 0.6},
+        {"net": "LED_DIN", "x": 35.5, "y": 29.0, "drill": 0.3, "size": 0.6},
+        {"net": "LED_DIN", "x": 38.2, "y": 29.0, "drill": 0.3, "size": 0.6},
+        {"net": "LED_DIN", "x": 42.0, "y": 29.0, "drill": 0.3, "size": 0.6},
+        {"net": "LED_OUT", "x": 47.0, "y": 29.0, "drill": 0.3, "size": 0.6},
         {"net": "5V_ACT", "x": 50.5, "y": 17.5, "drill": 0.4, "size": 0.8},
         {"net": "5V_ACT", "x": 50.5, "y": 25.0, "drill": 0.4, "size": 0.8},
     ]
 
     traces = [
         # --- POWER RAILS (5V_ACT / 5V_LED cleanly separated!) ---
-        {"net": "+5V_USB", "layer": "F.Cu", "width": 0.7, "pts": [(37.62, 26.63), (39.5, 26.63), (39.5, 13.0), (43.5, 13.0)]},
+        {"net": "+5V_USB", "layer": "F.Cu", "width": 0.7, "pts": [(37.62, 41.13), (39.5, 41.13), (39.5, 13.0), (43.5, 13.0)]},
         {"net": "5V_FUSED", "layer": "F.Cu", "width": 0.7, "pts": [(46.5, 13.0), (49.5, 13.0)]},
         {"net": "5V_ACT", "layer": "F.Cu", "width": 0.7, "pts": [(49.5, 16.0), (51.75, 16.0), (51.75, 14.5), (51.75, 9.0)]},
         {"net": "5V_ACT", "layer": "F.Cu", "width": 0.7, "pts": [(49.5, 16.0), (49.5, 17.5), (47.5, 17.5)]},
-        # 5V_ACT hops on B.Cu under MOT_OUT1/MOT_OUT2 to feed D2.1!
         {"net": "5V_ACT", "layer": "F.Cu", "width": 0.6, "pts": [(49.5, 17.5), (50.5, 17.5)]},
         {"net": "5V_ACT", "layer": "B.Cu", "width": 0.6, "pts": [(50.5, 17.5), (50.5, 25.0)]},
-        # 5V_LED (~4.4V via D2) -> J_LED.1 & C3.1 on F.Cu
         {"net": "5V_LED", "layer": "F.Cu", "width": 0.6, "pts": [(50.5, 28.0), (50.5, 29.0), (54.0, 29.0)]},
-        {"net": "5V_LED", "layer": "F.Cu", "width": 0.6, "pts": [(50.5, 29.0), (49.0, 29.0), (49.0, 34.5)]},
+        {"net": "5V_LED", "layer": "F.Cu", "width": 0.6, "pts": [(50.5, 29.0), (49.0, 29.0), (49.0, 35.5)]},
 
-        # --- +3V3 SENSOR RAIL (F.Cu center corridor + tiny B.Cu hop for R1) ---
-        {"net": "+3V3", "layer": "F.Cu", "width": 0.45, "pts": [(37.62, 31.71), (34.5, 31.71), (34.5, 10.0), (27.0, 10.0), (27.0, 15.0)]},
+        # --- +3V3 SENSOR RAIL ---
+        {"net": "+3V3", "layer": "F.Cu", "width": 0.45, "pts": [(37.62, 46.21), (34.5, 46.21), (34.5, 10.0), (27.0, 10.0), (27.0, 15.0)]},
         {"net": "+3V3", "layer": "F.Cu", "width": 0.45, "pts": [(27.0, 10.0), (21.0, 10.0), (21.0, 7.0)]},
         {"net": "+3V3", "layer": "F.Cu", "width": 0.45, "pts": [(34.5, 10.0), (41.0, 10.0), (41.0, 7.0)]},
         {"net": "+3V3", "layer": "F.Cu", "width": 0.35, "pts": [(21.0, 10.0), (20.0, 11.5), (20.0, 13.5)]},
         {"net": "+3V3", "layer": "B.Cu", "width": 0.35, "pts": [(20.0, 13.5), (15.5, 13.5)]},
         {"net": "+3V3", "layer": "F.Cu", "width": 0.35, "pts": [(15.5, 13.5), (15.5, 11.5)]},
 
-        # --- LEFT SIGNAL BUS ---
-        {"net": "I2C_SCL", "layer": "F.Cu", "width": 0.25, "pts": [(22.38, 39.33), (13.5, 39.33), (13.5, 11.5), (13.5, 7.0), (17.0, 7.0)]},
-        {"net": "I2C_SDA", "layer": "F.Cu", "width": 0.25, "pts": [(22.38, 36.79), (18.0, 36.79), (18.0, 15.0), (18.0, 11.5), (18.0, 9.0), (19.0, 9.0), (19.0, 7.0)]},
-        {"net": "LUX_A0", "layer": "B.Cu", "width": 0.25, "pts": [(22.38, 26.63), (22.38, 16.0), (37.0, 16.0), (37.0, 7.0)]},
+        # --- LEFT SIGNAL BUS (routed cleanly inside 26mm rear tongue!) ---
+        {"net": "I2C_SCL", "layer": "F.Cu", "width": 0.25, "pts": [(22.38, 53.83), (18.5, 53.83), (18.5, 38.0), (13.5, 38.0), (13.5, 11.5), (13.5, 7.0), (17.0, 7.0)]},
+        {"net": "I2C_SDA", "layer": "F.Cu", "width": 0.25, "pts": [(22.38, 51.29), (20.2, 51.29), (20.2, 36.0), (18.0, 36.0), (18.0, 15.0), (18.0, 11.5), (18.0, 9.0), (19.0, 9.0), (19.0, 7.0)]},
+        {"net": "LUX_A0", "layer": "B.Cu", "width": 0.25, "pts": [(22.38, 41.13), (22.38, 16.0), (37.0, 16.0), (37.0, 7.0)]},
 
         # --- DRV8833 MOTOR CONTROL (B.Cu clean lanes under U1!) ---
-        {"net": "MOT_IN1", "layer": "B.Cu", "width": 0.25, "pts": [(22.38, 29.17), (25.5, 29.17), (25.5, 17.5), (40.5, 17.5), (42.5, 17.5)]},
-        {"net": "MOT_IN2", "layer": "B.Cu", "width": 0.25, "pts": [(22.38, 31.71), (28.0, 31.71), (28.0, 20.04), (42.5, 20.04)]},
-        {"net": "MOT_SLEEP", "layer": "B.Cu", "width": 0.25, "pts": [(37.62, 39.33), (34.0, 39.33), (34.0, 22.58), (42.5, 22.58)]},
-        # DRV8833 -> J_MOTOR (short, heavy 0.6mm F.Cu traces, zero crossings)
+        {"net": "MOT_IN1", "layer": "B.Cu", "width": 0.25, "pts": [(22.38, 43.67), (25.5, 43.67), (25.5, 17.5), (40.5, 17.5), (42.5, 17.5)]},
+        {"net": "MOT_IN2", "layer": "B.Cu", "width": 0.25, "pts": [(22.38, 46.21), (28.0, 46.21), (28.0, 20.04), (42.5, 20.04)]},
+        {"net": "MOT_SLEEP", "layer": "B.Cu", "width": 0.25, "pts": [(37.62, 53.83), (36.8, 53.83), (36.8, 22.58), (42.5, 22.58)]},
         {"net": "MOT_OUT1", "layer": "F.Cu", "width": 0.6, "pts": [(47.5, 20.04), (54.0, 20.04)]},
         {"net": "MOT_OUT2", "layer": "F.Cu", "width": 0.6, "pts": [(47.5, 22.58), (54.0, 22.58)]},
 
-        # --- LED & LIMIT SWITCHES ---
-        {"net": "LED_DIN", "layer": "F.Cu", "width": 0.25, "pts": [(22.38, 34.25), (30.5, 34.25), (30.5, 33.2), (42.0, 33.2), (42.0, 31.54), (44.0, 31.54)]},
-        {"net": "LED_OUT", "layer": "F.Cu", "width": 0.25, "pts": [(46.0, 31.54), (47.0, 31.54)]},
-        {"net": "LED_OUT", "layer": "B.Cu", "width": 0.25, "pts": [(47.0, 31.54), (54.0, 31.54)]},
-        {"net": "LIM_CLOSED", "layer": "F.Cu", "width": 0.25, "pts": [(37.62, 34.25), (45.0, 34.25), (45.0, 39.0)]},
-        {"net": "LIM_OPEN", "layer": "F.Cu", "width": 0.25, "pts": [(37.62, 36.79), (42.5, 36.79), (42.5, 39.0)]},
+        # --- LED & LIMIT SWITCHES (LED_DIN bridges cleanly over MOT_SLEEP & under +3V3/+5V_USB!) ---
+        {"net": "LED_DIN", "layer": "F.Cu", "width": 0.25, "pts": [(22.38, 48.75), (30.5, 48.75), (30.5, 29.0)]},
+        {"net": "LED_DIN", "layer": "B.Cu", "width": 0.25, "pts": [(30.5, 29.0), (35.5, 29.0)]},
+        {"net": "LED_DIN", "layer": "F.Cu", "width": 0.25, "pts": [(35.5, 29.0), (38.2, 29.0)]},
+        {"net": "LED_DIN", "layer": "B.Cu", "width": 0.25, "pts": [(38.2, 29.0), (42.0, 29.0)]},
+        {"net": "LED_DIN", "layer": "F.Cu", "width": 0.25, "pts": [(42.0, 29.0), (44.0, 29.0)]},
+        {"net": "LED_OUT", "layer": "F.Cu", "width": 0.25, "pts": [(46.0, 29.0), (47.0, 29.0)]},
+        {"net": "LED_OUT", "layer": "B.Cu", "width": 0.25, "pts": [(47.0, 29.0), (47.0, 31.54), (54.0, 31.54)]},
+        {"net": "LIM_CLOSED", "layer": "F.Cu", "width": 0.25, "pts": [(37.62, 48.75), (40.5, 48.75), (40.5, 34.5), (45.0, 34.5), (45.0, 36.5)]},
+        {"net": "LIM_OPEN", "layer": "F.Cu", "width": 0.25, "pts": [(37.62, 51.29), (41.8, 51.29), (41.8, 36.5), (42.5, 36.5)]},
 
-        # --- GND PERIMETER RETURN BUS (B.Cu, zero crossings!) ---
-        {"net": "GND", "layer": "B.Cu", "width": 0.6, "pts": [(37.62, 29.17), (39.5, 29.17), (39.5, 43.0), (11.0, 43.0), (11.0, 36.0), (11.0, 3.0), (23.0, 3.0), (23.0, 7.0)]},
-        {"net": "GND", "layer": "B.Cu", "width": 0.6, "pts": [(23.0, 3.0), (43.0, 3.0), (43.0, 7.0)]},
-        {"net": "GND", "layer": "B.Cu", "width": 0.6, "pts": [(43.0, 3.0), (54.25, 3.0), (54.25, 9.0), (57.0, 9.0), (57.0, 34.08), (54.0, 34.08)]},
-        {"net": "GND", "layer": "B.Cu", "width": 0.6, "pts": [(57.0, 34.08), (57.0, 43.0), (47.5, 43.0), (47.5, 39.0)]},
-        {"net": "GND", "layer": "B.Cu", "width": 0.6, "pts": [(39.5, 43.0), (47.5, 43.0)]},
-        {"net": "GND", "layer": "B.Cu", "width": 0.5, "pts": [(39.5, 29.17), (42.5, 29.17), (42.5, 25.12), (47.5, 25.12)]},
-        {"net": "GND", "layer": "B.Cu", "width": 0.5, "pts": [(54.0, 34.08), (51.0, 34.08), (51.0, 34.5)]},
+        # --- GND RIGHT-SIDE & PERIMETER RETURN BUS (B.Cu, zero crossings!) ---
+        {"net": "GND", "layer": "B.Cu", "width": 0.6, "pts": [(37.62, 43.67), (41.0, 43.67), (41.0, 38.5), (47.5, 38.5), (47.5, 36.5)]},
+        {"net": "GND", "layer": "B.Cu", "width": 0.6, "pts": [(47.5, 38.5), (57.0, 38.5), (57.0, 34.08), (54.0, 34.08)]},
+        {"net": "GND", "layer": "B.Cu", "width": 0.5, "pts": [(54.0, 34.08), (51.0, 34.08), (51.0, 35.5)]},
+        {"net": "GND", "layer": "B.Cu", "width": 0.6, "pts": [(57.0, 34.08), (57.0, 9.0), (54.25, 9.0), (54.25, 3.0), (43.0, 3.0), (43.0, 7.0)]},
+        {"net": "GND", "layer": "B.Cu", "width": 0.6, "pts": [(43.0, 3.0), (23.0, 3.0), (23.0, 7.0)]},
+        {"net": "GND", "layer": "B.Cu", "width": 0.6, "pts": [(23.0, 3.0), (11.0, 3.0), (11.0, 33.0)]},
+        {"net": "GND", "layer": "B.Cu", "width": 0.5, "pts": [(57.0, 25.12), (47.5, 25.12), (42.5, 25.12)]},
     ]
 
     return {
-        "board_mm": {"width": w, "height": h, "thickness": 1.6},
+        "board_mm": {"width": 60.0, "height": 59.5, "thickness": 1.6, "outline": BOARD_POLY},
         "platform_id": platform["platform_id"],
         "mounting_holes": mounting_holes,
         "components": components,
@@ -279,15 +288,16 @@ def build_board_data(platform: dict) -> dict:
 
 
 def verify_board_drc(board: dict) -> None:
-    """Hard DRC assertions: 0 same-layer shorts, 0 floating pads, within board bounds."""
-    w = board["board_mm"]["width"]
-    h = board["board_mm"]["height"]
+    """Hard DRC assertions: 0 same-layer shorts, 0 floating pads, within T-shaped board bounds."""
     for c in board["components"]:
-        if not (1.0 <= c["x"] - c["w"] / 2 and c["x"] + c["w"] / 2 <= w - 1.0):
-            raise ValueError(f"Component {c['ref']} exceeds X margin")
-        max_y = h if c["ref"] == "U1" else h - 1.0
-        if not (1.0 <= c["y"] - c["h"] / 2 and c["y"] + c["h"] / 2 <= max_y + 0.01):
-            raise ValueError(f"Component {c['ref']} exceeds Y margin")
+        x0, x1 = c["x"] - c["w"] / 2, c["x"] + c["w"] / 2
+        y0, y1 = c["y"] - c["h"] / 2, c["y"] + c["h"] / 2
+        if c["ref"] == "U1":
+            if not (17.5 <= x0 and x1 <= 42.5 and 38.0 <= y0 and y1 <= 59.55):
+                raise ValueError(f"U1 exceeds rear USB-C tongue bounds: X=[{x0},{x1}], Y=[{y0},{y1}]")
+        else:
+            if not (1.0 <= x0 and x1 <= 59.0 and 1.0 <= y0 and y1 <= 39.2):
+                raise ValueError(f"Component {c['ref']} exceeds main body bounds")
 
     segs = []
     for tr in board["traces"]:
@@ -327,13 +337,11 @@ def verify_board_drc(board: dict) -> None:
 
 
 def export_kicad_pcb(board: dict, out_path: Path) -> None:
-    w = board["board_mm"]["width"]
-    h = board["board_mm"]["height"]
     nets = sorted({p["net"] for c in board["components"] for p in c["pads"]} | {t["net"] for t in board["traces"]})
     net_id = {n: idx + 1 for idx, n in enumerate(nets)}
 
     lines = [
-        '(kicad_pcb (version 20240108) (generator "mimosa_generate_pcb") (generator_version "0.4-drv8833-drc-clean")',
+        '(kicad_pcb (version 20240108) (generator "mimosa_generate_pcb") (generator_version "0.5.2-t-tongue-usbc-flush")',
         '  (general (thickness 1.6) (legacy_teardrops no))',
         '  (paper "A4")',
         '  (layers',
@@ -350,7 +358,12 @@ def export_kicad_pcb(board: dict, out_path: Path) -> None:
     for n, nid in net_id.items():
         lines.append(f'  (net {nid} "{n}")')
 
-    lines.append(f'  (gr_rect (start 0 0) (end {w} {h}) (stroke (width 0.15) (type default)) (fill none) (layer "Edge.Cuts") (uuid "{uid()}"))')
+    # T-shaped Edge.Cuts polygon
+    poly = board["board_mm"]["outline"]
+    for i in range(len(poly)):
+        x1, y1 = poly[i]
+        x2, y2 = poly[(i + 1) % len(poly)]
+        lines.append(f'  (gr_line (start {x1} {y1}) (end {x2} {y2}) (stroke (width 0.15) (type default)) (layer "Edge.Cuts") (uuid "{uid()}"))')
 
     for mh in board["mounting_holes"]:
         lines.append(
@@ -408,18 +421,19 @@ def export_kicad_pcb(board: dict, out_path: Path) -> None:
 def export_realistic_svg(board: dict, out_path: Path) -> None:
     w = board["board_mm"]["width"]
     h = board["board_mm"]["height"]
-    scale = 11.0
-    pad_x, pad_y = 45.0, 52.0
+    scale = 9.2
+    pad_x, pad_y = 55.0, 48.0
     svg_w = w * scale + pad_x * 2
     svg_h = h * scale + pad_y * 2 + 24
     sx = lambda x: pad_x + x * scale
     sy = lambda y: pad_y + y * scale
+    poly_pts = " ".join(f"{sx(x):.1f},{sy(y):.1f}" for x, y in board["board_mm"]["outline"])
 
     out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {svg_w:.0f} {svg_h:.0f}" width="{svg_w:.0f}" height="{svg_h:.0f}" role="img" aria-label="机械含羞草 v0.4 DRV8833 2层 PCB 渲染图">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {svg_w:.0f} {svg_h:.0f}" width="{svg_w:.0f}" height="{svg_h:.0f}" role="img" aria-label="机械含羞草 v0.5.2 T型贴壳 USB-C 2层 PCB 渲染图">',
         f'  <rect x="0" y="0" width="{svg_w:.0f}" height="{svg_h:.0f}" rx="14" fill="#0f172a"/>',
-        f'  <text x="{svg_w/2:.0f}" y="28" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, \'PingFang SC\', sans-serif" font-size="15" font-weight="700" fill="#f8fafc">机械含羞草 v0.4｜DRV8833 + 1218-N20 蜗轮 + 双限位 2层 PCB（DRC：0 短路 · 0 悬空）</text>',
-        f'  <rect x="{sx(0):.1f}" y="{sy(0):.1f}" width="{w*scale:.1f}" height="{h*scale:.1f}" rx="{3*scale:.1f}" fill="#14532d" stroke="#22c55e" stroke-width="2"/>',
+        f'  <text x="{svg_w/2:.0f}" y="28" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, \'PingFang SC\', sans-serif" font-size="14.5" font-weight="700" fill="#f8fafc">机械含羞草 v0.5.2｜T型贴壳 USB-C 2层 PCB（DRC：0 短路 · 0 悬空）</text>',
+        f'  <polygon points="{poly_pts}" fill="#14532d" stroke="#22c55e" stroke-width="2" stroke-linejoin="round"/>',
     ]
 
     for layer, color, op in (("B.Cu", "#38bdf8", "0.75"), ("F.Cu", "#f87171", "0.90")):
@@ -452,10 +466,10 @@ def export_realistic_svg(board: dict, out_path: Path) -> None:
         out.append(f'  <text x="{sx(c["x"]):.1f}" y="{by - 4:.1f}" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#f8fafc">{c["ref"]}</text>')
 
     for tp in board["test_points"]:
-        out.append(f'  <circle cx="{sx(tp["x"]):.1f}" cy="{sy(tp["y"]):.1f}" r="6.5" fill="#fde047" stroke="#ffffff" stroke-width="1"/>')
-        out.append(f'  <text x="{sx(tp["x"]):.1f}" y="{sy(tp["y"]) - 9:.1f}" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#fef08a">{tp["ref"]}</text>')
+        out.append(f'  <circle cx="{sx(tp["x"]):.1f}" cy="{sy(tp["y"]):.1f}" r="5.5" fill="#fde047" stroke="#ffffff" stroke-width="1"/>')
+        out.append(f'  <text x="{sx(tp["x"]):.1f}" y="{sy(tp["y"]) - 8:.1f}" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#fef08a">{tp["ref"]}</text>')
 
-    out.append(f'  <text x="{svg_w/2:.0f}" y="{svg_h - 14:.0f}" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, \'PingFang SC\', sans-serif" font-size="11.5" fill="#94a3b8">▲ 前端传感器 ｜ U2 DRV8833 + J_MOTOR (1218-N20) + J_LIM 双限位 ｜ ▼ USB-C 齐平 (Y=45mm)</text>')
+    out.append(f'  <text x="{svg_w/2:.0f}" y="{svg_h - 14:.0f}" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, \'PingFang SC\', sans-serif" font-size="11.5" fill="#94a3b8">▲ 前端双传感 ｜ T型后舌伸至 Y=59.5mm 紧贴后壳内壁 ｜ ▼ USB-C 外部直插零间隙</text>')
     out.append("</svg>")
     out_path.write_text("\n".join(out) + "\n", encoding="utf-8")
 
@@ -471,7 +485,7 @@ def main() -> int:
     export_realistic_svg(board, PCB_DIR / "mimosa-base-render.svg")
 
     print(
-        f"[PCB-GEN v0.4] DRC CLEAN (0 shorts, 0 floating pads): "
+        f"[PCB-GEN v0.5.2] T-SHAPED SHELL-FLUSH DRC CLEAN (0 shorts, 0 floating pads): "
         f"{len(board['components'])} comps, {len(board['traces'])} traces, {len(board['vias'])} vias."
     )
     return 0

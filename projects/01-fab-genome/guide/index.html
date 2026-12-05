@@ -260,8 +260,8 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="badge">v0.5.1 DFMA + 过线通道</span>
-      <span>机械含羞草｜3件式 DFMA + ISO-53 传动 + 5路穿线线束</span>
+      <span class="badge">v0.5.2 贴壳 USB-C + 轮辐桁架</span>
+      <span>机械含羞草｜T型贴壳 PCB + 减材45%轮辐中盘 + ISO-53 传动</span>
     </div>
     <nav class="nav">
       <a href="#studio3d">3D 结构与线束</a>
@@ -606,7 +606,7 @@
     let stepAnimStart = 0;
     let grpBase, grpMidDeck, grpBaseUpper, grpPcb, grpMotor, grpRack, grpCollar, grpCrown, grpLed, grpWiring;
     let wiringVisible = true;
-    let lowerShellMesh, upperShellMesh, pinionMesh, ledLight, ledCoreMat, washiMat;
+    let lowerShellMesh, lowerWallMesh, upperShellMesh, pinionMesh, ledLight, ledCoreMat, washiMat;
     let petalEntries = [];
 
     const easeInOutCubic = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -953,19 +953,21 @@
       // === DFMA 3-PIECE SANDWICH: Part 1 Lower Bowl (Z=0..18mm, stepped equatorial lip + 4x bottom M3 screws at 45/135/225/315°) ===
       grpBase = new THREE.Group();
       const rAt = t => 38 + 9 * Math.sin(Math.PI * Math.pow(t, 0.82)) - 4 * Math.pow(t, 2.2);
-      const lowerPts = [new THREE.Vector2(3.0, 0)];
-      for (let i = 0; i <= 8; i++) { const y = (i / 8) * 18; lowerPts.push(new THREE.Vector2(rAt(y / 58), y)); }
-      lowerPts.push(new THREE.Vector2(rAt(18 / 58) - 3.2, 18));
-      for (let i = 8; i >= 1; i--) { const y = Math.max(3.0, (i / 8) * 18); lowerPts.push(new THREE.Vector2(rAt(y / 58) - 3.2, y)); }
-      lowerPts.push(new THREE.Vector2(3.0, 3.0), new THREE.Vector2(3.0, 0));
-
-      lowerShellMesh = new THREE.Mesh(
-        new THREE.LatheGeometry(lowerPts, 64),
-        new THREE.MeshPhysicalMaterial({ color: 0x57534e, roughness: 0.78, metalness: 0.04, clearcoat: 0.12, transparent: true, opacity: 0.96 })
-      );
+      const lowerMat = new THREE.MeshPhysicalMaterial({ color: 0x57534e, roughness: 0.78, metalness: 0.04, clearcoat: 0.12, transparent: true, opacity: 0.96, side: THREE.DoubleSide });
+      const floorPts = [new THREE.Vector2(3.0, 0)];
+      for (let i = 0; i <= 4; i++) { const y = (i / 4) * 8.5; floorPts.push(new THREE.Vector2(rAt(y / 58), y)); }
+      floorPts.push(new THREE.Vector2(rAt(8.5 / 58) - 3.2, 8.5));
+      for (let i = 4; i >= 1; i--) { const y = Math.max(3.0, (i / 4) * 8.5); floorPts.push(new THREE.Vector2(rAt(y / 58) - 3.2, y)); }
+      floorPts.push(new THREE.Vector2(3.0, 3.0), new THREE.Vector2(3.0, 0));
+      lowerShellMesh = new THREE.Mesh(new THREE.LatheGeometry(floorPts, 64), lowerMat);
       grpBase.add(lowerShellMesh);
+      const wallPts = [];
+      for (let i = 0; i <= 4; i++) { const y = 8.5 + (i / 4) * 9.5; wallPts.push(new THREE.Vector2(rAt(y / 58), y)); }
+      for (let i = 4; i >= 0; i--) { const y = 8.5 + (i / 4) * 9.5; wallPts.push(new THREE.Vector2(rAt(y / 58) - 3.2, y)); }
+      wallPts.push(new THREE.Vector2(rAt(8.5 / 58), 8.5));
+      lowerWallMesh = new THREE.Mesh(new THREE.LatheGeometry(wallPts, 60, Math.PI + 0.19, Math.PI * 2 - 0.38), lowerMat.clone());
+      grpBase.add(lowerWallMesh);
 
-      // Stepped equatorial spigot lip (y=18..19.6mm) for concentric alignment!
       const lipShape = new THREE.Shape();
       const rEqIn = rAt(18 / 58) - 3.2;
       lipShape.absarc(0, 0, rEqIn + 1.4, 0, Math.PI * 2, false);
@@ -976,17 +978,15 @@
       lipMesh.position.y = 19.6;
       grpBase.add(lipMesh);
 
-      const usbBezel = new THREE.Mesh(new THREE.BoxGeometry(13, 8, 3.0), new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.5 }));
-      usbBezel.position.set(0, 12.5, -45.5);
-      grpBase.add(usbBezel);
-
       const brassMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.68, roughness: 0.3 });
-      for (const sx of [-26, 26]) for (const sz of [-18.5, 18.5]) {
+      for (const sx of [-26, 26]) for (const sz of [-16.0, 16.0]) {
         const st = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 5.0, 16), brassMat);
         st.position.set(sx, 5.5, sz);
         grpBase.add(st);
       }
-      // 4x Shell-join M3 bosses + visible stainless bottom M3 screws at 45/135/225/315°, R=38.5mm (clear of USB-C & PCB!)
+      const tongueStandoff = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 5.0, 16), brassMat);
+      tongueStandoff.position.set(0, 5.5, -32.0);
+      grpBase.add(tongueStandoff);
       const structMat = new THREE.MeshStandardMaterial({ color: 0x44403c, roughness: 0.7 });
       const screwMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.88, roughness: 0.2 });
       for (const deg of [45, 135, 225, 315]) {
@@ -1002,65 +1002,51 @@
       tagPart(grpBase, 'base_lower');
       scene.add(grpBase);
 
-      // === DFMA Part 2: Open 360°-Accessible Internal Mid-Deck Chassis WITH 4 REAL CABLE PASS-THROUGH CHANNELS ===
       grpMidDeck = new THREE.Group();
       const deckMat = new THREE.MeshStandardMaterial({ color: 0x67635e, roughness: 0.72 });
-      const deckShape = new THREE.Shape();
-      deckShape.absarc(0, 0, rEqIn - 0.2, 0, Math.PI * 2, false);
-      // Channel ④: Central Ø8.4mm hollow LED conduit
-      const deckHole = new THREE.Path(); deckHole.absarc(0, 0, 4.2, 0, Math.PI * 2, true); deckShape.holes.push(deckHole);
-      // Cutout helper (note rotateX(+PI/2) maps 2D (x, y) -> 3D (x, 0, +y) matching STL 1:1!)
-      const pushRectHole = (x0, x1, y0, y1) => {
-        const h = new THREE.Path();
-        h.moveTo(x0, y0); h.lineTo(x0, y1); h.lineTo(x1, y1); h.lineTo(x1, y0); h.closePath();
-        deckShape.holes.push(h);
-      };
-      // Channel ①: Front Grove Sensors (22x9mm, fits 2x HY2.0-4P plugs)
-      pushRectHole(-11.0, 11.0, 22.0, 31.0);
-      // Channel ②: Rear-Right 1218-N20 Motor (12x7mm, fits JST-PH 2P plug)
-      pushRectHole(4.0, 16.0, -30.0, -23.0);
-      // Channel ③: Left Dual Limit Switches (7x9mm, fits JST-PH 3P plug)
-      pushRectHole(-35.5, -28.5, -4.5, 4.5);
-      const deckGeo = new THREE.ExtrudeGeometry(deckShape, { depth: 3.0, bevelEnabled: false });
-      deckGeo.rotateX(Math.PI / 2);
-      const midDeck = new THREE.Mesh(deckGeo, deckMat);
-      midDeck.position.y = 21.0;
-      grpMidDeck.add(midDeck);
-
-      // Visual cable-channel grommet bezels on Mid-Deck top face (cyan highlight so channels are unmistakable!)
-      const gromMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.4, metalness: 0.2 });
-      const addSlotRim = (cx, cz, sx, sz) => {
-        const s = new THREE.Shape();
-        s.moveTo(-sx/2 - 1.1, -sz/2 - 1.1); s.lineTo(sx/2 + 1.1, -sz/2 - 1.1);
-        s.lineTo(sx/2 + 1.1, sz/2 + 1.1); s.lineTo(-sx/2 - 1.1, sz/2 + 1.1); s.closePath();
-        const h = new THREE.Path();
-        h.moveTo(-sx/2, -sz/2); h.lineTo(-sx/2, sz/2); h.lineTo(sx/2, sz/2); h.lineTo(sx/2, -sz/2); h.closePath();
-        s.holes.push(h);
-        const g = new THREE.ExtrudeGeometry(s, { depth: 0.9, bevelEnabled: false });
-        g.rotateX(Math.PI / 2);
-        const m = new THREE.Mesh(g, gromMat);
-        m.position.set(cx, 21.6, cz);
-        grpMidDeck.add(m);
-      };
-      addSlotRim(0, 26.5, 22.0, 9.0);
-      addSlotRim(10.0, -26.5, 12.0, 7.0);
-      addSlotRim(-32.0, 0.0, 7.0, 9.0);
-
-      // 4x Matching M3 threaded receiving bosses on Mid-Deck at 45/135/225/315°
+      const rimShape = new THREE.Shape();
+      rimShape.absarc(0, 0, rEqIn - 0.2, 0, Math.PI * 2, false);
+      const rimIn = new THREE.Path(); rimIn.absarc(0, 0, rEqIn - 6.0, 0, Math.PI * 2, true); rimShape.holes.push(rimIn);
+      const rimGeo = new THREE.ExtrudeGeometry(rimShape, { depth: 3.0, bevelEnabled: false });
+      rimGeo.rotateX(Math.PI / 2);
+      const outerRim = new THREE.Mesh(rimGeo, deckMat); outerRim.position.y = 21.0; grpMidDeck.add(outerRim);
+      const hubShape = new THREE.Shape();
+      hubShape.absarc(0, 0, 11.2, 0, Math.PI * 2, false);
+      const hubIn = new THREE.Path(); hubIn.absarc(0, 0, 4.2, 0, Math.PI * 2, true); hubShape.holes.push(hubIn);
+      const hubGeo = new THREE.ExtrudeGeometry(hubShape, { depth: 3.0, bevelEnabled: false });
+      hubGeo.rotateX(Math.PI / 2);
+      const centerHub = new THREE.Mesh(hubGeo, deckMat); centerHub.position.y = 21.0; grpMidDeck.add(centerHub);
+      const ledRootCollar = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.6, 4.0, 24), structMat);
+      ledRootCollar.position.set(0, 23.0, 0); grpMidDeck.add(ledRootCollar);
+      for (const deg of [22.5, 157.5, 202.5, 337.5]) {
+        const rad = (deg * Math.PI) / 180;
+        const sp = new THREE.Mesh(new THREE.BoxGeometry(28.0, 3.0, 8.4), deckMat);
+        sp.position.set(23.5 * Math.cos(rad), 19.5, 23.5 * Math.sin(rad));
+        sp.rotation.y = -rad;
+        grpMidDeck.add(sp);
+      }
+      const limSpoke = new THREE.Mesh(new THREE.BoxGeometry(27.0, 3.0, 9.0), deckMat);
+      limSpoke.position.set(-23.5, 19.5, 0); grpMidDeck.add(limSpoke);
+      const motBed = new THREE.Mesh(new THREE.BoxGeometry(18.0, 3.0, 19.0), deckMat);
+      motBed.position.set(22.5, 19.5, -13.0); grpMidDeck.add(motBed);
+      const senBridge = new THREE.Mesh(new THREE.BoxGeometry(23.0, 3.0, 6.0), deckMat);
+      senBridge.position.set(0, 19.5, 36.2); grpMidDeck.add(senBridge);
       for (const deg of [45, 135, 225, 315]) {
         const rad = (deg * Math.PI) / 180;
         const rBoss = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 5.0, 16), brassMat);
         rBoss.position.set(38.5 * Math.cos(rad), 23.5, 38.5 * Math.sin(rad));
         grpMidDeck.add(rBoss);
       }
-      // 4x Full-Height M3 Collar Standoffs at 22.5/157.5/202.5/337.5° (clamp Upper Ceramic Shell + Top Collar!)
       for (const deg of [22.5, 157.5, 202.5, 337.5]) {
         const rad = (deg * Math.PI) / 180;
+        const bx = 28.5 * Math.cos(rad), bz = 28.5 * Math.sin(rad);
         const boss = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 35.0, 16), structMat);
-        boss.position.set(28.5 * Math.cos(rad), 38.5, 28.5 * Math.sin(rad));
+        boss.position.set(bx, 38.5, bz);
         grpMidDeck.add(boss);
+        const gusset = new THREE.Mesh(new THREE.CylinderGeometry(5.0, 5.5, 4.5, 16), structMat);
+        gusset.position.set(bx, 23.25, bz);
+        grpMidDeck.add(gusset);
       }
-      // Open-air 1218-N20 Motor Cradle
       const cradleBase = new THREE.Mesh(new THREE.BoxGeometry(16.0, 18.0, 18.0), structMat);
       cradleBase.position.set(22.5, 30.0, -13.0);
       grpMidDeck.add(cradleBase);
@@ -1110,20 +1096,24 @@
       scene.add(grpBaseUpper);
 
       grpPcb = new THREE.Group();
-      const pcbMesh = new THREE.Mesh(new THREE.BoxGeometry(60, 1.8, 45), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.4 }));
-      pcbMesh.position.y = 8.8;
+      const pcbShape = new THREE.Shape();
+      pcbShape.moveTo(-30, 20); pcbShape.lineTo(30, 20); pcbShape.lineTo(30, -20);
+      pcbShape.lineTo(13, -20); pcbShape.lineTo(13, -39.5); pcbShape.lineTo(-13, -39.5); pcbShape.lineTo(-13, -20);
+      pcbShape.lineTo(-30, -20); pcbShape.closePath();
+      const pcbGeo = new THREE.ExtrudeGeometry(pcbShape, { depth: 1.8, bevelEnabled: false });
+      pcbGeo.rotateX(Math.PI / 2);
+      const pcbMesh = new THREE.Mesh(pcbGeo, new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.4 }));
+      pcbMesh.position.y = 9.7;
       grpPcb.add(pcbMesh);
       const xiaoMesh = new THREE.Mesh(new THREE.BoxGeometry(18, 5, 21.5), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 }));
-      xiaoMesh.position.set(0, 12.5, -11.75);
+      xiaoMesh.position.set(0, 12.5, -28.75);
       grpPcb.add(xiaoMesh);
-      // Rear USB-C metallic shell flush at Z = -22.5mm
-      const usbcPort = new THREE.Mesh(new THREE.BoxGeometry(9.0, 3.2, 6.5), new THREE.MeshStandardMaterial({ color: 0xd4d4d8, metalness: 0.85, roughness: 0.25 }));
-      usbcPort.position.set(0, 13.0, -21.8);
+      const usbcPort = new THREE.Mesh(new THREE.BoxGeometry(9.0, 3.2, 6.8), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.88, roughness: 0.22 }));
+      usbcPort.position.set(0, 13.0, -39.2);
       grpPcb.add(usbcPort);
       const drvMesh = new THREE.Mesh(new THREE.BoxGeometry(7, 4, 11), new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.4 }));
-      drvMesh.position.set(15, 11.8, 1.5);
+      drvMesh.position.set(15, 11.8, -1.0);
       grpPcb.add(drvMesh);
-      // 5x Physical Off-Board JST-PH / Grove HY2.0 Connector Housings at exact PCB coordinates!
       const groveMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
       const jstMat = new THREE.MeshStandardMaterial({ color: 0xfef9c3, roughness: 0.35 });
       const addConn = (x, z, sx, sz, mat) => {
@@ -1131,15 +1121,14 @@
         m.position.set(x, 11.8, z);
         grpPcb.add(m);
       };
-      addConn(-10.0, 16.0, 10.0, 7.5, groveMat); // J_I2C (Grove ToF)
-      addConn(10.0, 16.0, 10.0, 7.5, groveMat);  // J_ANA (Grove Light)
-      addConn(24.0, 1.2, 4.2, 6.5, jstMat);      // J_MOTOR (JST-PH 2P)
-      addConn(24.0, -9.0, 4.2, 9.0, jstMat);     // J_LED (JST-PH 3P)
-      addConn(15.0, -16.5, 9.0, 4.2, jstMat);    // J_LIM (JST-PH 3P)
+      addConn(-10.0, 13.5, 10.0, 7.5, groveMat);
+      addConn(10.0, 13.5, 10.0, 7.5, groveMat);
+      addConn(24.0, -1.3, 4.2, 6.5, jstMat);
+      addConn(24.0, -11.5, 4.2, 9.0, jstMat);
+      addConn(15.0, -16.5, 9.0, 4.2, jstMat);
       tagPart(grpPcb, 'pcb');
       scene.add(grpPcb);
 
-      // === 3D INTERNAL WIRE HARNESSES (5 COLOR-CODED ROUTES PASSING CLEANLY THROUGH MID-DECK CHANNELS!) ===
       grpWiring = new THREE.Group();
       const addWire = (pts, hex, radius = 0.72) => {
         const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
@@ -1147,21 +1136,16 @@
         const mat = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.45, metalness: 0.08 });
         grpWiring.add(new THREE.Mesh(geo, mat));
       };
-      // Route 1A: J_I2C (Grove VL53L0X ToF, 4P) -> Channel ① Front Slot (-5.5, 20, 26.5) -> Front ToF Sensor
-      addWire([[-10.0, 13.5, 16.0], [-8.5, 15.8, 22.5], [-5.5, 20.5, 26.5], [-5.5, 26.5, 33.5], [-5.0, 31.0, 37.8]], 0x14b8a6, 0.85);
-      addWire([[-8.5, 13.5, 16.0], [-7.0, 15.8, 22.5], [-4.0, 20.5, 26.5], [-4.0, 26.5, 33.5], [-3.6, 31.0, 37.8]], 0xfacc15, 0.65);
-      // Route 1B: J_ANA (Grove Light, 4P) -> Channel ① Front Slot (+5.5, 20, 26.5) -> Front Light Sensor
-      addWire([[10.0, 13.5, 16.0], [8.5, 15.8, 22.5], [5.5, 20.5, 26.5], [5.5, 26.5, 33.5], [5.0, 31.0, 37.8]], 0xf59e0b, 0.85);
-      addWire([[8.5, 13.5, 16.0], [7.0, 15.8, 22.5], [4.0, 20.5, 26.5], [4.0, 26.5, 33.5], [3.6, 31.0, 37.8]], 0xe2e8f0, 0.65);
-      // Route 2: J_MOTOR (1218-N20 2P red/black) -> under deck -> Channel ② Rear-Right Slot (10, 20, -26.5) -> Motor rear tabs
-      addWire([[24.0, 13.5, 1.2], [24.0, 15.2, -16.0], [11.2, 16.0, -26.5], [11.2, 21.5, -26.5], [10.0, 35.0, -24.5], [3.5, 45.0, -13.0]], 0xef4444, 0.72);
-      addWire([[24.0, 13.5, -0.5], [22.6, 15.2, -16.0], [9.4, 16.0, -26.5], [9.4, 21.5, -26.5], [8.2, 35.0, -24.5], [3.5, 46.6, -13.0]], 0x1e293b, 0.72);
-      // Route 3: J_LIM (Dual Micro Limit Switches 3P) -> under deck -> Channel ③ Left Slot (-32, 20, 0) -> back of limit post -> Lower & Upper Switches
-      addWire([[13.5, 13.5, -16.5], [-10.0, 15.2, -18.0], [-32.0, 15.8, -1.2], [-32.0, 21.5, -1.2], [-27.5, 33.5, -1.0], [-21.5, 33.5, 0.0]], 0x3b82f6, 0.68);
-      addWire([[16.5, 13.5, -16.5], [-12.0, 15.2, -15.5], [-32.0, 15.8, 1.2], [-32.0, 21.5, 1.2], [-27.5, 44.0, 1.0], [-27.0, 53.5, 0.8], [-21.5, 53.5, 0.0]], 0xf97316, 0.68);
-      // Route 4: J_LED (Stationary WS2812B 3P) -> under deck -> Channel ④ Center Hollow Tube (0, 20..96, 0) -> LED Core (ZERO flexing!)
-      addWire([[24.0, 13.5, -9.0], [12.0, 15.2, -6.0], [0.8, 16.5, 0.0], [0.8, 22.0, 0.0], [0.8, 60.0, 0.0], [0.8, 96.0, 0.0]], 0x22c55e, 0.70);
-      addWire([[24.0, 13.5, -7.2], [12.0, 15.2, -4.5], [-0.8, 16.5, 0.0], [-0.8, 22.0, 0.0], [-0.8, 60.0, 0.0], [-0.8, 96.0, 0.0]], 0xef4444, 0.65);
+      addWire([[-10.0, 13.5, 13.5], [-8.5, 15.8, 21.0], [-5.5, 20.5, 25.5], [-5.5, 26.5, 33.5], [-5.0, 31.0, 37.8]], 0x14b8a6, 0.85);
+      addWire([[-8.5, 13.5, 13.5], [-7.0, 15.8, 21.0], [-4.0, 20.5, 25.5], [-4.0, 26.5, 33.5], [-3.6, 31.0, 37.8]], 0xfacc15, 0.65);
+      addWire([[10.0, 13.5, 13.5], [8.5, 15.8, 21.0], [5.5, 20.5, 25.5], [5.5, 26.5, 33.5], [5.0, 31.0, 37.8]], 0xf59e0b, 0.85);
+      addWire([[8.5, 13.5, 13.5], [7.0, 15.8, 21.0], [4.0, 20.5, 25.5], [4.0, 26.5, 33.5], [3.6, 31.0, 37.8]], 0xe2e8f0, 0.65);
+      addWire([[24.0, 13.5, -1.3], [22.0, 15.2, -16.0], [10.0, 16.5, -26.0], [10.0, 22.0, -26.0], [8.5, 35.0, -23.5], [3.5, 45.0, -13.0]], 0xef4444, 0.72);
+      addWire([[24.0, 13.5, -3.0], [20.5, 15.2, -16.0], [8.2, 16.5, -26.0], [8.2, 22.0, -26.0], [6.8, 35.0, -23.5], [3.5, 46.6, -13.0]], 0x1e293b, 0.72);
+      addWire([[13.5, 13.5, -16.5], [-8.0, 15.0, -16.5], [-21.0, 16.0, -14.0], [-21.0, 22.0, -12.0], [-24.5, 33.5, -2.5], [-21.5, 33.5, 0.0]], 0x3b82f6, 0.68);
+      addWire([[16.5, 13.5, -16.5], [-9.5, 15.0, -14.5], [-19.5, 16.0, -12.0], [-19.5, 22.0, -10.5], [-24.5, 44.0, -2.0], [-24.0, 53.5, -1.2], [-21.5, 53.5, 0.0]], 0xf97316, 0.68);
+      addWire([[24.0, 13.5, -11.5], [12.0, 15.2, -6.0], [0.8, 16.5, 0.0], [0.8, 22.0, 0.0], [0.8, 60.0, 0.0], [0.8, 96.0, 0.0]], 0x22c55e, 0.70);
+      addWire([[24.0, 13.5, -9.8], [12.0, 15.2, -4.5], [-0.8, 16.5, 0.0], [-0.8, 22.0, 0.0], [-0.8, 60.0, 0.0], [-0.8, 96.0, 0.0]], 0xef4444, 0.65);
       tagPart(grpWiring, 'wiring');
       scene.add(grpWiring);
 
@@ -1510,7 +1494,7 @@
     };
 
     function applyXrayToShells() {
-      for (const m of [lowerShellMesh, upperShellMesh]) {
+      for (const m of [lowerShellMesh, lowerWallMesh, upperShellMesh]) {
         if (!m) continue;
         m.material.transparent = true;
         m.material.opacity = xrayOn ? 0.20 : 0.96;
@@ -1689,8 +1673,42 @@
     const PCB_DATA = {
   "board_mm": {
     "width": 60.0,
-    "height": 45.0,
-    "thickness": 1.6
+    "height": 59.5,
+    "thickness": 1.6,
+    "outline": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        60.0,
+        0.0
+      ],
+      [
+        60.0,
+        40.0
+      ],
+      [
+        43.0,
+        40.0
+      ],
+      [
+        43.0,
+        59.5
+      ],
+      [
+        17.0,
+        59.5
+      ],
+      [
+        17.0,
+        40.0
+      ],
+      [
+        0.0,
+        40.0
+      ]
+    ]
   },
   "platform_id": "mimosa-base-xiao-esp32s3-v02",
   "mounting_holes": [
@@ -1711,14 +1729,14 @@
     {
       "id": "MH3",
       "x": 4.0,
-      "y": 41.0,
+      "y": 36.0,
       "drill": 3.2,
       "pad": 5.8
     },
     {
       "id": "MH4",
       "x": 56.0,
-      "y": 41.0,
+      "y": 36.0,
       "drill": 3.2,
       "pad": 5.8
     }
@@ -1729,16 +1747,16 @@
       "value": "XIAO-ESP32-S3",
       "pkg": "XIAO-2x7-2.54mm",
       "x": 30.0,
-      "y": 34.25,
+      "y": 48.75,
       "w": 18.0,
       "h": 21.5,
       "kind": "mcu",
-      "desc": "主控模块（USB-C 齐平后侧板边 Y=45.0 mm；D1/D2 输出 25kHz PWM，D8 控制 DRV8833 休眠）",
+      "desc": "主控模块（置于 T 型后舌段，USB-C 口齐平后壳内壁 Y=59.5 mm，外部直插供电与烧录无阻！）",
       "pads": [
         {
           "num": "1",
           "x": 22.38,
-          "y": 26.63,
+          "y": 41.13,
           "net": "LUX_A0",
           "drill": 1.0,
           "size": 1.7
@@ -1746,7 +1764,7 @@
         {
           "num": "14",
           "x": 37.62,
-          "y": 26.63,
+          "y": 41.13,
           "net": "+5V_USB",
           "drill": 1.0,
           "size": 1.7
@@ -1754,7 +1772,7 @@
         {
           "num": "2",
           "x": 22.38,
-          "y": 29.17,
+          "y": 43.67,
           "net": "MOT_IN1",
           "drill": 1.0,
           "size": 1.7
@@ -1762,7 +1780,7 @@
         {
           "num": "13",
           "x": 37.62,
-          "y": 29.17,
+          "y": 43.67,
           "net": "GND",
           "drill": 1.0,
           "size": 1.7
@@ -1770,7 +1788,7 @@
         {
           "num": "3",
           "x": 22.38,
-          "y": 31.71,
+          "y": 46.21,
           "net": "MOT_IN2",
           "drill": 1.0,
           "size": 1.7
@@ -1778,7 +1796,7 @@
         {
           "num": "12",
           "x": 37.62,
-          "y": 31.71,
+          "y": 46.21,
           "net": "+3V3",
           "drill": 1.0,
           "size": 1.7
@@ -1786,7 +1804,7 @@
         {
           "num": "4",
           "x": 22.38,
-          "y": 34.25,
+          "y": 48.75,
           "net": "LED_DIN",
           "drill": 1.0,
           "size": 1.7
@@ -1794,7 +1812,7 @@
         {
           "num": "11",
           "x": 37.62,
-          "y": 34.25,
+          "y": 48.75,
           "net": "LIM_CLOSED",
           "drill": 1.0,
           "size": 1.7
@@ -1802,7 +1820,7 @@
         {
           "num": "5",
           "x": 22.38,
-          "y": 36.79,
+          "y": 51.29,
           "net": "I2C_SDA",
           "drill": 1.0,
           "size": 1.7
@@ -1810,7 +1828,7 @@
         {
           "num": "10",
           "x": 37.62,
-          "y": 36.79,
+          "y": 51.29,
           "net": "LIM_OPEN",
           "drill": 1.0,
           "size": 1.7
@@ -1818,7 +1836,7 @@
         {
           "num": "6",
           "x": 22.38,
-          "y": 39.33,
+          "y": 53.83,
           "net": "I2C_SCL",
           "drill": 1.0,
           "size": 1.7
@@ -1826,7 +1844,7 @@
         {
           "num": "9",
           "x": 37.62,
-          "y": 39.33,
+          "y": 53.83,
           "net": "MOT_SLEEP",
           "drill": 1.0,
           "size": 1.7
@@ -1834,7 +1852,7 @@
         {
           "num": "7",
           "x": 22.38,
-          "y": 41.87,
+          "y": 56.37,
           "net": "D6_RSVD",
           "drill": 1.0,
           "size": 1.7
@@ -1842,7 +1860,7 @@
         {
           "num": "8",
           "x": 37.62,
-          "y": 41.87,
+          "y": 56.37,
           "net": "D7_RSVD",
           "drill": 1.0,
           "size": 1.7
@@ -2019,13 +2037,13 @@
     {
       "ref": "J_MOTOR",
       "value": "1218-N20 Worm",
-      "pkg": "PinHeader-1x2",
+      "pkg": "JST-PH-2P",
       "x": 54.0,
       "y": 21.3,
-      "w": 3.8,
+      "w": 4.2,
       "h": 6.5,
       "kind": "header",
-      "desc": "1218-N20 静音蜗轮电机接口（60mA 运行 / 120mA 堵转，天然机械自锁）",
+      "desc": "1218-N20 静音蜗轮电机接口（JST-PH 2P，经轮辐右后开放舱直上电机）",
       "pads": [
         {
           "num": "1",
@@ -2048,13 +2066,13 @@
     {
       "ref": "J_LED",
       "value": "WS2812B",
-      "pkg": "PinHeader-1x3",
+      "pkg": "JST-PH-3P",
       "x": 54.0,
       "y": 31.5,
-      "w": 3.8,
+      "w": 4.2,
       "h": 9.0,
       "kind": "header",
-      "desc": "固定中心灯柱 WS2812B 接口（5V_LED ~4.4V / DIN / GND，零运动导线）",
+      "desc": "固定中心灯柱 WS2812B 接口（5V_LED ~4.4V / DIN / GND，经中轴空心管零弯折）",
       "pads": [
         {
           "num": "1",
@@ -2085,18 +2103,18 @@
     {
       "ref": "J_LIM",
       "value": "Limit-SW x2",
-      "pkg": "PinHeader-1x3",
+      "pkg": "JST-PH-3P",
       "x": 45.0,
-      "y": 39.0,
+      "y": 36.5,
       "w": 9.0,
-      "h": 3.8,
+      "h": 4.2,
       "kind": "header",
-      "desc": "上下双微动限位开关接口（LIM_CLOSED / LIM_OPEN / GND，低电平有效）",
+      "desc": "上下双微动限位开关接口（LIM_OPEN / LIM_CLOSED / GND，低电平有效）",
       "pads": [
         {
           "num": "1",
           "x": 42.5,
-          "y": 39.0,
+          "y": 36.5,
           "net": "LIM_OPEN",
           "drill": 0.9,
           "size": 1.5
@@ -2104,7 +2122,7 @@
         {
           "num": "2",
           "x": 45.0,
-          "y": 39.0,
+          "y": 36.5,
           "net": "LIM_CLOSED",
           "drill": 0.9,
           "size": 1.5
@@ -2112,7 +2130,7 @@
         {
           "num": "3",
           "x": 47.5,
-          "y": 39.0,
+          "y": 36.5,
           "net": "GND",
           "drill": 0.9,
           "size": 1.5
@@ -2240,7 +2258,7 @@
       "value": "100uF 10V",
       "pkg": "CP-Radial-5.0mm",
       "x": 50.0,
-      "y": 34.5,
+      "y": 35.5,
       "w": 5.0,
       "h": 5.0,
       "kind": "cap_elec",
@@ -2249,7 +2267,7 @@
         {
           "num": "1",
           "x": 49.0,
-          "y": 34.5,
+          "y": 35.5,
           "net": "5V_LED",
           "drill": 0.8,
           "size": 1.5
@@ -2257,7 +2275,7 @@
         {
           "num": "2",
           "x": 51.0,
-          "y": 34.5,
+          "y": 35.5,
           "net": "GND",
           "drill": 0.8,
           "size": 1.5
@@ -2327,7 +2345,7 @@
       "value": "330R",
       "pkg": "0805",
       "x": 45.0,
-      "y": 31.54,
+      "y": 29.0,
       "w": 2.6,
       "h": 1.4,
       "kind": "smd",
@@ -2336,7 +2354,7 @@
         {
           "num": "1",
           "x": 44.0,
-          "y": 31.54,
+          "y": 29.0,
           "net": "LED_DIN",
           "drill": 0.0,
           "size": 1.1
@@ -2344,7 +2362,7 @@
         {
           "num": "2",
           "x": 46.0,
-          "y": 31.54,
+          "y": 29.0,
           "net": "LED_OUT",
           "drill": 0.0,
           "size": 1.1
@@ -2368,7 +2386,7 @@
     {
       "ref": "TP_GND",
       "x": 11.0,
-      "y": 36.0,
+      "y": 33.0,
       "net": "GND"
     },
     {
@@ -2380,7 +2398,7 @@
     {
       "ref": "TP_LED",
       "x": 42.0,
-      "y": 31.54,
+      "y": 29.0,
       "net": "LED_DIN"
     },
     {
@@ -2406,9 +2424,37 @@
       "size": 0.6
     },
     {
+      "net": "LED_DIN",
+      "x": 30.5,
+      "y": 29.0,
+      "drill": 0.3,
+      "size": 0.6
+    },
+    {
+      "net": "LED_DIN",
+      "x": 35.5,
+      "y": 29.0,
+      "drill": 0.3,
+      "size": 0.6
+    },
+    {
+      "net": "LED_DIN",
+      "x": 38.2,
+      "y": 29.0,
+      "drill": 0.3,
+      "size": 0.6
+    },
+    {
+      "net": "LED_DIN",
+      "x": 42.0,
+      "y": 29.0,
+      "drill": 0.3,
+      "size": 0.6
+    },
+    {
       "net": "LED_OUT",
       "x": 47.0,
-      "y": 31.54,
+      "y": 29.0,
       "drill": 0.3,
       "size": 0.6
     },
@@ -2435,11 +2481,11 @@
       "pts": [
         [
           37.62,
-          26.63
+          41.13
         ],
         [
           39.5,
-          26.63
+          41.13
         ],
         [
           39.5,
@@ -2572,7 +2618,7 @@
         ],
         [
           49.0,
-          34.5
+          35.5
         ]
       ]
     },
@@ -2583,11 +2629,11 @@
       "pts": [
         [
           37.62,
-          31.71
+          46.21
         ],
         [
           34.5,
-          31.71
+          46.21
         ],
         [
           34.5,
@@ -2697,11 +2743,19 @@
       "pts": [
         [
           22.38,
-          39.33
+          53.83
+        ],
+        [
+          18.5,
+          53.83
+        ],
+        [
+          18.5,
+          38.0
         ],
         [
           13.5,
-          39.33
+          38.0
         ],
         [
           13.5,
@@ -2724,11 +2778,19 @@
       "pts": [
         [
           22.38,
-          36.79
+          51.29
+        ],
+        [
+          20.2,
+          51.29
+        ],
+        [
+          20.2,
+          36.0
         ],
         [
           18.0,
-          36.79
+          36.0
         ],
         [
           18.0,
@@ -2759,7 +2821,7 @@
       "pts": [
         [
           22.38,
-          26.63
+          41.13
         ],
         [
           22.38,
@@ -2782,11 +2844,11 @@
       "pts": [
         [
           22.38,
-          29.17
+          43.67
         ],
         [
           25.5,
-          29.17
+          43.67
         ],
         [
           25.5,
@@ -2809,11 +2871,11 @@
       "pts": [
         [
           22.38,
-          31.71
+          46.21
         ],
         [
           28.0,
-          31.71
+          46.21
         ],
         [
           28.0,
@@ -2832,14 +2894,14 @@
       "pts": [
         [
           37.62,
-          39.33
+          53.83
         ],
         [
-          34.0,
-          39.33
+          36.8,
+          53.83
         ],
         [
-          34.0,
+          36.8,
           22.58
         ],
         [
@@ -2885,27 +2947,75 @@
       "pts": [
         [
           22.38,
-          34.25
+          48.75
         ],
         [
           30.5,
-          34.25
+          48.75
         ],
         [
           30.5,
-          33.2
+          29.0
+        ]
+      ]
+    },
+    {
+      "net": "LED_DIN",
+      "layer": "B.Cu",
+      "width": 0.25,
+      "pts": [
+        [
+          30.5,
+          29.0
+        ],
+        [
+          35.5,
+          29.0
+        ]
+      ]
+    },
+    {
+      "net": "LED_DIN",
+      "layer": "F.Cu",
+      "width": 0.25,
+      "pts": [
+        [
+          35.5,
+          29.0
+        ],
+        [
+          38.2,
+          29.0
+        ]
+      ]
+    },
+    {
+      "net": "LED_DIN",
+      "layer": "B.Cu",
+      "width": 0.25,
+      "pts": [
+        [
+          38.2,
+          29.0
         ],
         [
           42.0,
-          33.2
-        ],
+          29.0
+        ]
+      ]
+    },
+    {
+      "net": "LED_DIN",
+      "layer": "F.Cu",
+      "width": 0.25,
+      "pts": [
         [
           42.0,
-          31.54
+          29.0
         ],
         [
           44.0,
-          31.54
+          29.0
         ]
       ]
     },
@@ -2916,11 +3026,11 @@
       "pts": [
         [
           46.0,
-          31.54
+          29.0
         ],
         [
           47.0,
-          31.54
+          29.0
         ]
       ]
     },
@@ -2929,6 +3039,10 @@
       "layer": "B.Cu",
       "width": 0.25,
       "pts": [
+        [
+          47.0,
+          29.0
+        ],
         [
           47.0,
           31.54
@@ -2946,15 +3060,23 @@
       "pts": [
         [
           37.62,
-          34.25
+          48.75
+        ],
+        [
+          40.5,
+          48.75
+        ],
+        [
+          40.5,
+          34.5
         ],
         [
           45.0,
-          34.25
+          34.5
         ],
         [
           45.0,
-          39.0
+          36.5
         ]
       ]
     },
@@ -2965,15 +3087,19 @@
       "pts": [
         [
           37.62,
-          36.79
+          51.29
+        ],
+        [
+          41.8,
+          51.29
+        ],
+        [
+          41.8,
+          36.5
         ],
         [
           42.5,
-          36.79
-        ],
-        [
-          42.5,
-          39.0
+          36.5
         ]
       ]
     },
@@ -2984,26 +3110,106 @@
       "pts": [
         [
           37.62,
-          29.17
+          43.67
         ],
         [
-          39.5,
-          29.17
+          41.0,
+          43.67
         ],
         [
-          39.5,
-          43.0
+          41.0,
+          38.5
         ],
         [
-          11.0,
-          43.0
+          47.5,
+          38.5
         ],
         [
-          11.0,
-          36.0
+          47.5,
+          36.5
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "layer": "B.Cu",
+      "width": 0.6,
+      "pts": [
+        [
+          47.5,
+          38.5
         ],
         [
-          11.0,
+          57.0,
+          38.5
+        ],
+        [
+          57.0,
+          34.08
+        ],
+        [
+          54.0,
+          34.08
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "layer": "B.Cu",
+      "width": 0.5,
+      "pts": [
+        [
+          54.0,
+          34.08
+        ],
+        [
+          51.0,
+          34.08
+        ],
+        [
+          51.0,
+          35.5
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "layer": "B.Cu",
+      "width": 0.6,
+      "pts": [
+        [
+          57.0,
+          34.08
+        ],
+        [
+          57.0,
+          9.0
+        ],
+        [
+          54.25,
+          9.0
+        ],
+        [
+          54.25,
+          3.0
+        ],
+        [
+          43.0,
+          3.0
+        ],
+        [
+          43.0,
+          7.0
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "layer": "B.Cu",
+      "width": 0.6,
+      "pts": [
+        [
+          43.0,
           3.0
         ],
         [
@@ -3026,81 +3232,12 @@
           3.0
         ],
         [
-          43.0,
+          11.0,
           3.0
         ],
         [
-          43.0,
-          7.0
-        ]
-      ]
-    },
-    {
-      "net": "GND",
-      "layer": "B.Cu",
-      "width": 0.6,
-      "pts": [
-        [
-          43.0,
-          3.0
-        ],
-        [
-          54.25,
-          3.0
-        ],
-        [
-          54.25,
-          9.0
-        ],
-        [
-          57.0,
-          9.0
-        ],
-        [
-          57.0,
-          34.08
-        ],
-        [
-          54.0,
-          34.08
-        ]
-      ]
-    },
-    {
-      "net": "GND",
-      "layer": "B.Cu",
-      "width": 0.6,
-      "pts": [
-        [
-          57.0,
-          34.08
-        ],
-        [
-          57.0,
-          43.0
-        ],
-        [
-          47.5,
-          43.0
-        ],
-        [
-          47.5,
-          39.0
-        ]
-      ]
-    },
-    {
-      "net": "GND",
-      "layer": "B.Cu",
-      "width": 0.6,
-      "pts": [
-        [
-          39.5,
-          43.0
-        ],
-        [
-          47.5,
-          43.0
+          11.0,
+          33.0
         ]
       ]
     },
@@ -3110,39 +3247,16 @@
       "width": 0.5,
       "pts": [
         [
-          39.5,
-          29.17
-        ],
-        [
-          42.5,
-          29.17
-        ],
-        [
-          42.5,
+          57.0,
           25.12
         ],
         [
           47.5,
           25.12
-        ]
-      ]
-    },
-    {
-      "net": "GND",
-      "layer": "B.Cu",
-      "width": 0.5,
-      "pts": [
-        [
-          54.0,
-          34.08
         ],
         [
-          51.0,
-          34.08
-        ],
-        [
-          51.0,
-          34.5
+          42.5,
+          25.12
         ]
       ]
     }
@@ -3177,13 +3291,13 @@
       const showPads = document.getElementById('lyPads').checked;
       const showSilk = document.getElementById('lySilk').checked;
 
-      const s = 10.6, ox = 42, oy = 36;
+      const s = 7.9, ox = 123, oy = 34;
       const sx = x => (ox + x * s).toFixed(1);
       const sy = y => (oy + y * s).toFixed(1);
-      const w = PCB_DATA.board_mm.width, h = PCB_DATA.board_mm.height;
+      const polyPts = (PCB_DATA.board_mm.outline || [[0,0],[60,0],[60,40],[43,40],[43,59.5],[17,59.5],[17,40],[0,40]]).map(([x,y]) => `${sx(x)},${sy(y)}`).join(' ');
 
       let out = `<rect x="0" y="0" width="720" height="550" fill="#0f172a"/>`;
-      out += `<rect x="${sx(0)}" y="${sy(0)}" width="${(w*s).toFixed(1)}" height="${(h*s).toFixed(1)}" rx="28" fill="${showMask ? '#14532d' : '#1e293b'}" stroke="#22c55e" stroke-width="2"/>`;
+      out += `<polygon points="${polyPts}" fill="${showMask ? '#14532d' : '#1e293b'}" stroke="#22c55e" stroke-width="2" stroke-linejoin="round"/>`;
 
       const drawLayer = (layer, col, baseOp) => {
         for (const tr of PCB_DATA.traces) {

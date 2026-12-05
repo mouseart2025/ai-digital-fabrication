@@ -27,7 +27,7 @@
 在提交 3D 模型、STL 或交互指南给人类检视前，AI 必须先自检通过以下 4 条硬门禁（详见 [REVIEW-0002](knowledge/reviews/REVIEW-0002-project01-mechanical-dfma-iteration.md)）：
 
 1. **选型先于建模（[LSN-0006](knowledge/lessons/LSN-0006-dfma-assemblability-and-quiet-actuators.md)）**：先查数据手册核定执行器噪声、堵转电流、供电预算与机械自锁需求，再定传动结构；桌面静音场景禁用存在死区蜂鸣且堵转超限的玩具舵机。
-2. **DFMA 可装配性前置（[LSN-0006](knowledge/lessons/LSN-0006-dfma-assemblability-and-quiet-actuators.md)）**：核对 `壳体开口内径 > 内部最大刚性件对角线 + 4 mm`；严禁悬空螺柱与壳内盲操；明确每个壳体分型面的免支撑打印底面与每颗螺丝的工具可达夹紧路径。
+2. **DFMA 可装配性、贴壳接口与轻量化桁架前置（[LSN-0006](knowledge/lessons/LSN-0006-dfma-assemblability-and-quiet-actuators.md)）**：核对 `壳体开口内径 > 内部最大刚性件对角线 + 4 mm`；严禁悬空螺柱与壳内盲操；USB-C 等外插电源/烧录接口必须通过 T 型异形伸出舌或面板插座紧贴外壳真实开孔（严禁留出无法插拔的内部空隙）；中层隔板优先采用“外环 + 中枢环 + 受力轮辐 + 立柱根部加强台”轻量化桁架（替代实心圆盘挖方孔），兼顾减材、柱体刚度、大开放过线扇区与 PCB 散热。
 3. **流形封闭、真实轴孔与刚体零干涉（[LSN-0005](knowledge/lessons/LSN-0005-mechanical-cad-and-gear-mesh-engineering.md)）**：所有导出 STL 必须通过 `open_boundary_edges == 0` 断言；所有铰链/紧固处必须挖真实贯通孔并配实体销/螺栓；齿轮传动采用标准渐开线与相位方程并校核最小/最大双极限姿态下的刚体零相交与剩余啮合齿数（`≥ 2` 齿），同时校验多变体紧固件角度不冲突。
 4. **机电线束与过线通道显性化（[LSN-0006](knowledge/lessons/LSN-0006-dfma-assemblability-and-quiet-actuators.md)）**：凡包含板外电机、开关、传感器或灯珠的项目，必须同时交付**电子器件直接接线示意图（含接插件规格与逐针线色）**，并在 3D 结构与 STL 中为每束线预留**能让接插件整头穿过的物理过线槽/空心穿线管**，同时在 3D 视图中渲染真实彩色线束，严禁出现“隔板无孔、导线穿墙”。
 5. **3D 交互诊断标配与材质状态解耦（[LSN-0007](knowledge/lessons/LSN-0007-interactive-3d-inspection-ux.md)）**：独立零件超过 8 个时标配零件目录（含线束/过线通道）+ Ghost & Glow（`13%` 幽灵透视）+ 3D 双向点击拾取；透视（X-Ray）、高亮与变体切换必须操作实时网格材质，交付前交叉回归“高亮 → 透视 → 取消高亮 → 切变体”。
