@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>机械含羞草 v0.9.0｜原理图 + 2 层布线图 + 丝印三视图核验</title>
+  <title>机械含羞草 v0.9.1｜真实 STL 网格碰撞门禁 · 0 干涉加固中盘</title>
   <style>
     :root {
       --bg: #f5f3ee;
@@ -372,7 +372,7 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="badge">v0.9.0 原理图 · 2层布线图 · 丝印三视图 + 零件矩阵</span>
+      <span class="badge">v0.9.1 真实STL碰撞门禁 · 0干涉加固中盘 · 原理图/布线图</span>
       <span>机械含羞草｜仿生感应互动灯 · 0干涉结构 · 完整丝印圆形PCB</span>
     </div>
     <nav class="nav">
@@ -504,7 +504,7 @@
       <!-- RIGHT COLUMN: Route / Variant Switchers, Motion Parameters & 12-Step Granular Assembly -->
       <div class="controls-pane">
         <div>
-          <h1 style="font-size:19px;">机械含羞草 v0.9.0（双动力路线）</h1>
+          <h1 style="font-size:19px;">机械含羞草 v0.9.1（双动力路线）</h1>
           <p class="sub" id="driveSubDesc">当前 <strong>路线 B（默认）</strong>：1218-N20 蜗轮四面槽 + PETG 顶压板 + 2×6 DRV8833，到位 0 dB 机械自锁；可一键切至路线 A。</p>
         </div>
 
@@ -1212,7 +1212,7 @@
           const diff = normAng(rad - n0);
           if (diff > 0.04 && diff < span - 0.04) {
             const mh = new THREE.Path();
-            mh.absarc(28.5 * Math.cos(rad), 28.5 * Math.sin(rad), 1.7, 0, Math.PI * 2, true);
+            mh.absarc(27.0 * Math.cos(rad), 27.0 * Math.sin(rad), 1.7, 0, Math.PI * 2, true);
             seg.holes.push(mh);
           }
         }
@@ -1242,7 +1242,7 @@
       const topBoltsGrp = new THREE.Group();
       for (const deg of [67.5, 112.5, 247.5, 292.5]) {
         const rad = (deg * Math.PI) / 180;
-        const bx = 28.5 * Math.cos(rad), bz = 28.5 * Math.sin(rad);
+        const bx = 27.0 * Math.cos(rad), bz = 27.0 * Math.sin(rad);
         const boltHead = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 2.2, 18), steelMat);
         boltHead.position.set(bx, 61.6, bz); topBoltsGrp.add(boltHead);
         const hexSocket = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.5, 6), hexHoleMat);
@@ -1854,7 +1854,7 @@
         bShape.closePath();
         const bRad = (boltDeg * Math.PI) / 180, pRad = (pilDeg * Math.PI) / 180;
         const bh = new THREE.Path(); bh.absarc(34.0 * Math.cos(bRad), 34.0 * Math.sin(bRad), 1.85, 0, Math.PI * 2, true); bShape.holes.push(bh);
-        const ph = new THREE.Path(); ph.absarc(28.5 * Math.cos(pRad), 28.5 * Math.sin(pRad), 1.85, 0, Math.PI * 2, true); bShape.holes.push(ph);
+        const ph = new THREE.Path(); ph.absarc(27.0 * Math.cos(pRad), 27.0 * Math.sin(pRad), 1.85, 0, Math.PI * 2, true); bShape.holes.push(ph);
         const bGeo = new THREE.ExtrudeGeometry(bShape, { depth: 3.0, curveSegments: 24, bevelEnabled: false });
         bGeo.rotateX(Math.PI / 2);
         const bMesh = new THREE.Mesh(bGeo, deckMat); bMesh.position.y = 21.0; grpMidDeck.add(bMesh);
@@ -1920,12 +1920,12 @@
         m3BotHead.position.set(cx, 1.2, cz); grpMidDeck.add(tagPart(m3BotHead, 'hw_m3_bot'));
       }
       // LSN-0014 Reinforced Tall Pillars: 45° tapered conical root (Z=21..29mm, R=5.8->3.6mm) + radial buttress rib to outer rim!
-      const pillarRootGeo = makeHollowFrustumY(5.8, 3.6, 1.7, 8.0, 24);
+      const pillarRootGeo = makeHollowFrustumY(5.6, 3.6, 1.7, 8.0, 24);
       const tallBossGeo = makeHollowTubeY(3.6, 2.0, 27.0, 20);
-      const ribGeo = makeRadialRibGeo(31.6, rEqIn - 0.8, 21.0, 36.5, 23.0, 2.8);
+      const ribGeo = makeRadialRibGeo(30.2, rEqIn - 1.2, 21.0, 35.5, 22.8, 2.8);
       for (const deg of [67.5, 112.5, 247.5, 292.5]) {
         const rad = (deg * Math.PI) / 180;
-        const bx = 28.5 * Math.cos(rad), bz = 28.5 * Math.sin(rad);
+        const bx = 27.0 * Math.cos(rad), bz = 27.0 * Math.sin(rad);
         const pRoot = new THREE.Mesh(pillarRootGeo, structMat);
         pRoot.position.set(bx, 21.0, bz); grpMidDeck.add(tagPart(pRoot, 'mid_deck'));
         const boss = new THREE.Mesh(tallBossGeo, structMat);
@@ -1938,25 +1938,38 @@
       // Tag all base structural meshes of grpMidDeck WITHOUT overwriting hw_inserts / hw_m3_bot!
       grpMidDeck.traverse(ch => { if (ch.isMesh && !ch.userData.partId) ch.userData.partId = 'mid_deck'; });
 
-      // Route B printed walls (with REAL top M2 screw bores!) + drilled limit post ('mid_deck') vs purchased micro-switches ('limit_sw')
+      // v0.9.1 Route B Collision-Free N20 Pocket + 45° Side Buttress Ribs (Motor Pocket & Left Limit Post!)
+      const makeSideTriRib = (dx, h, depth) => {
+        const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(dx, 0); s.lineTo(0, h); s.closePath();
+        const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false }); g.translate(0, 0, -depth / 2);
+        return g;
+      };
       const midDeckRouteB = new THREE.Group();
-      const cradleOutBot = new THREE.Mesh(new THREE.BoxGeometry(2.4, 24.8, 10.0), structMat);
-      cradleOutBot.position.set(29.2, 33.4, -10.5); midDeckRouteB.add(tagPart(cradleOutBot, 'mid_deck'));
-      const cradleOutTop = new THREE.Mesh(makeDrilledPlateY(3.6, 7.0, 6.0, [[0, 0, 1.1]]), structMat);
-      cradleOutTop.position.set(28.8, 45.8, -10.5); midDeckRouteB.add(tagPart(cradleOutTop, 'mid_deck'));
-      const cradleBack = new THREE.Mesh(new THREE.BoxGeometry(11.0, 29.0, 2.2), structMat);
-      cradleBack.position.set(22.5, 35.5, -18.2); midDeckRouteB.add(tagPart(cradleBack, 'mid_deck'));
-      const cradleInBot = new THREE.Mesh(new THREE.BoxGeometry(2.0, 24.8, 8.5), structMat);
-      cradleInBot.position.set(15.9, 33.4, -12.75); midDeckRouteB.add(tagPart(cradleInBot, 'mid_deck'));
-      const cradleInTop = new THREE.Mesh(makeDrilledPlateY(3.6, 7.0, 6.0, [[0, 0, 1.1]]), structMat);
-      cradleInTop.position.set(16.0, 45.8, -12.5); midDeckRouteB.add(tagPart(cradleInTop, 'mid_deck'));
-      const cradleFront = new THREE.Mesh(new THREE.BoxGeometry(11.0, 15.0, 2.0), structMat);
-      cradleFront.position.set(22.5, 28.5, -3.5); midDeckRouteB.add(tagPart(cradleFront, 'mid_deck'));
-      // Limit switch post with real M2 mounting holes at Y=27.0 and Y=50.2
+      const cradleOutBot = new THREE.Mesh(new THREE.BoxGeometry(2.4, 24.8, 8.4), structMat);
+      cradleOutBot.position.set(28.4, 33.4, -10.0); midDeckRouteB.add(tagPart(cradleOutBot, 'mid_deck'));
+      const cradleOutTop = new THREE.Mesh(makeDrilledPlateY(3.0, 5.2, 6.0, [[0, 0, 1.1]]), structMat);
+      cradleOutTop.position.set(28.0, 45.8, -10.0); midDeckRouteB.add(tagPart(cradleOutTop, 'mid_deck'));
+      const cOutRib = new THREE.Mesh(makeSideTriRib(3.8, 6.5, 7.6), structMat);
+      cOutRib.position.set(29.6, 21.0, -10.0); midDeckRouteB.add(tagPart(cOutRib, 'mid_deck'));
+      const cradleBack = new THREE.Mesh(new THREE.BoxGeometry(10.6, 27.0, 2.2), structMat);
+      cradleBack.position.set(22.5, 34.5, -16.8); midDeckRouteB.add(tagPart(cradleBack, 'mid_deck'));
+      const cradleInBot = new THREE.Mesh(new THREE.BoxGeometry(2.0, 24.8, 7.6), structMat);
+      cradleInBot.position.set(16.4, 33.4, -12.0); midDeckRouteB.add(tagPart(cradleInBot, 'mid_deck'));
+      const cradleInTop = new THREE.Mesh(makeDrilledPlateY(2.8, 4.8, 6.0, [[0, 0, 1.1]]), structMat);
+      cradleInTop.position.set(16.6, 45.8, -10.8); midDeckRouteB.add(tagPart(cradleInTop, 'mid_deck'));
+      const cInRib = new THREE.Mesh(makeSideTriRib(-2.6, 4.5, 6.4), structMat);
+      cInRib.position.set(15.4, 21.0, -12.8); midDeckRouteB.add(tagPart(cInRib, 'mid_deck'));
+      const cradleFront = new THREE.Mesh(new THREE.BoxGeometry(10.6, 15.0, 2.0), structMat);
+      cradleFront.position.set(22.5, 28.5, -3.8); midDeckRouteB.add(tagPart(cradleFront, 'mid_deck'));
+      // Limit switch post with real M2 holes + dual 45° base buttress ribs!
       const limPostGeo = makeDrilledPlateZ(8.0, 33.5, 3.6, [[0, -10.75, 1.1], [0, 12.45, 1.1]]);
       limPostGeo.rotateY(Math.PI / 2);
       const limPost = new THREE.Mesh(limPostGeo, structMat);
       limPost.position.set(-26.2, 37.75, 0); midDeckRouteB.add(tagPart(limPost, 'mid_deck'));
+      const limRibOut = new THREE.Mesh(makeSideTriRib(-4.4, 9.0, 6.8), structMat);
+      limRibOut.position.set(-28.0, 21.0, 0); midDeckRouteB.add(tagPart(limRibOut, 'mid_deck'));
+      const limRibIn = new THREE.Mesh(makeSideTriRib(3.0, 5.5, 6.8), structMat);
+      limRibIn.position.set(-24.4, 21.0, 0); midDeckRouteB.add(tagPart(limRibIn, 'mid_deck'));
       const swBodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
       const swLeverMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 });
       for (const sy of [27.0, 50.2]) {
@@ -1970,25 +1983,18 @@
 
       // Route A printed 9g Grove-Servo tower ('mid_deck')
       const midDeckRouteA = new THREE.Group();
-      const srvOut = new THREE.Mesh(new THREE.BoxGeometry(2.2, 31.0, 13.0), structMat);
-      srvOut.position.set(29.8, 36.5, -11.5); midDeckRouteA.add(srvOut);
-      const srvIn = new THREE.Mesh(new THREE.BoxGeometry(2.0, 31.0, 9.0), structMat);
-      srvIn.position.set(16.0, 36.5, -13.0); midDeckRouteA.add(srvIn);
-      // 45° triangular side buttress ribs at Servo Tower base (eliminates 90° butt-joint weakness!)
-      const gOutShape = new THREE.Shape(); gOutShape.moveTo(0, 0); gOutShape.lineTo(4.2, 0); gOutShape.lineTo(0, 6.5); gOutShape.closePath();
-      const gOutGeo = new THREE.ExtrudeGeometry(gOutShape, { depth: 11.0, bevelEnabled: false }); gOutGeo.translate(0, 0, -5.5);
-      const gOutMesh = new THREE.Mesh(gOutGeo, structMat); gOutMesh.position.set(30.9, 21.0, -11.5); midDeckRouteA.add(gOutMesh);
-      const gInShape = new THREE.Shape(); gInShape.moveTo(0, 0); gInShape.lineTo(-3.2, 0); gInShape.lineTo(0, 5.5); gInShape.closePath();
-      const gInGeo = new THREE.ExtrudeGeometry(gInShape, { depth: 8.0, bevelEnabled: false }); gInGeo.translate(0, 0, -4.0);
-      const gInMesh = new THREE.Mesh(gInGeo, structMat); gInMesh.position.set(15.0, 21.0, -13.0); midDeckRouteA.add(gInMesh);
-      // v0.8.8 Drop-in bottom-ear retention pocket (rear stop + front retaining lip -> ZERO blocked bottom screw!)
-      const srvPocketBack = new THREE.Mesh(new THREE.BoxGeometry(14.0, 5.0, 2.4), structMat);
-      srvPocketBack.position.set(22.5, 23.5, -16.8); midDeckRouteA.add(srvPocketBack);
-      const srvPocketFront = new THREE.Mesh(new THREE.BoxGeometry(14.0, 4.4, 2.0), structMat);
+      const srvOut = new THREE.Mesh(new THREE.BoxGeometry(2.0, 31.0, 7.6), structMat);
+      srvOut.position.set(29.2, 36.5, -10.2); midDeckRouteA.add(srvOut);
+      const srvIn = new THREE.Mesh(new THREE.BoxGeometry(2.0, 31.0, 8.4), structMat);
+      srvIn.position.set(16.4, 36.5, -12.4); midDeckRouteA.add(srvIn);
+      const gOutMesh = new THREE.Mesh(makeSideTriRib(3.6, 6.5, 7.2), structMat); gOutMesh.position.set(30.2, 21.0, -10.2); midDeckRouteA.add(gOutMesh);
+      const gInMesh = new THREE.Mesh(makeSideTriRib(-2.6, 4.5, 7.2), structMat); gInMesh.position.set(15.4, 21.0, -12.4); midDeckRouteA.add(gInMesh);
+      const srvPocketBack = new THREE.Mesh(new THREE.BoxGeometry(12.6, 5.0, 2.2), structMat);
+      srvPocketBack.position.set(22.5, 23.5, -16.6); midDeckRouteA.add(srvPocketBack);
+      const srvPocketFront = new THREE.Mesh(new THREE.BoxGeometry(12.6, 4.4, 2.0), structMat);
       srvPocketFront.position.set(22.5, 23.2, -11.6); midDeckRouteA.add(srvPocketFront);
-      // Unobstructed top M2 screw bridge (Y=50.75mm, 26mm above R=34mm M3 boss -> 100% screwdriver clear!)
-      const srvBossTop = new THREE.Mesh(makeDrilledPlateZ(14.0, 3.5, 5.0, [[0, 0.45, 1.1]]), structMat);
-      srvBossTop.position.set(22.5, 50.75, -15.5); midDeckRouteA.add(srvBossTop);
+      const srvBossTop = new THREE.Mesh(makeDrilledPlateZ(12.4, 3.5, 3.2, [[0, 0.45, 1.1]]), structMat);
+      srvBossTop.position.set(22.5, 50.75, -14.8); midDeckRouteA.add(srvBossTop);
       tagPart(midDeckRouteA, 'mid_deck');
       midDeckRouteA.visible = false;
       grpMidDeck.add(midDeckRouteA);
@@ -2174,10 +2180,10 @@
       tagPart(motorRouteB, 'motor');
       // Independent printable PETG Top Clamp ('motor_clamp') + 2x M2 bolts ('hw_pins_m2')
       const clampMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.42 });
-      const clampGeo = makeDrilledPlateY(16.8, 6.4, 2.2, [[-6.4, -1.0, 1.1], [6.4, 1.0, 1.1]]);
+      const clampGeo = makeDrilledPlateY(14.2, 4.2, 2.2, [[-5.7, -0.3, 1.1], [5.7, 0.5, 1.1]]);
       const topClamp = new THREE.Mesh(clampGeo, clampMat);
-      topClamp.position.set(22.4, 51.8, -11.5); motorRouteB.add(tagPart(topClamp, 'motor_clamp'));
-      for (const [mx, mz] of [[28.8, -10.5], [16.0, -12.5]]) {
+      topClamp.position.set(22.3, 51.8, -10.5); motorRouteB.add(tagPart(topClamp, 'motor_clamp'));
+      for (const [mx, mz] of [[28.0, -10.0], [16.6, -10.8]]) {
         const m2Head = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 1.4, 14), screwMat);
         m2Head.position.set(mx, 54.7, mz); motorRouteB.add(tagPart(m2Head, 'hw_m2_bolts'));
       }

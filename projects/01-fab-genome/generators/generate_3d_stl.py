@@ -436,7 +436,7 @@ def add_spoked_truss_mid_deck(
     """v0.8.2 Topology-optimized Spoked-Truss Mid-Deck with REAL punched clearance bores at all 4x R=34mm M3 bolt pads!"""
     spoke_angles = [math.radians(d) for d in (67.5, 112.5, 247.5, 292.5)]
     bolt_pts = [(34.0 * math.cos(math.radians(d)), 34.0 * math.sin(math.radians(d))) for d in (45, 135, 225, 315)]
-    standoff_pts = [(28.5 * math.cos(math.radians(d)), 28.5 * math.sin(math.radians(d))) for d in (67.5, 112.5, 247.5, 292.5)]
+    standoff_pts = [(27.0 * math.cos(math.radians(d)), 27.0 * math.sin(math.radians(d))) for d in (67.5, 112.5, 247.5, 292.5)]
 
     def is_truss_solid(ri: int, si: int) -> bool:
         rm = r_in + (r_out - r_in) * (ri + 0.5) / r_steps
@@ -559,15 +559,15 @@ def _add_mid_deck_common(tris: list[Tri], platform: dict) -> float:
     # - Radial triangular buttress rib (Z=21..37mm, t=2.8mm) tying each 35mm pillar directly into outer rim!
     for deg in (67.5, 112.5, 247.5, 292.5):
         rad = math.radians(deg)
-        cx, cy = 28.5 * math.cos(rad), 28.5 * math.sin(rad)
-        add_hollow_frustum(tris, 5.8, 3.6, 1.7, 21.0, 29.0, segs=20, cx=cx, cy=cy)
+        cx, cy = 27.0 * math.cos(rad), 27.0 * math.sin(rad)
+        add_hollow_frustum(tris, 5.6, 3.6, 1.7, 21.0, 29.0, segs=20, cx=cx, cy=cy)
         add_hollow_cylinder(tris, 3.6, 1.7, 29.0, 50.0, segs=20, cx=cx, cy=cy)
-        add_hollow_cylinder(tris, 4.0, 2.0, 50.0, 56.0, segs=20, cx=cx, cy=cy)
-        add_radial_rib(tris, rad, 31.6, r_deck - 0.8, 21.0, 36.5, 23.0, thickness=2.8)
+        add_hollow_cylinder(tris, 3.6, 2.0, 50.0, 56.0, segs=20, cx=cx, cy=cy)
+        add_radial_rib(tris, rad, 30.2, r_deck - 1.2, 21.0, 35.5, 22.8, thickness=2.8)
     # Front Optical Sensor Bracket + PCB Guide Walls + Central Stationary Hollow LED Column + Dual Guide Rails
     add_box(tris, 0.0, 35.5, 31.0, 20.0, 3.0, 12.0)
-    add_box(tris, -10.2, 37.2, 31.0, 2.0, 3.6, 12.0)
-    add_box(tris, 10.2, 37.2, 31.0, 2.0, 3.6, 12.0)
+    add_box(tris, -10.2, 36.8, 31.0, 2.0, 2.8, 12.0)
+    add_box(tris, 10.2, 36.8, 31.0, 2.0, 2.8, 12.0)
     add_hollow_cylinder(tris, 5.5, 3.0, 21.0, 95.0, segs=24)
     add_hollow_cylinder(tris, 8.2, 5.5, 21.0, 25.0, segs=24)
     add_box(tris, 0.0, 6.0, 50.0, 2.2, 2.0, 52.0)
@@ -580,28 +580,32 @@ def build_mid_deck_chassis(platform: dict) -> list[Tri]:
     tris: list[Tri] = []
     saved_ratio = _add_mid_deck_common(tris, platform)
     print(f"[MID-DECK TRUSS] Open-bay material reduction: {saved_ratio * 100:.1f}% filament saved vs solid disc!")
-    # 4-Wall N20 Motor Pocket: Outer & Inner walls have REAL Ø3.1mm (r=1.55) M2 heat-set insert bores in top 6mm (Z=45.8..51.8)!
-    add_box(tris, 29.2, -10.5, 33.4, 2.4, 10.0, 24.8)
-    add_drilled_rect_xy(tris, 28.8, -10.5, 3.8, 7.6, 1.55, 45.8, 51.8)
-    add_box(tris, 22.5, -18.2, 35.5, 11.0, 2.2, 29.0)
-    add_box(tris, 15.9, -12.75, 33.4, 2.0, 8.5, 24.8)
-    add_drilled_rect_xy(tris, 16.0, -12.5, 3.6, 7.0, 1.55, 45.8, 51.8)
-    add_box(tris, 22.5, -3.5, 28.5, 11.0, 2.0, 15.0)
-    # Full-Envelope Limit-Switch Post (Z=21..54.5mm) with REAL horizontal Ø2.0mm M2 mounting holes at Z=27.0 & Z=50.2!
+    # v0.9.1 Collision-Free 4-Wall N20 Pocket (clears both Upper Shell & Rack by >=0.9mm!) + 45° Side Buttress Ribs!
+    add_box(tris, 28.4, -10.0, 33.4, 2.4, 8.4, 24.8)
+    add_drilled_rect_xy(tris, 28.0, -10.0, 3.0, 5.2, 1.55, 45.8, 51.8)
+    add_side_gusset_x(tris, 29.6, +3.8, -10.0, 7.6, 21.0, 27.5)
+    add_box(tris, 22.5, -16.8, 34.5, 10.6, 2.2, 27.0)
+    add_box(tris, 16.4, -12.0, 33.4, 2.0, 7.6, 24.8)
+    add_drilled_rect_xy(tris, 16.6, -10.8, 2.8, 4.8, 1.55, 45.8, 51.8)
+    add_side_gusset_x(tris, 15.4, -2.6, -12.8, 6.4, 21.0, 25.5)
+    add_box(tris, 22.5, -3.8, 28.5, 10.6, 2.0, 15.0)
+    # Full-Envelope Limit-Switch Post (Z=21..54.5mm) + 45° Dual Side Buttress Ribs + REAL M2 holes!
     add_box(tris, -26.2, 0.0, 22.5, 3.6, 8.0, 3.0)
     add_drilled_wall_x(tris, -26.2, 0.0, 27.0, 3.6, 8.0, 6.0, 1.0)
     add_box(tris, -26.2, 0.0, 38.6, 3.6, 8.0, 17.2)
     add_drilled_wall_x(tris, -26.2, 0.0, 50.2, 3.6, 8.0, 6.0, 1.0)
     add_box(tris, -26.2, 0.0, 53.85, 3.6, 8.0, 1.3)
+    add_side_gusset_x(tris, -28.0, -4.4, 0.0, 6.8, 21.0, 30.0)
+    add_side_gusset_x(tris, -24.4, +3.0, 0.0, 6.8, 21.0, 26.5)
     return tris
 
 
 def build_motor_clamp() -> list[Tri]:
-    """v0.8.2 Printable PETG Top U-Clamp for 1218-N20 Gearbox — continuous 2-half bridge with 2x REAL Ø2.2mm M2 bores!"""
+    """v0.9.1 Collision-Free PETG Top U-Clamp (X=15.2..29.4, Y=-12.6..-8.4 -> >=0.99mm clear of Upper Shell & >=1.02mm clear of Rack!)."""
     tris: list[Tri] = []
-    # Left half (X=14.0..22.4) drilled at (16.0, -12.5); Right half (X=22.4..30.8) drilled at (28.8, -10.5) — zero interior overlap!
-    add_drilled_rect_xy(tris, 18.2, -11.5, 8.4, 6.4, 1.1, 0.0, 2.2, hole_cx=16.0, hole_cy=-12.5)
-    add_drilled_rect_xy(tris, 26.6, -11.5, 8.4, 6.4, 1.1, 0.0, 2.2, hole_cx=28.8, hole_cy=-10.5)
+    # Left half (X=15.2..22.3) drilled at (16.6, -10.8); Right half (X=22.3..29.4) drilled at (28.0, -10.0)
+    add_drilled_rect_xy(tris, 18.75, -10.5, 7.1, 4.2, 1.1, 0.0, 2.2, hole_cx=16.6, hole_cy=-10.8)
+    add_drilled_rect_xy(tris, 25.85, -10.5, 7.1, 4.2, 1.1, 0.0, 2.2, hole_cx=28.0, hole_cy=-10.0)
     return tris
 
 
@@ -662,15 +666,15 @@ def build_mid_deck_servo(platform: dict) -> list[Tri]:
     """v0.8.8 Route A Mid-Deck — Seeed Grove-Servo 9g Tower with Drop-In Bottom-Ear Retention Pocket (zero screwdriver obstruction!) + Unobstructed Top M2 Bore."""
     tris: list[Tri] = []
     _add_mid_deck_common(tris, platform)
-    add_box(tris, 29.8, -11.5, 36.5, 2.2, 13.0, 31.0)
-    add_box(tris, 16.0, -13.0, 36.5, 2.0, 9.0, 31.0)
-    add_side_gusset_x(tris, 30.9, +4.2, -11.5, 11.0, 21.0, 27.5)
-    add_side_gusset_x(tris, 15.0, -3.2, -13.0, 8.0, 21.0, 26.5)
+    add_box(tris, 29.2, -10.2, 36.5, 2.0, 7.6, 31.0)
+    add_box(tris, 16.4, -12.4, 36.5, 2.0, 8.4, 31.0)
+    add_side_gusset_x(tris, 30.2, +3.6, -10.2, 7.2, 21.0, 27.5)
+    add_side_gusset_x(tris, 15.4, -2.6, -12.4, 7.2, 21.0, 25.5)
     # Bottom retention pocket (captures servo bottom ear at Y=-14.2±1.1, Z=21..26mm with ZERO blocked bottom screw!)
-    add_box(tris, 22.5, -16.8, 23.5, 14.0, 2.4, 5.0)   # Rear backing stop wall
-    add_box(tris, 22.5, -11.6, 23.2, 14.0, 2.0, 4.4)   # Front retaining lip (leaves 2.8mm drop-in ear slot!)
-    # Unobstructed top M2 mounting bridge (Z=49.0..52.5, 26mm above R=34mm M3 boss -> 100% screwdriver clear!)
-    add_drilled_wall_y(tris, 22.5, -15.5, 50.75, 14.0, 5.0, 3.5, 1.05)
+    add_box(tris, 22.5, -16.6, 23.5, 12.6, 2.2, 5.0)   # Rear backing stop wall
+    add_box(tris, 22.5, -11.6, 23.2, 12.6, 2.0, 4.4)   # Front retaining lip (leaves 2.8mm drop-in ear slot!)
+    # Unobstructed top M2 mounting bridge (Z=49.0..52.5 -> clears Upper Shell r_in=33.80mm by +0.75mm!)
+    add_drilled_wall_y(tris, 22.5, -14.8, 50.75, 12.4, 3.2, 3.5, 1.05)
     return tris
 
 
@@ -719,11 +723,11 @@ def build_hinge_collar(platform: dict, fork_count: int = 8) -> list[Tri]:
             add_annular_arc_sector(tris, 22.5, 32.5, a_start, a_end, 4.0, 9.0, segs=6)
         elif len(in_bolts) == 1:
             ba = in_bolts[0]
-            add_drilled_annular_sector(tris, 22.5, 32.5, a_start, a_end, 28.5 * math.cos(ba), 28.5 * math.sin(ba), 1.7, 4.0, 9.0, arc_segs=10)
+            add_drilled_annular_sector(tris, 22.5, 32.5, a_start, a_end, 27.0 * math.cos(ba), 27.0 * math.sin(ba), 1.7, 4.0, 9.0, arc_segs=10)
         else:
             a_mid = 0.5 * (in_bolts[0] + in_bolts[1])
-            add_drilled_annular_sector(tris, 22.5, 32.5, a_start, a_mid, 28.5 * math.cos(in_bolts[0]), 28.5 * math.sin(in_bolts[0]), 1.7, 4.0, 9.0, arc_segs=8)
-            add_drilled_annular_sector(tris, 22.5, 32.5, a_mid, a_end, 28.5 * math.cos(in_bolts[1]), 28.5 * math.sin(in_bolts[1]), 1.7, 4.0, 9.0, arc_segs=8)
+            add_drilled_annular_sector(tris, 22.5, 32.5, a_start, a_mid, 27.0 * math.cos(in_bolts[0]), 27.0 * math.sin(in_bolts[0]), 1.7, 4.0, 9.0, arc_segs=8)
+            add_drilled_annular_sector(tris, 22.5, 32.5, a_mid, a_end, 27.0 * math.cos(in_bolts[1]), 27.0 * math.sin(in_bolts[1]), 1.7, 4.0, 9.0, arc_segs=8)
         ang = phase + 2 * math.pi * i / fork_count
         for side in (-5.0, 5.0):
             add_drilled_clevis_cheek(tris, r_hinge, ang, side, z_bot=9.0, z_top=17.0, z_hole=13.5, hole_r=1.15)
@@ -887,8 +891,8 @@ def main() -> int:
     g2 = json.loads((GENOMES_DIR / "genome-02-origami-lotus.json").read_text(encoding="utf-8"))
 
     r34_holes = [(f"M3_R34_{d}", 34.0 * math.cos(math.radians(d)), 34.0 * math.sin(math.radians(d))) for d in (45, 135, 225, 315)]
-    r28_holes = [(f"M3_R28_{d}", 28.5 * math.cos(math.radians(d)), 28.5 * math.sin(math.radians(d))) for d in (67.5, 112.5, 247.5, 292.5)]
-    clamp_holes = [("M2_In", 16.0, -12.5), ("M2_Out", 28.8, -10.5)]
+    r28_holes = [(f"M3_R27_{d}", 27.0 * math.cos(math.radians(d)), 27.0 * math.sin(math.radians(d))) for d in (67.5, 112.5, 247.5, 292.5)]
+    clamp_holes = [("M2_In", 16.6, -10.8), ("M2_Out", 28.0, -10.0)]
     rack_keyways = [("Center_Bore", 0.0, 0.0), ("Keyway_PosY", 0.0, 6.9), ("Keyway_NegY", 0.0, -6.9)]
 
     models = [
@@ -909,7 +913,12 @@ def main() -> int:
         out = EXPORTS_DIR / name
         size = write_binary_stl(out, tris, hdr, check_holes_xy=holes)
         hole_tag = f" | {len(holes)} holes RAYCAST-CLEAR" if holes else ""
-        print(f"[STL-3D v0.8.2] MANIFOLD CLEAN (0 open edges{hole_tag}) | {out.relative_to(PROJECT_DIR)} | {len(tris)} tris | {size} bytes")
+        print(f"[STL-3D v0.9.1] MANIFOLD CLEAN (0 open edges{hole_tag}) | {out.relative_to(PROJECT_DIR)} | {len(tris)} tris | {size} bytes")
+    from verify_stl_assembly_gate import run_stl_assembly_gate
+    stl_errs = run_stl_assembly_gate()
+    if stl_errs:
+        raise ValueError("REAL-STL ASSEMBLY COLLISION GATE FAILED:\n  " + "\n  ".join(stl_errs))
+    print("[STL-ASSEMBLY-GATE v0.9.1] PASSED: 0 real-STL collisions, >= 0.50 mm shell clearance & >= 0.80 mm clamp-to-rack clearance!")
     return 0
 
 
