@@ -282,13 +282,16 @@ def build_assembly_primitives(open_rad: float, version: str = "v0.6.1") -> list[
         shapes.append(Box("Motor_CradleWall_Out", "mid_deck", 29.2, 35.5, -10.5, 2.4, 29.0, 14.0))
         shapes.append(Box("Motor_CradleWall_Back", "mid_deck", 22.5, 35.5, -18.2, 13.0, 29.0, 2.4))
 
-        # B. Left Limit-Switch Post & Dual Switches shifted strictly outside R_tip=16.35mm!
-        # Lever tip at X = -17.4mm (1.05 mm clear of rack teeth!); Rack LimTab protrudes to X = -18.8mm!
-        shapes.append(Box("Rack_LimTab", "rack", -16.8, 34.5 + dyn_y, 0.0, 4.0, 2.4, 3.4))
-        shapes.append(Box("Limit_Post", "limit_sw", -26.2, 38.5, 0.0, 3.6, 35.0, 8.0))
-        for sy, lbl in ((33.5, "Low"), (56.5, "High")):
+        # B. Left Limit-Switch Post & Dual Switches (LSN-0009 + LSN-0011):
+        # Post spans Y=21.0..54.5mm (fully backs BOTH switches + 0.8mm clear below Top Collar Y=55.3mm!)
+        # Lever tip at X=-17.4mm (1.05mm clear of rack teeth!); Rack LimTab at Y_base=27.5mm -> travels Y=29.0..48.35mm!
+        shapes.append(Box("Rack_LimTab", "rack", -16.8, 27.5 + dyn_y, 0.0, 4.0, 2.4, 3.4))
+        shapes.append(Box("Limit_Post", "limit_sw", -26.2, 37.75, 0.0, 3.6, 33.5, 8.0))
+        for sy, lbl in ((27.0, "Low"), (50.2, "High")):
             shapes.append(Box(f"Limit_SW_{lbl}", "limit_sw", -22.3, sy, 0.0, 4.2, 5.5, 6.0))
             shapes.append(Box(f"Limit_Lever_{lbl}", "limit_sw", -18.8, sy, 0.0, 2.8, 1.0, 3.0))
+        # Rear cable-exit relief envelope behind Limit_Post (Z=-5.2mm, strictly outside post Z=-4..+4, zero top-exit clipping!)
+        shapes.append(Box("Limit_Wire_Exit", "limit_sw", -26.2, 36.0, -5.2, 2.8, 28.0, 2.0))
 
         # C. 4x Collar Standoffs relocated to symmetric 75°/105°/255°/285° (clear of motor, sensors & BOTH 8/6 forks!)
         standoff_angles = (75.0, 105.0, 255.0, 285.0)
@@ -306,9 +309,11 @@ def build_assembly_primitives(open_rad: float, version: str = "v0.6.1") -> list[
         rad = math.radians(deg)
         shapes.append(CylY(f"Clamp_Pillar_{deg}", "clamp", 34.0 * math.cos(rad), 34.0 * math.sin(rad), 3.6, 9.6, 18.0))
 
-    # Front Sensors on Mid-Deck
-    shapes.append(Box("Sensor_Mount", "sensors", 0.0, 31.0, 36.5, 20.0, 12.0, 3.0))
-    shapes.append(Box("Sensor_Module", "sensors", 0.0, 31.0, 39.2, 18.0, 10.0, 2.6))
+    # Front Embedded Optical Sensor Bracket + PCB Guide Walls (LSN-0010: <=1.5mm to recessed window, 0 shell breach!)
+    shapes.append(Box("Sensor_Mount", "sensors", 0.0, 31.0, 35.5, 20.0, 12.0, 3.0))
+    shapes.append(Box("Sensor_Module", "sensors", 0.0, 31.0, 38.0, 18.0, 10.0, 2.0))
+    shapes.append(Box("Sensor_Guide_L", "sensors", -10.2, 31.0, 37.2, 2.0, 12.0, 3.6))
+    shapes.append(Box("Sensor_Guide_R", "sensors", 10.2, 31.0, 37.2, 2.0, 12.0, 3.6))
 
     # Circular PCB (Y=8.0..9.6mm) & tall components (Y=9.6..15.0mm)
     shapes.append(Box("PCB_XIAO", "pcb", 0.0, 12.1, -27.25, 18.0, 5.0, 21.5))

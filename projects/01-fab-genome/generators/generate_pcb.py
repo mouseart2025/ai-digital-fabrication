@@ -286,18 +286,18 @@ def build_board_data(platform: dict) -> dict:
         {"net": "5V_ACT", "layer": "F.Cu", "width": 0.8, "pts": [(64.0, 31.19), (60.0, 31.19)]},
         {"net": "5V_ACT", "layer": "F.Cu", "width": 0.8, "pts": [(64.0, 31.19), (64.0, 25.0), (65.25, 25.0)]},
         {"net": "5V_ACT", "layer": "F.Cu", "width": 0.6, "pts": [(64.0, 47.0), (49.0, 47.0)]},
-        {"net": "5V_LED", "layer": "F.Cu", "width": 0.6, "pts": [(49.0, 44.0), (40.0, 44.0), (40.0, 40.5)]},
-        {"net": "5V_LED", "layer": "F.Cu", "width": 0.6, "pts": [(40.0, 44.0), (40.0, 48.5)]},
+        {"net": "5V_LED", "layer": "F.Cu", "width": 0.6, "pts": [(49.0, 44.0), (41.2, 44.0), (40.0, 42.8), (40.0, 40.5)]},
+        {"net": "5V_LED", "layer": "F.Cu", "width": 0.6, "pts": [(40.0, 42.8), (40.0, 48.5)]},
 
         # --- DRV8833 MOTOR OUTPUTS (short, wide 0.8 mm F.Cu) ---
         {"net": "MOT_OUT1", "layer": "F.Cu", "width": 0.8, "pts": [(60.0, 33.73), (69.0, 33.73)]},
         {"net": "MOT_OUT2", "layer": "F.Cu", "width": 0.8, "pts": [(60.0, 36.27), (69.0, 36.27)]},
 
-        # --- +3V3 QUIET SENSOR RAIL (B.Cu hop past 5V power zone -> F.Cu front spine + local B.Cu bridge to R1) ---
+        # --- +3V3 QUIET SENSOR RAIL (B.Cu hop past 5V power zone -> F.Cu front spine + verified T-junctions!) ---
         {"net": "+3V3", "layer": "B.Cu", "width": 0.5, "pts": [(47.62, 64.71), (51.5, 64.71), (51.5, 40.0)]},
         {"net": "+3V3", "layer": "F.Cu", "width": 0.5, "pts": [(51.5, 40.0), (51.5, 22.5), (40.0, 22.5), (32.5, 22.5), (32.5, 21.0)]},
         {"net": "+3V3", "layer": "F.Cu", "width": 0.4, "pts": [(32.5, 21.0), (32.0, 18.0), (32.0, 12.0)]},
-        {"net": "+3V3", "layer": "F.Cu", "width": 0.4, "pts": [(51.5, 22.5), (50.0, 18.0), (50.0, 12.0)]},
+        {"net": "+3V3", "layer": "F.Cu", "width": 0.4, "pts": [(50.0, 22.5), (50.0, 12.0)]},
         {"net": "+3V3", "layer": "B.Cu", "width": 0.35, "pts": [(32.0, 18.0), (26.0, 18.0)]},
         {"net": "+3V3", "layer": "F.Cu", "width": 0.35, "pts": [(26.0, 18.0), (26.0, 21.0)]},
 
@@ -443,6 +443,78 @@ def verify_board_drc(board: dict) -> None:
                     right_angles.append(f"{tr['net']}@{pts[i]}")
     if right_angles:
         raise ValueError(f"DRC 90-DEGREE BEND VIOLATION ({len(right_angles)}): {right_angles}")
+
+    # 6. Per-Net Graph Connectivity Assertion (LSN-0012: 0 disconnected islands, 0 chamfer T-junction gaps!)
+    def pt_on_seg(p: tuple[float, float], a: tuple[float, float], b: tuple[float, float], eps: float = 0.06) -> bool:
+        vx, vy = b[0] - a[0], b[1] - a[1]
+        wx, wy = p[0] - a[0], p[1] - a[1]
+        seg_len2 = vx * vx + vy * vy
+        if seg_len2 < 1e-8:
+            return math.hypot(wx, wy) <= eps
+        t = max(0.0, min(1.0, (wx * vx + wy * vy) / seg_len2))
+        proj = (a[0] + t * vx, a[1] + t * vy)
+        return math.hypot(p[0] - proj[0], p[1] - proj[1]) <= eps
+
+    net_pads: dict[str, list[tuple[float, float, bool]]] = {}
+    for c in board["components"]:
+        for p in c["pads"]:
+            if p["net"] in ("NC", "D6_RSVD", "D7_RSVD", "GND"):
+                continue
+            net_pads.setdefault(p["net"], []).append((round(p["x"], 2), round(p["y"], 2), p["drill"] > 0))
+
+    disconnected: list[str] = []
+    for net, pads in net_pads.items():
+        if len(pads) < 2:
+            continue
+        adj: dict[tuple[float, float, str], set[tuple[float, float, str]]] = {}
+        def add_edge(u: tuple[float, float, str], v: tuple[float, float, str]) -> None:
+            adj.setdefault(u, set()).add(v)
+            adj.setdefault(v, set()).add(u)
+
+        net_segs: list[tuple[tuple[float, float], tuple[float, float], str]] = []
+        for tr in board["traces"]:
+            if tr["net"] != net:
+                continue
+            lay = tr["layer"]
+            pts = [(round(x, 2), round(y, 2)) for x, y in tr["pts"]]
+            for i in range(len(pts) - 1):
+                a, b = pts[i], pts[i + 1]
+                net_segs.append((a, b, lay))
+                add_edge((a[0], a[1], lay), (b[0], b[1], lay))
+
+        # Bridge F.Cu <-> B.Cu at through-hole pads and vias
+        for px, py, is_th in pads:
+            adj.setdefault((px, py, "F.Cu"), set())
+            if is_th:
+                add_edge((px, py, "F.Cu"), (px, py, "B.Cu"))
+        for v in board["vias"]:
+            if v["net"] == net:
+                vx, vy = round(v["x"], 2), round(v["y"], 2)
+                add_edge((vx, vy, "F.Cu"), (vx, vy, "B.Cu"))
+
+        # Snap T-junctions: connect any node lying strictly ON a same-layer segment of this net
+        all_nodes = list(adj.keys())
+        for nx, ny, nlay in all_nodes:
+            for a, b, slay in net_segs:
+                if slay == nlay and pt_on_seg((nx, ny), a, b):
+                    add_edge((nx, ny, nlay), (a[0], a[1], slay))
+                    add_edge((nx, ny, nlay), (b[0], b[1], slay))
+
+        # BFS from first pad; verify every pad of this net is reached!
+        start = (pads[0][0], pads[0][1], "F.Cu")
+        seen = {start}
+        stack = [start]
+        while stack:
+            cur = stack.pop()
+            for nxt in adj.get(cur, ()):
+                if nxt not in seen:
+                    seen.add(nxt)
+                    stack.append(nxt)
+        missing = [(px, py) for px, py, _ in pads if (px, py, "F.Cu") not in seen]
+        if missing:
+            disconnected.append(f"{net}: {len(missing)} pad(s) isolated @{missing}")
+    if disconnected:
+        raise ValueError(f"DRC NET CONNECTIVITY FAILED ({len(disconnected)}): {disconnected}")
 
 
 def export_kicad_pcb(board: dict, out_path: Path) -> None:
@@ -599,8 +671,8 @@ def main() -> int:
     export_realistic_svg(board, PCB_DIR / "mimosa-base-render.svg")
 
     print(
-        f"[PCB-GEN v0.6.0] CIRCULAR Ø78mm STRUCTURAL PCB — ALL 5 DRC GATES PASSED "
-        f"(0 shorts, 0 floating, 0 courtyard overlaps, 0 90-deg bends, Solid B.Cu GND Plane): "
+        f"[PCB-GEN v0.7.0] CIRCULAR Ø78mm STRUCTURAL PCB — ALL 6 DRC GATES PASSED "
+        f"(0 shorts, 0 floating, 0 isolated net islands, 0 courtyard overlaps, 0 90-deg bends, Solid B.Cu GND Plane): "
         f"{len(board['components'])} comps, {len(board['traces'])} traces, {len(board['vias'])} vias."
     )
     return 0

@@ -365,11 +365,13 @@ def build_mid_deck_chassis(platform: dict) -> list[Tri]:
         cx, cy = 28.5 * math.cos(rad), 28.5 * math.sin(rad)
         add_hollow_cylinder(tris, 3.6, 1.6, 21.0, 56.0, segs=16, cx=cx, cy=cy)
         add_hollow_cylinder(tris, 5.2, 3.6, 21.0, 25.5, segs=16, cx=cx, cy=cy)
-    # Open-U vertical 1218-N20 motor cradle (zero rack/shell interference!) & outer limit-switch post (X=-26.2mm)
+    # Open-U vertical 1218-N20 motor cradle, full-envelope limit post (Z=21..54.5mm) & optical sensor PCB guide walls (LSN-0009/0010)
     add_box(tris, 29.2, -10.5, 35.5, 2.4, 14.0, 29.0)
     add_box(tris, 22.5, -18.2, 35.5, 13.0, 2.4, 29.0)
-    add_box(tris, -26.2, 0.0, 38.5, 3.6, 8.0, 35.0)
-    add_box(tris, 0.0, 36.5, 31.0, 20.0, 3.0, 12.0)
+    add_box(tris, -26.2, 0.0, 37.75, 3.6, 8.0, 33.5)
+    add_box(tris, 0.0, 35.5, 31.0, 20.0, 3.0, 12.0)
+    add_box(tris, -10.2, 37.2, 31.0, 2.0, 3.6, 12.0)
+    add_box(tris, 10.2, 37.2, 31.0, 2.0, 3.6, 12.0)
     add_hollow_cylinder(tris, 5.5, 3.0, 21.0, 95.0, segs=24)
     add_hollow_cylinder(tris, 8.2, 5.5, 21.0, 25.0, segs=24)
     add_box(tris, 0.0, 6.0, 50.0, 2.2, 2.0, 52.0)
@@ -460,7 +462,7 @@ def build_vertical_rack_sleeve() -> list[Tri]:
     z_top = 3.0 + 11 * CIRC_PITCH + half_root + 1.5
     prof.extend([(R_ROOT, z_top), (r_in, z_top)])
     add_lathe_closed(tris, prof, segs=48)
-    add_box(tris, -16.8, 0.0, 12.0, 4.0, 3.4, 2.4)
+    add_box(tris, -16.8, 0.0, 7.5, 4.0, 3.4, 2.4)
     return tris
 
 

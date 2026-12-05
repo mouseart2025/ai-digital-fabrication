@@ -260,13 +260,14 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="badge">v0.6.1 0干涉刚体门禁 + 圆形结构板</span>
-      <span>机械含羞草｜11帧全行程 0 碰撞 + Ø78mm 圆形结构板 + 轮辐桁架</span>
+      <span class="badge">v0.7.0 6项DRC + 嵌入式视窗 + 标准EE接线</span>
+      <span>机械含羞草｜全行程 0 干涉 · 0 孤岛连通性 PCB · 可互换仿生花冠</span>
     </div>
     <nav class="nav">
+      <a href="#overview">项目与使用说明</a>
       <a href="#studio3d">3D 结构与线束</a>
-      <a href="#wiring-diagram">器件接线与过线图</a>
-      <a href="#pcb-viewer">DRV8833 0短路 PCB</a>
+      <a href="#wiring-diagram">标准 EE 接线图</a>
+      <a href="#pcb-viewer">6项DRC 圆形PCB</a>
       <a href="#manuals">页内可读手册</a>
       <a href="#files">9个 STL 与制造包</a>
       <a href="#checklist">现场验收清单</a>
@@ -274,6 +275,34 @@
   </header>
 
   <main class="container">
+
+    <!-- ==================== 0. PROJECT OVERVIEW & HOW TO USE THIS GUIDE (RES-0013) ==================== -->
+    <section id="overview" class="card" style="margin-bottom:24px; background:linear-gradient(135deg,#ffffff 0%,#f7f5ef 100%);">
+      <div style="display:grid; grid-template-columns:1.25fr 1fr; gap:20px; align-items:start;">
+        <div>
+          <div style="font-size:12px; font-weight:700; color:var(--teal); letter-spacing:0.5px; margin-bottom:4px;">PROJECT 01 · FAB GENOME · v0.7.0（基于 2024–2026 Fab Academy 工程实证升级）</div>
+          <h1 style="margin:0 0 8px; font-size:24px; line-height:1.3;">机械含羞草（Mechanical Mimosa）工程交互指南</h1>
+          <p style="margin:0 0 12px; font-size:14px; color:#334155;">
+            一款采用<strong>上下分体架构</strong>的桌面仿生感应互动灯：下层为冻结的陶瓷卵石动力底座（<strong>Platform</strong>，内置 XIAO ESP32-S3、TI DRV8833、1218-N20 蜗轮 0 dB 自锁驱动与 Ø78 mm 圆形 FR-4 结构隔板）；上层为免工具拔销即可互换的花冠（<strong>Genome</strong>：方案 A 桦木宣纸叶 / 方案 B 3+3 折纸莲瓣）。手掌靠近时先由暖光响应，再柔顺开合。
+          </p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; font-size:12px;">
+            <span class="tag-ok">✓ 3D 11帧全行程 0 刚体穿越</span>
+            <span class="tag-ok">✓ PCB 6项硬 DRC（0短路/0孤岛/45°走线）</span>
+            <span class="tag-ok">✓ 9 个水密 STL（0 开放边）</span>
+            <span class="tag-ok">✓ 嵌入式光学视窗 + 背侧出线限位座</span>
+          </div>
+        </div>
+        <div style="background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px;">
+          <div style="font-size:12.5px; font-weight:700; color:var(--ink); margin-bottom:8px;">📖 如何使用本交互式工程页面</div>
+          <ol style="margin:0; padding-left:18px; font-size:13px; color:#475569; line-height:1.7;">
+            <li><strong>3D 视口检视</strong>：左键旋转 / 滚轮缩放；点「陶钵外观：透视内部」查看立式电机、嵌入式光学视窗与四象限线束；点下方 15 类零件卡片可<strong>幽灵透视高亮</strong>。</li>
+            <li><strong>核对电路与线束</strong>：查阅<strong>标准 EE 电源树与接线图</strong>（含针脚、AWG 线规与防呆键）及下方<strong>圆形 PCB 分层检视器</strong>。</li>
+            <li><strong>下载制造包</strong>：一键获取 9 个 3D 打印 STL、1:1 激光 SVG、KiCad <code>.kicad_pcb</code> 与 C++ 固件。</li>
+            <li><strong>现场验收</strong>：按页底持久化清单逐项勾选试片、限流通电（5V/150mA）与 30 分钟静音测试。</li>
+          </ol>
+        </div>
+      </div>
+    </section>
 
     <!-- ==================== 1. REAL 3D WEBGL STUDIO (v0.5.1 DFMA + WIRING CHANNELS) ==================== -->
     <section id="studio3d" class="studio">
@@ -397,7 +426,7 @@
 
     <!-- ==================== 1.5 INTERACTIVE 2-LAYER PCB LAYER VIEWER (v0.4 DRV8833) ==================== -->
     <section id="pcb-viewer" class="section">
-      <h2>v0.6.0 圆形结构 PCB 分层检视器 <span class="badge-ok" style="vertical-align:middle; margin-left:6px;">Ø78mm 共孔结构板 · 0重叠 · 45°走线 · 底层GND铺铜</span></h2>
+      <h2>v0.7.0 圆形结构 PCB 分层检视器 <span class="badge-ok" style="vertical-align:middle; margin-left:6px;">Ø78mm 结构板 · 6项硬DRC（0孤岛连通性通过）</span></h2>
       <p>遵循 <strong>RES-0010 / LSN-0008</strong>：取消异形矩形板，升级为 <strong>Ø78 mm（R=39 mm，后弦齐平贴壳 USB-C）圆形 FR-4 结构隔板</strong>；4×M3（R=34 mm）与下碗/轮辐中盘共孔夹紧，四象限就近布局，底层完整 GND 铺铜，通过全部 <strong>5 项硬性 DRC 门禁</strong>。</p>
 
       <div class="studio" style="grid-template-columns: 1.35fr 0.85fr; margin-bottom:0;">
@@ -606,7 +635,7 @@
     let stepAnimStart = 0;
     let grpBase, grpMidDeck, grpBaseUpper, grpPcb, grpMotor, grpRack, grpCollar, grpCrown, grpLed, grpWiring;
     let wiringVisible = true;
-    let lowerShellMesh, lowerWallMesh, upperShellMesh, pinionMesh, ledLight, ledCoreMat, washiMat;
+    let lowerShellMesh, lowerWallMesh, upperShellMesh, upperShellMeshes = [], pinionMesh, ledLight, ledCoreMat, washiMat;
     let petalEntries = [];
 
     const easeInOutCubic = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -1060,13 +1089,13 @@
       grpMidDeck.add(cradleBack);
       tagPart(grpMidDeck, 'mid_deck');
 
-      // Limit-Switch Post & Dual Micro Switches strictly outside R_tip=16.35mm (lever tip at X=-17.4mm, 1.05mm clear of rack teeth!)
-      const limPost = new THREE.Mesh(new THREE.BoxGeometry(3.6, 35.0, 8.0), structMat);
-      limPost.position.set(-26.2, 38.5, 0);
+      // Full-Envelope Limit-Switch Post (Y=21.0..54.5mm, +1.55mm backing above upper switch & 0.8mm clear below Top Collar! — LSN-0009)
+      const limPost = new THREE.Mesh(new THREE.BoxGeometry(3.6, 33.5, 8.0), structMat);
+      limPost.position.set(-26.2, 37.75, 0);
       grpMidDeck.add(tagPart(limPost, 'limit_sw'));
       const swBodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
       const swLeverMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 });
-      for (const sy of [33.5, 56.5]) {
+      for (const sy of [27.0, 50.2]) {
         const sw = new THREE.Mesh(new THREE.BoxGeometry(4.2, 5.5, 6.0), swBodyMat);
         sw.position.set(-22.3, sy, 0);
         grpMidDeck.add(tagPart(sw, 'limit_sw'));
@@ -1076,24 +1105,34 @@
       }
       scene.add(grpMidDeck);
 
-      // === DFMA Part 3: Slide-Over Outer Upper Ceramic Shell (drops cleanly over assembled Mid-Deck, clamped by Top Collar!) ===
+      // === DFMA Part 3: Upper Ceramic Shell with REAL Open Front Optical Window Cutout + Recessed Bezel & Light Baffle (LSN-0010) ===
       grpBaseUpper = new THREE.Group();
-      const upperPts = [];
-      for (let i = 0; i <= 16; i++) { const y = 18.4 + (i / 16) * 39.6; upperPts.push(new THREE.Vector2(rAt(y / 58), y)); }
-      upperPts.push(new THREE.Vector2(rAt(1) - 3.2, 58));
-      for (let i = 16; i >= 0; i--) { const y = 18.4 + (i / 16) * 39.6; upperPts.push(new THREE.Vector2(rAt(y / 58) - 3.2, y)); }
-      upperPts.push(new THREE.Vector2(rAt(18.4 / 58), 18.4));
-      upperShellMesh = new THREE.Mesh(
-        new THREE.LatheGeometry(upperPts, 64),
-        new THREE.MeshPhysicalMaterial({ color: 0x57534e, roughness: 0.78, metalness: 0.04, clearcoat: 0.12, transparent: true, opacity: 0.96 })
-      );
-      grpBaseUpper.add(upperShellMesh);
+      const upperMat = new THREE.MeshPhysicalMaterial({ color: 0x57534e, roughness: 0.78, metalness: 0.04, clearcoat: 0.12, transparent: true, opacity: 0.96, side: THREE.DoubleSide });
+      const makeBand = (y0, y1, steps, phiStart, phiLen) => {
+        const pts = [];
+        for (let i = 0; i <= steps; i++) { const y = y0 + (i / steps) * (y1 - y0); pts.push(new THREE.Vector2(rAt(y / 58), y)); }
+        for (let i = steps; i >= 0; i--) { const y = y0 + (i / steps) * (y1 - y0); pts.push(new THREE.Vector2(rAt(y / 58) - 3.2, y)); }
+        pts.push(new THREE.Vector2(rAt(y0 / 58), y0));
+        const m = new THREE.Mesh(new THREE.LatheGeometry(pts, 64, phiStart, phiLen), upperMat.clone());
+        grpBaseUpper.add(m);
+        upperShellMeshes.push(m);
+        return m;
+      };
+      upperShellMeshes = [];
+      upperShellMesh = makeBand(18.4, 24.5, 4, 0, Math.PI * 2);
+      // Middle band leaves a REAL 28° open front optical window centered on +Z (phi = 0)!
+      makeBand(24.5, 37.5, 6, 0.24, Math.PI * 2 - 0.48);
+      makeBand(37.5, 58.0, 8, 0, Math.PI * 2);
 
+      // Flush-recessed 2.0mm dark smoked acrylic lens seated cleanly INSIDE the open window (zero protrusion!)
+      const bezelMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.55 });
+      const winFrameTop = new THREE.Mesh(new THREE.BoxGeometry(22.0, 1.4, 3.6), bezelMat); winFrameTop.position.set(0, 37.2, 42.4); grpBaseUpper.add(winFrameTop);
+      const winFrameBot = new THREE.Mesh(new THREE.BoxGeometry(22.0, 1.4, 3.6), bezelMat); winFrameBot.position.set(0, 24.8, 43.2); grpBaseUpper.add(winFrameBot);
       const smokedWin = new THREE.Mesh(
-        new THREE.BoxGeometry(24, 15, 3.0),
-        new THREE.MeshPhysicalMaterial({ color: 0x0c0a09, roughness: 0.12, metalness: 0.1, clearcoat: 1.0, transparent: true, opacity: 0.9 })
+        new THREE.BoxGeometry(20.4, 11.4, 2.0),
+        new THREE.MeshPhysicalMaterial({ color: 0x0c0a09, roughness: 0.12, metalness: 0.08, clearcoat: 1.0, transparent: true, opacity: 0.72 })
       );
-      smokedWin.position.set(0, 31, 45.6);
+      smokedWin.position.set(0, 31.0, 42.2);
       grpBaseUpper.add(smokedWin);
       tagPart(grpBaseUpper, 'base_upper');
       scene.add(grpBaseUpper);
@@ -1153,25 +1192,37 @@
       // 2. Right Motor (J_MOTOR -> short direct curve up into bottom terminals of vertical 1218-N20 motor can!)
       addWire([[29.0, 13.5, 5.0], [27.5, 16.5, -2.5], [24.0, 21.0, -7.5], [22.5, 24.5, -9.5]], 0xef4444, 0.72);
       addWire([[29.0, 13.5, 3.2], [26.0, 16.5, -3.5], [22.5, 21.0, -8.5], [22.5, 24.5, -11.5]], 0x1e293b, 0.72);
-      // 3. Left Limit Switches (J_LIM at X=-29 -> straight up Left Open Bay! ZERO cross-board flying wire!)
-      addWire([[-29.0, 13.5, 0.0], [-28.5, 19.0, -6.5], [-27.5, 26.0, -4.5], [-27.0, 33.5, -2.0], [-24.0, 33.5, 0.0]], 0x3b82f6, 0.68);
-      addWire([[-29.0, 13.5, -2.2], [-27.0, 19.0, -8.0], [-27.2, 36.0, -3.5], [-26.8, 56.5, -1.2], [-24.0, 56.5, 0.0]], 0xf97316, 0.68);
+      // 3. Left Limit Switches (routed cleanly along REAR of Limit_Post at Z=-5.2mm -> ZERO post-top clipping! — LSN-0011)
+      addWire([[-29.0, 13.5, 0.0], [-28.5, 19.0, -5.8], [-26.2, 24.5, -5.2], [-23.2, 26.8, -3.2]], 0x3b82f6, 0.65);
+      addWire([[-29.0, 13.5, -2.2], [-27.2, 19.0, -6.2], [-26.2, 36.0, -5.2], [-26.2, 48.5, -5.2], [-23.2, 49.8, -3.2]], 0xf97316, 0.65);
       // 4. Center Stationary LED (J_LED dead-center -> straight vertically up Ø6mm Hollow LED Column!)
       addWire([[0.8, 13.5, -0.5], [0.8, 22.0, 0.0], [0.8, 60.0, 0.0], [0.8, 96.0, 0.0]], 0x22c55e, 0.70);
       addWire([[-0.8, 13.5, -0.5], [-0.8, 22.0, 0.0], [-0.8, 60.0, 0.0], [-0.8, 96.0, 0.0]], 0xef4444, 0.65);
       tagPart(grpWiring, 'wiring');
       scene.add(grpWiring);
 
-      // === v0.6.1 COLLISION-FREE 1218-N20 VERTICAL WORM GEARMOTOR + Ø3mm D-SHAFT + ISO-53 z=10 BRASS PINION ===
+      // === v0.7.0 COLLISION-FREE 1218-N20 VERTICAL WORM GEARMOTOR + EMBEDDED OPTICAL SENSOR BAFFLE ===
       const Y_PINION = 64.5 - 4.0 * CIRC_PITCH; // 45.65mm: engaged with >=2 teeth even at full 75° bloom!
       grpMotor = new THREE.Group();
-      // Front ToF + Light sensor module mounted cleanly on Mid-Deck bracket behind smoked window
-      const sensorMount = new THREE.Mesh(new THREE.BoxGeometry(20, 12, 3), structMat);
-      sensorMount.position.set(0, 31, 36.5);
+      // Front ToF + Light sensor module located by PCB guide walls + inner matte-black light-baffle shroud (<=1.5mm to window, LSN-0010!)
+      const sensorMount = new THREE.Mesh(new THREE.BoxGeometry(20, 12, 3.0), structMat);
+      sensorMount.position.set(0, 31, 35.5);
       grpMotor.add(tagPart(sensorMount, 'sensors'));
-      const sensorMesh = new THREE.Mesh(new THREE.BoxGeometry(18, 10, 3), new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.35 }));
-      sensorMesh.position.set(0, 31, 39.2);
+      for (const gx of [-10.2, 10.2]) {
+        const guide = new THREE.Mesh(new THREE.BoxGeometry(2.0, 12.0, 3.6), structMat);
+        guide.position.set(gx, 31, 37.2);
+        grpMotor.add(tagPart(guide, 'sensors'));
+      }
+      const sensorMesh = new THREE.Mesh(new THREE.BoxGeometry(18, 10, 2.0), new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.35 }));
+      sensorMesh.position.set(0, 31, 38.0);
       grpMotor.add(tagPart(sensorMesh, 'sensors'));
+      const baffleMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.92 });
+      for (const bx of [-4.5, 4.5]) {
+        const lensEye = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 2.2, 16), baffleMat);
+        lensEye.rotation.x = Math.PI / 2;
+        lensEye.position.set(bx, 31.0, 40.0);
+        grpMotor.add(tagPart(lensEye, 'sensors'));
+      }
 
       // 1218-N20 gearbox compact at (22.5, Y_PINION, -10.5) + VERTICAL downward motor can (ZERO rack/shell interference!)
       const n20Box = new THREE.Mesh(new THREE.BoxGeometry(11.0, 12.0, 13.0), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.78, roughness: 0.28 }));
@@ -1246,7 +1297,7 @@
       grpRack.add(new THREE.Mesh(new THREE.LatheGeometry(rackLathe, 48), rackMat));
 
       const limTab = new THREE.Mesh(new THREE.BoxGeometry(4.0, 2.4, 3.4), rackMat);
-      limTab.position.set(-16.8, 34.5, 0);
+      limTab.position.set(-16.8, 27.5, 0);
       grpRack.add(limTab);
       tagPart(grpRack, 'rack');
       scene.add(grpRack);
@@ -1504,7 +1555,7 @@
     };
 
     function applyXrayToShells() {
-      for (const m of [lowerShellMesh, lowerWallMesh, upperShellMesh]) {
+      for (const m of [lowerShellMesh, lowerWallMesh, ...upperShellMeshes]) {
         if (!m) continue;
         m.material.transparent = true;
         m.material.opacity = xrayOn ? 0.20 : 0.96;
@@ -2930,7 +2981,7 @@
       "pts": [
         [
           40.0,
-          44.0
+          42.8
         ],
         [
           40.0,
@@ -3051,12 +3102,8 @@
       "width": 0.4,
       "pts": [
         [
-          51.5,
-          22.5
-        ],
-        [
           50.0,
-          18.0
+          22.5
         ],
         [
           50.0,
@@ -3610,88 +3657,124 @@
       if (box) box.innerHTML = WIRE_SPECS[activeWireGroup] || WIRE_SPECS.ALL;
       if (!svg) return;
 
+      // Standard EE Schematic & Wiring Harness Diagram (RES-0013 + LSN-0011):
+      // Power Distribution Tree (Top) + Pin-by-Pin Keyed Connectors + AWG / Wire Color / Strain-Relief Callouts
       const op = g => (activeWireGroup === 'ALL' || activeWireGroup === g) ? '1' : '0.16';
-      const sw = g => (activeWireGroup === g) ? '3.4' : '2.2';
-      const pathEl = (d, color, grp, dashed = false) =>
-        `<path d="${d}" fill="none" stroke="${color}" stroke-width="${sw(grp)}" stroke-opacity="${op(grp)}" ${dashed ? 'stroke-dasharray="6 4"' : ''} stroke-linecap="round" stroke-linejoin="round"/>`;
-      const node = (x, y, w, h, title, sub, border, grp, fill = '#1e293b') => `
+      const sw = g => (activeWireGroup === g) ? '2.8' : '1.9';
+      const wire = (d, col, grp, lbl = '', lx = 0, ly = 0) => `
         <g opacity="${op(grp)}">
-          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fill}" stroke="${border}" stroke-width="1.8"/>
-          <text x="${x + w/2}" y="${y + 21}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#f8fafc">${title}</text>
-          <text x="${x + w/2}" y="${y + 39}" text-anchor="middle" font-size="10.5" fill="#cbd5e1">${sub}</text>
+          <path d="${d}" fill="none" stroke="${col}" stroke-width="${sw(grp)}" stroke-linecap="round" stroke-linejoin="round"/>
+          ${lbl ? `<text x="${lx}" y="${ly}" font-family="monospace" font-size="9.2" font-weight="700" fill="${col}">${lbl}</text>` : ''}
         </g>`;
-      const chBadge = (x, y, txt, grp) => `
+      const symBox = (x, y, w, h, ref, name, border, grp, fill = '#1e293b') => `
         <g opacity="${op(grp)}">
-          <rect x="${x}" y="${y}" width="136" height="24" rx="12" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.2"/>
-          <text x="${x + 68}" y="${y + 16}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#e0f2fe">${txt}</text>
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${fill}" stroke="${border}" stroke-width="1.6"/>
+          <text x="${x + 6}" y="${y + 14}" font-family="monospace" font-size="10.5" font-weight="700" fill="#fde047">${ref}</text>
+          <text x="${x + w - 6}" y="${y + 14}" text-anchor="end" font-family="sans-serif" font-size="9.8" fill="#e2e8f0">${name}</text>
+        </g>`;
+      const pinRow = (x, y, num, net, col, grp, align = 'left') => `
+        <g opacity="${op(grp)}">
+          <circle cx="${x}" cy="${y}" r="3" fill="#facc15" stroke="#0f172a" stroke-width="0.8"/>
+          <text x="${align === 'left' ? x + 7 : x - 7}" y="${y + 3.2}" text-anchor="${align === 'left' ? 'start' : 'end'}" font-family="monospace" font-size="9.2" fill="${col}">${num}:${net}</text>
         </g>`;
 
-      let out = `<rect x="0" y="0" width="820" height="500" fill="#0f172a"/>`;
-      out += `<rect x="14" y="14" width="418" height="472" rx="14" fill="#111827" stroke="#15803d" stroke-width="1.4" stroke-dasharray="6 4"/>`;
-      out += `<text x="28" y="36" font-size="12" font-weight="700" fill="#4ade80">下层电子碗（Z=0..18mm）｜60×45mm 2层 PCB 板内电路</text>`;
-      out += `<rect x="446" y="14" width="156" height="472" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="5 4"/>`;
-      out += `<text x="524" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#38bdf8">中层底盘过线通道</text>`;
-      out += `<text x="524" y="52" text-anchor="middle" font-size="10" fill="#94a3b8">mimosa-mid-deck.stl</text>`;
-      out += `<rect x="616" y="14" width="190" height="472" rx="14" fill="#1e1b18" stroke="#a8a29e" stroke-width="1.4" stroke-dasharray="6 4"/>`;
-      out += `<text x="711" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="#fde68a">上层机械腔（Z=21..95mm）</text>`;
+      let out = `<rect x="0" y="0" width="820" height="500" fill="#0b1120"/>`;
+      // Engineering title block & schematic grid
+      out += `<rect x="10" y="10" width="800" height="480" fill="none" stroke="#334155" stroke-width="1.2"/>`;
+      out += `<rect x="10" y="10" width="800" height="26" fill="#1e293b" stroke="#334155" stroke-width="1"/>`;
+      out += `<text x="20" y="27" font-family="monospace" font-size="11" font-weight="700" fill="#f8fafc">MIMOSA-v0.7.0-SCH | POWER TREE &amp; WIRE HARNESS DIAGRAM (JST-PH / GROVE HY2.0 KEYED)</text>`;
+      out += `<text x="800" y="27" text-anchor="end" font-family="monospace" font-size="10" fill="#38bdf8">REF: RES-0013 / LSN-0011</text>`;
 
-      out += pathEl('M 122 86 L 166 86', '#ef4444', 'power');
-      out += pathEl('M 122 98 L 166 98', '#64748b', 'power');
-      out += pathEl('M 308 86 L 342 86 L 342 146', '#ef4444', 'power');
-      out += pathEl('M 342 114 L 386 114 L 386 244 L 392 244', '#f59e0b', 'power');
-      out += pathEl('M 176 218 L 266 176', '#38bdf8', 'motor');
-      out += pathEl('M 176 232 L 266 190', '#60a5fa', 'motor');
-      out += pathEl('M 176 246 L 266 204', '#a78bfa', 'motor');
-      out += pathEl('M 416 176 L 630 112', '#ef4444', 'motor');
-      out += pathEl('M 416 192 L 630 124', '#94a3b8', 'motor');
-      out += pathEl('M 176 276 L 266 266', '#f97316', 'limit');
-      out += pathEl('M 176 290 L 266 280', '#3b82f6', 'limit');
-      out += pathEl('M 416 266 L 630 202', '#f97316', 'limit');
-      out += pathEl('M 416 278 L 630 214', '#3b82f6', 'limit');
-      out += pathEl('M 416 290 L 630 226', '#64748b', 'limit');
-      out += pathEl('M 176 314 L 266 334', '#22c55e', 'led');
-      out += pathEl('M 416 326 L 630 296', '#ef4444', 'led');
-      out += pathEl('M 416 338 L 630 308', '#22c55e', 'led');
-      out += pathEl('M 416 350 L 630 320', '#64748b', 'led');
-      out += pathEl('M 176 346 L 266 394', '#14b8a6', 'sensors');
-      out += pathEl('M 176 360 L 266 408', '#facc15', 'sensors');
-      out += pathEl('M 176 374 L 266 446', '#f59e0b', 'sensors');
-      out += pathEl('M 416 394 L 630 388', '#14b8a6', 'sensors');
-      out += pathEl('M 416 406 L 630 400', '#facc15', 'sensors');
-      out += pathEl('M 416 446 L 630 448', '#f59e0b', 'sensors');
-      out += pathEl('M 416 458 L 630 460', '#e2e8f0', 'sensors');
+      // --- TOP BAND: EE POWER DISTRIBUTION TREE ---
+      out += `<rect x="20" y="44" width="780" height="64" rx="4" fill="#111827" stroke="#475569" stroke-dasharray="4 3"/>`;
+      out += `<text x="28" y="57" font-family="monospace" font-size="9.5" font-weight="700" fill="#94a3b8">POWER TREE (5V USB-C IN → PROTECTED ACTUATOR / LED / 3.3V SENSOR RAILS)</text>`;
+      out += symBox(30, 64, 96, 36, 'J_USB', '5V/1A', '#ef4444', 'power');
+      out += symBox(152, 64, 96, 36, 'F1', '500mA PPTC', '#f59e0b', 'power');
+      out += symBox(274, 64, 92, 36, 'D1', 'SS14 1A', '#f59e0b', 'power');
+      out += symBox(392, 64, 118, 36, 'C1 470µF', '5V_ACT RAIL', '#ef4444', 'power');
+      out += symBox(538, 64, 118, 36, 'D2 1N4148W', '5V_LED ~4.4V', '#22c55e', 'power');
+      out += symBox(680, 64, 110, 36, 'U1 LDO', '+3V3 (Sensors)', '#38bdf8', 'power');
+      out += wire('M 126 82 L 152 82', '#ef4444', 'power');
+      out += wire('M 248 82 L 274 82', '#f59e0b', 'power');
+      out += wire('M 366 82 L 392 82', '#ef4444', 'power');
+      out += wire('M 510 82 L 538 82', '#22c55e', 'power');
+      out += wire('M 656 82 L 680 82', '#38bdf8', 'power');
 
-      out += node(28, 60, 94, 54, 'USB-C 5V', '后壳开口齐平', '#ef4444', 'power');
-      out += node(166, 60, 142, 54, 'F1 + D1 + C1', '500mA PPTC · SS14 · 470µF', '#f59e0b', 'power');
-      out += node(28, 162, 148, 240, 'U1 XIAO ESP32-S3', '主控 MCU (3.3V)', '#22c55e', 'ALL', '#0f291e');
-      const xPins = [
-        [218, 'D1/D2 → 25kHz PWM', '#38bdf8', 'motor'],
-        [244, 'D8 → nSLEEP 自锁', '#a78bfa', 'motor'],
-        [278, 'D9/D10 → 双限位', '#fb923c', 'limit'],
-        [314, 'D3 → R4(330Ω) LED', '#4ade80', 'led'],
-        [350, 'D4/D5 → I2C (4.7kΩ)', '#2dd4bf', 'sensors'],
-        [378, 'D0 → 光感 A0', '#fbbf24', 'sensors']
-      ];
-      for (const [py, txt, col, g] of xPins) {
-        out += `<text x="102" y="${py}" text-anchor="middle" font-size="10.2" font-family="monospace" fill="${col}" opacity="${op(g)}">${txt}</text>`;
-      }
+      // --- LEFT: MCU & ON-BOARD CONNECTORS (Ø78mm FR-4 PCB) ---
+      out += `<rect x="20" y="118" width="395" height="362" rx="4" fill="#0f1f17" stroke="#22c55e" stroke-width="1.2" stroke-dasharray="5 3"/>`;
+      out += `<text x="28" y="133" font-family="monospace" font-size="10" font-weight="700" fill="#4ade80">Ø78mm STRUCTURAL FR-4 PCB (Z=8.0..9.6mm) — SOLID B.Cu GND PLANE</text>`;
 
-      out += node(266, 146, 150, 68, 'U2 TI DRV8833', 'J_MOTOR · JST-PH 2P', '#38bdf8', 'motor');
-      out += node(266, 246, 150, 54, 'J_LIM 限位插座', 'JST-PH 3P (OPEN/CLS/GND)', '#f97316', 'limit');
-      out += node(266, 314, 150, 54, 'D2(4.4V) + J_LED', 'JST-PH 3P (4.4V/DIN/GND)', '#22c55e', 'led');
-      out += node(266, 380, 150, 44, 'J_I2C (HY2.0-4P)', 'SCL / SDA / 3V3 / GND', '#14b8a6', 'sensors');
-      out += node(266, 432, 150, 44, 'J_ANA (HY2.0-4P)', 'LUX_A0 / NC / 3V3 / GND', '#f59e0b', 'sensors');
+      out += symBox(30, 146, 134, 322, 'U1', 'XIAO-ESP32-S3', '#22c55e', 'ALL', '#0f291e');
+      out += pinRow(164, 184, 'D1', 'MOT_IN1', '#38bdf8', 'motor', 'right');
+      out += pinRow(164, 200, 'D2', 'MOT_IN2', '#38bdf8', 'motor', 'right');
+      out += pinRow(164, 216, 'D8', 'MOT_SLEEP', '#a78bfa', 'motor', 'right');
+      out += pinRow(164, 268, 'D10', 'LIM_CLOSED', '#3b82f6', 'limit', 'right');
+      out += pinRow(164, 284, 'D9', 'LIM_OPEN', '#f97316', 'limit', 'right');
+      out += pinRow(164, 338, 'D3', 'R4(330Ω)→LED', '#4ade80', 'led', 'right');
+      out += pinRow(164, 396, 'D5/D4', 'I2C SCL/SDA', '#14b8a6', 'sensors', 'right');
+      out += pinRow(164, 446, 'D0', 'LUX_A0', '#f59e0b', 'sensors', 'right');
 
-      out += chBadge(456, 108, '通道② 右后槽 12×7mm', 'motor');
-      out += chBadge(456, 202, '通道③ 左侧槽 7×9mm', 'limit');
-      out += chBadge(456, 296, '通道④ 中轴孔 Ø8.4/6mm', 'led');
-      out += chBadge(456, 408, '通道① 前端槽 22×9mm', 'sensors');
+      // Keyed PCB Connectors
+      out += symBox(242, 146, 160, 78, 'U2+J_MOTOR', 'JST-PH-2P KEYED', '#38bdf8', 'motor');
+      out += pinRow(402, 184, 'P1', 'MOT_OUT1', '#ef4444', 'motor', 'right');
+      out += pinRow(402, 202, 'P2', 'MOT_OUT2', '#94a3b8', 'motor', 'right');
 
-      out += node(630, 86, 162, 58, '1218-N20 蜗轮电机', '红/黑 2P · 60mA · 0dB自锁', '#ef4444', 'motor');
-      out += node(630, 180, 162, 58, '上下双微动限位 ×2', '橙/蓝/黑 3P · 立柱背侧走线', '#f97316', 'limit');
-      out += node(630, 274, 162, 58, 'WS2812B 中心灯珠', '红/绿/黑 3P · 静止零弯折', '#22c55e', 'led');
-      out += node(630, 366, 162, 48, 'Grove VL53L0X ToF', '4P 排线整头穿过通道①', '#14b8a6', 'sensors');
-      out += node(630, 426, 162, 48, 'Grove 环境光传感', '4P 排线整头穿过通道①', '#f59e0b', 'sensors');
+      out += symBox(242, 234, 160, 68, 'J_LIM', 'JST-PH-3P KEYED', '#f97316', 'limit');
+      out += pinRow(402, 260, 'P1', 'GND', '#94a3b8', 'limit', 'right');
+      out += pinRow(402, 274, 'P2', 'LIM_CLS', '#3b82f6', 'limit', 'right');
+      out += pinRow(402, 288, 'P3', 'LIM_OPN', '#f97316', 'limit', 'right');
+
+      out += symBox(242, 312, 160, 62, 'J_LED', 'JST-PH-3P KEYED', '#22c55e', 'led');
+      out += pinRow(402, 336, 'P1', 'LED_OUT', '#22c55e', 'led', 'right');
+      out += pinRow(402, 350, 'P2', '5V_LED', '#ef4444', 'led', 'right');
+      out += pinRow(402, 364, 'P3', 'GND', '#94a3b8', 'led', 'right');
+
+      out += symBox(242, 384, 160, 42, 'J_I2C', 'HY2.0-4P (4.7kΩ)', '#14b8a6', 'sensors');
+      out += symBox(242, 434, 160, 42, 'J_ANA', 'HY2.0-4P', '#f59e0b', 'sensors');
+
+      // Internal PCB signal buses
+      out += wire('M 164 184 L 242 184', '#38bdf8', 'motor');
+      out += wire('M 164 200 L 242 200', '#38bdf8', 'motor');
+      out += wire('M 164 216 L 242 216', '#a78bfa', 'motor');
+      out += wire('M 164 268 L 242 274', '#3b82f6', 'limit');
+      out += wire('M 164 284 L 242 288', '#f97316', 'limit');
+      out += wire('M 164 338 L 242 338', '#4ade80', 'led');
+      out += wire('M 164 396 L 242 404', '#14b8a6', 'sensors');
+      out += wire('M 164 446 L 242 454', '#f59e0b', 'sensors');
+
+      // --- MIDDLE: HARNESS CALLOUTS (AWG / COLOR / STRAIN RELIEF / OPEN BAY) ---
+      out += wire('M 402 184 L 610 184', '#ef4444', 'motor', 'H1: 24AWG SILICONE RD/BK · 70mm', 422, 177);
+      out += wire('M 402 202 L 610 202', '#94a3b8', 'motor', 'BAY② RIGHT-REAR · BOTTOM EXIT', 422, 215);
+
+      out += wire('M 402 260 L 610 260', '#94a3b8', 'limit');
+      out += wire('M 402 274 L 610 274', '#3b82f6', 'limit', 'H2: 26AWG BU/OG/BK · 95mm', 422, 253);
+      out += wire('M 402 288 L 610 288', '#f97316', 'limit', 'BAY③ REAR OF POST (Z=-5.2mm)', 422, 301);
+
+      out += wire('M 402 336 L 610 336', '#22c55e', 'led', 'H3: 26AWG RD/GN/BK · 110mm', 422, 329);
+      out += wire('M 402 350 L 610 350', '#ef4444', 'led');
+      out += wire('M 402 364 L 610 364', '#94a3b8', 'led', 'BAY④ CENTER Ø6mm STATIC TUBE', 422, 376);
+
+      out += wire('M 402 404 L 610 404', '#14b8a6', 'sensors', 'H4: GROVE 4P YE/WH/RD/BK · 80mm', 422, 398);
+      out += wire('M 402 454 L 610 454', '#f59e0b', 'sensors', 'H5: GROVE 4P · BAY① FRONT OPEN', 422, 448);
+
+      // --- RIGHT: OFF-BOARD PERIPHERALS (Z=21..95mm) ---
+      out += symBox(610, 152, 188, 66, 'M1', '1218-N20 6V 236:1', '#ef4444', 'motor');
+      out += `<text x="618" y="196" font-family="monospace" font-size="9.2" fill="#cbd5e1" opacity="${op('motor')}">60mA run / 120mA stall</text>`;
+      out += `<text x="618" y="210" font-family="monospace" font-size="9.2" fill="#4ade80" opacity="${op('motor')}">Vertical can · 0dB self-lock</text>`;
+
+      out += symBox(610, 236, 188, 66, 'SW1/2', 'Dual Micro-Limits', '#f97316', 'limit');
+      out += `<text x="618" y="274" font-family="monospace" font-size="9.2" fill="#cbd5e1" opacity="${op('limit')}">NO→SIG / COM→GND (Active-L)</text>`;
+      out += `<text x="618" y="288" font-family="monospace" font-size="9.2" fill="#fb923c" opacity="${op('limit')}">Post Y=21..54.5 · Rear Exit</text>`;
+
+      out += symBox(610, 314, 188, 62, 'LED1', 'WS2812B Core Bulb', '#22c55e', 'led');
+      out += `<text x="618" y="350" font-family="monospace" font-size="9.2" fill="#cbd5e1" opacity="${op('led')}">4.4V rail · 330Ω series R4</text>`;
+      out += `<text x="618" y="364" font-family="monospace" font-size="9.2" fill="#4ade80" opacity="${op('led')}">0 flex cycles (static tube)</text>`;
+
+      out += symBox(610, 386, 188, 42, 'S1', 'VL53L0X ToF (0x29)', '#14b8a6', 'sensors');
+      out += `<text x="618" y="418" font-family="monospace" font-size="9" fill="#cbd5e1" opacity="${op('sensors')}">Recessed window gap 1.2mm</text>`;
+
+      out += symBox(610, 436, 188, 42, 'S2', 'Grove Light Sensor', '#f59e0b', 'sensors');
+      out += `<text x="618" y="468" font-family="monospace" font-size="9" fill="#cbd5e1" opacity="${op('sensors')}">PCB guide walls + baffle</text>`;
 
       svg.innerHTML = out;
     }
