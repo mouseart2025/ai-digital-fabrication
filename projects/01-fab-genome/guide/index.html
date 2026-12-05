@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>机械含羞草 v0.8.5｜宽连桥零悬空加固中盘 · 45° 加强筋 · 12 步防呆</title>
+  <title>机械含羞草 v0.8.6｜去尖角加固舵机座 · 闭合实体双键槽齿条</title>
   <style>
     :root {
       --bg: #f5f3ee;
@@ -360,7 +360,7 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="badge">v0.8.5 宽连桥零悬空加固中盘 · 45° 锥根加强筋 · 12 步防呆</span>
+      <span class="badge">v0.8.6 去尖角加固舵机座 · 闭合实体双键槽齿条 · 12 步防呆</span>
       <span>机械含羞草｜仿生感应互动灯 · 0干涉结构 · 完整丝印圆形PCB</span>
     </div>
     <nav class="nav">
@@ -487,7 +487,7 @@
       <!-- RIGHT COLUMN: Route / Variant Switchers, Motion Parameters & 12-Step Granular Assembly -->
       <div class="controls-pane">
         <div>
-          <h1 style="font-size:19px;">机械含羞草 v0.8.5（双动力路线）</h1>
+          <h1 style="font-size:19px;">机械含羞草 v0.8.6（双动力路线）</h1>
           <p class="sub" id="driveSubDesc">当前 <strong>路线 B（默认）</strong>：1218-N20 蜗轮四面槽 + PETG 顶压板 + 2×6 DRV8833，到位 0 dB 机械自锁；可一键切至路线 A。</p>
         </div>
 
@@ -1067,7 +1067,8 @@
       const pushTri = (a, b, c) => {
         pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
       };
-      const pushQuad = (a, b, c, d) => { pushTri(a, b, c); pushTri(a, c, d); };
+      // Note: in Three.js Y-up (x=r*cos(a), z=r*sin(a)), +a rotates CW from +Y, so swap (b,d) for strictly outward normals!
+      const pushQuad = (a, b, c, d) => { pushTri(a, d, c); pushTri(a, c, b); };
 
       const pt = (r, y, a) => [r * Math.cos(a), y, r * Math.sin(a)];
       for (let k = 0; k < nAng; k++) {
@@ -1624,9 +1625,23 @@
       }
       const limSpoke = new THREE.Mesh(new THREE.BoxGeometry(28.0, 3.0, 9.0), deckMat);
       limSpoke.position.set(-24.5, 19.5, 0); grpMidDeck.add(limSpoke);
-      // Widened motor bed (X=14.6..31.0, Z=-20.0..-2.5 -> 100% flush support under cradleIn & cradleFront, zero overhang!)
-      const motBed = new THREE.Mesh(new THREE.BoxGeometry(16.4, 3.0, 17.5), deckMat);
-      motBed.position.set(22.8, 19.5, -11.25); grpMidDeck.add(motBed);
+      // v0.8.6 Contoured Notch-Free Motor/Servo Bed: tied 100% into outer rim on +X (zero right V-gap!) + chamfered rear-left web into 292.5° bridge!
+      const motBedShape = new THREE.Shape();
+      const rBedOut = rEqIn - 0.6;
+      const aBed0 = Math.asin(-2.5 / rBedOut);
+      const aBed1 = Math.asin(-20.0 / rBedOut);
+      // Note: rotateX(-Math.PI/2) maps shape (x, y) -> world (x, z = -y), so pass -z as shape y!
+      motBedShape.moveTo(14.6, 2.5);
+      motBedShape.lineTo(rBedOut * Math.cos(aBed0), 2.5);
+      motBedShape.absarc(0, 0, rBedOut, -aBed0, -aBed1, false);
+      motBedShape.lineTo(10.5, 20.0);
+      motBedShape.lineTo(10.5, 10.5);
+      motBedShape.lineTo(14.6, 6.4);
+      motBedShape.closePath();
+      const motBedGeo = new THREE.ExtrudeGeometry(motBedShape, { depth: 3.0, curveSegments: 16, bevelEnabled: false });
+      motBedGeo.rotateX(-Math.PI / 2);
+      const motBed = new THREE.Mesh(motBedGeo, deckMat);
+      motBed.position.y = 18.0; grpMidDeck.add(motBed);
       const senBridge = new THREE.Mesh(new THREE.BoxGeometry(23.0, 3.0, 6.0), deckMat);
       senBridge.position.set(0, 19.5, 36.2); grpMidDeck.add(senBridge);
       // 4x Unified R=34.0mm Structural M3 Sandwich Joints: ALL HOLLOW tubes (Ø3.4mm clearance + Ø4.0mm heat-set pocket)!
@@ -1702,6 +1717,13 @@
       srvOut.position.set(29.8, 36.5, -11.5); midDeckRouteA.add(srvOut);
       const srvIn = new THREE.Mesh(new THREE.BoxGeometry(2.0, 31.0, 9.0), structMat);
       srvIn.position.set(16.0, 36.5, -13.0); midDeckRouteA.add(srvIn);
+      // 45° triangular side buttress ribs at Servo Tower base (eliminates 90° butt-joint weakness!)
+      const gOutShape = new THREE.Shape(); gOutShape.moveTo(0, 0); gOutShape.lineTo(4.2, 0); gOutShape.lineTo(0, 6.5); gOutShape.closePath();
+      const gOutGeo = new THREE.ExtrudeGeometry(gOutShape, { depth: 11.0, bevelEnabled: false }); gOutGeo.translate(0, 0, -5.5);
+      const gOutMesh = new THREE.Mesh(gOutGeo, structMat); gOutMesh.position.set(30.9, 21.0, -11.5); midDeckRouteA.add(gOutMesh);
+      const gInShape = new THREE.Shape(); gInShape.moveTo(0, 0); gInShape.lineTo(-3.2, 0); gInShape.lineTo(0, 5.5); gInShape.closePath();
+      const gInGeo = new THREE.ExtrudeGeometry(gInShape, { depth: 8.0, bevelEnabled: false }); gInGeo.translate(0, 0, -4.0);
+      const gInMesh = new THREE.Mesh(gInGeo, structMat); gInMesh.position.set(15.0, 21.0, -13.0); midDeckRouteA.add(gInMesh);
       const srvBossBot = new THREE.Mesh(makeDrilledPlateZ(14.0, 4.0, 5.0, [[0, 0.8, 1.1]]), structMat);
       srvBossBot.position.set(22.5, 23.0, -15.5); midDeckRouteA.add(srvBossBot);
       const srvBossTop = new THREE.Mesh(makeDrilledPlateZ(14.0, 3.5, 5.0, [[0, 0.45, 1.1]]), structMat);

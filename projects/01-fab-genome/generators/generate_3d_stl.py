@@ -96,6 +96,11 @@ def verify_watertight_manifold(name: str, tris: list[Tri]) -> None:
     open_edges = [e for e, cnt in edge_counts.items() if cnt % 2 != 0]
     if open_edges:
         raise ValueError(f"STL MANIFOLD FAILED on {name}: {len(open_edges)} open boundary edges!")
+    signed_vol = 0.0
+    for (x0, y0, z0), (x1, y1, z1), (x2, y2, z2) in tris:
+        signed_vol += (x0 * (y1 * z2 - z1 * y2) - y0 * (x1 * z2 - z1 * x2) + z0 * (x1 * y2 - y1 * x2)) / 6.0
+    if signed_vol <= 0.0:
+        raise ValueError(f"STL NORMALS INVERTED on {name}: signed_vol={signed_vol:.1f} mm³ <= 0!")
 
 
 def write_binary_stl(path: Path, tris: list[Tri], header_txt: str, check_holes_xy: list[tuple[str, float, float]] | None = None) -> int:
@@ -469,7 +474,10 @@ def add_spoked_truss_mid_deck(
                 return True
         if xm <= -9.0 and abs(ym) <= 4.5:
             return True
-        if 14.6 <= xm <= 31.0 and -20.0 <= ym <= -2.5:
+        # v0.8.6 Notch-Free Motor/Servo Bed: tied 100% into outer rim on +X (zero right V-gap!) and bridged cleanly on rear-left!
+        if 14.6 <= xm <= r_out and -20.0 <= ym <= -2.5:
+            return True
+        if 10.5 <= xm <= 15.0 and -22.0 <= ym <= -10.5:
             return True
         if abs(xm) <= 11.5 and ym >= 33.5:
             return True
@@ -597,12 +605,38 @@ def build_motor_clamp() -> list[Tri]:
     return tris
 
 
+def add_side_gusset_x(tris: list[Tri], x_wall: float, dx: float, cy: float, sy: float, z0: float, z1: float) -> None:
+    """Watertight 45° triangular side buttress rib along X against a vertical wall at x_wall."""
+    y0, y1 = cy - sy / 2.0, cy + sy / 2.0
+    x_tip = x_wall + dx
+    if dx > 0:
+        # Outward +X rib
+        p0, p1, p2 = (x_wall, y0, z0), (x_tip, y0, z0), (x_wall, y0, z1)
+        q0, q1, q2 = (x_wall, y1, z0), (x_tip, y1, z0), (x_wall, y1, z1)
+        tris.append((p0, p1, p2))
+        tris.append((q0, q2, q1))
+        add_quad(tris, p0, q0, q1, p1)
+        add_quad(tris, p1, q1, q2, p2)
+        add_quad(tris, p2, q2, q0, p0)
+    else:
+        # Inward -X rib
+        p0, p1, p2 = (x_wall, y0, z0), (x_tip, y0, z0), (x_wall, y0, z1)
+        q0, q1, q2 = (x_wall, y1, z0), (x_tip, y1, z0), (x_wall, y1, z1)
+        tris.append((p0, p2, p1))
+        tris.append((q0, q1, q2))
+        add_quad(tris, p0, p1, q1, q0)
+        add_quad(tris, p1, p2, q2, q1)
+        add_quad(tris, p2, p0, q0, q2)
+
+
 def build_mid_deck_servo(platform: dict) -> list[Tri]:
-    """v0.8.2 Route A Mid-Deck — Seeed Grove-Servo (SKU 316010005) 9g Direct-Mount Tower with 2x M2 bores."""
+    """v0.8.6 Route A Mid-Deck — Seeed Grove-Servo (SKU 316010005) 9g Direct-Mount Tower with 45° side buttress ribs + 2x M2 bores."""
     tris: list[Tri] = []
     _add_mid_deck_common(tris, platform)
     add_box(tris, 29.8, -11.5, 36.5, 2.2, 13.0, 31.0)
     add_box(tris, 16.0, -13.0, 36.5, 2.0, 9.0, 31.0)
+    add_side_gusset_x(tris, 30.9, +4.2, -11.5, 11.0, 21.0, 27.5)
+    add_side_gusset_x(tris, 15.0, -3.2, -13.0, 8.0, 21.0, 26.5)
     add_drilled_rect_xy(tris, 22.5, -15.5, 14.0, 5.0, 1.0, 21.0, 25.0)
     add_drilled_rect_xy(tris, 22.5, -15.5, 14.0, 5.0, 1.0, 49.0, 52.5)
     return tris
