@@ -365,10 +365,52 @@ def build_mid_deck_chassis(platform: dict) -> list[Tri]:
         cx, cy = 28.5 * math.cos(rad), 28.5 * math.sin(rad)
         add_hollow_cylinder(tris, 3.6, 1.6, 21.0, 56.0, segs=16, cx=cx, cy=cy)
         add_hollow_cylinder(tris, 5.2, 3.6, 21.0, 25.5, segs=16, cx=cx, cy=cy)
-    # Open-U vertical 1218-N20 motor cradle, full-envelope limit post (Z=21..54.5mm) & optical sensor PCB guide walls (LSN-0009/0010)
-    add_box(tris, 29.2, -10.5, 35.5, 2.4, 14.0, 29.0)
-    add_box(tris, 22.5, -18.2, 35.5, 13.0, 2.4, 29.0)
+    # v0.8.1 4-Wall Structural 1218-N20 Motor Pocket (Outer + Back + Inner clear of rack + Front Thrust Wall) + Limit Post + Sensor Guide Walls
+    add_box(tris, 29.2, -10.5, 36.4, 2.4, 10.0, 30.8)
+    add_box(tris, 22.5, -18.2, 35.5, 11.0, 2.2, 29.0)
+    add_box(tris, 15.9, -12.75, 36.4, 2.0, 8.5, 30.8)
+    add_box(tris, 22.5, -3.5, 28.5, 11.0, 2.0, 15.0)
     add_box(tris, -26.2, 0.0, 37.75, 3.6, 8.0, 33.5)
+    add_box(tris, 0.0, 35.5, 31.0, 20.0, 3.0, 12.0)
+    add_box(tris, -10.2, 37.2, 31.0, 2.0, 3.6, 12.0)
+    add_box(tris, 10.2, 37.2, 31.0, 2.0, 3.6, 12.0)
+    add_hollow_cylinder(tris, 5.5, 3.0, 21.0, 95.0, segs=24)
+    add_hollow_cylinder(tris, 8.2, 5.5, 21.0, 25.0, segs=24)
+    add_box(tris, 0.0, 6.0, 50.0, 2.2, 2.0, 52.0)
+    add_box(tris, 0.0, -6.0, 50.0, 2.2, 2.0, 52.0)
+    return tris
+
+
+def build_motor_clamp() -> list[Tri]:
+    """v0.8.1 Printable PETG Top U-Clamp for 1218-N20 Gearbox (locks with 2x M2x10mm bolts into Mid-Deck walls, 0 play!)."""
+    tris: list[Tri] = []
+    add_box(tris, 22.6, -10.3, 1.1, 8.8, 6.4, 2.2)
+    add_drilled_rect_xy(tris, 16.0, -11.5, 4.4, 5.6, 1.1, 0.0, 2.2)
+    add_drilled_rect_xy(tris, 28.8, -10.3, 4.4, 5.6, 1.1, 0.0, 2.2)
+    return tris
+
+
+def build_mid_deck_servo(platform: dict) -> list[Tri]:
+    """v0.8.1 Route A Mid-Deck Chassis — Seeed Grove-Servo (SKU 316010005) 9g Direct-Mount Tower (no limit post needed)."""
+    h = float(platform["mechanics"]["base_height_mm"])
+    tris: list[Tri] = []
+    r_deck = pebble_radius(18.0, h) - 3.4
+    add_spoked_truss_mid_deck(tris, 4.2, r_deck, 18.0, 21.0)
+    for deg in (45, 135, 225, 315):
+        rad = math.radians(deg)
+        cx, cy = 34.0 * math.cos(rad), 34.0 * math.sin(rad)
+        add_hollow_cylinder(tris, 3.6, 1.5, 9.6, 18.0, segs=16, cx=cx, cy=cy)
+        add_hollow_cylinder(tris, 3.6, 1.5, 21.0, 25.0, segs=16, cx=cx, cy=cy)
+    for deg in (67.5, 112.5, 247.5, 292.5):
+        rad = math.radians(deg)
+        cx, cy = 28.5 * math.cos(rad), 28.5 * math.sin(rad)
+        add_hollow_cylinder(tris, 3.6, 1.6, 21.0, 56.0, segs=16, cx=cx, cy=cy)
+        add_hollow_cylinder(tris, 5.2, 3.6, 21.0, 25.5, segs=16, cx=cx, cy=cy)
+    # Standard 9g Grove-Servo vertical mounting tower (23.2x12.6mm pocket + 2x M2 ear bosses aligned to pinion Z=45.65mm)
+    add_box(tris, 29.8, -11.5, 36.5, 2.2, 13.0, 31.0)
+    add_box(tris, 16.0, -13.0, 36.5, 2.0, 9.0, 31.0)
+    add_drilled_rect_xy(tris, 22.5, -15.5, 14.0, 5.0, 1.0, 21.0, 25.0)
+    add_drilled_rect_xy(tris, 22.5, -15.5, 14.0, 5.0, 1.0, 49.0, 52.5)
     add_box(tris, 0.0, 35.5, 31.0, 20.0, 3.0, 12.0)
     add_box(tris, -10.2, 37.2, 31.0, 2.0, 3.6, 12.0)
     add_box(tris, 10.2, 37.2, 31.0, 2.0, 3.6, 12.0)
@@ -575,23 +617,25 @@ def build_drive_pinion() -> list[Tri]:
 def main() -> int:
     # Hard Gate: Run 3D Swept-Motion Collision Verifier BEFORE exporting STLs!
     from verify_assembly_collisions import run_audit
-    collisions = run_audit("v0.6.1")
+    collisions = run_audit("v0.8.1")
     if collisions:
         raise ValueError(f"3D COLLISION GATE FAILED: {len(collisions)} rigid-body interference(s) detected: {collisions}")
-    print("[COLLISION-GATE v0.6.1] PASSED: 0 rigid-body interferences across all 11 swept-motion keyframes!")
+    print("[COLLISION-GATE v0.8.1] PASSED: 0 rigid-body interferences across all 11 swept-motion keyframes!")
     platform = json.loads((GENOMES_DIR / "platform-v0.1.json").read_text(encoding="utf-8"))
     g2 = json.loads((GENOMES_DIR / "genome-02-origami-lotus.json").read_text(encoding="utf-8"))
 
     models = [
-        ("mimosa-base-shell.stl", build_base_lower(platform), "Mimosa v0.4.8 DFMA Lower Electronics Bowl (Z=0..18)"),
-        ("mimosa-mid-deck.stl", build_mid_deck_chassis(platform), "Mimosa v0.5.0 Open 360-Deg Mid-Deck Chassis"),
-        ("mimosa-base-upper.stl", build_base_upper(platform), "Mimosa v0.5.0 Slide-Over Upper Ceramic Shell"),
-        ("mimosa-hinge-collar.stl", build_hinge_collar(platform, 8), "Mimosa v0.4.3 Drilled 8-Fork Collar"),
-        ("mimosa-hinge-collar-6x.stl", build_hinge_collar(platform, 6), "Mimosa v0.4.3 Drilled 6-Fork Collar"),
-        ("mimosa-pushrod-hub.stl", build_vertical_rack_sleeve(), "Mimosa v0.4.3 Exact m=1.5mm Vertical Rack"),
-        ("birch-gear-sector-hub.stl", build_birch_gear_sector_hub(), "Mimosa v0.4.3 Drilled PETG Gear Hub + M2 Clamp"),
-        ("origami-lotus-02-petal.stl", build_origami_petal(g2), "Mimosa v0.4.7 Drilled Geared Lotus Petal"),
-        ("mimosa-drive-pinion.stl", build_drive_pinion(), "Mimosa v0.4.7 ISO-53 z=10 m=1.5mm Drive Pinion"),
+        ("mimosa-base-shell.stl", build_base_lower(platform), "Mimosa v0.8.1 DFMA Lower Electronics Bowl (Z=0..18)"),
+        ("mimosa-mid-deck.stl", build_mid_deck_chassis(platform), "Mimosa v0.8.1 Route-B Mid-Deck (4-Wall N20 Pocket)"),
+        ("mimosa-motor-clamp.stl", build_motor_clamp(), "Mimosa v0.8.1 Route-B PETG Top Motor Clamp (2x M2)"),
+        ("mimosa-mid-deck-servo.stl", build_mid_deck_servo(platform), "Mimosa v0.8.1 Route-A Mid-Deck (Grove-Servo 9g Tower)"),
+        ("mimosa-base-upper.stl", build_base_upper(platform), "Mimosa v0.8.1 Slide-Over Upper Ceramic Shell"),
+        ("mimosa-hinge-collar.stl", build_hinge_collar(platform, 8), "Mimosa v0.8.1 Drilled 8-Fork Collar"),
+        ("mimosa-hinge-collar-6x.stl", build_hinge_collar(platform, 6), "Mimosa v0.8.1 Drilled 6-Fork Collar"),
+        ("mimosa-pushrod-hub.stl", build_vertical_rack_sleeve(), "Mimosa v0.8.1 Exact m=1.5mm Vertical Rack"),
+        ("birch-gear-sector-hub.stl", build_birch_gear_sector_hub(), "Mimosa v0.8.1 Drilled PETG Gear Hub + M2 Clamp"),
+        ("origami-lotus-02-petal.stl", build_origami_petal(g2), "Mimosa v0.8.1 Drilled Geared Lotus Petal"),
+        ("mimosa-drive-pinion.stl", build_drive_pinion(), "Mimosa v0.8.1 ISO-53 z=10 m=1.5mm Drive Pinion"),
     ]
     for name, tris, hdr in models:
         out = EXPORTS_DIR / name

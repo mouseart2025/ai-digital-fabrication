@@ -276,13 +276,18 @@ def build_assembly_primitives(open_rad: float, version: str = "v0.6.1") -> list[
         standoff_angles = (22.5, 157.5, 202.5, 337.5)
     else:
         # v0.6.1 COLLISION-FREE GEOMETRY:
-        # A. 1218-N20 gearbox compact at (22.5, Y_PINION, -10.5) + vertical downward motor can at (22.5, 31.5, -10.5)!
+        # A. 1218-N20 gearbox compact at (22.5, Y_PINION, -10.5) + vertical downward motor can at (22.5, 31.5, -10.5)
         shapes.append(Box("N20_Gearbox", "motor", 22.5, Y_PINION, -10.5, 11.0, 12.0, 13.0))
         shapes.append(CylY("N20_MotorCan", "motor", 22.5, -10.5, 5.2, 24.5, 39.5))
         shapes.append(CylZ("N20_DShaft", "motor", 22.5, Y_PINION, 1.5, -4.5, 3.0))
-        # Open-U motor cradle wraps around vertical motor can without hitting rack!
-        shapes.append(Box("Motor_CradleWall_Out", "mid_deck", 29.2, 35.5, -10.5, 2.4, 29.0, 14.0))
-        shapes.append(Box("Motor_CradleWall_Back", "mid_deck", 22.5, 35.5, -18.2, 13.0, 29.0, 2.4))
+        # v0.8.1 4-Wall Structural Motor Pocket + Printable Top PETG U-Clamp + 2x M2x10mm Bolts (0 play, 0 shell/rack clash!)
+        shapes.append(Box("Motor_CradleWall_Out", "mid_deck", 29.2, 36.4, -10.5, 2.4, 30.8, 10.0))
+        shapes.append(Box("Motor_CradleWall_Back", "mid_deck", 22.5, 35.5, -18.2, 11.0, 29.0, 2.2))
+        shapes.append(Box("Motor_CradleWall_In", "mid_deck", 15.9, 36.4, -12.75, 2.0, 30.8, 8.5))
+        shapes.append(Box("Motor_CradleWall_Front", "mid_deck", 22.5, 28.5, -3.5, 11.0, 15.0, 2.0))
+        shapes.append(Box("Motor_TopClamp_PETG", "motor_clamp", 22.6, 52.9, -10.3, 14.2, 2.2, 6.4))
+        shapes.append(CylY("Motor_Clamp_M2_Out", "motor_clamp", 28.8, -10.5, 1.6, 54.0, 55.4))
+        shapes.append(CylY("Motor_Clamp_M2_In", "motor_clamp", 16.0, -12.5, 1.6, 54.0, 55.4))
 
         # B. Left Limit-Switch Post & Dual Switches (LSN-0009 + LSN-0011):
         # Post spans Y=21.0..54.5mm (fully backs BOTH switches + 0.8mm clear below Top Collar Y=55.3mm!)
