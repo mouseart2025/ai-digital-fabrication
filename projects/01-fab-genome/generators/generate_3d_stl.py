@@ -270,7 +270,7 @@ def add_spoked_truss_mid_deck(
     """Topology-optimized Spoked-Truss Mid-Deck Spider Frame (0 open boundary edges):
     Replaces a heavy solid punched disc with load-bearing Outer Rim + Center Hub + 6 Radial Spokes + 4x R=34mm M3 Gusset Pads + Motor/Sensor Pads,
     saving ~40%+ filament while providing 4 massive open fan-shaped wiring & airflow bays!"""
-    spoke_angles = [math.radians(d) for d in (22.5, 157.5, 202.5, 337.5)]
+    spoke_angles = [math.radians(d) for d in (75.0, 105.0, 255.0, 285.0)]
     bolt_pts = [(34.0 * math.cos(math.radians(d)), 34.0 * math.sin(math.radians(d))) for d in (45, 135, 225, 315)]
 
     def is_truss_solid(ri: int, si: int) -> bool:
@@ -287,18 +287,18 @@ def add_spoked_truss_mid_deck(
         # 3. Central Hub Ring (anchors stationary LED column & rack guide rails)
         if rm <= 11.2:
             return True
-        # 4. 4x Primary Hub-to-Rim Radial Spokes directly under the 4x Full-Height Collar Standoffs (8.4mm wide)
+        # 4. 4x Primary Hub-to-Rim Radial Spokes directly under the 4x Full-Height Collar Standoffs (75/105/255/285°)
         for sa in spoke_angles:
             ca, sn = math.cos(sa), math.sin(sa)
             along = xm * ca + ym * sn
             perp = abs(-xm * sn + ym * ca)
             if along >= 0.0 and perp <= 4.2:
                 return True
-        # 5. Left Limit-Switch Radial Spoke (180°, supports Limit-Switch Post at X=-23.5, Y=0)
+        # 5. Left Limit-Switch Radial Spoke (180°, supports Limit-Switch Post at X=-26.2, Y=0)
         if xm <= -9.0 and abs(ym) <= 4.5:
             return True
-        # 6. Right-Rear Motor Cradle Structural Bed (rigidly supports 1218-N20 gearbox torque)
-        if 13.5 <= xm <= 31.5 and -22.5 <= ym <= -3.5:
+        # 6. Right-Rear Motor Cradle Structural Bed (rigidly supports vertical 1218-N20 cradle, clear of rack!)
+        if 16.0 <= xm <= 31.0 and -20.0 <= ym <= -3.5:
             return True
         # 7. Front Sensor Cross-Bridge (supports Front ToF + Light Bracket at Y=36.5)
         if abs(xm) <= 11.5 and ym >= 33.5:
@@ -359,17 +359,16 @@ def build_mid_deck_chassis(platform: dict) -> list[Tri]:
         cx, cy = 34.0 * math.cos(rad), 34.0 * math.sin(rad)
         add_hollow_cylinder(tris, 3.6, 1.5, 9.6, 18.0, segs=16, cx=cx, cy=cy)
         add_hollow_cylinder(tris, 3.6, 1.5, 21.0, 25.0, segs=16, cx=cx, cy=cy)
-    # 4x Full-Height M3 Collar Standoffs at 22.5/157.5/202.5/337.5° + stepped base stiffening collars (Z=21..26mm)
-    for deg in (22.5, 157.5, 202.5, 337.5):
+    # 4x Full-Height M3 Collar Standoffs at 75/105/255/285° (0 collision with motor, sensors & both 8/6 collar forks!)
+    for deg in (75.0, 105.0, 255.0, 285.0):
         rad = math.radians(deg)
         cx, cy = 28.5 * math.cos(rad), 28.5 * math.sin(rad)
         add_hollow_cylinder(tris, 3.6, 1.6, 21.0, 56.0, segs=16, cx=cx, cy=cy)
         add_hollow_cylinder(tris, 5.2, 3.6, 21.0, 25.5, segs=16, cx=cx, cy=cy)
-    # Open-air 1218-N20 motor cradle, limit-switch post, front sensor bracket & central hollow LED guide column + root collar
-    add_box(tris, 22.5, -13.0, 30.0, 16.0, 18.0, 18.0)
-    add_box(tris, 14.5, -13.0, 45.0, 2.6, 18.0, 12.0)
-    add_box(tris, 30.5, -13.0, 45.0, 2.6, 18.0, 12.0)
-    add_box(tris, -23.5, 0.0, 38.5, 4.0, 8.0, 35.0)
+    # Open-U vertical 1218-N20 motor cradle (zero rack/shell interference!) & outer limit-switch post (X=-26.2mm)
+    add_box(tris, 29.2, -10.5, 35.5, 2.4, 14.0, 29.0)
+    add_box(tris, 22.5, -18.2, 35.5, 13.0, 2.4, 29.0)
+    add_box(tris, -26.2, 0.0, 38.5, 3.6, 8.0, 35.0)
     add_box(tris, 0.0, 36.5, 31.0, 20.0, 3.0, 12.0)
     add_hollow_cylinder(tris, 5.5, 3.0, 21.0, 95.0, segs=24)
     add_hollow_cylinder(tris, 8.2, 5.5, 21.0, 25.0, segs=24)
@@ -461,7 +460,7 @@ def build_vertical_rack_sleeve() -> list[Tri]:
     z_top = 3.0 + 11 * CIRC_PITCH + half_root + 1.5
     prof.extend([(R_ROOT, z_top), (r_in, z_top)])
     add_lathe_closed(tris, prof, segs=48)
-    add_box(tris, -16.5, 0.0, 12.0, 5.0, 4.0, 4.0)
+    add_box(tris, -16.8, 0.0, 12.0, 4.0, 3.4, 2.4)
     return tris
 
 
@@ -572,6 +571,12 @@ def build_drive_pinion() -> list[Tri]:
 
 
 def main() -> int:
+    # Hard Gate: Run 3D Swept-Motion Collision Verifier BEFORE exporting STLs!
+    from verify_assembly_collisions import run_audit
+    collisions = run_audit("v0.6.1")
+    if collisions:
+        raise ValueError(f"3D COLLISION GATE FAILED: {len(collisions)} rigid-body interference(s) detected: {collisions}")
+    print("[COLLISION-GATE v0.6.1] PASSED: 0 rigid-body interferences across all 11 swept-motion keyframes!")
     platform = json.loads((GENOMES_DIR / "platform-v0.1.json").read_text(encoding="utf-8"))
     g2 = json.loads((GENOMES_DIR / "genome-02-origami-lotus.json").read_text(encoding="utf-8"))
 
