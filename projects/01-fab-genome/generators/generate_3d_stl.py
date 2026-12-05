@@ -270,7 +270,7 @@ def add_spoked_truss_mid_deck(
     """Topology-optimized Spoked-Truss Mid-Deck Spider Frame (0 open boundary edges):
     Replaces a heavy solid punched disc with load-bearing Outer Rim + Center Hub + 6 Radial Spokes + 4x R=34mm M3 Gusset Pads + Motor/Sensor Pads,
     saving ~40%+ filament while providing 4 massive open fan-shaped wiring & airflow bays!"""
-    spoke_angles = [math.radians(d) for d in (75.0, 105.0, 255.0, 285.0)]
+    spoke_angles = [math.radians(d) for d in (67.5, 112.5, 247.5, 292.5)]
     bolt_pts = [(34.0 * math.cos(math.radians(d)), 34.0 * math.sin(math.radians(d))) for d in (45, 135, 225, 315)]
 
     def is_truss_solid(ri: int, si: int) -> bool:
@@ -359,8 +359,8 @@ def build_mid_deck_chassis(platform: dict) -> list[Tri]:
         cx, cy = 34.0 * math.cos(rad), 34.0 * math.sin(rad)
         add_hollow_cylinder(tris, 3.6, 1.5, 9.6, 18.0, segs=16, cx=cx, cy=cy)
         add_hollow_cylinder(tris, 3.6, 1.5, 21.0, 25.0, segs=16, cx=cx, cy=cy)
-    # 4x Full-Height M3 Collar Standoffs at 75/105/255/285° (0 collision with motor, sensors & both 8/6 collar forks!)
-    for deg in (75.0, 105.0, 255.0, 285.0):
+    # 4x Full-Height M3 Collar Standoffs at 67.5/112.5/247.5/292.5° (exact fork-gap bisectors: >4.7mm clear of ALL 8 & 6 clevis cheeks AND >7mm clear of motor!)
+    for deg in (67.5, 112.5, 247.5, 292.5):
         rad = math.radians(deg)
         cx, cy = 28.5 * math.cos(rad), 28.5 * math.sin(rad)
         add_hollow_cylinder(tris, 3.6, 1.6, 21.0, 56.0, segs=16, cx=cx, cy=cy)

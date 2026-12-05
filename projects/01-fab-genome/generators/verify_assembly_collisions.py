@@ -231,6 +231,8 @@ def check_inside_shell(s: Shape) -> tuple[float, tuple[float, float, float]] | N
                     if 3.0 <= y <= 56.0:
                         pts.append((x, y, z))
     elif isinstance(s, CylY):
+        if s.y0 >= 58.0 or s.y1 <= 3.0:
+            return None
         for y in (max(3.0, s.y0), min(56.0, s.y1)):
             if 3.0 <= y <= 56.0:
                 ang = math.atan2(s.cz, s.cx)
@@ -293,16 +295,27 @@ def build_assembly_primitives(open_rad: float, version: str = "v0.6.1") -> list[
         # Rear cable-exit relief envelope behind Limit_Post (Z=-5.2mm, strictly outside post Z=-4..+4, zero top-exit clipping!)
         shapes.append(Box("Limit_Wire_Exit", "limit_sw", -26.2, 36.0, -5.2, 2.8, 28.0, 2.0))
 
-        # C. 4x Collar Standoffs relocated to symmetric 75°/105°/255°/285° (clear of motor, sensors & BOTH 8/6 forks!)
-        standoff_angles = (75.0, 105.0, 255.0, 285.0)
+        # C. 4x Collar Standoffs at exact fork-gap bisectors 67.5°/112.5°/247.5°/292.5° (±22.5° from ±Z -> >4.7mm clear of ALL 8 & 6 clevis cheeks AND >7mm clear of motor!)
+        standoff_angles = (67.5, 112.5, 247.5, 292.5)
 
     # Pinion (meshes intentionally with rack -> allowed mating pair with rack)
     shapes.append(CylZ("Drive_Pinion", "pinion", 22.5, Y_PINION, 8.85, -3.0, 3.0))
 
-    # 4x Collar Standoffs (Y=21..56mm, R=28.5mm)
+    # 4x Collar Standoffs (Y=21..56mm, R=28.5mm) + Top-Collar M3 Cap Screws (Y=60.5..63.0mm, r=2.6mm)
     for deg in standoff_angles:
         rad = math.radians(deg)
-        shapes.append(CylY(f"Collar_Standoff_{deg:.0f}", "mid_deck", 28.5 * math.cos(rad), 28.5 * math.sin(rad), 3.4, 21.0, 56.0))
+        bx, bz = 28.5 * math.cos(rad), 28.5 * math.sin(rad)
+        shapes.append(CylY(f"Collar_Standoff_{deg:.1f}", "mid_deck", bx, bz, 3.4, 21.0, 56.0))
+        shapes.append(CylY(f"Collar_M3Bolt_{deg:.1f}", "collar_bolt", bx, bz, 2.6, 60.5, 63.0))
+
+    # 8-Fork Clevis Ear Cheeks (Y=60.5..68.1mm) — guarantees Top-Collar M3 bolts NEVER clip any clevis ear!
+    for i in range(8):
+        theta = 2.0 * math.pi * i / 8.0
+        st, ct = math.sin(theta), math.cos(theta)
+        for side in (-5.0, 5.0):
+            cx = 30.0 * st + side * ct
+            cz = 30.0 * ct - side * st
+            shapes.append(CylY(f"Collar_Cheek_{i}_{'L' if side < 0 else 'R'}", "collar_ear", cx, cz, 2.6, 60.5, 68.1))
 
     # 4x Unified R=34.0mm Structural M3 Clamping Pillars (Y=9.6..18.0mm & 21.0..25.0mm)
     for deg in (45, 135, 225, 315):

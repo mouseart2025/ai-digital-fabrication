@@ -302,6 +302,15 @@
           </ol>
         </div>
       </div>
+      <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--line);">
+        <div style="font-size:12.5px; font-weight:700; color:var(--teal); margin-bottom:6px;">🔩 主体结构连接关系总览（明确标注：哪些用螺丝锁紧、哪些用止口定位、哪些免工具拔销）</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px; font-size:12px; color:#334155;">
+          <div style="background:#fff; border:1px solid var(--line); border-radius:9px; padding:8px 10px;"><strong>① 下碗 + 圆形PCB + 轮辐中盘</strong><br/><b>4×M3×20mm 内六角螺栓</b>（自碗底沉头向上穿通 PCB）拧入中盘顶部 <b>4×M3 黄铜热熔螺母</b>（R=34mm），三明治一次夹紧。</div>
+          <div style="background:#fff; border:1px solid var(--line); border-radius:9px; padding:8px 10px;"><strong>② 下碗 ↔ 上层陶钵外罩</strong><br/><b>赤道面 1.5mm 子母止口</b>同心自然咬合定位（无胶水/无脆弱卡扣），靠顶环轴向压紧锁死。</div>
+          <div style="background:#fff; border:1px solid var(--line); border-radius:9px; padding:8px 10px;"><strong>③ 轮辐中盘 + 上罩 + 花冠顶环</strong><br/><b>4×M3×10mm 内六角螺栓</b>（67.5°/112.5°/247.5°/292.5° 齿槽正中）向下拧入中盘立柱顶端 <b>4×M3 黄铜热熔螺母</b>，同步压紧上罩。</div>
+          <div style="background:#fff; border:1px solid var(--line); border-radius:9px; padding:8px 10px;"><strong>④ 顶环 ↔ 花瓣齿座 ↔ 叶片</strong><br/>耳叉与齿座用 <b>Ø2×14mm 钢销轴</b>（免工具拔销换冠）；方案 A 桦木榫头与齿座用 <b>M2×10mm 螺栓+螺母</b>锁紧。</div>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== 1. REAL 3D WEBGL STUDIO (v0.5.1 DFMA + WIRING CHANNELS) ==================== -->
@@ -779,12 +788,17 @@
         grpCollar.add(segMesh);
       }
 
-      // 4x M3 cap screws at 75°/105°/255°/285° (symmetric, >=15° clear of BOTH 8 & 6 forks AND 100% clear of motor!)
-      for (const deg of [75, 105, 255, 285]) {
+      // 4x M3x10mm Hex Socket Cap Screws at exact fork-gap bisectors 67.5°/112.5°/247.5°/292.5° (>4.7mm clear of ALL 8 & 6 cheeks!)
+      const hexHoleMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
+      for (const deg of [67.5, 112.5, 247.5, 292.5]) {
         const rad = (deg * Math.PI) / 180;
-        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 2.2, 16), steelMat);
-        bolt.position.set(28.5 * Math.cos(rad), 61.6, 28.5 * Math.sin(rad));
-        grpCollar.add(bolt);
+        const bx = 28.5 * Math.cos(rad), bz = 28.5 * Math.sin(rad);
+        const boltHead = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 2.2, 18), steelMat);
+        boltHead.position.set(bx, 61.6, bz);
+        grpCollar.add(boltHead);
+        const hexSocket = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.5, 6), hexHoleMat);
+        hexSocket.position.set(bx, 62.6, bz);
+        grpCollar.add(hexSocket);
       }
 
       const cheekGeo = makeDrilledCheekGeo();
@@ -1017,15 +1031,13 @@
       const shelfGeo = new THREE.ExtrudeGeometry(shelfShape, { depth: 5.0, bevelEnabled: false });
       shelfGeo.rotateX(Math.PI / 2);
       const shelfMesh = new THREE.Mesh(shelfGeo, structMat); shelfMesh.position.y = 8.0; grpBase.add(shelfMesh);
+      // 4x Lower Bowl PCB seating bosses (Y=3..8mm, R=34mm) — PCB drops cleanly onto these 4 pads + 360° ledge (no mystery tall poles!)
       for (const deg of [45, 135, 225, 315]) {
         const rad = (deg * Math.PI) / 180;
         const bx = 34.0 * Math.cos(rad), bz = 34.0 * Math.sin(rad);
         const jb = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 5.0, 16), structMat);
         jb.position.set(bx, 5.5, bz);
         grpBase.add(jb);
-        const m3Join = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 22.0, 12), screwMat);
-        m3Join.position.set(bx, 13.0, bz);
-        grpBase.add(m3Join);
       }
       tagPart(grpBase, 'base_lower');
       scene.add(grpBase);
@@ -1046,7 +1058,7 @@
       const centerHub = new THREE.Mesh(hubGeo, deckMat); centerHub.position.y = 21.0; grpMidDeck.add(centerHub);
       const ledRootCollar = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.6, 4.0, 24), structMat);
       ledRootCollar.position.set(0, 23.0, 0); grpMidDeck.add(ledRootCollar);
-      for (const deg of [75, 105, 255, 285]) {
+      for (const deg of [67.5, 112.5, 247.5, 292.5]) {
         const rad = (deg * Math.PI) / 180;
         const sp = new THREE.Mesh(new THREE.BoxGeometry(28.0, 3.0, 8.4), deckMat);
         sp.position.set(23.5 * Math.cos(rad), 19.5, 23.5 * Math.sin(rad));
@@ -1059,7 +1071,10 @@
       motBed.position.set(23.5, 19.5, -11.75); grpMidDeck.add(motBed);
       const senBridge = new THREE.Mesh(new THREE.BoxGeometry(23.0, 3.0, 6.0), deckMat);
       senBridge.position.set(0, 19.5, 36.2); grpMidDeck.add(senBridge);
-      // 4x Unified R=34.0mm Structural Clamping Pillars (downward leg Y=9.6..18.0 presses Ø78mm FR-4 PCB + upper nut boss Y=21..25!)
+      // 4x Unified R=34.0mm Structural M3 Sandwich Joints: Lower Bowl -> PCB -> Mid-Deck Clamping Leg -> Knurled Brass M3 Heat-Set Insert + M3x20mm Steel Bolt!
+      const insertShape = new THREE.Shape(); insertShape.absarc(0, 0, 2.6, 0, Math.PI * 2, false);
+      const insertHole = new THREE.Path(); insertHole.absarc(0, 0, 1.5, 0, Math.PI * 2, true); insertShape.holes.push(insertHole);
+      const insertGeo = new THREE.ExtrudeGeometry(insertShape, { depth: 4.0, bevelEnabled: false }); insertGeo.rotateX(Math.PI / 2);
       for (const deg of [45, 135, 225, 315]) {
         const rad = (deg * Math.PI) / 180;
         const cx = 34.0 * Math.cos(rad), cz = 34.0 * Math.sin(rad);
@@ -1067,15 +1082,25 @@
         padLug.position.set(cx, 19.5, cz); grpMidDeck.add(padLug);
         const clampLeg = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 8.4, 16), structMat);
         clampLeg.position.set(cx, 13.8, cz); grpMidDeck.add(clampLeg);
-        const rBoss = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 4.0, 16), brassMat);
-        rBoss.position.set(cx, 23.0, cz); grpMidDeck.add(rBoss);
+        const nutBoss = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 4.0, 16), structMat);
+        nutBoss.position.set(cx, 23.0, cz); grpMidDeck.add(nutBoss);
+        // Visible hollow brass M3 heat-set threaded insert embedded in top of Mid-Deck boss + stainless M3x20 bolt shaft rising from bowl bottom!
+        const brassInsert = new THREE.Mesh(insertGeo, brassMat);
+        brassInsert.position.set(cx, 25.1, cz); grpMidDeck.add(brassInsert);
+        const m3Shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 23.5, 12), screwMat);
+        m3Shaft.position.set(cx, 13.5, cz); grpMidDeck.add(m3Shaft);
+        const m3BotHead = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 2.2, 16), screwMat);
+        m3BotHead.position.set(cx, 1.4, cz); grpMidDeck.add(m3BotHead);
       }
-      for (const deg of [75, 105, 255, 285]) {
+      for (const deg of [67.5, 112.5, 247.5, 292.5]) {
         const rad = (deg * Math.PI) / 180;
         const bx = 28.5 * Math.cos(rad), bz = 28.5 * Math.sin(rad);
         const boss = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 35.0, 16), structMat);
         boss.position.set(bx, 38.5, bz);
         grpMidDeck.add(boss);
+        const topInsert = new THREE.Mesh(insertGeo, brassMat);
+        topInsert.position.set(bx, 56.1, bz);
+        grpMidDeck.add(topInsert);
         const gusset = new THREE.Mesh(new THREE.CylinderGeometry(5.0, 5.5, 4.5, 16), structMat);
         gusset.position.set(bx, 23.25, bz);
         grpMidDeck.add(gusset);
