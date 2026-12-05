@@ -1,0 +1,53 @@
+# Mechanical Mimosa (Project 01) — PCB Single-Source-of-Truth Constraints v0.8.0
+# Follows RES-0010, RES-0014, LSN-0008, LSN-0012, LSN-0013
+# Human-approved design rules consumed by generate_pcb.py and mirrored to guide/index.html
+
+board:
+  version: "0.8.0"
+  name: "MIMOSA-BASE"
+  revision: "REV 0.8"
+  date: "2026-12"
+  fab_target: "JLCPCB-2L-1.6mm-1oz"
+  shape: "circle_chord"
+  cx_mm: 40.0
+  cy_mm: 40.0
+  radius_mm: 39.0
+  diameter_mm: 78.0
+  rear_chord_y_mm: 78.0
+  thickness_mm: 1.6
+  copper_oz: 1.0
+  gnd_plane_layer: "B.Cu"
+
+mounting:
+  bolt_spec: "M3"
+  pattern_angles_deg: [45, 135, 225, 315]
+  radius_mm: 34.0
+  drill_mm: 3.2
+  pad_mm: 6.4
+  keepout_radius_mm: 3.8
+
+dfm:
+  edge_clearance_mm: 0.8
+  courtyard_gap_mm: 0.8
+  min_trace_width_mm: 0.20
+  signal_trace_width_mm: 0.25
+  power_3v3_width_mm: 0.50
+  power_5v_width_mm: 0.80
+  motor_trace_width_mm: 0.80
+  min_via_drill_mm: 0.30
+  min_via_pad_mm: 0.60
+  chamfer_45_mm: 1.2
+
+silkscreen:
+  min_text_height_mm: 0.8
+  min_line_width_mm: 0.15
+  pad_clearance_mm: 0.15
+  require_pin1_markers: true
+  require_polarity_markers: true
+  require_connector_pinouts: true
+  require_board_title_and_usb_arrow: true
+
+placement:
+  max_decoupling_c1_to_u2_mm: 12.0
+  max_decoupling_c3_to_jled_mm: 10.0
+  min_gnd_via_count: 4

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>机械含羞草 v0.4｜中心齿条直驱 + 蜗轮自锁 3D 交互指南</title>
+  <title>机械含羞草 v0.8.0｜仿生感应互动灯 · 3D 交互与 Maker 复刻指南</title>
   <style>
     :root {
       --bg: #f5f3ee;
@@ -260,52 +260,69 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="badge">v0.7.0 6项DRC + 嵌入式视窗 + 标准EE接线</span>
-      <span>机械含羞草｜全行程 0 干涉 · 0 孤岛连通性 PCB · 可互换仿生花冠</span>
+      <span class="badge">v0.8.0 约束单源 · 9项PCB门禁 · 3D工程视图</span>
+      <span>机械含羞草｜仿生感应互动灯 · 0干涉结构 · 完整丝印圆形PCB</span>
     </div>
     <nav class="nav">
-      <a href="#overview">项目与使用说明</a>
-      <a href="#studio3d">3D 结构与线束</a>
+      <a href="#overview">产品与复刻速览</a>
+      <a href="#studio3d">3D 视口与装机</a>
+      <a href="#drawings">Live 3D 工程视图</a>
       <a href="#wiring-diagram">标准 EE 接线图</a>
-      <a href="#pcb-viewer">6项DRC 圆形PCB</a>
-      <a href="#manuals">页内可读手册</a>
-      <a href="#files">9个 STL 与制造包</a>
-      <a href="#checklist">现场验收清单</a>
+      <a href="#pcb-viewer">9项DRC 圆形PCB</a>
+      <a href="#manuals">操作手册</a>
+      <a href="#files">制造包</a>
+      <a href="#checklist">G1–G5 验收</a>
     </nav>
   </header>
 
   <main class="container">
 
-    <!-- ==================== 0. PROJECT OVERVIEW & HOW TO USE THIS GUIDE (RES-0013) ==================== -->
+    <!-- ==================== 0. MAKER PRODUCT STORY, USAGE & BUILD OVERVIEW (v0.8.0) ==================== -->
     <section id="overview" class="card" style="margin-bottom:24px; background:linear-gradient(135deg,#ffffff 0%,#f7f5ef 100%);">
       <div style="display:grid; grid-template-columns:1.25fr 1fr; gap:20px; align-items:start;">
         <div>
-          <div style="font-size:12px; font-weight:700; color:var(--teal); letter-spacing:0.5px; margin-bottom:4px;">PROJECT 01 · FAB GENOME · v0.7.0（基于 2024–2026 Fab Academy 工程实证升级）</div>
-          <h1 style="margin:0 0 8px; font-size:24px; line-height:1.3;">机械含羞草（Mechanical Mimosa）工程交互指南</h1>
-          <p style="margin:0 0 12px; font-size:14px; color:#334155;">
-            一款采用<strong>上下分体架构</strong>的桌面仿生感应互动灯：下层为冻结的陶瓷卵石动力底座（<strong>Platform</strong>，内置 XIAO ESP32-S3、TI DRV8833、1218-N20 蜗轮 0 dB 自锁驱动与 Ø78 mm 圆形 FR-4 结构隔板）；上层为免工具拔销即可互换的花冠（<strong>Genome</strong>：方案 A 桦木宣纸叶 / 方案 B 3+3 折纸莲瓣）。手掌靠近时先由暖光响应，再柔顺开合。
+          <div style="font-size:12px; font-weight:700; color:var(--teal); letter-spacing:0.5px; margin-bottom:4px;">PROJECT 01 · FAB GENOME · v0.8.0 · MAKER 复刻与工程指南</div>
+          <h1 style="margin:0 0 8px; font-size:25px; line-height:1.3;">机械含羞草（Mechanical Mimosa）</h1>
+          <p style="margin:0 0 10px; font-size:14.5px; color:#1e293b;">
+            一盏会“害羞”也会“慢慢信任你”的桌面仿生感应灯：平时以 2200K 暖光静息呼吸；手掌突然逼近（<strong>&lt; 200 mm</strong>）时像含羞草般快速合拢护光；若停留在温和距离（<strong>200–450 mm</strong>），它会先在 <strong>0.3 秒</strong>内点亮 3000K 暖光，再无声舒展花瓣。到位后驱动芯片自动进入 1.6 µA 休眠，由全金属蜗轮<strong>0 dB 机械自锁</strong>，放在床头或书桌整夜零嗡鸣。
+          </p>
+          <p style="margin:0 0 12px; font-size:13.5px; color:#475569;">
+            <strong>日常怎么用：</strong>底座后侧 <strong>USB-C（5V/1A）</strong>齐平外壳直插即用，上电自动双限位回零；想换造型时无需改电路或底座，<strong>30 秒免工具拔出 8 根钢销</strong>即可在「方案 A 桦木宣纸叶」与「方案 B 3+3 磨砂折纸莲瓣」间自由切换。
           </p>
           <div style="display:flex; gap:8px; flex-wrap:wrap; font-size:12px;">
             <span class="tag-ok">✓ 3D 11帧全行程 0 刚体穿越</span>
-            <span class="tag-ok">✓ PCB 6项硬 DRC（0短路/0孤岛/45°走线）</span>
+            <span class="tag-ok">✓ PCB 9/9 硬 DRC（含完整 F.SilkS 丝印）</span>
+            <span class="tag-ok">✓ constraints.yaml 单源驱动</span>
             <span class="tag-ok">✓ 9 个水密 STL（0 开放边）</span>
-            <span class="tag-ok">✓ 嵌入式光学视窗 + 背侧出线限位座</span>
           </div>
         </div>
-        <div style="background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px;">
-          <div style="font-size:12.5px; font-weight:700; color:var(--ink); margin-bottom:8px;">📖 如何使用本交互式工程页面</div>
-          <ol style="margin:0; padding-left:18px; font-size:13px; color:#475569; line-height:1.7;">
-            <li><strong>3D 视口检视</strong>：左键旋转 / 滚轮缩放；点「陶钵外观：透视内部」查看立式电机、嵌入式光学视窗与四象限线束；点下方 15 类零件卡片可<strong>幽灵透视高亮</strong>。</li>
-            <li><strong>核对电路与线束</strong>：查阅<strong>标准 EE 电源树与接线图</strong>（含针脚、AWG 线规与防呆键）及下方<strong>圆形 PCB 分层检视器</strong>。</li>
-            <li><strong>下载制造包</strong>：一键获取 9 个 3D 打印 STL、1:1 激光 SVG、KiCad <code>.kicad_pcb</code> 与 C++ 固件。</li>
-            <li><strong>现场验收</strong>：按页底持久化清单逐项勾选试片、限流通电（5V/150mA）与 30 分钟静音测试。</li>
-          </ol>
+
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 15px;">
+            <div style="font-size:12.5px; font-weight:700; color:var(--ink); margin-bottom:6px;">🛠️ Maker 复刻门槛与设备速览</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; font-size:12.5px; color:#334155;">
+              <div><strong>所需设备：</strong>FDM 3D 打印机 + 电烙铁（方案 A 另需激光切割机）</div>
+              <div><strong>预计耗时：</strong>约 6–8 小时（1 个周末，含打印与装机）</div>
+              <div><strong>核心硬件：</strong>XIAO ESP32-S3 + DRV8833 + 1218-N20 蜗轮</div>
+              <div><strong>开源可复现：</strong>9 STL + 1 SVG + 2层圆形板 + C++ 固件</div>
+            </div>
+          </div>
+          <div style="background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 15px;">
+            <div style="font-size:12.5px; font-weight:700; color:var(--ink); margin-bottom:5px;">📖 4 步用好本页</div>
+            <ol style="margin:0; padding-left:18px; font-size:12.5px; color:#475569; line-height:1.6;">
+              <li>在 <strong>3D 视口</strong>拖动距离滑块体验四态动作，点 <strong>Live 3D 工程视图</strong>一键切剖视/爆炸机位。</li>
+              <li>对照 <strong>EE 接线图</strong>与 <strong>9 项门禁圆形 PCB（含逐脚丝印）</strong>核验电路与极性。</li>
+              <li>下载 <strong>v0.8.0 制造包</strong>（含 <code>constraints.yaml</code>、9 STL 与 <code>.kicad_pcb</code>）。</li>
+              <li>按页底 <strong>G1–G5 闸门验收清单</strong>完成加工、限流通电（5V/150mA）与 30 分钟静音实测。</li>
+            </ol>
+          </div>
         </div>
       </div>
+
       <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--line);">
-        <div style="font-size:12.5px; font-weight:700; color:var(--teal); margin-bottom:6px;">🔩 主体结构连接关系总览（明确标注：哪些用螺丝锁紧、哪些用止口定位、哪些免工具拔销）</div>
+        <div style="font-size:12.5px; font-weight:700; color:var(--teal); margin-bottom:6px;">🔩 主体结构连接关系总览（明确区分：螺栓锁紧 / 止口定位 / 免工具拔销）</div>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px; font-size:12px; color:#334155;">
-          <div style="background:#fff; border:1px solid var(--line); border-radius:9px; padding:8px 10px;"><strong>① 下碗 + 圆形PCB + 轮辐中盘</strong><br/><b>4×M3×20mm 内六角螺栓</b>（自碗底沉头向上穿通 PCB）拧入中盘顶部 <b>4×M3 黄铜热熔螺母</b>（R=34mm），三明治一次夹紧。</div>
+          <div style="background:#fff; border:1px solid var(--line); border-radius:9px; padding:8px 10px;"><strong>① 下碗 + 圆形PCB + 轮辐中盘</strong><br/><b>4×M3×20mm 内六角螺栓</b>（碗底沉头向上穿通 PCB）拧入中盘顶部 <b>4×M3 黄铜热熔螺母</b>（R=34mm），三明治一次夹紧。</div>
           <div style="background:#fff; border:1px solid var(--line); border-radius:9px; padding:8px 10px;"><strong>② 下碗 ↔ 上层陶钵外罩</strong><br/><b>赤道面 1.5mm 子母止口</b>同心自然咬合定位（无胶水/无脆弱卡扣），靠顶环轴向压紧锁死。</div>
           <div style="background:#fff; border:1px solid var(--line); border-radius:9px; padding:8px 10px;"><strong>③ 轮辐中盘 + 上罩 + 花冠顶环</strong><br/><b>4×M3×10mm 内六角螺栓</b>（67.5°/112.5°/247.5°/292.5° 齿槽正中）向下拧入中盘立柱顶端 <b>4×M3 黄铜热熔螺母</b>，同步压紧上罩。</div>
           <div style="background:#fff; border:1px solid var(--line); border-radius:9px; padding:8px 10px;"><strong>④ 顶环 ↔ 花瓣齿座 ↔ 叶片</strong><br/>耳叉与齿座用 <b>Ø2×14mm 钢销轴</b>（免工具拔销换冠）；方案 A 桦木榫头与齿座用 <b>M2×10mm 螺栓+螺母</b>锁紧。</div>
@@ -341,7 +358,7 @@
 
       <div class="controls-pane">
         <div>
-          <h1>机械含羞草 v0.4（齿轮齿条直驱）</h1>
+          <h1>机械含羞草 v0.8.0（中心齿条直驱）</h1>
           <p class="sub">彻底取消 16 颗连杆销！采用中心空心垂直齿条 + PETG 扇形齿轮直驱（m=1.5 mm）+ 1218-N20 蜗轮自锁，到位后 0 dB 零嗡鸣。</p>
         </div>
 
@@ -403,8 +420,8 @@
 
     <!-- ==================== 1.2 DIRECT ELECTRONIC WIRING & CABLE-CHANNEL DIAGRAM ==================== -->
     <section id="wiring-diagram" class="section">
-      <h2>电子器件直接连接与 3D 穿线通道示意图 <span class="badge-ok" style="vertical-align:middle; margin-left:6px;">5 路接插件 · 4 处中层底盘专用过线槽</span></h2>
-      <p>逐针标注 <strong>XIAO ESP32-S3 → 电源保护 / DRV8833 → 5 路板外器件</strong> 的直接插接关系、线色定义，以及每束线穿越中层机械底盘（<code>mimosa-mid-deck.stl</code>）的具体物理过线通道尺寸（接插件可整头穿过，无需拆焊）。</p>
+      <h2>标准 EE 电源树与 5 路防呆线束图 <span class="badge-ok" style="vertical-align:middle; margin-left:6px;">5 路防呆接插件 · 轮辐 4 大开放扇区</span></h2>
+      <p>遵循 <strong>RES-0013 / LSN-0011</strong>：顶部为 USB-C 5V 三级保护电源树，下方逐针标注 <strong>XIAO ESP32-S3 → DRV8833 → 5 路板外器件</strong> 的引脚号、AWG 线规、线色、接插件型号与穿过轮辐桁架中盘（<code>mimosa-mid-deck.stl</code>）的开放扇区路径（接插件整头直穿，无需拆焊）。</p>
 
       <div class="studio" style="grid-template-columns: 1.48fr 0.72fr; margin-bottom:0;">
         <div style="background:#0f172a; padding:16px; display:flex; align-items:center; justify-content:center;">
@@ -433,10 +450,10 @@
       </div>
     </section>
 
-    <!-- ==================== 1.5 INTERACTIVE 2-LAYER PCB LAYER VIEWER (v0.4 DRV8833) ==================== -->
+    <!-- ==================== 1.5 INTERACTIVE 2-LAYER PCB LAYER VIEWER (v0.8.0) ==================== -->
     <section id="pcb-viewer" class="section">
-      <h2>v0.7.0 圆形结构 PCB 分层检视器 <span class="badge-ok" style="vertical-align:middle; margin-left:6px;">Ø78mm 结构板 · 6项硬DRC（0孤岛连通性通过）</span></h2>
-      <p>遵循 <strong>RES-0010 / LSN-0008</strong>：取消异形矩形板，升级为 <strong>Ø78 mm（R=39 mm，后弦齐平贴壳 USB-C）圆形 FR-4 结构隔板</strong>；4×M3（R=34 mm）与下碗/轮辐中盘共孔夹紧，四象限就近布局，底层完整 GND 铺铜，通过全部 <strong>5 项硬性 DRC 门禁</strong>。</p>
+      <h2>v0.8.0 圆形结构 PCB 与丝印工艺检视器 <span class="badge-ok" style="vertical-align:middle; margin-left:6px;">constraints.yaml 单源 · 9/9 硬DRC通过</span></h2>
+      <p>遵循 <strong>RES-0010 / RES-0014 / LSN-0013</strong>：由 <code>constraints.yaml</code> 单源驱动的 <strong>Ø78 mm（R=39 mm，后弦齐平贴壳 USB-C）圆形 FR-4 结构板</strong>；内置完整 <strong>F.SilkS 丝印设计管线</strong>（7 处 Pin-1 圆点、电容/二极管极性、16 处接插件逐脚定义、板标与 USB-C 箭头）、<strong>F.CrtYd 净空层</strong>、6 颗 GND 缝合过孔，全部通过 <strong>9 项确定性 DRC 门禁</strong>。</p>
 
       <div class="studio" style="grid-template-columns: 1.35fr 0.85fr; margin-bottom:0;">
         <div style="background:#0f172a; padding:18px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
@@ -445,24 +462,25 @@
 
         <div class="controls-pane">
           <div class="box">
-            <div class="box-title">图层开关（15 器件 · 35 条 45°走线 · 12 过孔 · 底层 GND 铺铜）</div>
+            <div class="box-title">图层开关（15 器件 · 35 条 45°走线 · 18 过孔含 6 颗 GND 缝合过孔）</div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:13px;">
               <label style="cursor:pointer;"><input type="checkbox" id="lyMask" checked onchange="window.renderPcbViewer()"/> 绿油阻焊 (Mask)</label>
               <label style="cursor:pointer;"><input type="checkbox" id="lyFCu" checked onchange="window.renderPcbViewer()"/> 顶层铜线 (F.Cu 红)</label>
-              <label style="cursor:pointer;"><input type="checkbox" id="lyBCu" checked onchange="window.renderPcbViewer()"/> 底层铜线 (B.Cu 蓝)</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="lyBCu" checked onchange="window.renderPcbViewer()"/> 底层铜线 &amp; 铺地 (B.Cu)</label>
               <label style="cursor:pointer;"><input type="checkbox" id="lyPads" checked onchange="window.renderPcbViewer()"/> 器件、焊盘与过孔</label>
-              <label style="cursor:pointer;"><input type="checkbox" id="lySilk" checked onchange="window.renderPcbViewer()"/> 丝印与测试点</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="lySilk" checked onchange="window.renderPcbViewer()"/> 完整丝印 (F.SilkS)</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="lyCrtYd" checked onchange="window.renderPcbViewer()"/> 净空外廓 (F.CrtYd 紫)</label>
             </div>
           </div>
 
           <div class="box">
-            <div class="box-title">按电气网络高亮走线（核验 0 交叉）</div>
+            <div class="box-title">按电气网络高亮走线（核验 0 交叉 · 0 孤岛）</div>
             <div class="pill-row" id="netPills">
               <button class="pill active" onclick="window.selectNet('ALL', this)">全部网络</button>
               <button class="pill" onclick="window.selectNet('5V_ACT', this)">5V_ACT 电机轨</button>
               <button class="pill" onclick="window.selectNet('5V_LED', this)">5V_LED (~4.4V)</button>
               <button class="pill" onclick="window.selectNet('+3V3', this)">+3V3 传感轨</button>
-              <button class="pill" onclick="window.selectNet('GND', this)">GND 地线</button>
+              <button class="pill" onclick="window.selectNet('GND', this)">GND 地平面</button>
               <button class="pill" onclick="window.selectNet('MOT_IN1', this)">MOT_IN1</button>
               <button class="pill" onclick="window.selectNet('MOT_OUT1', this)">MOT_OUT1</button>
               <button class="pill" onclick="window.selectNet('MOT_SLEEP', this)">MOT_SLEEP</button>
@@ -470,106 +488,121 @@
             </div>
           </div>
 
+          <div class="box">
+            <div class="box-title">9 项确定性 DRC 门禁状态（自动校验）</div>
+            <div id="pcbDrcSummary" style="display:grid; grid-template-columns:1fr; gap:4px; font-size:11.5px; color:#334155; max-height:142px; overflow-y:auto;"></div>
+          </div>
+
           <div class="box" style="flex:1;">
             <div class="box-title">器件／焊盘检查器（点击左侧板面器件）</div>
-            <div id="pcbInspector" style="font-size:13.5px; color:#475569;">
-              点击左侧电路板上的任意器件（如 <strong>U2 DRV8833</strong>、<strong>J_MOTOR</strong>、<strong>J_LIM</strong>、<strong>D2</strong>），可查看坐标、封装与网络说明。
+            <div id="pcbInspector" style="font-size:13px; color:#475569;">
+              点击左侧电路板上的任意器件（如 <strong>U2 DRV8833</strong>、<strong>J_MOTOR</strong>、<strong>J_LIM</strong>、<strong>C1</strong>），可查看坐标、封装与网络说明。
             </div>
           </div>
 
           <div class="btn-row">
-            <a class="btn btn-primary" href="../electronics/pcb/mimosa-base.kicad_pcb" download>⬇ 下载 KiCad 板文件 (.kicad_pcb)</a>
-            <a class="btn" href="../electronics/pcb/mimosa-base-render.svg" target="_blank">打开 1:1 渲染图</a>
+            <a class="btn btn-primary" href="../electronics/pcb/mimosa-base.kicad_pcb" download>⬇ KiCad 板文件 (.kicad_pcb)</a>
+            <a class="btn" href="../electronics/pcb/constraints.yaml" target="_blank">constraints.yaml</a>
+            <a class="btn" href="../electronics/pcb/mimosa-base-render.svg" target="_blank">1:1 渲染图</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 2. IN-PAGE HUMAN MANUALS ==================== -->
+    <!-- ==================== 2. IN-PAGE HUMAN MANUALS (v0.8.0) ==================== -->
     <section id="manuals" class="section">
-      <h2>v0.4 人类可读操作手册（点击即弹窗阅读，零 .md 源码）</h2>
-      <p>所有加工公差与电气规范已同步至 RES-0009 实证调研结论：PETG 打印 m=1.5mm 齿轮、禁止木板直切齿轮、DRV8833 25kHz 静音驱动。</p>
+      <h2>v0.8.0 人类可读操作手册（点击即弹窗阅读，零 .md 源码）</h2>
+      <p>所有加工公差、热熔螺母规范、嵌入式光学视窗、9 项 PCB 丝印门禁与限流通电流程均已同步至 v0.8.0 现状。</p>
 
       <div class="doc-btn-grid">
         <button class="doc-btn" onclick="window.openDoc('fab')">
-          <strong>🔧 PETG 齿轮打印与桦木切割手册</strong>
-          <span>m=1.5mm 平躺打印规范 + 桦木 10×6mm 齿座插槽（彻底告别木连杆）</span>
+          <strong>🔧 三件套打印、热熔螺母与桦木切割手册</strong>
+          <span>9 个水密 STL + 8×M3 铜螺母压入 + PETG 齿轮平躺规范 + 2mm 茶色视窗</span>
         </button>
         <button class="doc-btn" onclick="window.openDoc('pcb')">
-          <strong>⚡ v0.4 DRV8833 2层 PCB 设计规范</strong>
-          <span>U2 DRV8833 + 1218-N20 蜗轮 + 双限位 + D2 降压护航 WS2812B</span>
+          <strong>⚡ v0.8.0 圆形 PCB、丝印与双引擎规范</strong>
+          <span>constraints.yaml 单源 + 9 项硬 DRC + F.SilkS 丝印管线 + KiCad/嘉立创路线</span>
         </button>
         <button class="doc-btn" onclick="window.openDoc('bom')">
-          <strong>📦 v0.4 电子物料清单（BOM 表格）</strong>
-          <span>15 项器件（含 1218-N20 6V 236:1 蜗轮电机、DRV8833 与微动限位）</span>
+          <strong>📦 v0.8.0 电子与五金全套 BOM 清单</strong>
+          <span>15 项电子器件 + 8×M3 热熔螺母 + M3/M2 螺栓 + Ø2 钢销 + 茶色亚克力</span>
         </button>
         <button class="doc-btn" onclick="window.openDoc('poweron')">
-          <strong>🛡️ 投板审查与限流通电安全单</strong>
-          <span>裸板通断、5V/150mA 空载初测、限位开关保护与 0 dB 休眠验收</span>
+          <strong>🛡️ 焊前丝印核查与 5V/150mA 限流通电单</strong>
+          <span>极性目检、三轨通断、视窗防串扰校准、双限位归零与 0 dB 休眠验收</span>
         </button>
       </div>
     </section>
 
-    <!-- ==================== 3. DOWNLOADABLE FILES ==================== -->
+    <!-- ==================== 3. DOWNLOADABLE FILES (v0.8.0) ==================== -->
     <section id="files" class="section">
-      <h2>v0.5.1 制造文件包（9 个流形封闭 STL + 激光 SVG + 0 短路 PCB）</h2>
-      <p>全部 9 个 STL 均通过 <code>0 open boundary edges</code> 流形硬断言，中层底盘已内置 4 处物理过线通道。</p>
+      <h2>v0.8.0 制造文件包（9 个水密 STL + 激光 SVG + 9 项门禁圆形 PCB）</h2>
+      <p>全部 9 个 STL 通过 <code>0 open boundary edges</code> 与 <strong>11 帧全行程 0 刚体穿越</strong>断言；PCB 通过 <strong>9/9 确定性 DRC 门禁</strong>并附带 <code>constraints.yaml</code> 约束源文件。</p>
 
       <div class="grid-2">
         <div class="card">
-          <h3>3D 打印（9 个流形 STL）与激光切割（SVG） <span class="tag-ok">0 开放边通过</span></h3>
+          <h3>3D 打印（9 个流形 STL）与激光切割（SVG） <span class="tag-ok">0 开放边 · 0 穿越</span></h3>
           <ul class="file-list">
             <li><span>方案 A 1:1 激光图（8片桦木叶含 10×6mm 榫头 + 试片梳）</span><a href="../design/birch-mimosa-01-laser.svg" target="_blank">打开 SVG</a></li>
-            <li><span>DFMA ① 下层电子碗（Ø87.2mm 宽口 + USB-C 槽 + 4×M3 底孔）</span><a href="../design/exports/mimosa-base-shell.stl" download>下载 STL</a></li>
-            <li><span>DFMA ② 开放式中层机械底盘（含 4 处专用过线槽与电机/限位座）</span><a href="../design/exports/mimosa-mid-deck.stl" download>下载 STL</a></li>
-            <li><span>DFMA ③ 套筒式上层陶钵外罩（平底 0 支撑打印）</span><a href="../design/exports/mimosa-base-upper.stl" download>下载 STL</a></li>
+            <li><span>DFMA ① 下层电子碗（Ø87.2mm 宽口 + 360° 托台 + 后 USB-C 槽）</span><a href="../design/exports/mimosa-base-shell.stl" download>下载 STL</a></li>
+            <li><span>DFMA ② 轮辐桁架中层底盘（减重 38.1% · 4 大开放扇区 · 立式 N20 座）</span><a href="../design/exports/mimosa-mid-deck.stl" download>下载 STL</a></li>
+            <li><span>DFMA ③ 上层陶钵外罩（平底 0 支撑 · 28° 真实前光学视窗开孔）</span><a href="../design/exports/mimosa-base-upper.stl" download>下载 STL</a></li>
             <li><span>ISO-53 z=10 驱动小齿轮（m=1.5mm + Ø3.1mm N20 D 轴孔）</span><a href="../design/exports/mimosa-drive-pinion.stl" download>下载 STL</a></li>
-            <li><span>12 齿空心中心垂直齿条（ISO-53 20° 梯形齿，绕灯柱上下滑动）</span><a href="../design/exports/mimosa-pushrod-hub.stl" download>下载 STL</a></li>
-            <li><span>开槽避让顶环（方案 A 8 叉 / 方案 B 6 叉，含 Ø2.3mm 轴孔）</span><span><a href="../design/exports/mimosa-hinge-collar.stl" download>8叉 STL</a> · <a href="../design/exports/mimosa-hinge-collar-6x.stl" download>6叉 STL</a></span></li>
+            <li><span>12 齿空心中心垂直齿条（ISO-53 20° 梯形齿，绕静止灯柱滑动）</span><a href="../design/exports/mimosa-pushrod-hub.stl" download>下载 STL</a></li>
+            <li><span>开槽避让顶环（方案 A 8 叉 / 方案 B 6 叉，67.5°/112.5° 避让螺孔）</span><span><a href="../design/exports/mimosa-hinge-collar.stl" download>8叉 STL</a> · <a href="../design/exports/mimosa-hinge-collar-6x.stl" download>6叉 STL</a></span></li>
             <li><span>方案 A PETG 扇形齿座 ×8 / 方案 B 一体齿莲瓣 ×6</span><span><a href="../design/exports/birch-gear-sector-hub.stl" download>齿座 STL</a> · <a href="../design/exports/origami-lotus-02-petal.stl" download>莲瓣 STL</a></span></li>
           </ul>
         </div>
 
         <div class="card">
-          <h3>固件与 0 短路 DRV8833 PCB 文件 <span class="tag-ok">单测 + DRC 通过</span></h3>
+          <h3>约束文件、固件与 9 项门禁圆形 PCB <span class="tag-ok">单测 + 9/9 DRC 通过</span></h3>
           <ul class="file-list">
+            <li><span>PCB 约束单一真相源文件（机械/DFM/丝印/去耦规则）</span><a href="../electronics/pcb/constraints.yaml" target="_blank">打开 YAML</a></li>
+            <li><span>KiCad 2 层圆形板（Ø78mm · 完整 F.SilkS/F.CrtYd · 18 过孔）</span><span><a href="../electronics/pcb/mimosa-base.kicad_pcb" download>下载 .kicad_pcb</a> · <a href="../electronics/pcb/mimosa-base-render.svg" target="_blank">渲染图</a></span></li>
             <li><span>DRV8833 25kHz 固件与蜗轮自锁休眠状态机</span><span><a href="../firmware/src/mimosa_fsm.h" target="_blank">状态机</a> · <a href="../firmware/src/main.cpp" target="_blank">主程序</a></span></li>
             <li><span>电子 BOM 清单（含 1218-N20 + DRV8833 + 双限位）</span><a href="../electronics/pcb/bom.csv" download>下载 CSV</a></li>
             <li><span>方案 A / B 正式基因参数 JSON</span><span><a href="../genomes/genome-01-birch-mimosa.json" target="_blank">方案 A</a> · <a href="../genomes/genome-02-origami-lotus.json" target="_blank">方案 B</a></span></li>
-            <li><span>KiCad 2 层板（DRV8833 + 0 短路 0 悬空 + 5 过孔）</span><span><a href="../electronics/pcb/mimosa-base.kicad_pcb" download>下载 .kicad_pcb</a> · <a href="../electronics/pcb/mimosa-base-render.svg" target="_blank">渲染图</a></span></li>
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 4. VECTOR DIAGRAMS ==================== -->
+    <!-- ==================== 4. LIVE 3D ENGINEERING VIEWS (REPLACES STALE STATIC SVGS) ==================== -->
     <section id="drawings" class="section">
-      <h2>工程矢量插图（点击查看大图）</h2>
-      <div class="grid-3">
+      <h2>Live 3D 工程视图卡片 <span class="badge-ok" style="vertical-align:middle; margin-left:6px;">单源真相 · 取代过期 2D 矢量插图</span></h2>
+      <p>不再维护容易与结构脱节的手绘 2D 矢量图——以下 4 张工程视图直接绑定上方实时 Three.js 3D 场景，点击即可平滑切换至对应的<strong>爆炸/剖视/视窗/PCB 俯视机位</strong>并自动设置透视与高亮。</p>
+
+      <div class="grid-2">
         <div class="card">
-          <div class="img-frame"><a href="../log/assets/log-00-architecture.svg" target="_blank"><img src="../log/assets/log-00-architecture.svg" alt="上下分体架构图"/></a></div>
-          <h3>上下分体平台架构</h3>
-          <p>一图区分冻结底座（Platform）与可替换花冠（Genome）。</p>
+          <h3>① 三件套 DFMA 爆炸与四联紧固视图 <span class="tag-ok">爆炸 55%</span></h3>
+          <p>一次看清五层垂直堆叠与四处连接：下碗 → Ø78mm 圆形 PCB → 轮辐中盘（4×M3×20mm 穿通夹紧）→ 赤道 1.5mm 止口上罩 → 顶环（4×M3×10mm 避让齿槽锁紧）。</p>
+          <button class="btn btn-primary" onclick="window.apply3dPreset('dfma_explode')">📐 在 3D 视口中查看爆炸总图</button>
         </div>
         <div class="card">
-          <div class="img-frame"><a href="../log/assets/log-03-dual-variant-preview.svg" target="_blank"><img src="../log/assets/log-03-dual-variant-preview.svg" alt="v0.4 中心齿条直驱双变体对比"/></a></div>
-          <h3>v0.4 中心齿条直驱与 3+3 双环</h3>
-          <p>展示径向齿 360° 对称啮合、卧式 1218-N20 蜗轮电机与固定灯柱。</p>
+          <h3>② 立式 1218-N20 + ISO-53 齿条啮合剖视 <span class="tag-ok">透视 · 0 穿越</span></h3>
+          <p>切换陶钵半透明并聚焦右侧动力区，直视立式朝下 1218-N20 蜗轮电机、Ø3mm 不锈钢 D 轴、z=10 渐开线小齿轮与 12 齿空心齿条的 2:1 精确啮合与零穿模间隙。</p>
+          <button class="btn btn-primary" onclick="window.apply3dPreset('drive_mesh')">⚙️ 在 3D 视口中剖视传动机构</button>
         </div>
         <div class="card">
-          <div class="img-frame"><a href="../electronics/pcb/mimosa-base-render.svg" target="_blank"><img src="../electronics/pcb/mimosa-base-render.svg" alt="v0.4 DRV8833 0短路 PCB 渲染图"/></a></div>
-          <h3>v0.4 DRV8833 2层 PCB 渲染</h3>
-          <p>U2 DRV8833 + J_MOTOR + J_LIM + D2，DRC 自检 0 短路 0 悬空。</p>
+          <h3>③ 前嵌入式光学视窗 + 导墙 + 遮光挡板 <span class="tag-ok">LSN-0010</span></h3>
+          <p>聚焦前侧 +Z 光学窗口，核验上壳 28° 真实开窗、沉台 2.0 mm 茶色亚克力镜片、两侧 PCB 定位导墙与 ToF 防串扰哑黑遮光环（镜片距芯片 1.2 mm）。</p>
+          <button class="btn btn-primary" onclick="window.apply3dPreset('optical_window')">👁️ 在 3D 视口中特写光学视窗</button>
+        </div>
+        <div class="card">
+          <h3>④ Ø78mm 圆形 PCB 夹心与四象限线束俯视 <span class="tag-ok">LSN-0011</span></h3>
+          <p>俯视透视底座内胆并点亮 5 路线束，核验 U1 USB-C 后弦齐平贴壳、左限位立柱背侧出线（Z=-5.2mm 无顶面穿出）、圆心 Ø6mm 静止灯管与四象限最短走线。</p>
+          <button class="btn btn-primary" onclick="window.apply3dPreset('pcb_harness')">🔌 在 3D 视口中俯视 PCB 与线束</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 5. INTERACTIVE CHECKLIST ==================== -->
+    <!-- ==================== 5. G1-G5 INTERACTIVE CHECKLIST (v0.8.0) ==================== -->
     <section id="checklist" class="section">
-      <h2>现场制造与验收进度（自动保存在浏览器）</h2>
+      <h2>G1–G5 现场制造与验收进度（自动保存在浏览器）</h2>
+      <p>按 <strong>RES-0014 / LSN-0013</strong> 分为 G1–G5 五道工程闸门，明确区分 <strong>[自动门禁]</strong>（脚本/DRC 已绿灯）与 <strong>[人工签核]</strong>（现场必须目检或实测签字）。</p>
       <div class="checklist-card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong id="progressText">已完成 0 / 10 项（0%）</strong>
+          <strong id="progressText">已完成 0 / 15 项（0%）</strong>
           <button class="btn" onclick="window.resetChecklist()">重置勾选</button>
         </div>
         <div class="progress-bg"><div class="progress-fill" id="progressFill"></div></div>
@@ -631,14 +664,14 @@
     };
 
     const STEPS = [
-      { name: '第 1 步｜打印下层电子碗（Ø87.2mm 宽口无阻装 PCB）', desc: '打印底碗（Z=0..18mm，后侧预留 USB-C 槽、4 颗 PCB 铜柱与 4 处底面 M3 锁壳通孔）。' },
-      { name: '第 2 步｜锁紧 0 短路 DRV8833 2 层 PCB', desc: '将 60×45 mm 绿板锁在 4 颗 M3 黄铜螺柱上，U1 USB-C 齐平后侧板边，板面 5 处 JST/Grove 接插件朝上便于直插。' },
-      { name: '第 3 步｜敞开装配中层底盘、穿线插接 5 路接插件并锁底螺', desc: '在 360° 敞开的中层底盘装好 1218-N20 电机、双限位与前传感；将 5 路线束依次穿过中层 4 处专用过线槽直插 PCB 的 J_MOTOR / J_LIM / J_LED / J_I2C / J_ANA，再用碗底 4×M3 锁紧底盘！' },
-      { name: '第 4 步｜套入象牙白 12 齿空心中心垂直齿条', desc: '12 齿空心垂直齿条（ISO-53 m=1.5mm）对准中心灯柱双防转导轨滑入，下段齿面直接咬合 z=10 驱动小齿轮。' },
-      { name: '第 5 步｜套下上层陶钵外罩并用顶环 4×M3 压紧合体', desc: '将 0 支撑平印的上层外罩从上方套入底碗赤道子母止口，扣上 8 叉/6 叉开槽顶环并用顶部 4×M3 螺栓穿透压紧。' },
-      { name: '第 6 步｜装入 PETG 扇形齿座并侧向穿入钢销', desc: '【花瓣安装①】将带 Ø2.3mm 轴孔的青绿色 PETG 扇形齿座嵌入 U 型耳叉、6 齿咬合中心齿条，再从侧向穿入 Ø2×14mm 不锈钢销轴！' },
-      { name: '第 7 步｜花瓣榫头插入 U 型夹槽并锁 M2 螺栓', desc: '【花瓣安装②】方案 A 将贴好宣纸的桦木叶 10×6mm 榫头（含 Ø2.2mm 孔）垂直插入外移夹槽，拧入 M2 螺栓锁紧；方案 B 错层装 3+3 一体齿莲瓣。' },
-      { name: '第 8 步｜限流通电与 0 dB 蜗轮自锁整机验收', desc: '5.0V/150mA 空载初测后验证 0.3s 灯光先行、双限位精准停机及到位后 DRV8833 自动休眠（0 dB 零嗡鸣）。' }
+      { name: '第 1 步｜打印下层电子碗（360° 托台 + 后 USB-C 槽）', desc: '打印底碗（Z=0..18mm），后侧开放式 USB-C 开口齐平接口；内壁带 360° 圆形托台与 4 处 R=34mm M3 沉头底孔，不再需要多余独立铜柱。' },
+      { name: '第 2 步｜落入 Ø78mm 圆形结构 PCB（9/9 DRC + 完整丝印）', desc: '将 Ø78mm 圆形 FR-4 板（后弦平切 Y=78mm）落入底碗 360° 托台，U1 USB-C 正对后壳开孔；对照 F.SilkS 核对 5 路接插件针脚定义朝上。' },
+      { name: '第 3 步｜压入 8 颗 M3 热熔螺母、装内胆并穿线锁三明治底螺', desc: '向轮辐桁架中盘（减重 38.1%）压入 8 颗 M3 黄铜热熔螺母；装好立式 1218-N20 电机、全包络限位立柱与前传感导墙；5 路防呆线束经 4 大开放扇区直插 PCB，再自碗底用 4×M3×20mm 螺栓一次夹紧下碗+PCB+中盘！' },
+      { name: '第 4 步｜套入 12 齿空心中心垂直齿条（咬合 z=10 小齿轮）', desc: '将 PETG 平印的 12 齿空心垂直齿条（ISO-53 m=1.5mm）沿静止中心灯柱双防转导轨滑入，下段咬合立式 N20 驱动小齿轮，左侧触块对准 Y=27.0/50.2mm 双限位。' },
+      { name: '第 5 步｜装入 2mm 茶色视窗、套下上罩并用顶环 4×M3×10mm 压紧', desc: '在上罩 28° 真实前窗口沉台装入 2mm 茶色亚克力镜片（距 ToF 1.2mm）；从上方套入底碗 1.5mm 赤道止口，扣上顶环并在 67.5°/112.5°/247.5°/292.5° 避让位拧入 4×M3×10mm 螺栓锁紧。' },
+      { name: '第 6 步｜装入 PETG 扇形齿座并侧向穿入 Ø2×14mm 钢销', desc: '【花瓣安装①】将平躺打印的青绿色 PETG 扇形齿座嵌入 U 型耳叉、6 齿咬合中心齿条，再从侧向穿入 Ø2×14mm 不锈钢销轴（30 秒免工具拔销换冠）。' },
+      { name: '第 7 步｜花瓣榫头插入 U 型夹槽并锁 M2×10mm 螺栓', desc: '【花瓣安装②】方案 A 将贴好宣纸的 3mm 桦木叶 10×6mm 榫头垂直插入外移夹槽，拧入 M2×10mm 螺栓+螺母锁紧；方案 B 错层装 3+3 磨砂一体齿莲瓣。' },
+      { name: '第 8 步｜5V/150mA 限流通电与 0 dB 蜗轮自锁整机验收', desc: '按 G5 闸门完成 5.0V/150mA 限流首测、四态距离交互（0.3s 暖光先行）、双限位回零与 30 分钟 0 dB 零嗡鸣静音验收。' }
     ];
 
     let stepAnimStart = 0;
@@ -822,14 +855,14 @@
     // ==================== 3D PARTS CATALOG, GHOST-HIGHLIGHT & BIDIRECTIONAL PICKING ====================
     const PARTS_CATALOG = [
       { id: 'base_lower', name: '下层电子碗', qty: '×1', proc: '3D打印 PLA/PETG', color: '#78716c', focus: [0, 10, 0], cam: [115, 72, 130], desc: 'Z=0..18mm，后侧真实开放式 USB-C 槽 + 360° 内部托台（Z=8mm）+ 4×M3（R=34mm）共孔结构柱，取消多余 4 颗独立 PCB 铜柱。', file: '../design/exports/mimosa-base-shell.stl' },
-      { id: 'pcb', name: 'Ø78mm 圆形结构 PCB', qty: '×1', proc: '1.6mm FR-4 结构隔板', color: '#15803d', focus: [0, 11, 0], cam: [95, 58, 115], desc: 'Ø78mm 圆形板（后弦平切贴壳 USB-C）作为高刚度夹心隔板被 4×M3 夹紧；四象限就近接口 + 底层 GND 铺铜 + 5项硬性 DRC 0违规。', file: '../electronics/pcb/mimosa-base.kicad_pcb' },
-      { id: 'mid_deck', name: '轮辐桁架中层底盘', qty: '×1', proc: '3D打印 PETG (-40.2%用料)', color: '#78716c', focus: [0, 26, 0], cam: [115, 86, 125], desc: '轮辐式轻量化内胆（省料 40.2%，4 大开放走线扇区），底部 4 根 R=34mm 下探压紧柱直接压紧 Ø78mm 圆形 FR-4 结构板！', file: '../design/exports/mimosa-mid-deck.stl' },
-      { id: 'wiring', name: '内部线束与过线通道', qty: '5路', proc: 'JST-PH / Grove HY2.0', color: '#38bdf8', focus: [0, 28, 8], cam: [110, 82, 120], desc: '5 路独立彩色线束经中层底盘 4 处专用过线槽直连 PCB 接插件：电机 2P、双限位 3P、静止中心灯柱 3P、ToF/光感双 4P（零穿墙干涉、零运动弯折）。' },
+      { id: 'pcb', name: 'Ø78mm 圆形结构 PCB', qty: '×1', proc: '1.6mm FR-4 结构隔板', color: '#15803d', focus: [0, 11, 0], cam: [95, 58, 115], desc: 'Ø78mm 圆形板（后弦平切贴壳 USB-C）作为高刚度夹心隔板被 4×M3 夹紧；四象限就近接口 + 底层 GND 铺铜 + 完整 F.SilkS 丝印 + 9/9 确定性 DRC 通过。', file: '../electronics/pcb/mimosa-base.kicad_pcb' },
+      { id: 'mid_deck', name: '轮辐桁架中层底盘', qty: '×1', proc: '3D打印 PETG (-38.1%用料)', color: '#78716c', focus: [0, 26, 0], cam: [115, 86, 125], desc: '轮辐式轻量化内胆（减重 38.1%，4 大开放走线扇区），内置 8 颗 M3 黄铜热熔螺母，底部 4 根 R=34mm 下探压紧柱直接夹紧 Ø78mm 圆形 FR-4 结构板。', file: '../design/exports/mimosa-mid-deck.stl' },
+      { id: 'wiring', name: '内部线束与过线通道', qty: '5路', proc: 'JST-PH / Grove HY2.0', color: '#38bdf8', focus: [0, 28, 8], cam: [110, 82, 120], desc: '5 路防呆彩色线束经轮辐中盘 4 大开放扇区与圆心空心管直连 PCB：电机 2P（底出线）、双限位 3P（立柱背侧 Z=-5.2mm 出线）、中心灯柱 3P、ToF/光感双 4P（零穿墙、零弯折）。' },
       { id: 'base_upper', name: '套筒式上层陶钵外罩', qty: '×1', proc: '3D打印 PLA/PETG', color: '#57534e', focus: [0, 38, 0], cam: [135, 92, 150], desc: '中空锥形外罩（0 支撑）：内胆装好并穿线后从上方直接套下对准赤道子母止口，由顶环 4×M3 压紧夹持！', file: '../design/exports/mimosa-base-upper.stl' },
       { id: 'motor', name: '1218-N20 蜗轮电机', qty: '×1', proc: '外购静音执行器', color: '#64748b', focus: [18, 45, -13], cam: [95, 65, 75], desc: '6V 236:1 全金属静音蜗轮（60mA 运行 / 120mA 堵转），红黑 2P 线经通道②直插 PCB J_MOTOR。' },
       { id: 'pinion', name: 'ISO-53 z=10 驱动小齿轮', qty: '×1', proc: '3D打印 PETG / 黄铜', color: '#f59e0b', focus: [22.5, 45.6, 0], cam: [85, 55, 68], desc: 'm=1.5mm、z=10、r_p=7.5mm，20°渐开线 + Ø3.1mm D轴孔，与 12 齿齿条 2:1 全程咬合。', file: '../design/exports/mimosa-drive-pinion.stl' },
-      { id: 'limit_sw', name: '上下微动限位开关', qty: '×2', proc: '外购微动开关', color: '#ef4444', focus: [-20, 44, 0], cam: [-95, 65, 78], desc: '装于左侧限位立柱（Y=33.5/53.5mm），3P 线沿立柱背侧直下穿过通道③插接 PCB J_LIM。' },
-      { id: 'sensors', name: '前端 ToF + 光感模块', qty: '×2', proc: 'Seeed Grove 3.3V', color: '#0d9488', focus: [0, 31, 39], cam: [55, 52, 130], desc: 'Grove VL53L0X ToF + 环境光传感，两根 HY2.0-4P 排线经通道①（22×9mm 宽槽）整头直插 PCB J_I2C/J_ANA。' },
+      { id: 'limit_sw', name: '上下微动限位开关', qty: '×2', proc: '外购微动开关', color: '#ef4444', focus: [-20, 44, 0], cam: [-95, 65, 78], desc: '装于全包络左侧限位立柱（Y=27.0/50.2mm，立柱高至 Y=54.5mm），3P 线沿立柱背侧 Z=-5.2mm 垂直引出直插 PCB J_LIM（零顶面穿出）。' },
+      { id: 'sensors', name: '前端 ToF + 光感模块', qty: '×2', proc: 'Seeed Grove 3.3V', color: '#0d9488', focus: [0, 31, 39], cam: [55, 52, 130], desc: 'Grove VL53L0X ToF + 环境光传感，由两侧 PCB 定位导墙与哑黑遮光环定位于 2mm 茶色视窗后 1.2mm 处，两根 HY2.0-4P 排线经前开放扇区直插 PCB。' },
       { id: 'led_col', name: '固定中心灯柱 + LED', qty: '×1', proc: '3D打印 + WS2812B', color: '#fde047', focus: [0, 75, 0], cam: [110, 105, 125], desc: '完全静止的空心灯柱（内孔 Ø6mm），3P 硅胶线从中心通道④直上灯珠（零弯折导线）。' },
       { id: 'rack', name: '12 齿空心垂直齿条', qty: '×1', proc: '3D打印 PETG', color: '#e2e8f0', focus: [0, 58, 0], cam: [105, 82, 115], desc: 'ISO-53 20°梯形斜齿（m=1.5mm、12 齿），同时咬合驱动小齿轮与全部花瓣扇形齿。', file: '../design/exports/mimosa-pushrod-hub.stl' },
       { id: 'collar', name: '可互换花冠顶环', qty: '×1', proc: '3D打印 PETG', color: '#64748b', focus: [0, 62, 0], cam: [105, 105, 110], desc: '8叉（方案A）/ 6叉（方案B）开槽避让顶环，半圆耳叉带 Ø2.3mm 贯通轴孔，4×M3 锁底座。', file: '../design/exports/mimosa-hinge-collar.stl' },
@@ -1610,8 +1643,32 @@
 
     window.resetCamera = () => {
       if (!camera || !controls) return;
+      camLerpActive = false;
       camera.position.set(170, 155, 198);
       controls.target.set(0, 74, 0);
+    };
+
+    window.apply3dPreset = (presetId) => {
+      if (curStep < 7) window.goStep(7);
+      if (selectedPartId) window.selectPart(null);
+      const presets = {
+        dfma_explode:   { explode: 55, xray: false, wiring: true,  pos: [175, 142, 185], look: [0, 62, 0] },
+        drive_mesh:     { explode: 0,  xray: true,  wiring: true,  pos: [108, 66, 72],   look: [18, 44, -4] },
+        optical_window: { explode: 0,  xray: false, wiring: false, pos: [42, 46, 118],   look: [0, 31, 38] },
+        pcb_harness:    { explode: 0,  xray: true,  wiring: true,  pos: [12, 132, 82],   look: [0, 18, 0] }
+      };
+      const pr = presets[presetId];
+      if (!pr) return;
+      const expSlider = document.getElementById('explodeSlider');
+      if (expSlider) { expSlider.value = String(pr.explode); window.onExplodeSlide(pr.explode); }
+      if (xrayOn !== pr.xray) window.toggleXray();
+      if (wiringVisible !== pr.wiring) window.toggleWiring();
+      if (camera && controls) {
+        camTargetPos.set(...pr.pos);
+        camTargetLook.set(...pr.look);
+        camLerpActive = true;
+      }
+      document.getElementById('studio3d').scrollIntoView({ behavior: 'smooth' });
     };
 
     window.goStep = (idx) => {
@@ -1641,64 +1698,78 @@
       else { btn.textContent = '⏸ 暂停'; autoTimer = setInterval(window.nextStep, 2400); }
     };
 
-    // ==================== IN-PAGE FORMATTED MANUALS (v0.4) ====================
+    // ==================== IN-PAGE FORMATTED MANUALS (v0.8.0) ====================
     const DOCS = {
       fab: {
-        title: '🔧 v0.4 PETG 齿轮打印与桦木切割手册（RES-0009 规范）',
+        title: '🔧 v0.8.0 三件套打印、热熔螺母与桦木切割手册',
         html: `
-          <div class="callout"><strong>v0.4 核心工艺铁律：</strong>所有齿轮与齿条必须用 <strong>PETG 平躺 XY 打印</strong>（禁用 PLA 防 55°C 蠕变，禁用 Z 向层间受剪）；严禁在 3 mm 桦木板上直接切齿轮！</div>
+          <div class="callout"><strong>v0.8.0 工艺铁律：</strong>全部齿轮与齿条须用 <strong>PETG 平躺 XY 打印</strong>（防 55°C 蠕变与层间剪断）；轮辐中盘共压入 <strong>8 颗 M3 黄铜热熔螺母</strong>（下层 4 颗锁 PCB 三明治、上层 4 颗锁顶环）；前光学视窗须装 <strong>2.0 mm 茶色亚克力</strong>（非遮光件，防串扰靠内侧哑黑挡光环）。</div>
           <h4>1. 方案 A 激光切割（3 mm 桦木板 + 宣纸内衬）</h4>
           <ul>
-            <li>导入 <code>design/birch-mimosa-01-laser.svg</code>（真 1:1 mm，幅面 195×192 mm）。</li>
-            <li>底部自带 2.75–3.15 mm 实测板厚试片梳；8 片桦木叶底部均为标准化 <code>10 × 6 mm</code> 插槽榫头 + M2 螺孔，直接锁入 PETG 扇形齿座。</li>
+            <li>导入 <code>design/birch-mimosa-01-laser.svg</code>（1:1 mm，幅面 195×192 mm），先切底部 2.75–3.15 mm 试片梳核对齿座插槽松紧。</li>
+            <li>8 片桦木叶底部均为标准化 <code>10 × 6 mm</code> 榫头 + Ø2.2 mm 孔，用 M2×10 mm 螺栓+螺母锁入 PETG 扇形齿座。</li>
           </ul>
-          <h4>2. 3D 打印清单（5 个 STL）</h4>
+          <h4>2. 3D 打印全套清单（9 个水密 STL，0 开放边）</h4>
           <table>
             <tr><th>零件 STL</th><th>推荐耗材</th><th>打印要点</th><th>工程说明</th></tr>
-            <tr><td><code>mimosa-base-shell.stl</code></td><td>哑光陶灰 PETG/PLA</td><td>0.20 mm / 3 墙</td><td>含卧式 1218-N20 电机座与固定中心灯柱</td></tr>
-            <tr><td><code>mimosa-pushrod-hub.stl</code></td><td><strong>PETG</strong></td><td>0.16 mm / 4 墙</td><td>空心垂直齿条（m=1.5mm，对置防转键）</td></tr>
-            <tr><td><code>birch-gear-sector-hub.stl</code> × 8</td><td><strong>PETG</strong></td><td><strong>平躺 XY 打印</strong></td><td>统一扇形齿座（单侧齿隙 0.12mm，Ø2mm 钢销）</td></tr>
-            <tr><td><code>origami-lotus-02-petal.stl</code> × 6</td><td><strong>磨砂半透 PETG</strong></td><td>平躺打印 3内+3外</td><td>一体成型同模数齿根，直接与方案 A 互换</td></tr>
+            <tr><td><code>mimosa-base-shell.stl</code></td><td>哑光陶灰 PETG/PLA</td><td>0.20 mm / 3 墙</td><td>下层电子碗（360° 托台 + 后侧真实 USB-C 槽）</td></tr>
+            <tr><td><code>mimosa-mid-deck.stl</code></td><td><strong>PETG</strong></td><td>0.20 mm / 4 墙</td><td>轮辐桁架中盘（减重 38.1% · 压入 8×M3 铜螺母 · 立式 N20 座）</td></tr>
+            <tr><td><code>mimosa-base-upper.stl</code></td><td>哑光陶灰 PETG/PLA</td><td>0.20 mm / 0 支撑</td><td>套筒式上罩（赤道 1.5mm 止口 + 28° 真实前视窗开孔）</td></tr>
+            <tr><td><code>mimosa-drive-pinion.stl</code></td><td><strong>PETG</strong></td><td>0.12 mm / 平躺 XY</td><td>ISO-53 z=10 驱动小齿轮（m=1.5mm + Ø3.1mm D 轴孔）</td></tr>
+            <tr><td><code>mimosa-pushrod-hub.stl</code></td><td><strong>PETG</strong></td><td>0.16 mm / 4 墙</td><td>12 齿空心垂直齿条（绕静止灯柱滑动，左侧带限位触块）</td></tr>
+            <tr><td><code>mimosa-hinge-collar(-6x).stl</code></td><td><strong>PETG</strong></td><td>0.20 mm / 3 墙</td><td>8 叉/6 叉开槽避让顶环（67.5°/112.5°/247.5°/292.5° 锁孔）</td></tr>
+            <tr><td><code>birch-gear-sector-hub.stl</code> × 8</td><td><strong>PETG</strong></td><td><strong>平躺 XY 打印</strong></td><td>方案 A 扇形齿座（Ø2.3mm 销孔 + 外移夹槽）</td></tr>
+            <tr><td><code>origami-lotus-02-petal.stl</code> × 6</td><td><strong>磨砂半透 PETG</strong></td><td>平躺 3 内 + 3 外</td><td>方案 B 一体齿莲瓣，30 秒拔销与方案 A 互换</td></tr>
           </table>`
       },
       pcb: {
-        title: '⚡ v0.4 DRV8833 + 1218-N20 2层 PCB 设计规范',
+        title: '⚡ v0.8.0 圆形结构 PCB、丝印管线与双引擎规范',
         html: `
-          <div class="callout"><strong>v0.4 静音与零短路升级：</strong>DRC 硬编码自检 <strong>0 同层短路 · 0 悬空焊盘</strong>。U2 <code>DRV8833</code> 由 ESP32 25 kHz 超声频 PWM 驱动，到位后拉低 <code>nSLEEP</code> 进入 1.6 µA 休眠，由 1218-N20 蜗轮机械自锁。</div>
+          <div class="callout"><strong>v0.8.0 工艺升级（RES-0014 / LSN-0013）：</strong>由 <code>electronics/pcb/constraints.yaml</code> 单源驱动，通过 <strong>9/9 确定性 DRC 门禁</strong>（0 短路、0 悬空、0 孤岛、0 Courtyard 重叠、全 45° 倒角、完整 <code>F.SilkS</code> 且距焊盘 ≥ 0.15 mm、去耦距离校验、6 颗 GND 缝合过孔）。后续打样支持 <strong>KiCad（开源/铣板）</strong>与 <strong>嘉立创 EDA 专业版（easyeda-api-skill / MCP 一键打样贴片）</strong>双引擎复核。</div>
           <table>
-            <tr><th>XIAO 引脚</th><th>GPIO</th><th>网络</th><th>功能与保护</th></tr>
-            <tr><td>D0</td><td>GPIO1</td><td><code>LUX_A0</code></td><td>Grove 环境光传感（3.3V）</td></tr>
-            <tr><td>D1 / D2</td><td>GPIO2 / 3</td><td><code>MOT_IN1 / IN2</code></td><td>DRV8833 25 kHz 超声频 PWM（无啸叫）</td></tr>
-            <tr><td>D3</td><td>GPIO4</td><td><code>LED_DIN</code></td><td>经 330 Ω 接 WS2812B（5V_LED ~4.4V 供电）</td></tr>
-            <tr><td>D4 / D5</td><td>GPIO5 / 6</td><td><code>I2C_SDA / SCL</code></td><td>Grove VL53L0X ToF（4.7 kΩ 上拉）</td></tr>
-            <tr><td>D8</td><td>GPIO7</td><td><code>MOT_SLEEP</code></td><td>DRV8833 休眠控制（LOW = 0 dB 自锁待机）</td></tr>
-            <tr><td>D9 / D10</td><td>GPIO8 / 9</td><td><code>LIM_OPEN / CLOSED</code></td><td>上下双微动限位开关（内部上拉，低电平有效）</td></tr>
+            <tr><th>XIAO 引脚</th><th>GPIO</th><th>网络</th><th>板面丝印与功能说明</th></tr>
+            <tr><td>D0</td><td>GPIO1</td><td><code>LUX_A0</code></td><td><code>J_ANA</code> Pin1(A0) · Grove 环境光传感（3.3V）</td></tr>
+            <tr><td>D1 / D2</td><td>GPIO2 / 3</td><td><code>MOT_IN1 / IN2</code></td><td>DRV8833 25 kHz 超声频 PWM（无啸叫）→ <code>J_MOTOR</code> M1/M2</td></tr>
+            <tr><td>D3</td><td>GPIO4</td><td><code>LED_DIN</code></td><td>经 330 Ω 接 <code>J_LED</code> Pin1(DIN)，Pin2(4V4) 由 D2 降压供电</td></tr>
+            <tr><td>D4 / D5</td><td>GPIO5 / 6</td><td><code>I2C_SDA / SCL</code></td><td><code>J_I2C</code> Pin1(SCL)/Pin2(SDA) · VL53L0X ToF（4.7 kΩ 上拉）</td></tr>
+            <tr><td>D8</td><td>GPIO7</td><td><code>MOT_SLEEP</code></td><td>DRV8833 休眠控制（LOW = 1.6 µA / 0 dB 蜗轮自锁待机）</td></tr>
+            <tr><td>D9 / D10</td><td>GPIO8 / 9</td><td><code>LIM_OPEN / CLOSED</code></td><td><code>J_LIM</code> Pin1(GND)/Pin2(CLS)/Pin3(OPN)（低电平有效）</td></tr>
           </table>`
       },
       bom: {
-        title: '📦 v0.4 电子物料清单（BOM）',
+        title: '📦 v0.8.0 电子与五金全套 BOM 清单',
         html: `
+          <h4>一、电子器件（15 项）</h4>
           <table>
-            <tr><th>位号</th><th>器件</th><th>规格</th><th>数量</th><th>用途</th></tr>
-            <tr><td>U1</td><td>Seeed XIAO ESP32-S3</td><td>3.3V MCU</td><td>1</td><td>主控（USB-C 齐平后板边）</td></tr>
-            <tr><td><strong>U2</strong></td><td><strong>TI DRV8833</strong></td><td>2.7–10.8V 双 H 桥</td><td>1</td><td>25kHz 静音驱动，休眠仅 1.6 µA</td></tr>
-            <tr><td><strong>J_MOTOR</strong></td><td><strong>1218-N20 蜗轮电机</strong></td><td>6V 236:1 (60mA/120mA)</td><td>1</td><td>全金属静音蜗轮，天然机械自锁</td></tr>
-            <tr><td><strong>J_LIM</strong></td><td><strong>微型限位开关</strong></td><td>常开微动 / 霍尔</td><td>2</td><td>开合终点精准停机保护</td></tr>
-            <tr><td>F1 / D1</td><td>500mA PPTC / SS14</td><td>1206 / SMA</td><td>各 1</td><td>USB 过流与防反接保护</td></tr>
-            <tr><td>D2</td><td>1N4148W</td><td>SOD-123 (0.6V 降压)</td><td>1</td><td>5V_LED ~4.4V 护航 WS2812B</td></tr>
-            <tr><td>C1 / C3</td><td>电解电容</td><td>470 µF / 100 µF 10V</td><td>各 1</td><td>电机与灯珠储能去耦</td></tr>
-            <tr><td>R1,R2,R4</td><td>贴片电阻</td><td>4.7 kΩ ×2 / 330 Ω ×1</td><td>3</td><td>I2C 上拉与 LED 信号保护</td></tr>
+            <tr><th>位号</th><th>器件</th><th>规格</th><th>数量</th><th>用途与丝印极性</th></tr>
+            <tr><td>U1</td><td>Seeed XIAO ESP32-S3</td><td>3.3V MCU</td><td>1</td><td>主控（Pin-1 圆点朝内，USB-C 齐平后弦 Y=78mm）</td></tr>
+            <tr><td><strong>U2</strong></td><td><strong>TI DRV8833</strong></td><td>双 H 桥模组</td><td>1</td><td>25kHz 静音驱动，Pin-1 圆点对齐 MOT_IN1</td></tr>
+            <tr><td><strong>J_MOTOR</strong></td><td><strong>1218-N20 蜗轮电机</strong></td><td>6V 236:1 (60/120mA)</td><td>1</td><td>立式朝下全金属静音蜗轮，机械自锁</td></tr>
+            <tr><td><strong>J_LIM</strong></td><td><strong>微型微动限位开关</strong></td><td>常开微动 (NO/COM)</td><td>2</td><td>装于全包络立柱 Y=27.0/50.2mm，背侧出线</td></tr>
+            <tr><td>F1 / D1</td><td>500mA PPTC / SS14</td><td>1206 / SMA</td><td>各 1</td><td>过流与防反接（D1 阴极白杠 K 朝上指向 5V_ACT）</td></tr>
+            <tr><td>D2</td><td>1N4148W</td><td>SOD-123</td><td>1</td><td>0.6V 降压（阴极白杠 K 朝上指向 5V_LED）</td></tr>
+            <tr><td>C1 / C3</td><td>电解电容</td><td>470 µF / 100 µF 10V</td><td>各 1</td><td>动力与灯珠去耦（长脚正极对准丝印 <code>+</code>）</td></tr>
+            <tr><td>R1,R2,R4</td><td>贴片电阻</td><td>4.7 kΩ ×2 / 330 Ω ×1</td><td>3</td><td>I2C 上拉与 WS2812B 信号阻尼</td></tr>
+          </table>
+          <h4>二、机械标准件与光学镜片（v0.8.0 必配）</h4>
+          <table>
+            <tr><th>品类</th><th>规格</th><th>数量</th><th>装配位置</th></tr>
+            <tr><td>黄铜热熔螺母</td><td>M3×4mm（外径 4.2–4.5mm）</td><td><strong>8 颗</strong></td><td>中盘下夹紧柱 4 颗 + 上立柱顶 4 颗</td></tr>
+            <tr><td>内六角圆柱头螺栓</td><td>M3×20 mm / M3×10 mm</td><td>各 4 颗</td><td>碗底三明治锁 PCB×4 / 顶环避让位压上罩×4</td></tr>
+            <tr><td>不锈钢圆柱销 + M2 紧固</td><td>Ø2×14 mm 销 / M2×10 mm+螺母</td><td>各 8 套</td><td>顶环耳叉免工具拔销 + 方案 A 桦木叶锁紧</td></tr>
+            <tr><td>光学透光视窗片</td><td>2.0 mm 茶色亚克力（20×11 mm）</td><td>1 片</td><td>嵌装于上罩前侧 28° 沉台开口，距 ToF 1.2 mm</td></tr>
           </table>`
       },
       poweron: {
-        title: '🛡️ v0.4 投板审查与限流通电安全单',
+        title: '🛡️ v0.8.0 焊前丝印核查与 5V/150mA 限流通电单',
         html: `
-          <div class="callout"><strong>首次通电红线：</strong>可调限流电源设 <strong>5.0 V / 150 mA 空载初测</strong>，1218-N20 堵转仅 120 mA，彻底杜绝 USB 过流风险。</div>
+          <div class="callout"><strong>首次通电红线（G5 闸门）：</strong>可调限流电源设 <strong>5.0 V / 150 mA 空载初测</strong>，1218-N20 堵转仅 120 mA，彻底杜绝 USB 过流风险。</div>
           <ol>
-            <li><strong>万用表通断档</strong>测 <code>5V_ACT</code>、<code>5V_LED</code>、<code>+3V3</code> 对 <code>GND</code> 均无短路。</li>
+            <li><strong>焊前丝印与极性目检</strong>：核对 <code>C1</code>/<code>C3</code> 正极对齐 <code>+</code> 丝印、<code>D1</code>/<code>D2</code> 阴极杠对齐白杠 <code>K</code>、7 处 Pin-1 圆点方向正确。</li>
+            <li><strong>万用表通断档</strong>：测 <code>5V_ACT</code>、<code>5V_LED</code>、<code>+3V3</code> 对 <code>GND</code> 均无短路。</li>
             <li><strong>空载上电</strong>：测 <code>TP_5V = 4.7~5.0 V</code>，<code>5V_LED ≈ 4.4 V</code>，<code>TP_3V3 = 3.30 V</code>。</li>
-            <li><strong>限位保护测试</strong>：手动轻触 <code>LIM_OPEN</code> / <code>LIM_CLOSED</code>，确认电机立即停转且 <code>nSLEEP</code> 拉低。</li>
-            <li><strong>30 分钟静音验收</strong>：确认到位静止时电流回落、0 dB 零嗡鸣、花瓣无任何下垂。</li>
+            <li><strong>视窗与限位实测</strong>：装上 2mm 茶色视窗核对 ToF 空旷读数无近距串扰；轻触 <code>LIM_OPEN</code>/<code>LIM_CLOSED</code> 确认立即停转且 <code>nSLEEP</code> 拉低。</li>
+            <li><strong>30 分钟静音验收</strong>：确认静止时 0 dB 零嗡鸣、蜗轮自锁不垂瓣、无 ESP32 欠压复位。</li>
           </ol>`
       }
     };
@@ -1710,28 +1781,35 @@
     };
     window.closeDoc = () => document.getElementById('docModal').classList.remove('open');
 
-    // ==================== INTERACTIVE CHECKLIST (v0.4) ====================
+    // ==================== G1-G5 INTERACTIVE CHECKLIST (v0.8.0) ====================
     const CHECKS = [
-      { group: '一、现场试片与 PETG 齿轮校准', items: [
-        '卡尺实测 3 mm 桦木板厚度，先切 2.75–3.15 mm 试片梳核对齿座插槽松紧',
-        '平躺 XY 打印 1 个 PETG 扇形齿座 + 中心垂直齿条试件，手拨确认 m=1.5mm 啮合顺滑无卡顿'
+      { group: 'G1｜约束审定与物料齐套（Constraint & BOM Sign-Off）', items: [
+        '[人工签核] 核对 electronics/pcb/constraints.yaml 中的 Ø78mm 外形、M3 孔位与板厂线宽/丝印工艺窗口',
+        '[人工签核] 卡尺实测 3 mm 桦木板厚，先切试片梳验证 10×6 mm 齿座插槽松紧',
+        '[人工签核] 齐套核对：8×M3 黄铜热熔螺母、4×M3×20 / 4×M3×10 / 8×M2×10 螺栓、8×Ø2×14 钢销、2mm 茶色亚克力视窗'
       ]},
-      { group: '二、v0.4 零连杆结构加工与装机', items: [
-        '切割方案 A 全部 8 片桦木叶并贴宣纸内衬，M2 螺栓锁入 8 个 PETG 扇形齿座',
-        '3D 打印收腰陶钵底座（含 N20 座与固定灯柱）、8 耳顶环、空心齿条与方案 B 3+3 一体齿莲瓣',
-        '用 Ø2 mm 钢销轴装入花瓣，空载手推齿条 17.8 mm 行程顺滑、无 360° 偏心卡滞'
+      { group: 'G2｜PCB 丝印、极性与打样签核（PCB & Silkscreen Sign-Off）', items: [
+        '[自动门禁] 确认 generate_pcb.py 输出 9/9 硬 DRC PASS（0 短路 / 0 孤岛 / 丝印距焊盘 ≥ 0.15 mm / 6 颗 GND 缝合过孔）',
+        '[人工签核] 导入 KiCad 或嘉立创 EDA 复核真实封装、USB-C 后弦齐平、C1/C3 极性 + 与 D1/D2 阴极杠 K 丝印',
+        '[人工签核] 焊接后用万用表通断档测 5V_ACT、5V_LED、+3V3 对 GND 均无短路，核对 5 路接插件逐脚丝印'
       ]},
-      { group: '三、0 短路 DRV8833 PCB 与限位测试', items: [
-        'PlatformIO 烧录 v0.4 固件，验证 25 kHz 超声频 PWM 无电机啸叫、双限位精准停机',
-        'KiCad 导入 mimosa-base.kicad_pcb 核对 U2 DRV8833、J_MOTOR、J_LIM 与 D2 封装',
-        '可调电源 5.0V/150mA 空载初测正常，确认到位静止后 DRV8833 自动拉低 nSLEEP 休眠'
+      { group: 'G3｜三件套 DFMA 打印与热熔五金装配（3D Print & Inserts）', items: [
+        '[人工签核] 打印全套 9 个水密 STL（齿轮/齿条须 PETG 平躺 XY 打印），手拨验证 m=1.5mm 齿条与 z=10 小齿轮顺滑无卡滞',
+        '[人工签核] 用电烙铁将 8 颗 M3 黄铜热熔螺母垂直压入轮辐中盘（下 4 颗锁 PCB、上 4 颗锁顶环）',
+        '[人工签核] 将 Ø78mm 圆形 PCB 落入下碗托台，自碗底拧入 4×M3×20mm 螺栓夹紧中盘，实测后侧 USB-C 插拔顺畅无顶壳'
       ]},
-      { group: '四、整机静音与双变体互换验收', items: [
-        '连续运行 30 分钟：静止 0 dB 零嗡鸣、蜗轮自锁不垂瓣、无 ESP32 欠压复位',
-        '免改底座与 PCB，拔插钢销换装方案 B 3+3 磨砂一体齿莲瓣并刷入 origami_lotus'
+      { group: 'G4｜视窗防串扰、限位出线与合体装机（Mechanical Integration）', items: [
+        '[人工签核] 装入 2.0 mm 茶色亚克力视窗并确认 ToF 芯片与镜片间距 ≤ 1.5 mm、内侧哑黑挡光环就位无漏光',
+        '[人工签核] 装好全包络限位立柱（Y=27.0/50.2 mm）并确认 3P 线沿立柱背侧 Z=-5.2 mm 垂直引出、无刮擦齿条',
+        '[人工签核] 套下上罩对准 1.5 mm 赤道止口，扣上顶环并在 67.5°/112.5°/247.5°/292.5° 拧入 4×M3×10mm 锁紧，穿钢销装花瓣'
+      ]},
+      { group: 'G5｜限流通电与 30 分钟整机实测（Bring-Up & Burn-In）', items: [
+        '[人工签核] 可调电源 5.0V / 150mA 限流首测，核对 TP_5V ≈ 4.8V、5V_LED ≈ 4.4V、TP_3V3 = 3.30V',
+        '[人工签核] 烧录固件验证 25 kHz 无啸叫、0.3s 暖光先行、手掌 <200mm 害羞急收与双限位精准回零停机',
+        '[人工签核] 连续运行 30 分钟（静止 0 dB 零嗡鸣、蜗轮自锁不垂瓣）并完成 30 秒拔销换装方案 B 折纸莲瓣验证'
       ]}
     ];
-    const STORE_KEY = 'mimosa_v4_checks';
+    const STORE_KEY = 'mimosa_v8_checks';
     const loadC = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch { return {}; } };
     const saveC = (o) => { try { localStorage.setItem(STORE_KEY, JSON.stringify(o)); } catch {} };
 
@@ -1757,6 +1835,64 @@
 
     // ==================== INTERACTIVE PCB LAYER VIEWER (v0.4 DRV8833) ====================
     const PCB_DATA = {
+  "version": "0.8.0",
+  "constraints": {
+    "board": {
+      "version": "0.8.0",
+      "name": "MIMOSA-BASE",
+      "revision": "REV 0.8",
+      "date": "2026-12",
+      "fab_target": "JLCPCB-2L-1.6mm-1oz",
+      "shape": "circle_chord",
+      "cx_mm": 40.0,
+      "cy_mm": 40.0,
+      "radius_mm": 39.0,
+      "diameter_mm": 78.0,
+      "rear_chord_y_mm": 78.0,
+      "thickness_mm": 1.6,
+      "copper_oz": 1.0,
+      "gnd_plane_layer": "B.Cu"
+    },
+    "mounting": {
+      "bolt_spec": "M3",
+      "pattern_angles_deg": [
+        45,
+        135,
+        225,
+        315
+      ],
+      "radius_mm": 34.0,
+      "drill_mm": 3.2,
+      "pad_mm": 6.4,
+      "keepout_radius_mm": 3.8
+    },
+    "dfm": {
+      "edge_clearance_mm": 0.8,
+      "courtyard_gap_mm": 0.8,
+      "min_trace_width_mm": 0.2,
+      "signal_trace_width_mm": 0.25,
+      "power_3v3_width_mm": 0.5,
+      "power_5v_width_mm": 0.8,
+      "motor_trace_width_mm": 0.8,
+      "min_via_drill_mm": 0.3,
+      "min_via_pad_mm": 0.6,
+      "chamfer_45_mm": 1.2
+    },
+    "silkscreen": {
+      "min_text_height_mm": 0.8,
+      "min_line_width_mm": 0.15,
+      "pad_clearance_mm": 0.15,
+      "require_pin1_markers": true,
+      "require_polarity_markers": true,
+      "require_connector_pinouts": true,
+      "require_board_title_and_usb_arrow": true
+    },
+    "placement": {
+      "max_decoupling_c1_to_u2_mm": 12.0,
+      "max_decoupling_c3_to_jled_mm": 10.0,
+      "min_gnd_via_count": 4
+    }
+  },
   "board_mm": {
     "width": 80.0,
     "height": 80.0,
@@ -2099,6 +2235,10 @@
       "w": 18.0,
       "h": 21.5,
       "kind": "mcu",
+      "ref_pos": [
+        40.0,
+        55.3
+      ],
       "desc": "主控模块（USB-C 齐平圆形板后弦边 Y=78.0 mm，直贴后壳开孔，外部直插供电与烧录）",
       "pads": [
         {
@@ -2213,7 +2353,14 @@
           "drill": 1.0,
           "size": 1.7
         }
-      ]
+      ],
+      "courtyard": {
+        "ref": "U1",
+        "x0": 30.6,
+        "y0": 56.1,
+        "x1": 49.4,
+        "y1": 78.4
+      }
     },
     {
       "ref": "U2",
@@ -2224,6 +2371,10 @@
       "w": 7.0,
       "h": 11.0,
       "kind": "mcu",
+      "ref_pos": [
+        57.5,
+        28.2
+      ],
       "desc": "TI DRV8833 双 H 桥驱动（右象限强电分区，25kHz PWM + nSLEEP 1.6µA 自锁休眠）",
       "pads": [
         {
@@ -2290,7 +2441,14 @@
           "drill": 0.9,
           "size": 1.5
         }
-      ]
+      ],
+      "courtyard": {
+        "ref": "U2",
+        "x0": 53.6,
+        "y0": 29.1,
+        "x1": 61.4,
+        "y1": 40.9
+      }
     },
     {
       "ref": "J_I2C",
@@ -2301,6 +2459,10 @@
       "w": 10.0,
       "h": 7.5,
       "kind": "conn",
+      "ref_pos": [
+        31.0,
+        6.4
+      ],
       "desc": "前端 Grove VL53L0X 测距接口（正对轮辐前开放扇区，直插无弯折）",
       "pads": [
         {
@@ -2335,7 +2497,14 @@
           "drill": 0.8,
           "size": 1.4
         }
-      ]
+      ],
+      "courtyard": {
+        "ref": "J_I2C",
+        "x0": 25.6,
+        "y0": 7.35,
+        "x1": 36.4,
+        "y1": 15.65
+      }
     },
     {
       "ref": "J_ANA",
@@ -2346,6 +2515,10 @@
       "w": 10.0,
       "h": 7.5,
       "kind": "conn",
+      "ref_pos": [
+        49.0,
+        6.4
+      ],
       "desc": "前端 Grove 环境光传感接口（与 J_I2C 对称布置）",
       "pads": [
         {
@@ -2380,7 +2553,14 @@
           "drill": 0.8,
           "size": 1.4
         }
-      ]
+      ],
+      "courtyard": {
+        "ref": "J_ANA",
+        "x0": 43.6,
+        "y0": 7.35,
+        "x1": 54.4,
+        "y1": 15.65
+      }
     },
     {
       "ref": "J_MOTOR",
@@ -2391,6 +2571,10 @@
       "w": 4.2,
       "h": 6.5,
       "kind": "header",
+      "ref_pos": [
+        69.0,
+        30.6
+      ],
       "desc": "1218-N20 蜗轮电机接口（紧邻 DRV8833 输出脚，右后扇区直上电机）",
       "pads": [
         {
@@ -2409,7 +2593,14 @@
           "drill": 1.0,
           "size": 1.7
         }
-      ]
+      ],
+      "courtyard": {
+        "ref": "J_MOTOR",
+        "x0": 66.5,
+        "y0": 31.35,
+        "x1": 71.5,
+        "y1": 38.65
+      }
     },
     {
       "ref": "J_LED",
@@ -2420,6 +2611,10 @@
       "w": 9.0,
       "h": 4.2,
       "kind": "header",
+      "ref_pos": [
+        40.0,
+        35.8
+      ],
       "desc": "中心静止灯柱 WS2812B 接口（位于圆心正下方，3P 线垂直直上 Ø6mm 空心灯柱）",
       "pads": [
         {
@@ -2446,7 +2641,14 @@
           "drill": 1.0,
           "size": 1.7
         }
-      ]
+      ],
+      "courtyard": {
+        "ref": "J_LED",
+        "x0": 35.1,
+        "y0": 38.0,
+        "x1": 44.9,
+        "y1": 43.0
+      }
     },
     {
       "ref": "J_LIM",
@@ -2457,7 +2659,11 @@
       "w": 4.2,
       "h": 9.0,
       "kind": "header",
-      "desc": "双微动限位插座（左象限就近落位，正对左侧限位立柱，彻底消除跨板飞线！）",
+      "ref_pos": [
+        11.0,
+        34.2
+      ],
+      "desc": "双微动限位插座（左象限就近落位，正对左侧限位立柱，彻底消除跨板飞线）",
       "pads": [
         {
           "num": "1",
@@ -2483,7 +2689,14 @@
           "drill": 0.9,
           "size": 1.5
         }
-      ]
+      ],
+      "courtyard": {
+        "ref": "J_LIM",
+        "x0": 8.5,
+        "y0": 35.1,
+        "x1": 13.5,
+        "y1": 44.9
+      }
     },
     {
       "ref": "F1",
@@ -2494,6 +2707,10 @@
       "w": 4.2,
       "h": 2.4,
       "kind": "smd",
+      "ref_pos": [
+        57.5,
+        51.6
+      ],
       "desc": "500 mA 自恢复保险丝，紧邻 +5V_USB 入口",
       "pads": [
         {
@@ -2512,7 +2729,14 @@
           "drill": 0.0,
           "size": 1.5
         }
-      ]
+      ],
+      "courtyard": {
+        "ref": "F1",
+        "x0": 55.0,
+        "y0": 52.4,
+        "x1": 60.0,
+        "y1": 55.6
+      }
     },
     {
       "ref": "D1",
@@ -2523,7 +2747,11 @@
       "w": 2.6,
       "h": 4.6,
       "kind": "smd",
-      "desc": "1A 肖特基防反接二极管",
+      "ref_pos": [
+        67.3,
+        51.0
+      ],
+      "desc": "1A 肖特基防反接二极管（K 阴极朝上指向 5V_ACT）",
       "pads": [
         {
           "num": "1",
@@ -2541,7 +2769,14 @@
           "drill": 0.0,
           "size": 1.5
         }
-      ]
+      ],
+      "courtyard": {
+        "ref": "D1",
+        "x0": 62.3,
+        "y0": 48.3,
+        "x1": 65.7,
+        "y1": 53.7
+      }
     },
     {
       "ref": "D2",
@@ -2552,6 +2787,10 @@
       "w": 2.4,
       "h": 3.8,
       "kind": "smd",
+      "ref_pos": [
+        52.0,
+        45.5
+      ],
       "desc": "0.6V 降压二极管（5V_ACT → 5V_LED ~4.4V 护航 WS2812B 3.3V 逻辑）",
       "pads": [
         {
@@ -2570,7 +2809,14 @@
           "drill": 0.0,
           "size": 1.3
         }
-      ]
+      ],
+      "courtyard": {
+        "ref": "D2",
+        "x0": 47.4,
+        "y0": 43.2,
+        "x1": 50.6,
+        "y1": 47.8
+      }
     },
     {
       "ref": "C1",
@@ -2581,7 +2827,11 @@
       "w": 6.6,
       "h": 6.6,
       "kind": "cap_elec",
-      "desc": "DRV8833 动力轨主储能电容（紧邻 U2 VM 引脚，距 MH2 净距 > 4mm）",
+      "ref_pos": [
+        66.5,
+        20.6
+      ],
+      "desc": "DRV8833 动力轨主储能电容（紧邻 U2 VM 引脚，距 MH2 净距 > 4 mm）",
       "pads": [
         {
           "num": "1",
@@ -2599,7 +2849,14 @@
           "drill": 0.8,
           "size": 1.6
         }
-      ]
+      ],
+      "courtyard": {
+        "ref": "C1",
+        "x0": 62.8,
+        "y0": 21.3,
+        "x1": 70.2,
+        "y1": 28.7
+      }
     },
     {
       "ref": "C3",
@@ -2610,7 +2867,11 @@
       "w": 5.0,
       "h": 5.0,
       "kind": "cap_elec",
-      "desc": "WS2812B 电源去耦电容（紧邻 J_LED，四周净距 > 2.5mm，零重叠！）",
+      "ref_pos": [
+        41.0,
+        52.3
+      ],
+      "desc": "WS2812B 电源去耦电容（紧邻 J_LED，四周净距 > 2.5 mm，零重叠）",
       "pads": [
         {
           "num": "1",
@@ -2628,7 +2889,14 @@
           "drill": 0.8,
           "size": 1.5
         }
-      ]
+      ],
+      "courtyard": {
+        "ref": "C3",
+        "x0": 38.1,
+        "y0": 45.6,
+        "x1": 43.9,
+        "y1": 51.4
+      }
     },
     {
       "ref": "R1",
@@ -2639,6 +2907,10 @@
       "w": 2.6,
       "h": 1.4,
       "kind": "smd",
+      "ref_pos": [
+        25.0,
+        23.2
+      ],
       "desc": "I2C SCL 3.3V 上拉电阻",
       "pads": [
         {
@@ -2657,7 +2929,14 @@
           "drill": 0.0,
           "size": 1.1
         }
-      ]
+      ],
+      "courtyard": {
+        "ref": "R1",
+        "x0": 23.3,
+        "y0": 19.9,
+        "x1": 26.7,
+        "y1": 22.1
+      }
     },
     {
       "ref": "R2",
@@ -2668,6 +2947,10 @@
       "w": 2.6,
       "h": 1.4,
       "kind": "smd",
+      "ref_pos": [
+        31.5,
+        23.2
+      ],
       "desc": "I2C SDA 3.3V 上拉电阻",
       "pads": [
         {
@@ -2686,7 +2969,14 @@
           "drill": 0.0,
           "size": 1.1
         }
-      ]
+      ],
+      "courtyard": {
+        "ref": "R2",
+        "x0": 29.8,
+        "y0": 19.9,
+        "x1": 33.2,
+        "y1": 22.1
+      }
     },
     {
       "ref": "R4",
@@ -2697,6 +2987,10 @@
       "w": 2.6,
       "h": 1.4,
       "kind": "smd",
+      "ref_pos": [
+        34.0,
+        50.7
+      ],
       "desc": "WS2812B 信号串联阻尼电阻",
       "pads": [
         {
@@ -2715,7 +3009,121 @@
           "drill": 0.0,
           "size": 1.1
         }
-      ]
+      ],
+      "courtyard": {
+        "ref": "R4",
+        "x0": 32.3,
+        "y0": 47.4,
+        "x1": 35.7,
+        "y1": 49.6
+      }
+    }
+  ],
+  "courtyards": [
+    {
+      "ref": "U1",
+      "x0": 30.6,
+      "y0": 56.1,
+      "x1": 49.4,
+      "y1": 78.4
+    },
+    {
+      "ref": "U2",
+      "x0": 53.6,
+      "y0": 29.1,
+      "x1": 61.4,
+      "y1": 40.9
+    },
+    {
+      "ref": "J_I2C",
+      "x0": 25.6,
+      "y0": 7.35,
+      "x1": 36.4,
+      "y1": 15.65
+    },
+    {
+      "ref": "J_ANA",
+      "x0": 43.6,
+      "y0": 7.35,
+      "x1": 54.4,
+      "y1": 15.65
+    },
+    {
+      "ref": "J_MOTOR",
+      "x0": 66.5,
+      "y0": 31.35,
+      "x1": 71.5,
+      "y1": 38.65
+    },
+    {
+      "ref": "J_LED",
+      "x0": 35.1,
+      "y0": 38.0,
+      "x1": 44.9,
+      "y1": 43.0
+    },
+    {
+      "ref": "J_LIM",
+      "x0": 8.5,
+      "y0": 35.1,
+      "x1": 13.5,
+      "y1": 44.9
+    },
+    {
+      "ref": "F1",
+      "x0": 55.0,
+      "y0": 52.4,
+      "x1": 60.0,
+      "y1": 55.6
+    },
+    {
+      "ref": "D1",
+      "x0": 62.3,
+      "y0": 48.3,
+      "x1": 65.7,
+      "y1": 53.7
+    },
+    {
+      "ref": "D2",
+      "x0": 47.4,
+      "y0": 43.2,
+      "x1": 50.6,
+      "y1": 47.8
+    },
+    {
+      "ref": "C1",
+      "x0": 62.8,
+      "y0": 21.3,
+      "x1": 70.2,
+      "y1": 28.7
+    },
+    {
+      "ref": "C3",
+      "x0": 38.1,
+      "y0": 45.6,
+      "x1": 43.9,
+      "y1": 51.4
+    },
+    {
+      "ref": "R1",
+      "x0": 23.3,
+      "y0": 19.9,
+      "x1": 26.7,
+      "y1": 22.1
+    },
+    {
+      "ref": "R2",
+      "x0": 29.8,
+      "y0": 19.9,
+      "x1": 33.2,
+      "y1": 22.1
+    },
+    {
+      "ref": "R4",
+      "x0": 32.3,
+      "y0": 47.4,
+      "x1": 35.7,
+      "y1": 49.6
     }
   ],
   "test_points": [
@@ -2723,37 +3131,61 @@
       "ref": "TP_5V",
       "x": 64.0,
       "y": 43.0,
-      "net": "5V_ACT"
+      "net": "5V_ACT",
+      "ref_pos": [
+        64.0,
+        44.8
+      ]
     },
     {
       "ref": "TP_3V3",
       "x": 40.0,
       "y": 22.5,
-      "net": "+3V3"
+      "net": "+3V3",
+      "ref_pos": [
+        40.0,
+        20.6
+      ]
     },
     {
       "ref": "TP_GND",
       "x": 22.0,
       "y": 54.0,
-      "net": "GND"
+      "net": "GND",
+      "ref_pos": [
+        22.0,
+        52.0
+      ]
     },
     {
       "ref": "TP_IN1",
       "x": 49.0,
       "y": 29.0,
-      "net": "MOT_IN1"
+      "net": "MOT_IN1",
+      "ref_pos": [
+        49.0,
+        27.1
+      ]
     },
     {
       "ref": "TP_LED",
       "x": 30.0,
       "y": 45.0,
-      "net": "LED_DIN"
+      "net": "LED_DIN",
+      "ref_pos": [
+        30.0,
+        43.1
+      ]
     },
     {
       "ref": "TP_SDA",
       "x": 27.5,
       "y": 27.0,
-      "net": "I2C_SDA"
+      "net": "I2C_SDA",
+      "ref_pos": [
+        27.5,
+        29.0
+      ]
     }
   ],
   "vias": [
@@ -2840,8 +3272,279 @@
       "y": 42.54,
       "drill": 0.3,
       "size": 0.6
+    },
+    {
+      "net": "GND",
+      "x": 50.5,
+      "y": 62.17,
+      "drill": 0.3,
+      "size": 0.6,
+      "stitch": true
+    },
+    {
+      "net": "GND",
+      "x": 57.5,
+      "y": 41.5,
+      "drill": 0.3,
+      "size": 0.6,
+      "stitch": true
+    },
+    {
+      "net": "GND",
+      "x": 70.5,
+      "y": 25.0,
+      "drill": 0.3,
+      "size": 0.6,
+      "stitch": true
+    },
+    {
+      "net": "GND",
+      "x": 44.5,
+      "y": 40.5,
+      "drill": 0.3,
+      "size": 0.6,
+      "stitch": true
+    },
+    {
+      "net": "GND",
+      "x": 14.5,
+      "y": 37.46,
+      "drill": 0.3,
+      "size": 0.6,
+      "stitch": true
+    },
+    {
+      "net": "GND",
+      "x": 36.5,
+      "y": 12.0,
+      "drill": 0.3,
+      "size": 0.6,
+      "stitch": true
     }
   ],
+  "silkscreen": {
+    "text_height_mm": 0.8,
+    "line_width_mm": 0.15,
+    "pin1_markers": [
+      {
+        "ref": "U1",
+        "x": 30.2,
+        "y": 59.63
+      },
+      {
+        "ref": "U2",
+        "x": 53.0,
+        "y": 31.19
+      },
+      {
+        "ref": "J_I2C",
+        "x": 26.6,
+        "y": 10.2
+      },
+      {
+        "ref": "J_ANA",
+        "x": 44.6,
+        "y": 10.2
+      },
+      {
+        "ref": "J_LIM",
+        "x": 9.3,
+        "y": 37.46
+      },
+      {
+        "ref": "J_LED",
+        "x": 35.8,
+        "y": 38.6
+      },
+      {
+        "ref": "J_MOTOR",
+        "x": 67.3,
+        "y": 33.73
+      }
+    ],
+    "polarity_markers": [
+      {
+        "ref": "C1",
+        "kind": "plus",
+        "label": "+",
+        "x": 62.6,
+        "y": 25.0
+      },
+      {
+        "ref": "C3",
+        "kind": "plus",
+        "label": "+",
+        "x": 37.9,
+        "y": 48.5
+      },
+      {
+        "ref": "D1",
+        "kind": "cathode_bar",
+        "x1": 62.6,
+        "y1": 48.2,
+        "x2": 65.4,
+        "y2": 48.2,
+        "label": "K",
+        "lx": 66.4,
+        "ly": 48.4
+      },
+      {
+        "ref": "D2",
+        "kind": "cathode_bar",
+        "x1": 47.7,
+        "y1": 42.9,
+        "x2": 50.3,
+        "y2": 42.9,
+        "label": "K",
+        "lx": 51.3,
+        "ly": 43.1
+      }
+    ],
+    "pin_labels": [
+      {
+        "ref": "J_I2C",
+        "pin": "1",
+        "text": "SCL",
+        "x": 28.0,
+        "y": 16.5
+      },
+      {
+        "ref": "J_I2C",
+        "pin": "2",
+        "text": "SDA",
+        "x": 30.0,
+        "y": 16.5
+      },
+      {
+        "ref": "J_I2C",
+        "pin": "3",
+        "text": "3V3",
+        "x": 32.0,
+        "y": 16.5
+      },
+      {
+        "ref": "J_I2C",
+        "pin": "4",
+        "text": "GND",
+        "x": 34.0,
+        "y": 16.5
+      },
+      {
+        "ref": "J_ANA",
+        "pin": "1",
+        "text": "A0",
+        "x": 46.0,
+        "y": 16.5
+      },
+      {
+        "ref": "J_ANA",
+        "pin": "2",
+        "text": "NC",
+        "x": 48.0,
+        "y": 16.5
+      },
+      {
+        "ref": "J_ANA",
+        "pin": "3",
+        "text": "3V3",
+        "x": 50.0,
+        "y": 16.5
+      },
+      {
+        "ref": "J_ANA",
+        "pin": "4",
+        "text": "GND",
+        "x": 52.0,
+        "y": 16.5
+      },
+      {
+        "ref": "J_LIM",
+        "pin": "1",
+        "text": "GND",
+        "x": 15.6,
+        "y": 36.2
+      },
+      {
+        "ref": "J_LIM",
+        "pin": "2",
+        "text": "CLS",
+        "x": 15.6,
+        "y": 40.0
+      },
+      {
+        "ref": "J_LIM",
+        "pin": "3",
+        "text": "OPN",
+        "x": 15.6,
+        "y": 42.8
+      },
+      {
+        "ref": "J_LED",
+        "pin": "1",
+        "text": "DIN",
+        "x": 37.46,
+        "y": 37.6
+      },
+      {
+        "ref": "J_LED",
+        "pin": "2",
+        "text": "4V4",
+        "x": 40.0,
+        "y": 37.6
+      },
+      {
+        "ref": "J_LED",
+        "pin": "3",
+        "text": "GND",
+        "x": 42.54,
+        "y": 37.6
+      },
+      {
+        "ref": "J_MOTOR",
+        "pin": "1",
+        "text": "M1",
+        "x": 72.7,
+        "y": 33.73
+      },
+      {
+        "ref": "J_MOTOR",
+        "pin": "2",
+        "text": "M2",
+        "x": 72.7,
+        "y": 36.27
+      }
+    ],
+    "board_legends": [
+      {
+        "id": "TITLE",
+        "text": "MIMOSA-BASE REV 0.8",
+        "x": 16.5,
+        "y": 28.0,
+        "size": 1.1
+      },
+      {
+        "id": "SUBTITLE",
+        "text": "2026-12 Ø78mm FR-4",
+        "x": 16.5,
+        "y": 30.2,
+        "size": 0.85
+      },
+      {
+        "id": "FRONT_ARROW",
+        "text": "▲ FRONT (ToF)",
+        "x": 40.0,
+        "y": 5.0,
+        "size": 0.9
+      },
+      {
+        "id": "USB_ARROW",
+        "text": "USB-C ▼",
+        "x": 40.0,
+        "y": 76.2,
+        "size": 0.95
+      }
+    ]
+  },
   "traces": [
     {
       "net": "+5V_USB",
@@ -3552,6 +4255,62 @@
         ]
       ]
     }
+  ],
+  "drc_report": [
+    {
+      "id": "DRC-1",
+      "name": "Ø78mm 圆形轮廓与铣边净距",
+      "status": "PASS",
+      "detail": "全部器件距圆边 ≥ 0.8 mm，U1 齐平 Y=78.0 mm"
+    },
+    {
+      "id": "DRC-2",
+      "name": "器件/测试点/M3孔 Courtyard 零重叠",
+      "status": "PASS",
+      "detail": "25 个实体净距 ≥ 0.8 mm，0 重叠"
+    },
+    {
+      "id": "DRC-3",
+      "name": "同层走线零短路",
+      "status": "PASS",
+      "detail": "35 条走线，0 同层交叉短路"
+    },
+    {
+      "id": "DRC-4",
+      "name": "零悬空信号/电源焊盘",
+      "status": "PASS",
+      "detail": "全部非地焊盘已连接，仅显式白名单 NC/RSVD 除外"
+    },
+    {
+      "id": "DRC-5",
+      "name": "全板 45° 倒角走线",
+      "status": "PASS",
+      "detail": "0 处 90° 直角折线（IPC-2221）"
+    },
+    {
+      "id": "DRC-6",
+      "name": "网络连通图零孤岛（BFS）",
+      "status": "PASS",
+      "detail": "17 条非地网络全部单连通分量"
+    },
+    {
+      "id": "DRC-7",
+      "name": "完整丝印管线与防压焊盘",
+      "status": "PASS",
+      "detail": "7 Pin-1 / 4 极性 / 16 接插件脚位 / 4 板标，全部距焊盘 ≥ 0.15 mm"
+    },
+    {
+      "id": "DRC-8",
+      "name": "F.CrtYd 导出与去耦电容就近距离",
+      "status": "PASS",
+      "detail": "C1→U2 8.1 mm (≤12.0), C3→J_LED 8.0 mm (≤10.0)"
+    },
+    {
+      "id": "DRC-9",
+      "name": "底层整面 GND 铺铜与缝合过孔",
+      "status": "PASS",
+      "detail": "9 处 GND 焊盘全覆盖 + 6 颗 GND 缝合过孔"
+    }
   ]
 };
     let activeNet = 'ALL';
@@ -3576,12 +4335,23 @@
 
     window.renderPcbViewer = () => {
       const svg = document.getElementById('pcbSvg');
+      const drcBox = document.getElementById('pcbDrcSummary');
+      if (drcBox && PCB_DATA.drc_report) {
+        drcBox.innerHTML = PCB_DATA.drc_report.map(g =>
+          `<div style="display:flex; justify-content:space-between; gap:8px; padding:3px 6px; background:#fff; border:1px solid var(--line); border-radius:6px;">
+            <span><strong style="color:#15803d;">✓ ${g.id}</strong> ${g.name}</span>
+            <span style="color:#64748b; text-align:right;">${g.detail}</span>
+          </div>`
+        ).join('');
+      }
       if (!svg) return;
       const showMask = document.getElementById('lyMask').checked;
       const showFCu = document.getElementById('lyFCu').checked;
       const showBCu = document.getElementById('lyBCu').checked;
       const showPads = document.getElementById('lyPads').checked;
       const showSilk = document.getElementById('lySilk').checked;
+      const lyCrtEl = document.getElementById('lyCrtYd');
+      const showCrtYd = lyCrtEl ? lyCrtEl.checked : true;
 
       const s = 6.2, ox = 112, oy = 32;
       const sx = x => (ox + x * s).toFixed(1);
@@ -3595,6 +4365,13 @@
       if (showBCu) {
         const gndHot = activeNet === 'GND';
         out += `<polygon points="${pourPts}" fill="${gndHot ? '#fde047' : '#0ea5e9'}" fill-opacity="${gndHot ? '0.28' : '0.16'}" stroke="${gndHot ? '#fde047' : '#38bdf8'}" stroke-opacity="0.42" stroke-width="1.1" stroke-dasharray="5 4"/>`;
+      }
+
+      // F.CrtYd Courtyard Layer
+      if (showCrtYd && PCB_DATA.courtyards) {
+        for (const cyb of PCB_DATA.courtyards) {
+          out += `<rect x="${sx(cyb.x0)}" y="${sy(cyb.y0)}" width="${((cyb.x1 - cyb.x0)*s).toFixed(1)}" height="${((cyb.y1 - cyb.y0)*s).toFixed(1)}" fill="none" stroke="#c084fc" stroke-opacity="0.52" stroke-width="0.9" stroke-dasharray="3 2"/>`;
+        }
       }
 
       const drawLayer = (layer, col, baseOp) => {
@@ -3613,7 +4390,8 @@
       if (showPads && PCB_DATA.vias) {
         for (const v of PCB_DATA.vias) {
           const isHot = activeNet !== 'ALL' && v.net === activeNet;
-          out += `<circle cx="${sx(v.x)}" cy="${sy(v.y)}" r="${(v.size/2*s).toFixed(1)}" fill="${isHot ? '#fde047' : '#e2e8f0'}" stroke="#94a3b8" stroke-width="0.9"/>`;
+          const ring = isHot ? '#fde047' : (v.stitch ? '#38bdf8' : '#e2e8f0');
+          out += `<circle cx="${sx(v.x)}" cy="${sy(v.y)}" r="${(v.size/2*s).toFixed(1)}" fill="${ring}" stroke="#94a3b8" stroke-width="0.9"/>`;
           out += `<circle cx="${sx(v.x)}" cy="${sy(v.y)}" r="${(v.drill/2*s).toFixed(1)}" fill="#0f172a"/>`;
         }
       }
@@ -3645,15 +4423,34 @@
 
       if (showSilk) {
         for (const c of PCB_DATA.components) {
-          const by = oy + (c.y - c.h/2)*s;
-          out += `<text x="${sx(c.x)}" y="${(by - 4).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#f8fafc" style="pointer-events:none;">${c.ref}</text>`;
+          const [rx, ry] = c.ref_pos || [c.x, c.y - c.h/2 - 1.2];
+          out += `<text x="${sx(rx)}" y="${sy(ry)}" text-anchor="middle" dominant-baseline="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#ffffff" style="pointer-events:none;">${c.ref}</text>`;
+        }
+        const silk = PCB_DATA.silkscreen || {};
+        for (const m of (silk.pin1_markers || [])) {
+          out += `<circle cx="${sx(m.x)}" cy="${sy(m.y)}" r="2.7" fill="#ffffff" style="pointer-events:none;"/>`;
+        }
+        for (const m of (silk.polarity_markers || [])) {
+          if (m.kind === 'plus') {
+            out += `<text x="${sx(m.x)}" y="${sy(m.y)}" text-anchor="middle" dominant-baseline="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="#fef08a" style="pointer-events:none;">+</text>`;
+          } else {
+            out += `<line x1="${sx(m.x1)}" y1="${sy(m.y1)}" x2="${sx(m.x2)}" y2="${sy(m.y2)}" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>`;
+            out += `<text x="${sx(m.lx)}" y="${sy(m.ly)}" text-anchor="middle" dominant-baseline="middle" font-family="monospace" font-size="8" font-weight="700" fill="#ffffff" style="pointer-events:none;">${m.label}</text>`;
+          }
+        }
+        for (const pl of (silk.pin_labels || [])) {
+          out += `<text x="${sx(pl.x)}" y="${sy(pl.y)}" text-anchor="middle" dominant-baseline="middle" font-family="monospace" font-size="7.2" font-weight="700" fill="#e2e8f0" style="pointer-events:none;">${pl.text}</text>`;
+        }
+        for (const leg of (silk.board_legends || [])) {
+          out += `<text x="${sx(leg.x)}" y="${sy(leg.y)}" text-anchor="middle" dominant-baseline="middle" font-family="monospace" font-size="${(leg.size * 8.2).toFixed(1)}" font-weight="700" fill="#f8fafc" style="pointer-events:none;">${leg.text}</text>`;
         }
         for (const tp of PCB_DATA.test_points) {
-          out += `<circle cx="${sx(tp.x)}" cy="${sy(tp.y)}" r="5" fill="#fde047" stroke="#fff" stroke-width="1"/>`;
-          out += `<text x="${sx(tp.x)}" y="${(oy + tp.y*s - 7).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="9" fill="#fef08a">${tp.ref}</text>`;
+          const [rx, ry] = tp.ref_pos || [tp.x, tp.y - 1.5];
+          out += `<circle cx="${sx(tp.x)}" cy="${sy(tp.y)}" r="4.5" fill="#fde047" stroke="#fff" stroke-width="1"/>`;
+          out += `<text x="${sx(rx)}" y="${sy(ry)}" text-anchor="middle" dominant-baseline="middle" font-family="monospace" font-size="8.2" fill="#fef08a" style="pointer-events:none;">${tp.ref}</text>`;
         }
-        out += `<text x="360" y="20" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#94a3b8">▲ 前端双传感 ｜ ◀ 左限位 J_LIM ｜ ● 圆心 J_LED ｜ ▶ 右强电 DRV8833+电机</text>`;
-        out += `<text x="360" y="546" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#94a3b8">▼ 后弦平切 USB-C 贴壳 (Y=78mm) ｜ 45°走线 · 0重叠 · 底层完整 GND 铺铜</text>`;
+        out += `<text x="360" y="18" text-anchor="middle" font-family="sans-serif" font-size="10.8" fill="#94a3b8">constraints.yaml 单源驱动 ｜ F.SilkS（Pin-1 / 极性 / 16 脚位）｜ F.CrtYd 紫虚线 ｜ 6 颗青色 GND 缝合过孔</text>`;
+        out += `<text x="360" y="548" text-anchor="middle" font-family="sans-serif" font-size="10.8" fill="#94a3b8">▼ 后弦平切 USB-C 贴壳 (Y=78mm) ｜ 9/9 硬 DRC 通过（0 短路 · 0 孤岛 · 丝印距焊盘 ≥ 0.15 mm）</text>`;
       }
       svg.innerHTML = out;
     };
@@ -3661,12 +4458,12 @@
     // ==================== INTERACTIVE DIRECT ELECTRONIC WIRING & CABLE-CHANNEL DIAGRAM ====================
     let activeWireGroup = 'ALL';
     const WIRE_SPECS = {
-      ALL: '<strong>全部 5 路板外连接总览：</strong>所有板外器件均采用防反插接插件（Grove HY2.0-4P / JST-PH 2.0mm）直插 PCB，穿过中层机械底盘（<code>mimosa-mid-deck.stl</code>）预留的 <strong>4 处专用过线通道</strong>，无需在狭小壳内盲焊，也不存在任何运动弯折导线。',
-      power: '<strong>USB-C 5V 供电与三级保护：</strong>USB-C 口齐平后侧壳体开口（Z=9..18mm）直接供入 <code>+5V_USB</code> → <code>F1 (500mA PPTC)</code> 限流 → <code>D1 (SS14)</code> 防反接 → <code>C1 (470µF)</code> 输出 <code>5V_ACT</code> 驱动电机；再经 <code>D2 (1N4148W)</code> 降压 ~0.6V 输出 <code>5V_LED (~4.4V)</code> 供 WS2812B，确保 3.3V 逻辑可靠触发。',
-      motor: '<strong>通道②｜1218-N20 蜗轮电机（J_MOTOR · JST-PH 2P）：</strong>XIAO <code>D1/D2</code> 输出 25kHz PWM、<code>D8</code> 控制 <code>nSLEEP</code> → <code>U2 DRV8833</code> → <code>J_MOTOR</code>（红=MOT_OUT1，黑=MOT_OUT2，24AWG 硅胶线）。线束从 PCB 右侧绕行穿过中层底盘<strong>右后过线槽（12×7 mm）</strong>直上电机尾端焊片。',
-      limit: '<strong>通道③｜上下双微动限位开关（J_LIM · JST-PH 3P）：</strong><code>J_LIM</code> 引出 3 线（橙=D9 LIM_OPEN、蓝=D10 LIM_CLOSED、黑=公共 GND，低电平有效，内部上拉）。线束经底盘<strong>左侧限位过线槽（7×9 mm）</strong>紧贴限位立柱背侧垂直上行，分别接下/上两颗微动开关的 NO 与 COM 脚。',
-      led: '<strong>通道④｜中心静止 WS2812B 灯柱（J_LED · JST-PH 3P）：</strong><code>J_LED</code> 引出 3 线（红=5V_LED ~4.4V、绿=D3 经 R4 330Ω 的 LED_OUT、黑=GND，26AWG 硅胶线）。线束直接进入中层底盘正中<strong>Ø8.4mm 穿线孔 + 灯柱 Ø6mm 空心管</strong>直达顶部灯珠，灯柱完全静止，<strong>0 弯折疲劳</strong>。',
-      sensors: '<strong>通道①｜前端双传感模块（J_I2C + J_ANA · 双 Grove HY2.0-4P）：</strong><code>J_I2C</code>（SCL=D5/黄、SDA=D4/白、3V3/红、GND/黑，含 R1/R2 4.7kΩ 上拉）接 VL53L0X ToF；<code>J_ANA</code>（A0=D0/黄、NC/白、3V3/红、GND/黑）接环境光传感。两根标配 Grove 线整头穿过底盘<strong>前端宽过线槽（22×9 mm）</strong>直插前支架传感器。'
+      ALL: '<strong>全部 5 路板外连接总览：</strong>所有板外器件均采用防反插接插件（Grove HY2.0-4P / JST-PH 2.0mm）直插 Ø78mm 圆形 PCB，穿过轮辐桁架中盘（<code>mimosa-mid-deck.stl</code>）的 <strong>4 大开放扇区与圆心空心管</strong>，无需壳内盲焊，零运动弯折疲劳。',
+      power: '<strong>USB-C 5V 供电与三级保护：</strong>USB-C 口齐平圆形板后弦与后壳开口（Y=78mm）直接供入 <code>+5V_USB</code> → <code>F1 (500mA PPTC)</code> 限流 → <code>D1 (SS14)</code> 防反接 → <code>C1 (470µF)</code> 输出 <code>5V_ACT</code> 驱动电机；再经 <code>D2 (1N4148W)</code> 降压 ~0.6V 输出 <code>5V_LED (~4.4V)</code> 供 WS2812B。',
+      motor: '<strong>扇区②｜立式 1218-N20 蜗轮电机（J_MOTOR · JST-PH 2P）：</strong>XIAO <code>D1/D2</code> 输出 25kHz PWM、<code>D8</code> 控制 <code>nSLEEP</code> → <code>U2 DRV8833</code> → <code>J_MOTOR</code>（红=M1，黑=M2，24AWG 硅胶线）。线束经中盘<strong>右后开放扇区</strong>直上立式电机底部焊片。',
+      limit: '<strong>扇区③｜上下双微动限位开关（J_LIM · JST-PH 3P）：</strong><code>J_LIM</code> 引出 3 线（黑=P1 GND、蓝=P2 CLS、橙=P3 OPN，低电平有效）。线束经中盘<strong>左侧开放扇区</strong>沿限位立柱背侧（<code>Z=-5.2 mm</code>）垂直上行，彻底消除顶面穿出。',
+      led: '<strong>通道④｜中心静止 WS2812B 灯柱（J_LED · JST-PH 3P）：</strong><code>J_LED</code>（圆心正下方）引出 3 线（绿=P1 DIN、红=P2 4V4、黑=P3 GND，26AWG 硅胶线），直入中心 <strong>Ø6 mm 静止空心灯管</strong>直达顶部灯珠，<strong>0 弯折疲劳</strong>。',
+      sensors: '<strong>扇区①｜前端双传感模块（J_I2C + J_ANA · 双 Grove HY2.0-4P）：</strong><code>J_I2C</code>（SCL/SDA/3V3/GND，含 R1/R2 4.7kΩ 上拉）接 VL53L0X ToF；<code>J_ANA</code>（A0/NC/3V3/GND）接环境光传感。两根标配 Grove 线经中盘<strong>前端开放扇区</strong>直插内嵌光学视窗后的双传感模组。'
     };
 
     window.selectWireGroup = (grp, btn) => {
@@ -3707,7 +4504,7 @@
       // Engineering title block & schematic grid
       out += `<rect x="10" y="10" width="800" height="480" fill="none" stroke="#334155" stroke-width="1.2"/>`;
       out += `<rect x="10" y="10" width="800" height="26" fill="#1e293b" stroke="#334155" stroke-width="1"/>`;
-      out += `<text x="20" y="27" font-family="monospace" font-size="11" font-weight="700" fill="#f8fafc">MIMOSA-v0.7.0-SCH | POWER TREE &amp; WIRE HARNESS DIAGRAM (JST-PH / GROVE HY2.0 KEYED)</text>`;
+      out += `<text x="20" y="27" font-family="monospace" font-size="11" font-weight="700" fill="#f8fafc">MIMOSA-v0.8.0-SCH | POWER TREE &amp; WIRE HARNESS DIAGRAM (JST-PH / GROVE HY2.0 KEYED)</text>`;
       out += `<text x="800" y="27" text-anchor="end" font-family="monospace" font-size="10" fill="#38bdf8">REF: RES-0013 / LSN-0011</text>`;
 
       // --- TOP BAND: EE POWER DISTRIBUTION TREE ---
