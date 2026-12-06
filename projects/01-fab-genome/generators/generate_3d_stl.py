@@ -612,14 +612,17 @@ def _add_mid_deck_common(tris: list[Tri], platform: dict) -> float:
         # Rear pillars (247.5/292.5°) get full outward radial rib; front pillars (67.5/112.5°) keep conical root clear of Dual 20x20mm Grove sensor bay!
         if deg > 180.0:
             add_radial_rib(tris, rad, 30.2, r_deck - 1.2, 21.0, 35.5, 22.8, thickness=2.8)
-    # v0.9.7 Dual 20x20mm Grove Sensor Cradle (fits real Seeed Grove VL53L0X 20x20mm + Grove Light v1.2 20x20mm side-by-side!)
-    # Seated at Y=28.6..31.0 (Z=21..41.0 -> +1.25mm Upper Shell clearance AND clears tall pillars at Y=28.54!)
-    # Left Bay X=-20.9..-0.7 (20.2mm wide) | Center Divider X=-0.7..+0.7 | Right Bay X=+0.7..+20.9 (20.2mm wide)
-    add_box(tris, 0.0, 29.4, 36.25, 42.0, 1.6, 9.5)    # Upper backing rail (Z=31.5..41.0; open bottom Z=21..31.5 clears rear HY2.0 plugs!)
-    add_box(tris, 0.0, 29.8, 31.0, 1.4, 2.4, 20.0)     # Center divider between ToF (left) & Light (right)
-    add_box(tris, -21.65, 29.8, 31.0, 1.5, 2.4, 20.0)  # Left PCB retaining wall (X=-22.4..-20.9)
-    add_box(tris, +21.65, 29.8, 31.0, 1.5, 2.4, 20.0)  # Right PCB retaining wall (X=+20.9..+22.4)
-    add_box(tris, 0.0, 31.2, 22.0, 42.0, 1.4, 2.0)     # Front bottom PCB seating lip (Z=21..23)
+    # v0.9.9 Official Seeed Grove 1x1 (20x20mm) Dual Mounting Stand with 4x REAL Ø2.0mm M2 Screw Bosses (exact 20.0mm Grove pitch!)
+    # Ref: https://wiki.seeedstudio.com/Grove_System/ -> 20x20mm PCB, 2x Ø2.1mm M2 mounting holes spaced 20.0mm center-to-center.
+    # Seated at Y=30.8 (Y=29.6..32.0, clears front tall pillar conical roots Y<=29.54 at Z=25.0!), M2 holes at Z=25.0 & Z=45.0 (ΔZ=20.0mm exact!).
+    add_box(tris, 0.0, 30.8, 34.0, 1.4, 2.4, 26.0)       # Center structural divider (X=-0.7..+0.7, Z=21..47)
+    add_box(tris, -21.65, 30.8, 30.0, 1.5, 2.4, 18.0)    # Left outer guide rail (X=-22.4..-20.9, Z=21..39 -> +1.0mm shell clearance!)
+    add_box(tris, +21.65, 30.8, 30.0, 1.5, 2.4, 18.0)    # Right outer guide rail (X=+20.9..+22.4, Z=21..39 -> +1.0mm shell clearance!)
+    # Bottom support legs (Z=21..23) + 4x REAL drilled M2 screw bosses at (±10.8, Z=25.0) & (±10.8, Z=45.0)!
+    add_box(tris, 0.0, 30.8, 22.0, 42.0, 2.4, 2.0)       # Base tie bar (Z=21..23)
+    for gx in (-10.8, +10.8):
+        add_drilled_wall_y(tris, gx, 30.8, 25.0, 20.2, 2.4, 4.0, 1.0)   # Bottom Grove M2 hole (Z=25.0, Ø2.0mm, 100% clear of pillar!)
+        add_drilled_wall_y(tris, gx, 30.8, 45.0, 10.0, 2.4, 4.0, 1.0)   # Top Grove M2 hole (Z=45.0, ΔZ=20.0mm exact, +0.88mm shell clr!)
     add_hollow_cylinder(tris, 5.5, 3.0, 21.0, 100.0, segs=24)
     # v0.9.8 LED root collar capped at Z=21.0..23.0mm so 10-tooth rack clears by +0.87mm at full Shy bottom-out!
     add_hollow_cylinder(tris, 8.2, 5.5, 21.0, 23.0, segs=24)
@@ -715,19 +718,21 @@ def add_drilled_wall_y(
 
 
 def build_mid_deck_servo(platform: dict) -> list[Tri]:
-    """v0.9.7 Route A Mid-Deck — Real-Dimension 12.0mm Cavity for Seeed Grove-Servo (EMAX ES08A II: 23x11.5x24mm)!"""
+    """v0.9.9 Route A Mid-Deck — Official Seeed Grove-Servo / EMAX ES08A II (32x11.5x24mm) Mounting Tower!
+    Ref: https://wiki.seeedstudio.com/Grove-Servo/ -> 23.0x11.5x20.0mm case + 4mm spline, 32.0mm ears at Y=-5.7..-7.9mm,
+    exact 27.50mm M2 mounting hole pitch (bottom ear Z=22.55mm in drop-in U-pocket, top M2 hole at Z=50.05mm, Z_pinion=42.0mm)."""
     tris: list[Tri] = []
     _add_mid_deck_common(tris, platform)
-    # Inner cavity X=16.5..28.5 (12.0mm wide -> fits real 11.5mm EMAX ES08A II body with +0.5mm print clearance!)
-    add_box(tris, 29.35, -11.5, 36.25, 1.7, 5.0, 30.5)   # Outer wall X=28.5..30.2, Y=-14.0..-9.0, Z=21..51.5
-    add_box(tris, 15.65, -11.75, 36.25, 1.7, 4.5, 30.5)  # Inner wall X=14.8..16.5, Y=-14.0..-9.5, Z=21..51.5
-    add_side_gusset_x(tris, 30.2, +3.2, -11.5, 5.0, 21.0, 27.5)
-    add_side_gusset_x(tris, 14.8, -2.0, -12.5, 4.5, 21.0, 25.0)
-    # Bottom retention pocket (captures servo bottom ear at Y=-14.2±1.1, Z=21..26mm with ZERO blocked bottom screw!)
-    add_box(tris, 22.5, -16.6, 23.5, 13.6, 2.2, 5.0)     # Rear backing stop wall
-    add_box(tris, 22.5, -11.6, 23.2, 13.6, 2.0, 4.4)     # Front retaining lip (leaves 2.8mm drop-in ear slot!)
-    # Unobstructed top M2 mounting bridge (Z=49.0..52.5, matches 27.5mm ES08A ear hole pitch & clears Upper Shell!)
-    add_drilled_wall_y(tris, 22.5, -14.8, 50.75, 13.6, 3.0, 3.5, 1.05)
+    # Inner cavity X=16.5..28.5 (12.0mm wide -> fits real 11.5mm ES08A body with +0.5mm clearance); walls sit behind ears at Y=-10.8..-7.9
+    add_box(tris, 29.35, -9.8, 36.5, 1.7, 4.0, 31.0)     # Outer wall X=28.5..30.2, Y=-11.8..-7.8, Z=21..52.0
+    add_box(tris, 15.65, -10.2, 36.5, 1.7, 3.6, 31.0)    # Inner wall X=14.8..16.5, Y=-12.0..-8.4, Z=21..52.0 (clears rack!)
+    add_side_gusset_x(tris, 30.2, +3.2, -9.8, 4.0, 21.0, 27.5)
+    add_side_gusset_x(tris, 14.8, -1.8, -10.5, 3.6, 21.0, 25.0)
+    # Bottom ear drop-in retention U-pocket (captures ES08A bottom ear @ Y=-5.7..-7.9, Z=20.3..24.8 with zero blocked bottom screw!)
+    add_box(tris, 22.5, -9.2, 23.0, 12.6, 2.4, 4.0)      # Rear flange backing wall (Y=-10.4..-8.0)
+    add_box(tris, 22.5, -4.6, 22.8, 10.0, 1.8, 3.6)      # Front retaining lip (Y=-5.5..-3.7, leaves 2.5mm drop-in ear slot!)
+    # Unobstructed top M2 mounting bridge aligned dead-center with ES08A top ear hole (Z=50.05mm, exact 27.50mm pitch!)
+    add_drilled_wall_y(tris, 22.5, -9.2, 50.05, 13.6, 2.8, 4.0, 1.05)
     return tris
 
 

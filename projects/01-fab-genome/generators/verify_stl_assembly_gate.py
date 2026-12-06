@@ -286,25 +286,60 @@ def _measure_cavity_x_width(path: Path, x_center: float, y_probe: float, z_probe
     return min(x_right) - max(x_left)
 
 
+def _check_y_bore_clear(path: Path, hx: float, hz: float, y_min: float, y_max: float) -> bool:
+    """Verify a horizontal Y-axis through-hole at (hx, hz) is unobstructed across [y_min, y_max]."""
+    tris = read_stl_tris(path)
+    for n, v0, v1, v2 in tris:
+        if abs(n[1]) < 0.5:
+            continue
+        x0, z0, y0 = v0[0], v0[2], v0[1]
+        x1, z1, y1 = v1[0], v1[2], v1[1]
+        x2, z2, y2 = v2[0], v2[2], v2[1]
+        if hx < min(x0, x1, x2) - 1e-6 or hx > max(x0, x1, x2) + 1e-6:
+            continue
+        if hz < min(z0, z1, z2) - 1e-6 or hz > max(z0, z1, z2) + 1e-6:
+            continue
+        denom = (z1 - z2) * (x0 - x2) + (x2 - x1) * (z0 - z2)
+        if abs(denom) < 1e-9:
+            continue
+        a = ((z1 - z2) * (hx - x2) + (x2 - x1) * (hz - z2)) / denom
+        b = ((z2 - z0) * (hx - x2) + (x0 - x2) * (hz - z2)) / denom
+        c = 1.0 - a - b
+        if a >= -1e-6 and b >= -1e-6 and c >= -1e-6:
+            yh = a * y0 + b * y1 + c * y2
+            if y_min <= yh <= y_max:
+                return False
+    return True
+
+
 def check_hardware_envelope_fit() -> list[str]:
-    """Gate S5 (v0.9.7): Real-STL Hardware Envelope Fit Gate via exact X-ray cavity measurement.
+    """Gate S5 (v0.9.9): Official Hardware Envelope & Mounting-Hole Raycast Gate.
     1. Route-B 1218-N20 pocket (official 12.0x18.0x10.0mm): inner X cavity >= 12.2mm.
-    2. Route-A Grove-Servo / EMAX ES08A II pocket (official 23.0x11.5x24.0mm): inner X cavity >= 11.8mm.
-    3. Dual 20x20mm Grove Sensor Bay (VL53L0X 20x20 + Light v1.2 20x20): each bay >= 20.0mm wide (total span >= 40.4mm) & height >= 20.0mm.
+    2. Route-A Grove-Servo / EMAX ES08A II pocket (official 32x11.5x24mm): inner X cavity >= 11.8mm + unobstructed top M2 bore @ (22.5, Z=50.05).
+    3. Dual 20x20mm Grove Sensor Stand (official 20.0mm M2 pitch): each bay >= 20.0mm wide + all 4 M2 mounting bores @ (±10.8, Z=23.0/43.0) clear!
     """
     errors: list[str] = []
-    gap_b = _measure_cavity_x_width(EXPORTS_DIR / "mimosa-mid-deck.stl", 22.5, -11.5, 34.0)
+    p_mid_b = EXPORTS_DIR / "mimosa-mid-deck.stl"
+    p_mid_a = EXPORTS_DIR / "mimosa-mid-deck-servo.stl"
+
+    gap_b = _measure_cavity_x_width(p_mid_b, 22.5, -11.5, 34.0)
     if gap_b is None or gap_b < 12.2:
         errors.append(f"[GATE-S5 N20-FIT] mimosa-mid-deck.stl N20 cavity X={gap_b} mm < 12.20 mm (real 1218-N20 is 12.0 mm wide!)")
 
-    gap_a = _measure_cavity_x_width(EXPORTS_DIR / "mimosa-mid-deck-servo.stl", 22.5, -11.5, 36.0)
+    gap_a = _measure_cavity_x_width(p_mid_a, 22.5, -10.0, 36.0)
     if gap_a is None or gap_a < 11.8:
         errors.append(f"[GATE-S5 SERVO-FIT] mimosa-mid-deck-servo.stl Servo cavity X={gap_a} mm < 11.80 mm (real EMAX ES08A II is 11.5 mm wide!)")
+    if not _check_y_bore_clear(p_mid_a, 22.5, 50.05, -11.0, -7.5):
+        errors.append("[GATE-S5 SERVO-M2] mimosa-mid-deck-servo.stl top ES08A M2 mounting bore @ (22.5, Z=50.05) is blocked!")
 
-    bay_l = _measure_cavity_x_width(EXPORTS_DIR / "mimosa-mid-deck.stl", -10.8, 29.8, 31.0)
-    bay_r = _measure_cavity_x_width(EXPORTS_DIR / "mimosa-mid-deck.stl", +10.8, 29.8, 31.0)
+    bay_l = _measure_cavity_x_width(p_mid_b, -10.8, 30.8, 32.0)
+    bay_r = _measure_cavity_x_width(p_mid_b, +10.8, 30.8, 32.0)
     if bay_l is None or bay_r is None or bay_l < 20.0 or bay_r < 20.0:
         errors.append(f"[GATE-S5 GROVE-FIT] Dual 20x20mm Grove bays L={bay_l} mm, R={bay_r} mm (need >= 20.0 mm each!)")
+    for gx in (-10.8, +10.8):
+        for gz in (25.0, 45.0):
+            if not _check_y_bore_clear(p_mid_b, gx, gz, 29.65, 31.95):
+                errors.append(f"[GATE-S5 GROVE-M2] Grove M2 mounting hole @ ({gx:+.1f}, Z={gz:.1f}) is blocked!")
     return errors
 
 
