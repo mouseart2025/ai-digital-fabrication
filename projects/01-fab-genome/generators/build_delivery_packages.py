@@ -14,7 +14,7 @@ from pathlib import Path
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 RELEASES_DIR = PROJECT_DIR / "releases"
-VERSION = "v0.9.9"
+VERSION = "v0.9.10"
 
 COMMON_STLS = [
     "design/exports/mimosa-base-shell.stl",
@@ -79,7 +79,7 @@ def _make_readme(route_label: str, gerber_zip: str, bom_csv: str, env_hint: str)
     return f"""# 机械含羞草（Mechanical Mimosa）{VERSION} — {route_label} 制造交付包
 
 ## 目录结构（按制造环节分门别类）
-- `01-3D-Print-STLs/`       全部水密 3D 打印 STL（已过 Gate S1-S6：0 开放边 / 0 碰撞 / 100% 耳叉支撑 / 官方硬件实测腔体）
+- `01-3D-Print-STLs/`       全部水密 3D 打印 STL（已过 Gate S1-S7：0 开放边 / 0 碰撞 / 100% 耳叉支撑 / 官方硬件实测腔体）
 - `02-Laser-SVG/`           方案 A 3mm 桦木宣纸叶 1:1 激光切割图（含试片梳）；方案 B 莲瓣与方案 A 共用 `birch-gear-sector-hub.stl` + M2 夹槽
 - `03-PCB-Gerber-and-KiCad/` KiCad 9.0.6 原生铺铜 + 0 错误 DRC 验证的 Gerber ZIP（直接上传板厂）与源文件
 - `04-BOM-and-Hardware/`    1:1 对齐的电子与五金采购清单 CSV（2.00mm JST-PH / HY2.0 统一针距）

@@ -326,20 +326,115 @@ def check_hardware_envelope_fit() -> list[str]:
     if gap_b is None or gap_b < 12.2:
         errors.append(f"[GATE-S5 N20-FIT] mimosa-mid-deck.stl N20 cavity X={gap_b} mm < 12.20 mm (real 1218-N20 is 12.0 mm wide!)")
 
-    gap_a = _measure_cavity_x_width(p_mid_a, 22.5, -10.0, 36.0)
+    gap_a = _measure_cavity_x_width(p_mid_a, 23.0, -7.9, 36.0)
     if gap_a is None or gap_a < 11.8:
         errors.append(f"[GATE-S5 SERVO-FIT] mimosa-mid-deck-servo.stl Servo cavity X={gap_a} mm < 11.80 mm (real EMAX ES08A II is 11.5 mm wide!)")
-    if not _check_y_bore_clear(p_mid_a, 22.5, 50.05, -11.0, -7.5):
-        errors.append("[GATE-S5 SERVO-M2] mimosa-mid-deck-servo.stl top ES08A M2 mounting bore @ (22.5, Z=50.05) is blocked!")
+    if not _check_y_bore_clear(p_mid_a, 23.0, 51.25, -9.5, -6.2):
+        errors.append("[GATE-S5 SERVO-M2] mimosa-mid-deck-servo.stl top ES08A M2 mounting bore @ (23.0, Z=51.25) is blocked!")
 
-    bay_l = _measure_cavity_x_width(p_mid_b, -10.8, 30.8, 32.0)
-    bay_r = _measure_cavity_x_width(p_mid_b, +10.8, 30.8, 32.0)
+    # Verify real ES08A II (23x11.5x20mm @ X=17.25..28.75, Y=-19.8..+0.2, Z=26.0..49.0) clears 315° M3 nut boss (Z<=25.5mm) & Upper Shell
+    z_servo_bot = 43.2 - 17.2  # 26.0 mm
+    z_servo_top = 43.2 + 5.8   # 49.0 mm
+    if z_servo_bot <= 25.55:
+        errors.append(f"[GATE-S5 SERVO-BOSS] ES08A body Z_bot={z_servo_bot:.2f} mm overlaps 315° M3 nut boss Z_top=25.5 mm!")
+    r_servo_rear = math.hypot(28.75, -19.8)
+    if pebble_inner_r(z_servo_top) - r_servo_rear < 0.50:
+        errors.append(f"[GATE-S5 SERVO-SHELL] ES08A rear R={r_servo_rear:.2f} mm vs Upper Shell r_in={pebble_inner_r(z_servo_top):.2f} mm!")
+
+    bay_l = _measure_cavity_x_width(p_mid_b, -11.2, 30.8, 32.0)
+    bay_r = _measure_cavity_x_width(p_mid_b, +11.2, 30.8, 32.0)
     if bay_l is None or bay_r is None or bay_l < 20.0 or bay_r < 20.0:
         errors.append(f"[GATE-S5 GROVE-FIT] Dual 20x20mm Grove bays L={bay_l} mm, R={bay_r} mm (need >= 20.0 mm each!)")
-    for gx in (-10.8, +10.8):
+    for gx in (-11.2, +11.2):
         for gz in (25.0, 45.0):
             if not _check_y_bore_clear(p_mid_b, gx, gz, 29.65, 31.95):
                 errors.append(f"[GATE-S5 GROVE-M2] Grove M2 mounting hole @ ({gx:+.1f}, Z={gz:.1f}) is blocked!")
+    return errors
+
+
+def check_single_connected_body_and_no_floating() -> list[str]:
+    """Gate S7 (v0.9.10): Spatial Shell-Connectivity & Zero-Floating-Part Gate.
+    Groups triangles into watertight mesh shells, then builds a 3D AABB contact/overlap graph
+    (tolerance 0.05 mm) and runs BFS from the largest shell. Any shell unreachable via physical
+    contact/overlap is a true floating island in mid-air and fails the gate!
+    """
+    errors: list[str] = []
+    q = lambda p: (round(p[0], 3), round(p[1], 3), round(p[2], 3))
+    single_piece_stls = [
+        "mimosa-base-shell.stl",
+        "mimosa-mid-deck.stl",
+        "mimosa-motor-clamp.stl",
+        "mimosa-mid-deck-servo.stl",
+        "mimosa-hinge-collar.stl",
+        "mimosa-hinge-collar-6x.stl",
+        "mimosa-pushrod-hub.stl",
+        "birch-gear-sector-hub.stl",
+        "origami-lotus-02-petal.stl",
+        "mimosa-drive-pinion.stl",
+        "mimosa-drive-pinion-servo.stl",
+    ]
+    for fname in single_piece_stls:
+        path = EXPORTS_DIR / fname
+        tris = read_stl_tris(path)
+        adj: dict[Vec3, list[int]] = {}
+        for idx, (_, a, b, c) in enumerate(tris):
+            for p in (q(a), q(b), q(c)):
+                adj.setdefault(p, []).append(idx)
+        visited = [False] * len(tris)
+        boxes: list[tuple[float, float, float, float, float, float]] = []
+        vols: list[float] = []
+        for i in range(len(tris)):
+            if visited[i]:
+                continue
+            stack = [i]
+            visited[i] = True
+            xs: list[float] = []
+            ys: list[float] = []
+            zs: list[float] = []
+            vol = 0.0
+            while stack:
+                ti = stack.pop()
+                _, v0, v1, v2 = tris[ti]
+                for vx, vy, vz in (v0, v1, v2):
+                    xs.append(vx); ys.append(vy); zs.append(vz)
+                vol += (
+                    v0[0] * (v1[1] * v2[2] - v2[1] * v1[2])
+                    - v0[1] * (v1[0] * v2[2] - v2[0] * v1[2])
+                    + v0[2] * (v1[0] * v2[1] - v2[0] * v1[1])
+                ) / 6.0
+                for p in (q(v0), q(v1), q(v2)):
+                    for nb in adj[p]:
+                        if not visited[nb]:
+                            visited[nb] = True
+                            stack.append(nb)
+            boxes.append((min(xs), max(xs), min(ys), max(ys), min(zs), max(zs)))
+            vols.append(vol)
+
+        n_sh = len(boxes)
+        if n_sh <= 1:
+            continue
+        root = max(range(n_sh), key=lambda k: vols[k])
+        tol = 0.05
+        seen = {root}
+        bfs = [root]
+        while bfs:
+            u = bfs.pop()
+            ux0, ux1, uy0, uy1, uz0, uz1 = boxes[u]
+            for v in range(n_sh):
+                if v in seen:
+                    continue
+                vx0, vx1, vy0, vy1, vz0, vz1 = boxes[v]
+                if (ux1 + tol >= vx0 and vx1 + tol >= ux0 and
+                    uy1 + tol >= vy0 and vy1 + tol >= uy0 and
+                    uz1 + tol >= vz0 and vz1 + tol >= uz0):
+                    seen.add(v)
+                    bfs.append(v)
+        if len(seen) < n_sh:
+            floating = [boxes[k] for k in range(n_sh) if k not in seen]
+            errors.append(
+                f"[GATE-S7 FLOATING-ISLAND] {fname} has {n_sh - len(seen)} disconnected floating sub-part(s)! "
+                f"First bbox={floating[0]}"
+            )
     return errors
 
 
@@ -409,19 +504,21 @@ def run_stl_assembly_gate() -> list[str]:
     errors.extend(check_hardware_envelope_fit())
     # Gate S6: Full-stroke kinematic swept-motion Z-envelope (0 bottom plunge & 0 top bulb crash!)
     errors.extend(check_rack_kinematic_stroke())
+    # Gate S7: Every single-piece structural STL must be 1 connected shell (0 floating disconnected parts!)
+    errors.extend(check_single_connected_body_and_no_floating())
     return errors
 
 
 def main() -> int:
     errors = run_stl_assembly_gate()
     if errors:
-        print(f"[STL-ASSEMBLY-GATE v0.9.8] FAILED with {len(errors)} violation(s):")
+        print(f"[STL-ASSEMBLY-GATE v0.9.10] FAILED with {len(errors)} violation(s):")
         for e in errors:
             print("  -", e)
         return 1
     print(
-        "[STL-ASSEMBLY-GATE v0.9.8] PASSED: Gate S1-S6 ALL GREEN — 0 static collisions, "
-        "100% ear support (S4), real hardware fit (S5), & 0 full-stroke motion penetration (S6)!"
+        "[STL-ASSEMBLY-GATE v0.9.10] PASSED: Gate S1-S7 ALL GREEN — 0 collisions, 0 floating parts (S7), "
+        "100% ear support (S4), real Grove/ES08A/N20 fit & nut-boss clearance (S5), & 0 motion plunge (S6)!"
     )
     return 0
 

@@ -612,17 +612,18 @@ def _add_mid_deck_common(tris: list[Tri], platform: dict) -> float:
         # Rear pillars (247.5/292.5°) get full outward radial rib; front pillars (67.5/112.5°) keep conical root clear of Dual 20x20mm Grove sensor bay!
         if deg > 180.0:
             add_radial_rib(tris, rad, 30.2, r_deck - 1.2, 21.0, 35.5, 22.8, thickness=2.8)
-    # v0.9.9 Official Seeed Grove 1x1 (20x20mm) Dual Mounting Stand with 4x REAL Ø2.0mm M2 Screw Bosses (exact 20.0mm Grove pitch!)
+    # v0.9.10 Official Seeed Grove 1x1 (20x20mm) Dual T-Frame Stand — ZERO floating parts (100% fused to center column Z=21..47!)
     # Ref: https://wiki.seeedstudio.com/Grove_System/ -> 20x20mm PCB, 2x Ø2.1mm M2 mounting holes spaced 20.0mm center-to-center.
-    # Seated at Y=30.8 (Y=29.6..32.0, clears front tall pillar conical roots Y<=29.54 at Z=25.0!), M2 holes at Z=25.0 & Z=45.0 (ΔZ=20.0mm exact!).
-    add_box(tris, 0.0, 30.8, 34.0, 1.4, 2.4, 26.0)       # Center structural divider (X=-0.7..+0.7, Z=21..47)
-    add_box(tris, -21.65, 30.8, 30.0, 1.5, 2.4, 18.0)    # Left outer guide rail (X=-22.4..-20.9, Z=21..39 -> +1.0mm shell clearance!)
-    add_box(tris, +21.65, 30.8, 30.0, 1.5, 2.4, 18.0)    # Right outer guide rail (X=+20.9..+22.4, Z=21..39 -> +1.0mm shell clearance!)
-    # Bottom support legs (Z=21..23) + 4x REAL drilled M2 screw bosses at (±10.8, Z=25.0) & (±10.8, Z=45.0)!
-    add_box(tris, 0.0, 30.8, 22.0, 42.0, 2.4, 2.0)       # Base tie bar (Z=21..23)
-    for gx in (-10.8, +10.8):
-        add_drilled_wall_y(tris, gx, 30.8, 25.0, 20.2, 2.4, 4.0, 1.0)   # Bottom Grove M2 hole (Z=25.0, Ø2.0mm, 100% clear of pillar!)
-        add_drilled_wall_y(tris, gx, 30.8, 45.0, 10.0, 2.4, 4.0, 1.0)   # Top Grove M2 hole (Z=45.0, ΔZ=20.0mm exact, +0.88mm shell clr!)
+    add_box(tris, 0.0, 30.8, 34.0, 2.2, 2.4, 26.0)       # Robust center spine (X=-1.1..+1.1, Z=21..47) anchored into deck!
+    add_box(tris, -22.05, 30.8, 30.0, 1.5, 2.4, 18.0)    # Left outer guide rail (X=-22.8..-21.3, bay=20.2mm wide!)
+    add_box(tris, +22.05, 30.8, 30.0, 1.5, 2.4, 18.0)    # Right outer guide rail (X=+21.3..+22.8, bay=20.2mm wide!)
+    add_box(tris, 0.0, 30.8, 22.0, 42.8, 2.4, 2.0)       # Base tie bar (Z=21..23)
+    # Bottom M2 beams span full bay; Top M2 beams overlap center spine (X=-1.1..+1.1) -> 100% single connected shell!
+    for gx in (-11.2, +11.2):
+        add_drilled_wall_y(tris, gx, 30.8, 25.0, 20.4, 2.4, 4.0, 1.0)   # Bottom Grove M2 hole (Z=25.0, Ø2.0mm)
+        cx_bridge = -3.8 if gx < 0 else +3.8
+        add_box(tris, cx_bridge, 30.8, 45.0, 6.8, 2.4, 4.0)             # Solid bridge fusing into center spine!
+        add_drilled_wall_y(tris, gx, 30.8, 45.0, 7.6, 2.4, 4.0, 1.0)    # Top Grove M2 hole (Z=45.0, ΔZ=20.0mm exact, X_out=±15.0!)
     add_hollow_cylinder(tris, 5.5, 3.0, 21.0, 100.0, segs=24)
     # v0.9.8 LED root collar capped at Z=21.0..23.0mm so 10-tooth rack clears by +0.87mm at full Shy bottom-out!
     add_hollow_cylinder(tris, 8.2, 5.5, 21.0, 23.0, segs=24)
@@ -718,21 +719,22 @@ def add_drilled_wall_y(
 
 
 def build_mid_deck_servo(platform: dict) -> list[Tri]:
-    """v0.9.9 Route A Mid-Deck — Official Seeed Grove-Servo / EMAX ES08A II (32x11.5x24mm) Mounting Tower!
-    Ref: https://wiki.seeedstudio.com/Grove-Servo/ -> 23.0x11.5x20.0mm case + 4mm spline, 32.0mm ears at Y=-5.7..-7.9mm,
-    exact 27.50mm M2 mounting hole pitch (bottom ear Z=22.55mm in drop-in U-pocket, top M2 hole at Z=50.05mm, Z_pinion=42.0mm)."""
+    """v0.9.10 Route A Mid-Deck — Top-Drop Open-Channel Tower for Seeed Grove-Servo / EMAX ES08A II (32x11.5x24mm)!
+    Ref: https://wiki.seeedstudio.com/Grove-Servo/ -> Z_pinion=43.2mm (Y=+2.5mm), case Y=-19.5..+0.5mm, Z=26.0..49.0mm (+0.5mm ABOVE 315° nut boss!),
+    flange at Y=-3.7..-5.9mm, M2 pitch=27.50mm (bottom ear drops straight into U-pocket @ Z=23.75mm, top M2 hole @ Z=51.25mm behind flange!).
+    Zero assembly deadlock: drop servo straight down along +Z open flange rails, drive top M2 screw from open front/top, then press pinion onto +Y spline!"""
     tris: list[Tri] = []
     _add_mid_deck_common(tris, platform)
-    # Inner cavity X=16.5..28.5 (12.0mm wide -> fits real 11.5mm ES08A body with +0.5mm clearance); walls sit behind ears at Y=-10.8..-7.9
-    add_box(tris, 29.35, -9.8, 36.5, 1.7, 4.0, 31.0)     # Outer wall X=28.5..30.2, Y=-11.8..-7.8, Z=21..52.0
-    add_box(tris, 15.65, -10.2, 36.5, 1.7, 3.6, 31.0)    # Inner wall X=14.8..16.5, Y=-12.0..-8.4, Z=21..52.0 (clears rack!)
-    add_side_gusset_x(tris, 30.2, +3.2, -9.8, 4.0, 21.0, 27.5)
-    add_side_gusset_x(tris, 14.8, -1.8, -10.5, 3.6, 21.0, 25.0)
-    # Bottom ear drop-in retention U-pocket (captures ES08A bottom ear @ Y=-5.7..-7.9, Z=20.3..24.8 with zero blocked bottom screw!)
-    add_box(tris, 22.5, -9.2, 23.0, 12.6, 2.4, 4.0)      # Rear flange backing wall (Y=-10.4..-8.0)
-    add_box(tris, 22.5, -4.6, 22.8, 10.0, 1.8, 3.6)      # Front retaining lip (Y=-5.5..-3.7, leaves 2.5mm drop-in ear slot!)
-    # Unobstructed top M2 mounting bridge aligned dead-center with ES08A top ear hole (Z=50.05mm, exact 27.50mm pitch!)
-    add_drilled_wall_y(tris, 22.5, -9.2, 50.05, 13.6, 2.8, 4.0, 1.05)
+    # Side guide rails behind the flange plane (Y=-6.4..-9.4, inner gap X=17.0..29.0 = 12.0mm wide; R_inner=(15.5,-6.4)=16.77mm -> +0.42mm clear of Rack!)
+    add_box(tris, 29.75, -7.9, 37.1, 1.5, 3.0, 32.2)     # Outer rail X=29.0..30.5, Y=-9.4..-6.4, Z=21..53.2
+    add_box(tris, 16.25, -7.9, 37.1, 1.5, 3.0, 32.2)     # Inner rail X=15.5..17.0, Y=-9.4..-6.4, Z=21..53.2 (clears rack!)
+    add_side_gusset_x(tris, 30.5, +2.8, -7.9, 3.0, 21.0, 27.5)
+    add_side_gusset_x(tris, 15.5, -1.2, -7.9, 3.0, 21.0, 24.0)
+    # Bottom flange drop-in U-pocket (captures ES08A bottom ear @ Y=-4.0..-6.2, Z=21.5..26.0 with open top entry!)
+    add_box(tris, 23.0, -7.8, 23.0, 12.6, 2.8, 4.0)      # Rear flange stop (Y=-9.2..-6.4, fused to side rails!)
+    add_box(tris, 23.0, -3.0, 22.8, 10.4, 1.8, 3.6)      # Low front retaining lip (Y=-3.9..-2.1, Z=21.0..24.6 -> leaves 2.5mm drop-in ear slot!)
+    # Unobstructed top M2 bridge strictly BEHIND flange (Y=-6.4..-9.4, Z=51.25mm, exact 27.50mm pitch!)
+    add_drilled_wall_y(tris, 23.0, -7.9, 51.25, 13.6, 3.0, 4.0, 1.05)
     return tris
 
 
