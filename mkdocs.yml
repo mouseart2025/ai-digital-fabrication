@@ -56,6 +56,7 @@ nav:
       - Log 04｜固件生成与主动激励测试: projects/01-fab-genome/log/log-04-firmware-and-simulation.md
       - Log 05｜数字切割与 3D 打印准备: projects/01-fab-genome/log/log-05-fabrication-prep.md
       - Log 06｜自制 2 层 PCB 设计与测试: projects/01-fab-genome/log/log-06-pcb-design-and-bringup.md
+      - 实物制造与拍照记录说明书 (v0.9.5): projects/01-fab-genome/reproduction/manufacturing-guide.md
       - 物理制造与验收总清单: projects/01-fab-genome/reproduction/verification-checklist.md
       - 项目总方案 (v0.4): projects/01-fab-genome/experiment-plan.md
   - 知识沉淀与复盘:
@@ -78,6 +79,7 @@ nav:
       - LSN-0014｜FDM 受力立柱、宽连桥与零悬空门禁规范: knowledge/lessons/LSN-0014-fdm-boss-ribs-and-zero-overhang-design.md
       - LSN-0015｜真实 STL 网格碰撞门禁、工具可达性与多视图核验: knowledge/lessons/LSN-0015-real-stl-mesh-collision-and-tool-access-gates.md
       - LSN-0016｜2 层 PCB 双面网状地覆铜与 .kicad_dru 规则闭环: knowledge/lessons/LSN-0016-2layer-pcb-grounding-pour-and-dru-rules.md
+      - LSN-0017｜交付文档与驾驶舱质量标准（CQS-1~6）: knowledge/lessons/LSN-0017-cockpit-delivery-qa-and-manufacturing-standards.md
       - Fab Academy 研读与知识蒸馏管线: knowledge/harvest/README.md
   - 前沿研究:
       - RES-0001｜build123d & MCP: research/RES-0001-build123d-and-mcp.md

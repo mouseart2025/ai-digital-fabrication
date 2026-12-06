@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>机械含羞草 v0.9.2｜2层双面覆铜接地 · .kicad_dru 规则 · 11/11 DRC+ERC</title>
+  <title>机械含羞草 v0.9.5｜制造交付版 · KiCad 9.0.6 0错误 Gerber · 真实STL 0碰撞</title>
   <style>
     :root {
       --bg: #f5f3ee;
@@ -372,7 +372,7 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="badge">v0.9.2 双面覆铜接地 · .kicad_dru · 11/11 DRC+ERC · 真实STL碰撞门禁</span>
+      <span class="badge">v0.9.5 制造交付版 · KiCad 9.0.6 0错误 · 双面覆铜 Gerber · 真实STL 0碰撞</span>
       <span>机械含羞草｜仿生感应互动灯 · 0干涉结构 · 完整丝印圆形PCB</span>
     </div>
     <nav class="nav">
@@ -393,7 +393,7 @@
     <section id="overview" class="card" style="margin-bottom:24px; background:linear-gradient(135deg,#ffffff 0%,#f7f5ef 100%);">
       <div style="display:grid; grid-template-columns:1.25fr 1fr; gap:20px; align-items:start;">
         <div>
-          <div style="font-size:12px; font-weight:700; color:var(--teal); letter-spacing:0.5px; margin-bottom:4px;">PROJECT 01 · FAB GENOME · v0.8.1 · 双动力路线（N20 蜗轮 / Grove-Servo）</div>
+          <div style="font-size:12px; font-weight:700; color:var(--teal); letter-spacing:0.5px; margin-bottom:4px;">PROJECT 01 · FAB GENOME · v0.9.5 · 制造交付版（双动力路线：N20 蜗轮 / Grove-Servo）</div>
           <h1 style="margin:0 0 8px; font-size:25px; line-height:1.3;">机械含羞草（Mechanical Mimosa）</h1>
           <p style="margin:0 0 10px; font-size:14.5px; color:#1e293b;">
             一盏会“害羞”也会“慢慢信任你”的桌面仿生感应灯：平时以 2200K 暖光静息呼吸；手掌突然逼近（<strong>&lt; 200 mm</strong>）时像含羞草般快速合拢护光；若停留在温和距离（<strong>200–450 mm</strong>），它会先在 <strong>0.3 秒</strong>内点亮 3000K 暖光，再无声舒展花瓣。到位后驱动芯片自动进入 1.6 µA 休眠，由全金属蜗轮<strong>0 dB 机械自锁</strong>，放在床头或书桌整夜零嗡鸣。
@@ -403,7 +403,7 @@
           </p>
           <div style="display:flex; gap:8px; flex-wrap:wrap; font-size:12px;">
             <span class="tag-ok">✓ 3D 11帧全行程 0 刚体穿越</span>
-            <span class="tag-ok">✓ PCB 9/9 硬 DRC（含完整 F.SilkS 丝印）</span>
+            <span class="tag-ok">✓ KiCad 9.0.6 0错误 + 11/11 DRC/ERC（双面覆铜 + Gerber ZIP）</span>
             <span class="tag-ok">✓ constraints.yaml 单源驱动</span>
             <span class="tag-ok">✓ 12 个水密 STL（40 处通孔射线校验畅通）</span>
           </div>
@@ -416,15 +416,15 @@
               <div><strong>所需设备：</strong>FDM 3D 打印机 + 电烙铁（方案 A 另需激光切割机）</div>
               <div><strong>预计耗时：</strong>约 6–8 小时（1 个周末，含打印与装机）</div>
               <div><strong>核心硬件：</strong>XIAO ESP32-S3 + DRV8833 + 1218-N20 蜗轮</div>
-              <div><strong>开源可复现：</strong>9 STL + 1 SVG + 2层圆形板 + C++ 固件</div>
+              <div><strong>开源可复现：</strong>12 STL + 1 SVG + 双路线 Gerber ZIP + 真 VL53L0X 固件</div>
             </div>
           </div>
           <div style="background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 15px;">
             <div style="font-size:12.5px; font-weight:700; color:var(--ink); margin-bottom:5px;">📖 4 步用好本页</div>
             <ol style="margin:0; padding-left:18px; font-size:12.5px; color:#475569; line-height:1.6;">
               <li>在 <strong>3D 视口</strong>拖动距离滑块体验四态动作，点 <strong>Live 3D 工程视图</strong>一键切剖视/爆炸机位。</li>
-              <li>对照 <strong>EE 接线图</strong>与 <strong>9 项门禁圆形 PCB（含逐脚丝印）</strong>核验电路与极性。</li>
-              <li>下载 <strong>v0.8.0 制造包</strong>（含 <code>constraints.yaml</code>、9 STL 与 <code>.kicad_pcb</code>）。</li>
+              <li>对照 <strong>EE 接线图</strong>与 <strong>KiCad 9.0.6 零错误双面覆铜 PCB（含原理图/布线图）</strong>核验电路与极性。</li>
+              <li>下载 <strong>v0.9.5 制造包</strong>（含 12 水密 STL、双路线 Gerber ZIP、<code>.kicad_dru</code>、1:1 BOM 与固件）。</li>
               <li>按页底 <strong>G1–G5 闸门验收清单</strong>完成加工、限流通电（5V/150mA）与 30 分钟静音实测。</li>
             </ol>
           </div>
@@ -472,7 +472,7 @@
           <div id="webglFallback">
             <strong>3D 视口需要联网加载 Three.js</strong>
             <p style="max-width:420px; font-size:13.5px; color:#94a3b8;">
-              当前处于离线环境或浏览器禁用了 WebGL。下方全部电子器件接线图、9/9 DRC 圆形 PCB 预览与 12 个水密 STL 下载仍可完整使用。
+              当前处于离线环境或浏览器禁用了 WebGL。下方全部电子器件接线图、KiCad 9.0.6 零错误圆形 PCB 预览、Gerber ZIP 与 12 个水密 STL 下载仍可完整使用。
             </p>
           </div>
 
@@ -504,7 +504,7 @@
       <!-- RIGHT COLUMN: Route / Variant Switchers, Motion Parameters & 12-Step Granular Assembly -->
       <div class="controls-pane">
         <div>
-          <h1 style="font-size:19px;">机械含羞草 v0.9.2（双动力路线）</h1>
+          <h1 style="font-size:19px;">机械含羞草 v0.9.5（双动力制造交付版）</h1>
           <p class="sub" id="driveSubDesc">当前 <strong>路线 B（默认）</strong>：1218-N20 蜗轮四面槽 + PETG 顶压板 + 2×6 DRV8833，到位 0 dB 机械自锁；可一键切至路线 A。</p>
         </div>
 
@@ -588,7 +588,7 @@
 
     <!-- ==================== 1.5 INTERACTIVE SCHEMATIC + ROUTING + PCB SILKSCREEN INSPECTOR (v0.9.0) ==================== -->
     <section id="pcb-viewer" class="section">
-      <h2>v0.9.2 双路线电路原理图、2 层双面覆铜布线图与丝印工艺检视器 <span class="badge-ok" style="vertical-align:middle; margin-left:6px;">双面 GND 覆铜 + .kicad_dru + 11/11 门禁</span></h2>
+      <h2>v0.9.5 双路线电路原理图、2 层双面覆铜布线图与丝印检视器 <span class="badge-ok" style="vertical-align:middle; margin-left:6px;">KiCad 9.0.6 0错误 · 双面覆铜 · Gerber ZIP</span></h2>
       <p id="pcbSectionDesc">由 <code>generate_pcb.py</code> + <code>constraints.yaml</code> 单源管线同步产出<strong>电路原理图（Schematic）</strong>、<strong>2 层铜箔布线图（F.Cu/B.Cu）</strong>与<strong>实物丝印 PCB</strong>；支持路线 B / A 实时切换、跨视图电气网络联动高亮与点击器件核验。</p>
 
       <div class="studio" style="grid-template-columns: 1.38fr 0.82fr; margin-bottom:0;">
@@ -660,33 +660,37 @@
 
     <!-- ==================== 2. IN-PAGE HUMAN MANUALS (v0.8.0) ==================== -->
     <section id="manuals" class="section">
-      <h2>v0.8.0 人类可读操作手册（点击即弹窗阅读，零 .md 源码）</h2>
-      <p>所有加工公差、热熔螺母规范、嵌入式光学视窗、9 项 PCB 丝印门禁与限流通电流程均已同步至 v0.8.0 现状。</p>
+      <h2>v0.9.5 实物制造与操作手册（点击即弹窗阅读，零 .md 源码）</h2>
+      <p>所有加工公差、热熔螺母规范、KiCad 9.0.6 零错误双面覆铜 PCB、1:1 BOM、限流通电与分阶段拍照记录提示均已同步至 v0.9.5 制造交付标准（CQS-1~6）。</p>
 
       <div class="doc-btn-grid">
+        <button class="doc-btn" onclick="window.openDoc('mfg')" style="border-color:var(--teal); background:#f0fdfa;">
+          <strong>📸 v0.9.5 实物制造与拍照记录说明书</strong>
+          <span>6 阶段开工顺序 + 19 项必拍照片/截图清单 + 止损红线与反馈模板</span>
+        </button>
         <button class="doc-btn" onclick="window.openDoc('fab')">
           <strong>🔧 三件套打印、热熔螺母与桦木切割手册</strong>
-          <span>9 个水密 STL + 8×M3 铜螺母压入 + PETG 齿轮平躺规范 + 2mm 茶色视窗</span>
+          <span>12 个水密 STL + 8×M3 铜螺母压入 + PETG 齿轮平躺规范 + 2mm 茶色视窗</span>
         </button>
         <button class="doc-btn" onclick="window.openDoc('pcb')">
-          <strong>⚡ v0.8.0 圆形 PCB、丝印与双引擎规范</strong>
-          <span>constraints.yaml 单源 + 9 项硬 DRC + F.SilkS 丝印管线 + KiCad/嘉立创路线</span>
+          <strong>⚡ v0.9.5 圆形 PCB、双面覆铜与 KiCad 9 规范</strong>
+          <span>constraints.yaml 单源 + 11/11 DRC/ERC + KiCad 9.0.6 0错误 + Gerber ZIP</span>
         </button>
         <button class="doc-btn" onclick="window.openDoc('bom')">
-          <strong>📦 v0.8.0 电子与五金全套 BOM 清单</strong>
-          <span>15 项电子器件 + 8×M3 热熔螺母 + M3/M2 螺栓 + Ø2 钢销 + 茶色亚克力</span>
+          <strong>📦 v0.9.5 路线 B / A 全套 BOM 与五金清单</strong>
+          <span>2.00mm JST-PH 1:1 对齐 + 8×M3 热熔螺母 + M3/M2 螺栓 + Ø2 钢销</span>
         </button>
         <button class="doc-btn" onclick="window.openDoc('poweron')">
           <strong>🛡️ 焊前丝印核查与 5V/150mA 限流通电单</strong>
-          <span>极性目检、三轨通断、视窗防串扰校准、双限位归零与 0 dB 休眠验收</span>
+          <span>极性目检、三轨通断、真 VL53L0X 串口自检与 30 分钟 0 dB 休眠验收</span>
         </button>
       </div>
     </section>
 
     <!-- ==================== 3. DOWNLOADABLE FILES (v0.8.0) ==================== -->
     <section id="files" class="section">
-      <h2>v0.8.2 双路线制造文件包（12 个全通孔水密 STL + 激光 SVG + 双路线 9 项门禁 PCB）</h2>
-      <p>全部 12 个 STL 通过 <code>0 open boundary edges</code>、<strong>40 处螺孔/键槽射线穿刺畅通</strong>与 <strong>11 帧全行程 0 刚体穿越</strong>三重门禁；双路线 PCB 均通过 <strong>9/9 确定性 DRC</strong>。</p>
+      <h2>v0.9.5 双路线制造交付包（12 水密 STL + 激光 SVG + KiCad 9 零错误 Gerber ZIP + 双路线 BOM/固件）</h2>
+      <p>全部 12 个 STL 通过 <code>0 open boundary edges</code>、<strong>真实 STL 网格 0 碰撞门禁</strong>与 <strong>40 处通孔射线穿刺畅通</strong>；双路线 PCB 均通过 <strong>KiCad 9.0.6 原生铺铜 + 0 错误 DRC</strong> 并打包 10 文件 Gerber ZIP。</p>
 
       <div class="grid-2">
         <div class="card">
@@ -1273,7 +1277,7 @@
         { id: 'blades', cat: '② 激光切割与光学件', name: isVarA ? '桦木宣纸花瓣叶片' : '磨砂折纸一体莲瓣', qty: isVarA ? '×8' : '×6', proc: isVarA ? 'SVG · 3mm桦木+宣纸' : 'STL · 磨砂PETG', color: '#d6ad7b', focus: [0, 92, 38], cam: [145, 130, 165], desc: isVarA ? '3mm 桦木激光切割叶片（含 10×6mm 榫头与 Ø2.2mm 孔）+ 内衬宣纸柔光层。' : '3 内 + 3 外错层磨砂半透 PETG 一体齿莲瓣（含 Ø2.3mm 轴孔），30 秒拔销换装。', file: isVarA ? '../design/birch-mimosa-01-laser.svg' : '../design/exports/origami-lotus-02-petal.stl' },
         { id: 'optical_window', cat: '② 激光切割与光学件', name: '2mm 茶色亚克力视窗', qty: '×1', proc: '激光切割 20×11mm', color: '#1c1917', focus: [0, 31, 42], cam: [48, 46, 112], desc: '独立光学镜片（嵌装于上罩前 28° 沉台开口），透红外防可见光杂散，距 ToF 芯片 1.2mm。' },
         // 3. 电子与执行器模块
-        { id: 'pcb', cat: '③ 电子与执行器模块', name: isB ? 'Ø78mm 圆形 PCB（路线B）' : 'Ø78mm 圆形 PCB（路线A）', qty: '×1', proc: '2层 FR-4 · 9/9 DRC', color: '#15803d', focus: [0, 11, 0], cam: [95, 58, 115], desc: isB ? '含 XIAO ESP32-S3 + 真实 2×6 DRV8833 + 2.00mm JST-PH/HY2.0 + 90° 竖排丝印，通过 9/9 DRC。' : '路线 A 极简板：取消 DRV8833 与限位口，新增 Grove HY2.0-4P 舵机口 + 1A PPTC，通过 9/9 DRC。', file: isB ? '../electronics/pcb/mimosa-base.kicad_pcb' : '../electronics/pcb/mimosa-base-servo.kicad_pcb' },
+        { id: 'pcb', cat: '③ 电子与执行器模块', name: isB ? 'Ø78mm 圆形 PCB（路线B）' : 'Ø78mm 圆形 PCB（路线A）', qty: '×1', proc: '2层 FR-4 · KiCad 9 0错误', color: '#15803d', focus: [0, 11, 0], cam: [95, 58, 115], desc: isB ? '含 XIAO ESP32-S3 + 真实 2×6 DRV8833 + 2.00mm JST-PH/HY2.0 + 90° 竖排丝印，通过 KiCad 9.0.6 0 错误与 11/11 门禁。' : '路线 A 极简板：取消 DRV8833 与限位口，新增 Grove HY2.0-4P 舵机口 + 1A PPTC，通过 KiCad 9.0.6 0 错误与 11/11 门禁。', file: isB ? '../electronics/pcb/mimosa-base.kicad_pcb' : '../electronics/pcb/mimosa-base-servo.kicad_pcb' },
         { id: 'motor', cat: '③ 电子与执行器模块', name: isB ? '1218-N20 蜗轮电机' : 'Seeed Grove-Servo 舵机', qty: '×1', proc: isB ? '外购 6V 236:1' : '外购 SKU 316010005', color: isB ? '#475569' : '#2563eb', focus: [22.5, 40, -10.5], cam: [95, 65, 75], desc: isB ? '仅电机本体（6V 236:1 全金属静音蜗轮，60mA 运行 / 120mA 堵转，Ø3mm D 轴），由四面槽 + 顶压板锁死。' : 'Seeed 原装 9g 舵机（4.8–6V，含 Grove 线），直装于路线 A 舵机塔，到位后 detach() 断脉静音。' },
         ...(isB ? [{ id: 'limit_sw', cat: '③ 电子与执行器模块', name: '上下微动限位开关', qty: '×2', proc: '外购微动 (NO/COM)', color: '#ef4444', focus: [-22, 39, 0], cam: [-95, 65, 78], desc: '仅 2 颗外购微动开关本体（不含打印立柱），用 M2 螺钉装于左立柱 Y=27.0 / 50.2mm，背侧 Z=-5.2mm 出线。' }] : []),
         { id: 'sensors', cat: '③ 电子与执行器模块', name: 'ToF + 环境光双传感', qty: '×2', proc: 'Seeed Grove 3.3V', color: '#0d9488', focus: [0, 31, 39], cam: [55, 52, 130], desc: '仅 Grove VL53L0X ToF 与环境光 PCB 模块 + 哑黑防串扰遮光环（不含中盘打印支架）。' },
@@ -1282,7 +1286,7 @@
         // 4. 标准五金紧固件（全部独立高亮，清晰可见穿孔路径）
         { id: 'hw_m3_bot', cat: '④ 标准五金紧固件', name: 'M3×20mm 碗底螺栓', qty: '×4', proc: '不锈钢内六角', color: '#cbd5e1', focus: [24, 14, 24], cam: [95, 38, 95], desc: '从下层电子碗底面沉头孔向上穿通 Ø78mm PCB 与中盘夹紧柱，拧入中盘顶部 4×M3 热熔螺母，一次锁紧三明治。' },
         { id: 'hw_m3_top', cat: '④ 标准五金紧固件', name: 'M3×10mm 顶环螺栓', qty: '×4', proc: '不锈钢内六角', color: '#94a3b8', focus: [11, 61, 26], cam: [88, 96, 88], desc: '在 67.5/112.5/247.5/292.5° 穿通花冠顶环 4×Ø3.4mm 通孔，向下拧入中盘立柱顶端 4×M3 热熔螺母，同步压紧上罩。' },
-        { id: 'hw_inserts', cat: '④ 标准五金紧固件', name: 'M3×4mm 黄铜热熔螺母', qty: '×8', proc: '外径 4.2–4.5mm', color: '#d97706', focus: [0, 38, 0], cam: [112, 85, 112], desc: '热熔压入中盘 8 处 Ø4.0mm 预埋孔（下层 R=34mm×4 锁 PCB、上立柱顶 R=28.5mm×4 锁顶环）。' },
+        { id: 'hw_inserts', cat: '④ 标准五金紧固件', name: 'M3×4mm 黄铜热熔螺母', qty: '×8', proc: '外径 4.2–4.5mm', color: '#d97706', focus: [0, 38, 0], cam: [112, 85, 112], desc: '热熔压入中盘 8 处 Ø4.0mm 预埋孔（下层 R=34mm×4 锁 PCB、上立柱顶 R=27.0mm×4 锁顶环）。' },
         { id: 'hw_pins', cat: '④ 标准五金紧固件', name: 'Ø2×14mm 不锈钢销轴', qty: isVarA ? '×8' : '×6', proc: '免工具拔销换冠', color: '#cbd5e1', focus: [0, 64, 30], cam: [75, 86, 92], desc: '侧向穿通花冠顶环耳叉与花瓣齿座 Ø2.3mm 贯通销孔，实现 30 秒免工具拔销切换方案 A / B 花冠。' },
         { id: 'hw_m2_bolts', cat: '④ 标准五金紧固件', name: 'M2×10mm 紧固螺栓', qty: isVarA ? '×10' : '×2', proc: '不锈钢内六角', color: '#64748b', focus: [22.5, 54, -10.5], cam: [85, 78, 56], desc: isB ? '2 颗用于将 PETG 电机顶压板锁入中盘电机槽壁；方案 A 另配 8 颗用于锁紧桦木叶榫头与齿座 U 型夹槽。' : '2 颗用于将 Grove-Servo 舵机固定耳锁入路线 A 舵机塔；方案 A 另配 8 颗用于锁紧桦木叶榫头。' }
       ];
@@ -2674,16 +2678,51 @@
 
     // ==================== IN-PAGE FORMATTED MANUALS (v0.8.0) ====================
     const DOCS = {
-      fab: {
-        title: '🔧 v0.8.0 三件套打印、热熔螺母与桦木切割手册',
+      mfg: {
+        title: '📸 v0.9.5 实物制造与拍照记录指导说明书（含止损红线）',
         html: `
-          <div class="callout"><strong>v0.8.0 工艺铁律：</strong>全部齿轮与齿条须用 <strong>PETG 平躺 XY 打印</strong>（防 55°C 蠕变与层间剪断）；轮辐中盘共压入 <strong>8 颗 M3 黄铜热熔螺母</strong>（下层 4 颗锁 PCB 三明治、上层 4 颗锁顶环）；前光学视窗须装 <strong>2.0 mm 茶色亚克力</strong>（非遮光件，防串扰靠内侧哑黑挡光环）。</div>
+          <div class="callout"><strong>现场记录原则：</strong>每个阶段请按编号拍照/截图（如 <code>P1-01-slicer-layout.png</code>），遇到干涉、偏紧或电路异常时把照片和实测数据直接发回，即可精准定位到对应 STL/PCB 坐标闭环迭代。</div>
+          <h4>阶段 0｜选定路线与物料齐套</h4>
+          <ul>
+            <li>选定首台路线：<strong>路线 B</strong>（1218-N20 + DRV8833，<code>bom.csv</code> + <code>mimosa-base-gerbers.zip</code>）或 <strong>路线 A</strong>（Grove-Servo 极简，<code>bom-route-a.csv</code> + <code>mimosa-base-servo-gerbers.zip</code>）。</li>
+            <li>📸 <strong>必拍</strong>：<code>P0-01-parts-flatlay.jpg</code>（物料全家福，确认 2.00mm JST-PH/HY2.0 针距）、<code>P0-02-birch-caliper.jpg</code>（卡尺测桦木板厚）。</li>
+          </ul>
+          <h4>阶段 1｜3D 打印与激光切割</h4>
+          <ul>
+            <li>齿轮/齿座/莲瓣须 <strong>PETG 平躺 XY 打印</strong>（0.12–0.16 mm）；上罩平底 0 支撑；先切桦木试片梳再切 8 片叶。</li>
+            <li>📸 <strong>必拍</strong>：<code>P1-01-slicer-layout.png</code>（切片摆放截图）、<code>P1-02-stl-knolling.jpg</code>（打印件平铺）、<code>P1-03-gear-mesh-handtest.jpg</code>（小齿轮与齿条手拨咬合）、<code>P1-04-laser-kerf-test.jpg</code>（试片梳实测）。</li>
+          </ul>
+          <h4>阶段 2｜PCB 打样与焊接</h4>
+          <ul>
+            <li>直接上传 <code>gerbers/mimosa-base(-servo)-gerbers.zip</code>（2 层 1.6 mm / 1 oz）。焊后断电万用表通断档测三轨对地无短路。</li>
+            <li>📸 <strong>必拍</strong>：<code>P2-01-jlc-gerber-preview.png</code>（板厂预览截图）、<code>P2-02-pcb-bare-bothsides.jpg</code>（裸板正反面）、<code>P2-03-pcb-soldered-top.jpg</code>（焊后极性特写）、<code>P2-04-multimeter-continuity.jpg</code>（万用表无短路读数）。</li>
+          </ul>
+          <h4>阶段 3｜热熔螺母与机械干装配（先套齿条，再装顶灯）</h4>
+          <ul>
+            <li>210–230°C 压入 8×M3 铜螺母（下 R=34mm ×4、上立柱 R=27.0mm ×4）；先套 12 齿空心齿条测滑配，再装顶部 WS2812B 灯珠。</li>
+            <li>📸 <strong>必拍</strong>：<code>P3-01-heatset-inserts.jpg</code>、<code>P3-02-usbc-alignment.jpg</code>（USB-C 插头齐平实测）、<code>P3-03-drive-and-rack.jpg</code>（传动啮合特写）、<code>P3-04-wiring-channels.jpg</code>（开放扇区过线）。</li>
+          </ul>
+          <h4>阶段 4｜5.0V/150mA 限流首测与真 VL53L0X 固件烧录</h4>
+          <ul>
+            <li><strong>先不插电机/舵机</strong>，5.0V/150mA 限流上电核对 <code>TP_5V / 5V_LED / TP_3V3</code>；用 PlatformIO 选择对应 4 选 1 环境烧录，串口确认 <code>"tof_ok":true</code>。</li>
+            <li>📸 <strong>必拍</strong>：<code>P4-01-poweron-current.jpg</code>（上电电流读数）、<code>P4-02-serial-monitor.png</code>（串口四态 JSON 截图）、<code>P4-03-led-warm-glow.jpg</code>（暖光点亮）。</li>
+          </ul>
+          <h4>阶段 5｜整机合体、30 分钟静音拷机与反馈归档</h4>
+          <ul>
+            <li>嵌装 2.0 mm 茶色亚克力视窗（距 ToF ≤ 1.5 mm），锁紧顶环 4×M3×10 mm 并装花瓣，实测隔窗无串扰 + 30 分钟 0 dB 静音。</li>
+            <li>📸 <strong>必拍</strong>：<code>P5-01-hero-closed.jpg</code>、<code>P5-02-hero-blooming.jpg</code>、<code>P5-03-window-closeup.jpg</code>、<code>P5-04-action-clip.mp4</code>（15–30s 动作演示）。</li>
+          </ul>`
+      },
+      fab: {
+        title: '🔧 v0.9.5 三件套打印、热熔螺母与桦木切割手册',
+        html: `
+          <div class="callout"><strong>v0.9.5 工艺铁律：</strong>全部齿轮与齿条须用 <strong>PETG 平躺 XY 打印</strong>（防 55°C 蠕变与层间剪断）；轮辐中盘共压入 <strong>8 颗 M3 黄铜热熔螺母</strong>（下层 4 颗锁 PCB 三明治、上层 4 颗锁顶环）；前光学视窗须装 <strong>2.0 mm 茶色亚克力</strong>（非遮光件，防串扰靠内侧哑黑挡光环）。</div>
           <h4>1. 方案 A 激光切割（3 mm 桦木板 + 宣纸内衬）</h4>
           <ul>
             <li>导入 <code>design/birch-mimosa-01-laser.svg</code>（1:1 mm，幅面 195×192 mm），先切底部 2.75–3.15 mm 试片梳核对齿座插槽松紧。</li>
             <li>8 片桦木叶底部均为标准化 <code>10 × 6 mm</code> 榫头 + Ø2.2 mm 孔，用 M2×10 mm 螺栓+螺母锁入 PETG 扇形齿座。</li>
           </ul>
-          <h4>2. 3D 打印全套清单（9 个水密 STL，0 开放边）</h4>
+          <h4>2. 3D 打印全套清单（12 个水密 STL，真实网格 0 碰撞）</h4>
           <table>
             <tr><th>零件 STL</th><th>推荐耗材</th><th>打印要点</th><th>工程说明</th></tr>
             <tr><td><code>mimosa-base-shell.stl</code></td><td>哑光陶灰 PETG/PLA</td><td>0.20 mm / 3 墙</td><td>下层电子碗（360° 托台 + 后侧真实 USB-C 槽）</td></tr>
@@ -2697,9 +2736,9 @@
           </table>`
       },
       pcb: {
-        title: '⚡ v0.8.0 圆形结构 PCB、丝印管线与双引擎规范',
+        title: '⚡ v0.9.5 圆形结构 PCB、双面覆铜与 KiCad 9 规范',
         html: `
-          <div class="callout"><strong>v0.8.0 工艺升级（RES-0014 / LSN-0013）：</strong>由 <code>electronics/pcb/constraints.yaml</code> 单源驱动，通过 <strong>9/9 确定性 DRC 门禁</strong>（0 短路、0 悬空、0 孤岛、0 Courtyard 重叠、全 45° 倒角、完整 <code>F.SilkS</code> 且距焊盘 ≥ 0.15 mm、去耦距离校验、6 颗 GND 缝合过孔）。后续打样支持 <strong>KiCad（开源/铣板）</strong>与 <strong>嘉立创 EDA 专业版（easyeda-api-skill / MCP 一键打样贴片）</strong>双引擎复核。</div>
+          <div class="callout"><strong>v0.9.5 真引擎闭环（LSN-0016 / LSN-0017）：</strong>由 <code>electronics/pcb/constraints.yaml</code> 单源驱动，双面 <code>F.Cu + B.Cu</code> GND 覆铜（间距 0.30 mm / 退边 0.50 mm / 30–31 颗缝合过孔 + 板边围栏），5V 电源与电机线加宽至 <strong>1.20 mm</strong>，通过 <strong>11/11 脚本门禁 + KiCad 9.0.6 原生 <code>ZONE_FILLER</code> &amp; DRC（0 错误 / 0 断路 / 0 悬空过孔）</strong>，已直接导出可发嘉立创的 10 文件 Gerber ZIP。后续打样支持 <strong>KiCad（开源/铣板）</strong>与 <strong>嘉立创 EDA 专业版（easyeda-api-skill / MCP 一键打样贴片）</strong>双引擎复核。</div>
           <table>
             <tr><th>XIAO 引脚</th><th>GPIO</th><th>网络</th><th>板面丝印与功能说明</th></tr>
             <tr><td>D0</td><td>GPIO1</td><td><code>LUX_A0</code></td><td><code>J_ANA</code> Pin1(A0) · Grove 环境光传感（3.3V）</td></tr>
@@ -2711,7 +2750,7 @@
           </table>`
       },
       bom: {
-        title: '📦 v0.8.0 电子与五金全套 BOM 清单',
+        title: '📦 v0.9.5 路线 B / A 全套 BOM 与五金清单',
         html: `
           <h4>一、电子器件（15 项）</h4>
           <table>
@@ -2725,7 +2764,7 @@
             <tr><td>C1 / C3</td><td>电解电容</td><td>470 µF / 100 µF 10V</td><td>各 1</td><td>动力与灯珠去耦（长脚正极对准丝印 <code>+</code>）</td></tr>
             <tr><td>R1,R2,R4</td><td>贴片电阻</td><td>4.7 kΩ ×2 / 330 Ω ×1</td><td>3</td><td>I2C 上拉与 WS2812B 信号阻尼</td></tr>
           </table>
-          <h4>二、机械标准件与光学镜片（v0.8.0 必配）</h4>
+          <h4>二、机械标准件与光学镜片（v0.9.5 必配 · 完整 CSV 见下方制造包）</h4>
           <table>
             <tr><th>品类</th><th>规格</th><th>数量</th><th>装配位置</th></tr>
             <tr><td>黄铜热熔螺母</td><td>M3×4mm（外径 4.2–4.5mm）</td><td><strong>8 颗</strong></td><td>中盘下夹紧柱 4 颗 + 上立柱顶 4 颗</td></tr>
@@ -2735,7 +2774,7 @@
           </table>`
       },
       poweron: {
-        title: '🛡️ v0.8.0 焊前丝印核查与 5V/150mA 限流通电单',
+        title: '🛡️ v0.9.5 焊前丝印核查与 5V/150mA 限流通电单',
         html: `
           <div class="callout"><strong>首次通电红线（G5 闸门）：</strong>可调限流电源设 <strong>5.0 V / 150 mA 空载初测</strong>，1218-N20 堵转仅 120 mA，彻底杜绝 USB 过流风险。</div>
           <ol>
@@ -2763,12 +2802,12 @@
         '[人工签核] 齐套核对：8×M3 黄铜热熔螺母、4×M3×20 / 4×M3×10 / 8×M2×10 螺栓、8×Ø2×14 钢销、2mm 茶色亚克力视窗'
       ]},
       { group: 'G2｜PCB 丝印、极性与打样签核（PCB & Silkscreen Sign-Off）', items: [
-        '[自动门禁] 确认 generate_pcb.py 输出 9/9 硬 DRC PASS（0 短路 / 0 孤岛 / 丝印距焊盘 ≥ 0.15 mm / 6 颗 GND 缝合过孔）',
+        '[自动门禁] 确认 run_kicad_cli_gate.py 输出 KiCad 9.0.6 原生铺铜 + DRC 0 错误 / 0 断路（双面覆铜 + 30/31 颗 GND 缝合过孔 + Gerber ZIP）',
         '[人工签核] 导入 KiCad 或嘉立创 EDA 复核真实封装、USB-C 后弦齐平、C1/C3 极性 + 与 D1/D2 阴极杠 K 丝印',
         '[人工签核] 焊接后用万用表通断档测 5V_ACT、5V_LED、+3V3 对 GND 均无短路，核对 5 路接插件逐脚丝印'
       ]},
       { group: 'G3｜三件套 DFMA 打印与热熔五金装配（3D Print & Inserts）', items: [
-        '[人工签核] 打印全套 9 个水密 STL（齿轮/齿条须 PETG 平躺 XY 打印），手拨验证 m=1.5mm 齿条与 z=10 小齿轮顺滑无卡滞',
+        '[人工签核] 打印所选路线全套水密 STL（12 STL 库已过真实网格 0 碰撞门禁；齿轮/齿条须 PETG 平躺 XY 打印），手拨验证顺滑无卡滞',
         '[人工签核] 用电烙铁将 8 颗 M3 黄铜热熔螺母垂直压入轮辐中盘（下 4 颗锁 PCB、上 4 颗锁顶环）',
         '[人工签核] 将 Ø78mm 圆形 PCB 落入下碗托台，自碗底拧入 4×M3×20mm 螺栓夹紧中盘，实测后侧 USB-C 插拔顺畅无顶壳'
       ]},
@@ -8639,7 +8678,7 @@
         }
         const modeTxt = driveMode === 'B' ? '路线 B（1218-N20 + 2×6 DRV8833）' : '路线 A（Grove-Servo 全Seeed极简版）';
         out += `<text x="360" y="18" text-anchor="middle" font-family="sans-serif" font-size="10.8" fill="#94a3b8">${modeTxt} ｜ 90° 竖排防粘连丝印 ｜ XIAO 14脚丝印 + USB-C 轮廓</text>`;
-        out += `<text x="360" y="548" text-anchor="middle" font-family="sans-serif" font-size="10.8" fill="#94a3b8">▼ 后弦平切 USB-C 贴壳 (Y=78mm) ｜ 9/9 硬 DRC 通过（0 短路 · 0 孤岛 · 0 丝印粘连）</text>`;
+        out += `<text x="360" y="548" text-anchor="middle" font-family="sans-serif" font-size="10.8" fill="#94a3b8">▼ 后弦平切 USB-C 贴壳 (Y=78mm) ｜ KiCad 9.0.6 0错误 · 双面覆铜 通过（0 短路 · 0 孤岛 · 0 丝印粘连）</text>`;
       }
       svg.innerHTML = out;
     };
@@ -8694,8 +8733,8 @@
       out += `<rect x="10" y="10" width="800" height="480" fill="none" stroke="#334155" stroke-width="1.2"/>`;
       out += `<rect x="10" y="10" width="800" height="26" fill="#1e293b" stroke="#334155" stroke-width="1"/>`;
       const schTitle = driveMode === 'B'
-        ? 'MIMOSA-v0.8.1-SCH [ROUTE B] | 1218-N20 WORM + 2x6 DRV8833 + DUAL LIMITS'
-        : 'MIMOSA-v0.8.1-SCH [ROUTE A] | SEEED GROVE-SERVO (SKU 316010005) ALL-SEEED MINIMAL';
+        ? 'MIMOSA-v0.9.5-SCH [ROUTE B] | 1218-N20 WORM + 2x6 DRV8833 + DUAL LIMITS'
+        : 'MIMOSA-v0.9.5-SCH [ROUTE A] | SEEED GROVE-SERVO (SKU 316010005) ALL-SEEED MINIMAL';
       out += `<text x="20" y="27" font-family="monospace" font-size="11" font-weight="700" fill="#f8fafc">${schTitle}</text>`;
       out += `<text x="800" y="27" text-anchor="end" font-family="monospace" font-size="10" fill="#38bdf8">REF: RES-0013 / LSN-0011</text>`;
 
