@@ -14,7 +14,7 @@ from pathlib import Path
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 RELEASES_DIR = PROJECT_DIR / "releases"
-VERSION = "v0.9.10"
+VERSION = "v0.9.11"
 
 COMMON_STLS = [
     "design/exports/mimosa-base-shell.stl",

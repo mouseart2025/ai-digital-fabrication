@@ -407,8 +407,8 @@ def build_pebble_section(h_total: float, z_start: float, z_end: float, z_steps: 
             return False
         zm = z_start + (z_end - z_start) * (zi + 0.5) / z_steps
         am = 360.0 * (si + 0.5) / segs
-        # Front optical window widened to 56deg (62..118deg, Z=24..40mm) to clear BOTH 20x20mm Grove ToF + Light modules!
-        return ((62.0 <= am <= 118.0) and (24.0 <= zm <= 40.0)) or ((255.0 <= am <= 285.0) and (9.0 <= zm <= 18.0))
+        # v0.9.11 Dual symmetric front optical eye windows (44..66deg & 114..136deg, Z=28..42mm) aligned 1:1 with +/-36deg Grove ToF & Light modules!
+        return (((44.0 <= am <= 66.0) or (114.0 <= am <= 136.0)) and (28.0 <= zm <= 42.0)) or ((255.0 <= am <= 285.0) and (9.0 <= zm <= 18.0))
 
     solid = [[not is_cutout(zi, si) for si in range(segs)] for zi in range(z_steps)]
 
@@ -612,18 +612,28 @@ def _add_mid_deck_common(tris: list[Tri], platform: dict) -> float:
         # Rear pillars (247.5/292.5°) get full outward radial rib; front pillars (67.5/112.5°) keep conical root clear of Dual 20x20mm Grove sensor bay!
         if deg > 180.0:
             add_radial_rib(tris, rad, 30.2, r_deck - 1.2, 21.0, 35.5, 22.8, thickness=2.8)
-    # v0.9.10 Official Seeed Grove 1x1 (20x20mm) Dual T-Frame Stand — ZERO floating parts (100% fused to center column Z=21..47!)
-    # Ref: https://wiki.seeedstudio.com/Grove_System/ -> 20x20mm PCB, 2x Ø2.1mm M2 mounting holes spaced 20.0mm center-to-center.
-    add_box(tris, 0.0, 30.8, 34.0, 2.2, 2.4, 26.0)       # Robust center spine (X=-1.1..+1.1, Z=21..47) anchored into deck!
-    add_box(tris, -22.05, 30.8, 30.0, 1.5, 2.4, 18.0)    # Left outer guide rail (X=-22.8..-21.3, bay=20.2mm wide!)
-    add_box(tris, +22.05, 30.8, 30.0, 1.5, 2.4, 18.0)    # Right outer guide rail (X=+21.3..+22.8, bay=20.2mm wide!)
-    add_box(tris, 0.0, 30.8, 22.0, 42.8, 2.4, 2.0)       # Base tie bar (Z=21..23)
-    # Bottom M2 beams span full bay; Top M2 beams overlap center spine (X=-1.1..+1.1) -> 100% single connected shell!
-    for gx in (-11.2, +11.2):
-        add_drilled_wall_y(tris, gx, 30.8, 25.0, 20.4, 2.4, 4.0, 1.0)   # Bottom Grove M2 hole (Z=25.0, Ø2.0mm)
-        cx_bridge = -3.8 if gx < 0 else +3.8
-        add_box(tris, cx_bridge, 30.8, 45.0, 6.8, 2.4, 4.0)             # Solid bridge fusing into center spine!
-        add_drilled_wall_y(tris, gx, 30.8, 45.0, 7.6, 2.4, 4.0, 1.0)    # Top Grove M2 hole (Z=45.0, ΔZ=20.0mm exact, X_out=±15.0!)
+    # v0.9.11 Symmetric +/-36deg V-Angled Open-Back Dual Grove 1x1 (20x20mm) Stand!
+    # Ref: https://wiki.seeedstudio.com/Grove_System/ -> 20x20mm PCB, 2x Ø2.1mm M2 holes spaced 20.0mm (Z=26.5 & Z=46.5mm),
+    # + perpendicular rear vertical HY2.0-4P Grove socket (9mm tall + 6mm cable = 15mm clear rear bay on outer half!).
+    # Zero conflict with 67.5/112.5deg pillars (+1.17mm screw / +3.11mm PCB / +5.20mm socket) & 45/135deg nut bosses (post Z>=25.6mm > 25.5mm!).
+    for side in (-1.0, +1.0):
+        deg = 36.0 * side
+        a_rad = math.radians(deg)
+        cx_g, cy_g = 19.0 * side, 26.5
+        nx, ny = math.sin(a_rad), math.cos(a_rad)    # outward normal toward shell
+        tx, ty = math.cos(a_rad), -math.sin(a_rad)   # right-handed tangent (t x n = +Z)
+        ang_box = math.atan2(ty, tx)
+        # Rim-anchored foot (Z=21.0..26.0, R=34.6..37.7mm on solid deck, clears 45/135deg nut boss by +0.61mm & 67.5/112.5deg pillar by +3.24mm!)
+        u_foot = -1.8 * side
+        add_rot_box(tris, cx_g + u_foot * tx + 3.3 * nx, cy_g + u_foot * ty + 3.3 * ny, 23.5, 2.8, 2.6, 5.0, ang_box)
+        # Horizontal tie bridge (Z=24.2..26.0) fusing rim foot into vertical M2 post cleanly below bottom M2 bore!
+        u_br = -1.2 * side
+        add_rot_box(tris, cx_g + u_br * tx + 0.0 * nx, cy_g + u_br * ty + 0.0 * ny, 25.1, 1.6, 4.8, 1.8, ang_box)
+        # Vertical M2 mounting post (u in [-2.0,+2.0], d in [-2.4,0.0], Z=25.6..48.5 -> 100% ABOVE Z=25.5mm nut bosses; outer half 100% OPEN for vertical HY2.0 socket!)
+        px_m, py_m = cx_g - 1.2 * nx, cy_g - 1.2 * ny
+        add_drilled_rot_wall(tris, px_m, py_m, 26.8, 4.0, 2.4, 2.4, 1.0, deg, hole_cz=26.5)
+        add_rot_box(tris, px_m, py_m, 36.5, 4.0, 2.4, 17.0, ang_box)
+        add_drilled_rot_wall(tris, px_m, py_m, 46.75, 4.0, 2.4, 3.5, 1.0, deg, hole_cz=46.5)
     add_hollow_cylinder(tris, 5.5, 3.0, 21.0, 100.0, segs=24)
     # v0.9.8 LED root collar capped at Z=21.0..23.0mm so 10-tooth rack clears by +0.87mm at full Shy bottom-out!
     add_hollow_cylinder(tris, 8.2, 5.5, 21.0, 23.0, segs=24)
@@ -652,8 +662,9 @@ def build_mid_deck_chassis(platform: dict) -> list[Tri]:
     add_box(tris, -26.2, 0.0, 38.6, 3.6, 8.0, 17.2)
     add_drilled_wall_x(tris, -26.2, 0.0, 50.2, 3.6, 8.0, 6.0, 1.0)
     add_box(tris, -26.2, 0.0, 53.85, 3.6, 8.0, 1.3)
-    add_side_gusset_x(tris, -28.0, -4.4, 0.0, 6.8, 21.0, 30.0)
-    add_side_gusset_x(tris, -24.4, +3.0, 0.0, 6.8, 21.0, 26.5)
+    # v0.9.11 Capped at Z=24.2mm so lower M2 hole (Z=27.0mm, bore 26.0..28.0mm) is 100% unobstructed on both sides!
+    add_side_gusset_x(tris, -28.0, -3.2, 0.0, 6.8, 21.0, 24.2)
+    add_side_gusset_x(tris, -24.4, +2.8, 0.0, 6.8, 21.0, 24.2)
     return tris
 
 
@@ -716,6 +727,44 @@ def add_drilled_wall_y(
         add_quad(tris, (ix1, y0, iz1), (ix1, y1, iz1), (ix0, y1, iz0), (ix0, y0, iz0))
         add_quad(tris, (ox0, y1, oz0), (ix0, y1, iz0), (ix1, y1, iz1), (ox1, y1, oz1))
         add_quad(tris, (ix0, y0, iz0), (ox0, y0, oz0), (ox1, y0, oz1), (ix1, y0, iz1))
+
+
+def add_drilled_rot_wall(
+    tris: list[Tri], cx: float, cy: float, cz: float, su: float, sd: float, sz: float,
+    hole_r: float, deg: float, hole_cz: float | None = None
+) -> None:
+    """Watertight vertical wall rotated by `deg` around Z with a REAL circular through-hole along its outward normal n=(sin,cos)."""
+    a_rad = math.radians(deg)
+    nx, ny = math.sin(a_rad), math.cos(a_rad)
+    tx, ty = math.cos(a_rad), -math.sin(a_rad)
+    hcz = cz if hole_cz is None else hole_cz
+    hu, hd, hz = su / 2.0, sd / 2.0, sz / 2.0
+    z0_b, z1_b = cz - hz, cz + hz
+    segs = 16
+    outer_uz: list[tuple[float, float]] = []
+    inner_uz: list[tuple[float, float]] = []
+    for i in range(segs):
+        a = 2 * math.pi * i / segs
+        ca_, sa_ = math.cos(a), math.sin(a)
+        tu = hu / abs(ca_) if abs(ca_) > 1e-6 else 1e9
+        tz = ((z1_b - hcz) / sa_) if sa_ > 1e-6 else (((z0_b - hcz) / sa_) if sa_ < -1e-6 else 1e9)
+        t = min(tu, tz)
+        outer_uz.append((t * ca_, hcz + t * sa_))
+        inner_uz.append((hole_r * ca_, hcz + hole_r * sa_))
+
+    def wp(u: float, d: float, z: float) -> Vec3:
+        return (cx + u * tx + d * nx, cy + u * ty + d * ny, z)
+
+    for i in range(segs):
+        j = (i + 1) % segs
+        ou0, oz0 = outer_uz[i]
+        ou1, oz1 = outer_uz[j]
+        iu0, iz0 = inner_uz[i]
+        iu1, iz1 = inner_uz[j]
+        add_quad(tris, wp(ou0, -hd, oz0), wp(ou0, +hd, oz0), wp(ou1, +hd, oz1), wp(ou1, -hd, oz1))
+        add_quad(tris, wp(iu1, -hd, iz1), wp(iu1, +hd, iz1), wp(iu0, +hd, iz0), wp(iu0, -hd, iz0))
+        add_quad(tris, wp(ou0, +hd, oz0), wp(iu0, +hd, iz0), wp(iu1, +hd, iz1), wp(ou1, +hd, oz1))
+        add_quad(tris, wp(iu0, -hd, iz0), wp(ou0, -hd, oz0), wp(ou1, -hd, oz1), wp(iu1, -hd, iz1))
 
 
 def build_mid_deck_servo(platform: dict) -> list[Tri]:

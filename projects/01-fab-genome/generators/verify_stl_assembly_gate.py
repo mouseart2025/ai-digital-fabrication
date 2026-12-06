@@ -312,11 +312,70 @@ def _check_y_bore_clear(path: Path, hx: float, hz: float, y_min: float, y_max: f
     return True
 
 
+def _check_x_bore_clear(path: Path, hy: float, hz: float, x_min: float, x_max: float) -> bool:
+    """Verify a horizontal X-axis through-hole at (hy, hz) is unobstructed across [x_min, x_max]."""
+    tris = read_stl_tris(path)
+    for n, v0, v1, v2 in tris:
+        if abs(n[0]) < 0.35:
+            continue
+        y0, z0, x0 = v0[1], v0[2], v0[0]
+        y1, z1, x1 = v1[1], v1[2], v1[0]
+        y2, z2, x2 = v2[1], v2[2], v2[0]
+        if hy < min(y0, y1, y2) - 1e-6 or hy > max(y0, y1, y2) + 1e-6:
+            continue
+        if hz < min(z0, z1, z2) - 1e-6 or hz > max(z0, z1, z2) + 1e-6:
+            continue
+        denom = (z1 - z2) * (y0 - y2) + (y2 - y1) * (z0 - z2)
+        if abs(denom) < 1e-9:
+            continue
+        a = ((z1 - z2) * (hy - y2) + (y2 - y1) * (hz - z2)) / denom
+        b = ((z2 - z0) * (hy - y2) + (y0 - y2) * (hz - z2)) / denom
+        c = 1.0 - a - b
+        if a >= -1e-6 and b >= -1e-6 and c >= -1e-6:
+            xh = a * x0 + b * x1 + c * x2
+            if x_min <= xh <= x_max:
+                return False
+    return True
+
+
+def _check_dir_bore_clear(path: Path, orig: Vec3, direction: Vec3, t_max: float) -> bool:
+    """Möller-Trumbore raycast along arbitrary unit `direction` from `orig` up to `t_max`; returns True if 0 hits."""
+    tris = read_stl_tris(path)
+    dx, dy, dz = direction
+    ox, oy, oz = orig
+    for _, v0, v1, v2 in tris:
+        e1 = (v1[0] - v0[0], v1[1] - v0[1], v1[2] - v0[2])
+        e2 = (v2[0] - v0[0], v2[1] - v0[1], v2[2] - v0[2])
+        hx = dy * e2[2] - dz * e2[1]
+        hy = dz * e2[0] - dx * e2[2]
+        hz = dx * e2[1] - dy * e2[0]
+        a = e1[0] * hx + e1[1] * hy + e1[2] * hz
+        if abs(a) < 1e-8:
+            continue
+        f = 1.0 / a
+        sx, sy, sz = ox - v0[0], oy - v0[1], oz - v0[2]
+        u = f * (sx * hx + sy * hy + sz * hz)
+        if u < -1e-6 or u > 1.0 + 1e-6:
+            continue
+        qx = sy * e1[2] - sz * e1[1]
+        qy = sz * e1[0] - sx * e1[2]
+        qz = sx * e1[1] - sy * e1[0]
+        v = f * (dx * qx + dy * qy + dz * qz)
+        if v < -1e-6 or u + v > 1.0 + 1e-6:
+            continue
+        t = f * (e2[0] * qx + e2[1] * qy + e2[2] * qz)
+        if 1e-4 < t < t_max:
+            return False
+    return True
+
+
 def check_hardware_envelope_fit() -> list[str]:
-    """Gate S5 (v0.9.9): Official Hardware Envelope & Mounting-Hole Raycast Gate.
+    """Gate S5 (v0.9.11): Official Hardware Envelope, Vertical-Socket Depth & Mounting-Hole Raycast Gate.
     1. Route-B 1218-N20 pocket (official 12.0x18.0x10.0mm): inner X cavity >= 12.2mm.
-    2. Route-A Grove-Servo / EMAX ES08A II pocket (official 32x11.5x24mm): inner X cavity >= 11.8mm + unobstructed top M2 bore @ (22.5, Z=50.05).
-    3. Dual 20x20mm Grove Sensor Stand (official 20.0mm M2 pitch): each bay >= 20.0mm wide + all 4 M2 mounting bores @ (±10.8, Z=23.0/43.0) clear!
+    2. Route-B Left Limit-Switch Post: BOTH M2 holes @ (Y=0, Z=27.0 & Z=50.2) 100% unobstructed across X=-32.5..-21.0 (no rib blockage!).
+    3. Route-A Grove-Servo / EMAX ES08A II pocket (official 32x11.5x24mm): inner X cavity >= 11.8mm + unobstructed top M2 bore @ (23.0, Z=51.25) + clears 315deg nut boss!
+    4. Symmetric +/-36deg Dual 20x20mm Grove Stand (official 20.0mm M2 pitch + perpendicular rear 9mm HY2.0-4P socket + 6mm cable = 15mm rear bay):
+       all 4 rotated M2 bores raycast-clear, real 20x20mm PCB clears Upper Shell >= 0.50mm, vertical socket + cable clears pillars >= 1.0mm & rack >= 1.0mm!
     """
     errors: list[str] = []
     p_mid_b = EXPORTS_DIR / "mimosa-mid-deck.stl"
@@ -325,6 +384,10 @@ def check_hardware_envelope_fit() -> list[str]:
     gap_b = _measure_cavity_x_width(p_mid_b, 22.5, -11.5, 34.0)
     if gap_b is None or gap_b < 12.2:
         errors.append(f"[GATE-S5 N20-FIT] mimosa-mid-deck.stl N20 cavity X={gap_b} mm < 12.20 mm (real 1218-N20 is 12.0 mm wide!)")
+
+    for hz in (27.0, 50.2):
+        if not _check_x_bore_clear(p_mid_b, 0.0, hz, -32.5, -21.0):
+            errors.append(f"[GATE-S5 LIMIT-M2] mimosa-mid-deck.stl limit-switch M2 hole @ (Y=0, Z={hz:.1f}) is blocked (check side ribs)!")
 
     gap_a = _measure_cavity_x_width(p_mid_a, 23.0, -7.9, 36.0)
     if gap_a is None or gap_a < 11.8:
@@ -341,14 +404,38 @@ def check_hardware_envelope_fit() -> list[str]:
     if pebble_inner_r(z_servo_top) - r_servo_rear < 0.50:
         errors.append(f"[GATE-S5 SERVO-SHELL] ES08A rear R={r_servo_rear:.2f} mm vs Upper Shell r_in={pebble_inner_r(z_servo_top):.2f} mm!")
 
-    bay_l = _measure_cavity_x_width(p_mid_b, -11.2, 30.8, 32.0)
-    bay_r = _measure_cavity_x_width(p_mid_b, +11.2, 30.8, 32.0)
-    if bay_l is None or bay_r is None or bay_l < 20.0 or bay_r < 20.0:
-        errors.append(f"[GATE-S5 GROVE-FIT] Dual 20x20mm Grove bays L={bay_l} mm, R={bay_r} mm (need >= 20.0 mm each!)")
-    for gx in (-11.2, +11.2):
-        for gz in (25.0, 45.0):
-            if not _check_y_bore_clear(p_mid_b, gx, gz, 29.65, 31.95):
-                errors.append(f"[GATE-S5 GROVE-M2] Grove M2 mounting hole @ ({gx:+.1f}, Z={gz:.1f}) is blocked!")
+    # Verify Symmetric +/-36deg Dual 20x20mm Grove Stand (4x M2 bores + real 20x20mm PCB + vertical 9mm HY2.0 socket + 6mm cable!)
+    pillars = [(27.0 * math.cos(math.radians(d)), 27.0 * math.sin(math.radians(d))) for d in (67.5, 112.5)]
+    for side in (-1.0, +1.0):
+        deg = 36.0 * side
+        a_rad = math.radians(deg)
+        cx_g, cy_g = 19.0 * side, 26.5
+        nx, ny = math.sin(a_rad), math.cos(a_rad)
+        tx, ty = math.cos(a_rad), -math.sin(a_rad)
+        for gz in (26.5, 46.5):
+            # Shoot ray from d=-4.0mm through d=+1.0mm along +n (length 5.0mm) -> must pass clean through Ø2.0mm M2 bore!
+            orig = (cx_g - 4.0 * nx, cy_g - 4.0 * ny, gz)
+            if not _check_dir_bore_clear(p_mid_b, orig, (nx, ny, 0.0), 5.0):
+                errors.append(f"[GATE-S5 GROVE-M2] Grove M2 bore side={side:+.0f} Z={gz:.1f} is blocked!")
+        # Real 20x20x1.6mm Grove PCB outer corners vs Upper Shell (>= 0.50mm)
+        for u in (-10.0, 10.0):
+            for gz in (26.5, 46.5):
+                px = cx_g + u * tx + 1.6 * nx
+                py = cy_g + u * ty + 1.6 * ny
+                clr = pebble_inner_r(gz) - math.hypot(px, py)
+                if clr < 0.50:
+                    errors.append(f"[GATE-S5 GROVE-PCB-SHELL] Grove 20x20 PCB corner ({px:.1f},{py:.1f},Z={gz}) shell clr={clr:+.2f}mm < 0.50mm!")
+        # Real rear vertical HY2.0-4P socket (9mm) + plugged cable (6mm) = 15mm rear bay on outer half vs pillars & rack!
+        for u_abs in (2.5, 6.0, 9.8):
+            u = u_abs * side
+            for d in (-15.0, -9.0, -4.5):
+                px = cx_g + u * tx + d * nx
+                py = cy_g + u * ty + d * ny
+                if math.hypot(px, py) - R_RACK_TIP < 1.0:
+                    errors.append(f"[GATE-S5 GROVE-SOCKET-RACK] Vertical HY2.0 socket/cable @ ({px:.1f},{py:.1f}) too close to rack!")
+                for pilx, pily in pillars:
+                    if math.hypot(px - pilx, py - pily) - 3.6 < 1.0:
+                        errors.append(f"[GATE-S5 GROVE-SOCKET-PILLAR] Vertical HY2.0 socket/cable @ ({px:.1f},{py:.1f}) hits tall pillar!")
     return errors
 
 
