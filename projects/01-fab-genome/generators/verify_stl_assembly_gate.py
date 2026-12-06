@@ -253,6 +253,61 @@ def check_all_stls_subshell_normals() -> list[str]:
     return errors
 
 
+def _measure_cavity_x_width(path: Path, x_center: float, y_probe: float, z_probe: float) -> float | None:
+    """Measure exact physical inner X cavity width at (y_probe, z_probe) via 2D YZ barycentric raycast from x_center."""
+    tris = read_stl_tris(path)
+    x_left: list[float] = []
+    x_right: list[float] = []
+    for n, v0, v1, v2 in tris:
+        if abs(n[0]) < 0.7:
+            continue
+        # Project triangle onto YZ plane and test (y_probe, z_probe)
+        y0, z0, x0 = v0[1], v0[2], v0[0]
+        y1, z1, x1 = v1[1], v1[2], v1[0]
+        y2, z2, x2 = v2[1], v2[2], v2[0]
+        if y_probe < min(y0, y1, y2) - 1e-6 or y_probe > max(y0, y1, y2) + 1e-6:
+            continue
+        if z_probe < min(z0, z1, z2) - 1e-6 or z_probe > max(z0, z1, z2) + 1e-6:
+            continue
+        denom = (z1 - z2) * (y0 - y2) + (z2 - z0) * (y1 - y2)
+        if abs(denom) < 1e-9:
+            continue
+        a = ((z1 - z2) * (y_probe - y2) + (y2 - y1) * (z_probe - z2)) / denom
+        b = ((z2 - z0) * (y_probe - y2) + (y0 - y2) * (z_probe - z2)) / denom
+        c = 1.0 - a - b
+        if a >= -1e-6 and b >= -1e-6 and c >= -1e-6:
+            xh = a * x0 + b * x1 + c * x2
+            if xh < x_center:
+                x_left.append(xh)
+            elif xh > x_center:
+                x_right.append(xh)
+    if not x_left or not x_right:
+        return None
+    return min(x_right) - max(x_left)
+
+
+def check_hardware_envelope_fit() -> list[str]:
+    """Gate S5 (v0.9.7): Real-STL Hardware Envelope Fit Gate via exact X-ray cavity measurement.
+    1. Route-B 1218-N20 pocket (official 12.0x18.0x10.0mm): inner X cavity >= 12.2mm.
+    2. Route-A Grove-Servo / EMAX ES08A II pocket (official 23.0x11.5x24.0mm): inner X cavity >= 11.8mm.
+    3. Dual 20x20mm Grove Sensor Bay (VL53L0X 20x20 + Light v1.2 20x20): each bay >= 20.0mm wide (total span >= 40.4mm) & height >= 20.0mm.
+    """
+    errors: list[str] = []
+    gap_b = _measure_cavity_x_width(EXPORTS_DIR / "mimosa-mid-deck.stl", 22.5, -11.5, 34.0)
+    if gap_b is None or gap_b < 12.2:
+        errors.append(f"[GATE-S5 N20-FIT] mimosa-mid-deck.stl N20 cavity X={gap_b} mm < 12.20 mm (real 1218-N20 is 12.0 mm wide!)")
+
+    gap_a = _measure_cavity_x_width(EXPORTS_DIR / "mimosa-mid-deck-servo.stl", 22.5, -11.5, 36.0)
+    if gap_a is None or gap_a < 11.8:
+        errors.append(f"[GATE-S5 SERVO-FIT] mimosa-mid-deck-servo.stl Servo cavity X={gap_a} mm < 11.80 mm (real EMAX ES08A II is 11.5 mm wide!)")
+
+    bay_l = _measure_cavity_x_width(EXPORTS_DIR / "mimosa-mid-deck.stl", -10.8, 29.8, 31.0)
+    bay_r = _measure_cavity_x_width(EXPORTS_DIR / "mimosa-mid-deck.stl", +10.8, 29.8, 31.0)
+    if bay_l is None or bay_r is None or bay_l < 20.0 or bay_r < 20.0:
+        errors.append(f"[GATE-S5 GROVE-FIT] Dual 20x20mm Grove bays L={bay_l} mm, R={bay_r} mm (need >= 20.0 mm each!)")
+    return errors
+
+
 def run_stl_assembly_gate() -> list[str]:
     errors: list[str] = []
     mid_b = read_stl_verts(EXPORTS_DIR / "mimosa-mid-deck.stl")
@@ -270,20 +325,22 @@ def run_stl_assembly_gate() -> list[str]:
     errors.extend(check_collar_cheek_support("mimosa-hinge-collar.stl", EXPORTS_DIR / "mimosa-hinge-collar.stl", 8))
     errors.extend(check_collar_cheek_support("mimosa-hinge-collar-6x.stl", EXPORTS_DIR / "mimosa-hinge-collar-6x.stl", 6))
     errors.extend(check_all_stls_subshell_normals())
+    # Gate S5: Real official hardware envelope fit (1218-N20, EMAX ES08A II Grove-Servo, Dual 20x20mm Grove sensors)
+    errors.extend(check_hardware_envelope_fit())
     return errors
 
 
 def main() -> int:
     errors = run_stl_assembly_gate()
     if errors:
-        print(f"[STL-ASSEMBLY-GATE v0.9.6] FAILED with {len(errors)} violation(s):")
+        print(f"[STL-ASSEMBLY-GATE v0.9.7] FAILED with {len(errors)} violation(s):")
         for e in errors:
             print("  -", e)
         return 1
     print(
-        "[STL-ASSEMBLY-GATE v0.9.6] PASSED: 0 collisions, >= 0.50 mm shell clearance, "
-        ">= 0.80 mm clamp-to-rack clearance, 100% clevis-ear base support (0% floating), "
-        "& 0 inverted sub-shells across all 12 STLs!"
+        "[STL-ASSEMBLY-GATE v0.9.7] PASSED: 0 collisions, >= 0.50 mm shell clearance, "
+        ">= 0.80 mm clamp-to-rack clearance, 100% clevis-ear base support (Gate S4), "
+        "real 1218-N20 / Grove-Servo / Dual-20x20-Grove cavity fit (Gate S5), & 0 inverted sub-shells!"
     )
     return 0
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>机械含羞草 v0.9.5｜制造交付版 · KiCad 9.0.6 0错误 Gerber · 真实STL 0碰撞</title>
+  <title>机械含羞草 v0.9.7｜制造交付版 · KiCad 9.0.6 0错误 Gerber · 真实STL 0碰撞</title>
   <style>
     :root {
       --bg: #f5f3ee;
@@ -312,7 +312,37 @@
       display: flex; justify-content: space-between; align-items: center;
     }
     .modal-head h3 { margin: 0; font-size: 18px; }
+    .modal-tools {
+      padding: 10px 22px; background: var(--surface-soft); border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .modal-tools .btn { padding: 5px 11px; font-size: 12px; }
     .modal-body { padding: 20px 24px; overflow-y: auto; font-size: 14.5px; }
+    .zip-hero-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+    @media (max-width: 860px) { .zip-hero-grid { grid-template-columns: 1fr; } }
+    .zip-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);
+      border: 1.5px solid #99f6e4; border-radius: 14px; padding: 15px 16px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      box-shadow: var(--shadow);
+    }
+    .zip-card.alt { background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border-color: var(--line); }
+    .zip-card h3 { margin: 0; font-size: 15px; color: var(--ink); }
+    .zip-card p { margin: 0; font-size: 12.5px; color: var(--muted); }
+    .dir-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (max-width: 860px) { .dir-grid { grid-template-columns: 1fr; } }
+    .dir-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 15px 17px; box-shadow: var(--shadow);
+    }
+    .dir-card h3 { margin: 0 0 4px; font-size: 14.5px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .dir-path { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11.5px; color: var(--teal); margin-bottom: 8px; display: block; }
+    @media print {
+      body > *:not(#docModal) { display: none !important; }
+      #docModal { position: static !important; display: block !important; background: #fff !important; padding: 0 !important; }
+      #docModal .modal { max-height: none !important; box-shadow: none !important; max-width: 100% !important; }
+      #docModal .modal-head button, #docModal .modal-tools { display: none !important; }
+    }
     .modal-body table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
     .modal-body th, .modal-body td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; }
     .modal-body th { background: var(--surface-soft); }
@@ -372,7 +402,7 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="badge">v0.9.5 制造交付版 · KiCad 9.0.6 0错误 · 双面覆铜 Gerber · 真实STL 0碰撞</span>
+      <span class="badge">v0.9.7 制造交付版 · KiCad 9.0.6 0错误 · 双面覆铜 Gerber · 真实STL 0碰撞</span>
       <span>机械含羞草｜仿生感应互动灯 · 0干涉结构 · 完整丝印圆形PCB</span>
     </div>
     <nav class="nav">
@@ -393,7 +423,7 @@
     <section id="overview" class="card" style="margin-bottom:24px; background:linear-gradient(135deg,#ffffff 0%,#f7f5ef 100%);">
       <div style="display:grid; grid-template-columns:1.25fr 1fr; gap:20px; align-items:start;">
         <div>
-          <div style="font-size:12px; font-weight:700; color:var(--teal); letter-spacing:0.5px; margin-bottom:4px;">PROJECT 01 · FAB GENOME · v0.9.5 · 制造交付版（双动力路线：N20 蜗轮 / Grove-Servo）</div>
+          <div style="font-size:12px; font-weight:700; color:var(--teal); letter-spacing:0.5px; margin-bottom:4px;">PROJECT 01 · FAB GENOME · v0.9.7 · 制造交付版（双动力路线：N20 蜗轮 / Grove-Servo）</div>
           <h1 style="margin:0 0 8px; font-size:25px; line-height:1.3;">机械含羞草（Mechanical Mimosa）</h1>
           <p style="margin:0 0 10px; font-size:14.5px; color:#1e293b;">
             一盏会“害羞”也会“慢慢信任你”的桌面仿生感应灯：平时以 2200K 暖光静息呼吸；手掌突然逼近（<strong>&lt; 200 mm</strong>）时像含羞草般快速合拢护光；若停留在温和距离（<strong>200–450 mm</strong>），它会先在 <strong>0.3 秒</strong>内点亮 3000K 暖光，再无声舒展花瓣。到位后驱动芯片自动进入 1.6 µA 休眠，由全金属蜗轮<strong>0 dB 机械自锁</strong>，放在床头或书桌整夜零嗡鸣。
@@ -424,7 +454,7 @@
             <ol style="margin:0; padding-left:18px; font-size:12.5px; color:#475569; line-height:1.6;">
               <li>在 <strong>3D 视口</strong>拖动距离滑块体验四态动作，点 <strong>Live 3D 工程视图</strong>一键切剖视/爆炸机位。</li>
               <li>对照 <strong>EE 接线图</strong>与 <strong>KiCad 9.0.6 零错误双面覆铜 PCB（含原理图/布线图）</strong>核验电路与极性。</li>
-              <li>下载 <strong>v0.9.5 制造包</strong>（含 12 水密 STL、双路线 Gerber ZIP、<code>.kicad_dru</code>、1:1 BOM 与固件）。</li>
+              <li>下载 <strong>v0.9.7 制造包</strong>（含 12 水密 STL、双路线 Gerber ZIP、<code>.kicad_dru</code>、1:1 BOM 与固件）。</li>
               <li>按页底 <strong>G1–G5 闸门验收清单</strong>完成加工、限流通电（5V/150mA）与 30 分钟静音实测。</li>
             </ol>
           </div>
@@ -480,6 +510,15 @@
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
               <span class="vp-chip"><button id="btnPartsToggle" onclick="window.togglePartsSidebar()">☰ 隐藏零件</button></span>
               <span class="vp-chip"><button id="btnMatrixTop" onclick="window.toggleMatrixMode()">⊞ 零件矩阵：关</button></span>
+              <span class="vp-chip" id="soloBar" style="display:none; background:rgba(15,118,110,0.92); border-color:#5eead4;">
+                <strong id="soloPartName" style="color:#fff;">独立细看</strong>
+                <button onclick="window.setSoloAngle('iso')">等轴</button> ·
+                <button onclick="window.setSoloAngle('top')">俯视</button> ·
+                <button onclick="window.setSoloAngle('bottom')">底面翻转</button> ·
+                <button onclick="window.setSoloAngle('front')">正视</button> ·
+                <button onclick="window.exitSoloMode(true)" style="color:#fde68a;">← 返回矩阵</button> ·
+                <button onclick="window.exitSoloMode(false)" style="color:#fde68a;">← 返回整机</button>
+              </span>
               <span class="vp-chip">🖱️ 旋转 · 缩放 · 平移</span>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
@@ -504,7 +543,7 @@
       <!-- RIGHT COLUMN: Route / Variant Switchers, Motion Parameters & 12-Step Granular Assembly -->
       <div class="controls-pane">
         <div>
-          <h1 style="font-size:19px;">机械含羞草 v0.9.5（双动力制造交付版）</h1>
+          <h1 style="font-size:19px;">机械含羞草 v0.9.7（双动力制造交付版）</h1>
           <p class="sub" id="driveSubDesc">当前 <strong>路线 B（默认）</strong>：1218-N20 蜗轮四面槽 + PETG 顶压板 + 2×6 DRV8833，到位 0 dB 机械自锁；可一键切至路线 A。</p>
         </div>
 
@@ -588,7 +627,7 @@
 
     <!-- ==================== 1.5 INTERACTIVE SCHEMATIC + ROUTING + PCB SILKSCREEN INSPECTOR (v0.9.0) ==================== -->
     <section id="pcb-viewer" class="section">
-      <h2>v0.9.5 双路线电路原理图、2 层双面覆铜布线图与丝印检视器 <span class="badge-ok" style="vertical-align:middle; margin-left:6px;">KiCad 9.0.6 0错误 · 双面覆铜 · Gerber ZIP</span></h2>
+      <h2>v0.9.7 双路线电路原理图、2 层双面覆铜布线图与丝印检视器 <span class="badge-ok" style="vertical-align:middle; margin-left:6px;">KiCad 9.0.6 0错误 · 双面覆铜 · Gerber ZIP</span></h2>
       <p id="pcbSectionDesc">由 <code>generate_pcb.py</code> + <code>constraints.yaml</code> 单源管线同步产出<strong>电路原理图（Schematic）</strong>、<strong>2 层铜箔布线图（F.Cu/B.Cu）</strong>与<strong>实物丝印 PCB</strong>；支持路线 B / A 实时切换、跨视图电气网络联动高亮与点击器件核验。</p>
 
       <div class="studio" style="grid-template-columns: 1.38fr 0.82fr; margin-bottom:0;">
@@ -660,12 +699,12 @@
 
     <!-- ==================== 2. IN-PAGE HUMAN MANUALS (v0.8.0) ==================== -->
     <section id="manuals" class="section">
-      <h2>v0.9.5 实物制造与操作手册（点击即弹窗阅读，零 .md 源码）</h2>
-      <p>所有加工公差、热熔螺母规范、KiCad 9.0.6 零错误双面覆铜 PCB、1:1 BOM、限流通电与分阶段拍照记录提示均已同步至 v0.9.5 制造交付标准（CQS-1~6）。</p>
+      <h2>v0.9.7 实物制造与操作手册（点击即弹窗阅读，零 .md 源码）</h2>
+      <p>所有加工公差、热熔螺母规范、KiCad 9.0.6 零错误双面覆铜 PCB、1:1 BOM、限流通电与分阶段拍照记录提示均已同步至 v0.9.7 制造交付标准（CQS-1~6）。</p>
 
       <div class="doc-btn-grid">
         <button class="doc-btn" onclick="window.openDoc('mfg')" style="border-color:var(--teal); background:#f0fdfa;">
-          <strong>📸 v0.9.5 实物制造与拍照记录说明书</strong>
+          <strong>📸 v0.9.7 实物制造与拍照记录说明书</strong>
           <span>6 阶段开工顺序 + 19 项必拍照片/截图清单 + 止损红线与反馈模板</span>
         </button>
         <button class="doc-btn" onclick="window.openDoc('fab')">
@@ -673,11 +712,11 @@
           <span>12 个水密 STL + 8×M3 铜螺母压入 + PETG 齿轮平躺规范 + 2mm 茶色视窗</span>
         </button>
         <button class="doc-btn" onclick="window.openDoc('pcb')">
-          <strong>⚡ v0.9.5 圆形 PCB、双面覆铜与 KiCad 9 规范</strong>
+          <strong>⚡ v0.9.7 圆形 PCB、双面覆铜与 KiCad 9 规范</strong>
           <span>constraints.yaml 单源 + 11/11 DRC/ERC + KiCad 9.0.6 0错误 + Gerber ZIP</span>
         </button>
         <button class="doc-btn" onclick="window.openDoc('bom')">
-          <strong>📦 v0.9.5 路线 B / A 全套 BOM 与五金清单</strong>
+          <strong>📦 v0.9.7 路线 B / A 全套 BOM 与五金清单</strong>
           <span>2.00mm JST-PH 1:1 对齐 + 8×M3 热熔螺母 + M3/M2 螺栓 + Ø2 钢销</span>
         </button>
         <button class="doc-btn" onclick="window.openDoc('poweron')">
@@ -687,36 +726,97 @@
       </div>
     </section>
 
-    <!-- ==================== 3. DOWNLOADABLE FILES (v0.8.0) ==================== -->
+    <!-- ==================== 3. CATEGORIZED DELIVERY PACKAGES & ZIP DOWNLOADS (v0.9.7) ==================== -->
     <section id="files" class="section">
-      <h2>v0.9.5 双路线制造交付包（12 水密 STL + 激光 SVG + KiCad 9 零错误 Gerber ZIP + 双路线 BOM/固件）</h2>
-      <p>全部 12 个 STL 通过 <code>0 open boundary edges</code>、<strong>真实 STL 网格 0 碰撞门禁</strong>与 <strong>40 处通孔射线穿刺畅通</strong>；双路线 PCB 均通过 <strong>KiCad 9.0.6 原生铺铜 + 0 错误 DRC</strong> 并打包 10 文件 Gerber ZIP。</p>
+      <h2>v0.9.7 制造交付包（一键下载分类 ZIP + 6 大标准目录）</h2>
+      <p>所有文件已按制造流程整理为 <code>01-3D-Print-STLs</code> ~ <code>06-Manuals-and-Params</code> 6 大标准目录并打包为即用 ZIP；12 个 STL 全量通过 <strong>Gate S1–S5</strong>（含官方硬件实测安装腔体与 100% 耳叉底面支撑），双路线 PCB 通过 <strong>KiCad 9.0.6 原生铺铜 + 0 错误 DRC</strong>。</p>
 
-      <div class="grid-2">
-        <div class="card">
-          <h3>3D 打印（12 个全通孔流形 STL）与激光切割（SVG） <span class="tag-ok">0 开放边 · 40孔畅通</span></h3>
+      <div class="zip-hero-grid">
+        <div class="zip-card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="badge">推荐 · 默认交付</span>
+              <span style="font-size:11.5px; color:var(--muted);">27 个文件 · ~467 KB</span>
+            </div>
+            <h3>📦 路线 B 完整制造包（1218-N20 蜗轮自锁）</h3>
+            <p>含全套 10 个 STL（支持方案 A 桦木 &amp; 方案 B 莲瓣共用齿轮座）、激光 SVG、KiCad 9 零错误 Gerber ZIP、1:1 BOM、真 VL53L0X 固件与制造说明书。</p>
+          </div>
+          <a class="btn btn-primary" style="text-align:center;" href="../releases/mimosa-v0.9.7-route-b-complete.zip" download>⬇ 一键下载路线 B 制造包 (.zip)</a>
+        </div>
+
+        <div class="zip-card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="badge-ok">全 Seeed 极简版</span>
+              <span style="font-size:11.5px; color:var(--muted);">26 个文件 · ~439 KB</span>
+            </div>
+            <h3>📦 路线 A 完整制造包（Grove-Servo 9g）</h3>
+            <p>含适配真实 EMAX ES08A II（12.0 mm 腔体）的 9 个 STL、激光 SVG、极简 Gerber ZIP、路线 A 1:1 BOM、detach() 静音固件与制造说明书。</p>
+          </div>
+          <a class="btn btn-primary" style="text-align:center;" href="../releases/mimosa-v0.9.7-route-a-complete.zip" download>⬇ 一键下载路线 A 制造包 (.zip)</a>
+        </div>
+
+        <div class="zip-card alt">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="tag-ok">双路线归档</span>
+              <span style="font-size:11.5px; color:var(--muted);">36 个文件 · ~708 KB</span>
+            </div>
+            <h3>🗂️ 双路线完整归档合集（All-in-One）</h3>
+            <p>同时包含路线 B + 路线 A 全部 12 个 STL、双版本 PCB/Gerber/原理图/布线图、双套 BOM、固件与基因参数，适合实验室备档。</p>
+          </div>
+          <a class="btn" style="text-align:center;" href="../releases/mimosa-v0.9.7-all-files.zip" download>⬇ 下载双路线完整合集 (.zip)</a>
+        </div>
+      </div>
+
+      <div class="dir-grid">
+        <div class="dir-card">
+          <h3>📁 01-3D-Print-STLs（12 个水密 STL） <span class="tag-ok">Gate S1–S5 全绿</span></h3>
+          <span class="dir-path">design/exports/ · 0 开放边 · 真实硬件腔体已核验</span>
           <ul class="file-list">
-            <li><span>方案 A 1:1 激光图（8片桦木叶含 10×6mm 榫头 + 试片梳）</span><a href="../design/birch-mimosa-01-laser.svg" target="_blank">打开 SVG</a></li>
-            <li><span>DFMA ① 下层电子碗（底面 4×M3 沉头贯通孔 + 360° 托台 + 后 USB-C 槽）</span><a href="../design/exports/mimosa-base-shell.stl" download>下载 STL</a></li>
-            <li><span>DFMA ② 路线 B 中层底盘（四面 N20 定位槽 + 减重 38.1%）+ PETG 顶压板</span><span><a href="../design/exports/mimosa-mid-deck.stl" download>底盘 STL</a> · <a href="../design/exports/mimosa-motor-clamp.stl" download>顶压板 STL</a></span></li>
-            <li><span>DFMA ②-A 路线 A 中层底盘（Grove-Servo 9g 直装舵机塔 · 免限位柱）</span><a href="../design/exports/mimosa-mid-deck-servo.stl" download>下载 STL</a></li>
-            <li><span>DFMA ③ 上层陶钵外罩（平底 0 支撑 · 28° 真实前光学视窗开孔）</span><a href="../design/exports/mimosa-base-upper.stl" download>下载 STL</a></li>
-            <li><span>ISO-53 z=10 驱动小齿轮（路线 B 真实 D 扁孔 / 路线 A 花键孔）</span><span><a href="../design/exports/mimosa-drive-pinion.stl" download>路线 B STL</a> · <a href="../design/exports/mimosa-drive-pinion-servo.stl" download>路线 A STL</a></span></li>
-            <li><span>12 齿空心中心垂直齿条（ISO-53 20° 梯形齿 + 前后双防转键槽）</span><a href="../design/exports/mimosa-pushrod-hub.stl" download>下载 STL</a></li>
-            <li><span>开槽避让顶环（方案 A 8 叉 / 方案 B 6 叉，67.5°/112.5° 避让螺孔）</span><span><a href="../design/exports/mimosa-hinge-collar.stl" download>8叉 STL</a> · <a href="../design/exports/mimosa-hinge-collar-6x.stl" download>6叉 STL</a></span></li>
-            <li><span>方案 A PETG 扇形齿座 ×8 / 方案 B 一体齿莲瓣 ×6</span><span><a href="../design/exports/birch-gear-sector-hub.stl" download>齿座 STL</a> · <a href="../design/exports/origami-lotus-02-petal.stl" download>莲瓣 STL</a></span></li>
+            <li><span><strong>通用外壳</strong>：下层电子碗（4×M3 沉头）+ 上层陶钵外罩（56° 双传感视窗）</span><span><a href="../design/exports/mimosa-base-shell.stl" download>下碗</a> · <a href="../design/exports/mimosa-base-upper.stl" download>上罩</a></span></li>
+            <li><span><strong>路线 B 动力</strong>：中层底盘（12.4mm N20 腔）+ PETG 顶压板 + D 扁孔小齿轮</span><span><a href="../design/exports/mimosa-mid-deck.stl" download>底盘</a> · <a href="../design/exports/mimosa-motor-clamp.stl" download>压板</a> · <a href="../design/exports/mimosa-drive-pinion.stl" download>齿轮</a></span></li>
+            <li><span><strong>路线 A 动力</strong>：舵机中盘（12.0mm ES08A 腔）+ 花键小齿轮</span><span><a href="../design/exports/mimosa-mid-deck-servo.stl" download>底盘</a> · <a href="../design/exports/mimosa-drive-pinion-servo.stl" download>齿轮</a></span></li>
+            <li><span><strong>通用传动与顶环</strong>：12 齿双键槽齿条 + 8 叉 / 6 叉实心基座顶环</span><span><a href="../design/exports/mimosa-pushrod-hub.stl" download>齿条</a> · <a href="../design/exports/mimosa-hinge-collar.stl" download>8叉</a> · <a href="../design/exports/mimosa-hinge-collar-6x.stl" download>6叉</a></span></li>
+            <li><span><strong>统一花瓣连接</strong>：通用 PETG 齿轮座（方案 A/B 共用）+ 统一榫头莲瓣</span><span><a href="../design/exports/birch-gear-sector-hub.stl" download>齿轮座</a> · <a href="../design/exports/origami-lotus-02-petal.stl" download>莲瓣</a></span></li>
           </ul>
         </div>
 
-        <div class="card">
-          <h3>约束文件、固件与 11 项门禁双面覆铜 PCB <span class="tag-ok">单测 + 11/11 DRC+ERC</span></h3>
+        <div class="dir-card">
+          <h3>📁 02-Laser-SVG（激光切割与光学） <span class="tag-ok">1:1 mm 矢量</span></h3>
+          <span class="dir-path">design/ · 方案 A 桦木叶 + 试片梳</span>
           <ul class="file-list">
-            <li><span>PCB 约束单一真相源文件（机械/DFM/丝印/去耦规则）</span><a href="../electronics/pcb/constraints.yaml" target="_blank">打开 YAML</a></li>
-            <li><span>路线 B 圆形板（1218-N20 + 2×6 DRV8833 · 11/11 DRC+ERC · 双面覆铜）</span><span><a href="../electronics/pcb/gerbers/mimosa-base-gerbers.zip" download><strong>Gerber ZIP</strong></a> · <a href="../electronics/pcb/mimosa-base.kicad_pcb" download>.kicad_pcb</a> · <a href="../electronics/pcb/mimosa-base.kicad_dru" download>.kicad_dru</a> · <a href="../electronics/pcb/mimosa-base-schematic.svg" target="_blank">原理图</a> · <a href="../electronics/pcb/mimosa-base-routing.svg" target="_blank">布线图</a> · <a href="../electronics/pcb/mimosa-base-render.svg" target="_blank">丝印图</a></span></li>
-            <li><span>路线 A 圆形板（Grove-Servo 全Seeed极简 · 11/11 DRC+ERC · 双面覆铜）</span><span><a href="../electronics/pcb/gerbers/mimosa-base-servo-gerbers.zip" download><strong>Gerber ZIP</strong></a> · <a href="../electronics/pcb/mimosa-base-servo.kicad_pcb" download>.kicad_pcb</a> · <a href="../electronics/pcb/mimosa-base-servo.kicad_dru" download>.kicad_dru</a> · <a href="../electronics/pcb/mimosa-base-servo-schematic.svg" target="_blank">原理图</a> · <a href="../electronics/pcb/mimosa-base-servo-routing.svg" target="_blank">布线图</a> · <a href="../electronics/pcb/mimosa-base-servo-render.svg" target="_blank">丝印图</a></span></li>
-            <li><span>双路线固件（真 VL53L0X ToF + N20 25kHz / Grove-Servo detach 静音）</span><span><a href="../firmware/platformio.ini" target="_blank">platformio.ini</a> · <a href="../firmware/src/mimosa_fsm.h" target="_blank">状态机</a> · <a href="../firmware/src/main.cpp" target="_blank">主程序</a></span></li>
-            <li><span>全套物料与五金 BOM（2.00mm JST-PH 对齐 · 1:1 核验）</span><span><a href="../electronics/pcb/bom.csv" download>路线 B CSV</a> · <a href="../electronics/pcb/bom-route-a.csv" download>路线 A CSV</a></span></li>
+            <li><span>方案 A 3 mm 桦木宣纸叶（8 片含 10×6 mm 标准化榫头 + 试片梳）</span><a href="../design/birch-mimosa-01-laser.svg" target="_blank">打开 SVG</a></li>
+            <li><span>前光学视窗：2.0 mm 茶色亚克力片 <code>38 × 15 mm</code>（覆双 20×20 mm 传感）</span><span style="color:var(--muted); font-size:12px;">矩形直切</span></li>
+          </ul>
+          <h3 style="margin-top:14px;">📁 04-BOM-and-Hardware（1:1 采购清单） <span class="tag-ok">2.00mm 统一</span></h3>
+          <span class="dir-path">electronics/pcb/ · 电子件 + 五金 + 光学全含</span>
+          <ul class="file-list">
+            <li><span>路线 B 全套 BOM（15 电子件 + 8×M3 铜螺母 + M3/M2 螺栓 + 钢销）</span><a href="../electronics/pcb/bom.csv" download>下载 CSV</a></li>
+            <li><span>路线 A 全套 BOM（13 电子件 + Grove-Servo + 全套五金）</span><a href="../electronics/pcb/bom-route-a.csv" download>下载 CSV</a></li>
+          </ul>
+        </div>
+
+        <div class="dir-card">
+          <h3>📁 03-PCB-Gerber-and-KiCad（双面覆铜打样包） <span class="tag-ok">KiCad 9.0.6 0错误</span></h3>
+          <span class="dir-path">electronics/pcb/ · 直接上传嘉立创 2 层 1.6mm 1oz</span>
+          <ul class="file-list">
+            <li><span><strong>路线 B Gerber ZIP</strong>（10 文件含钻孔，直接发板厂）</span><a href="../electronics/pcb/gerbers/mimosa-base-gerbers.zip" download><strong>下载 ZIP</strong></a></li>
+            <li><span>路线 B 源文件与三视图（.kicad_pcb / .kicad_dru / 原理图 / 布线 / 丝印）</span><span><a href="../electronics/pcb/mimosa-base.kicad_pcb" download>PCB</a> · <a href="../electronics/pcb/mimosa-base.kicad_dru" download>DRU</a> · <a href="../electronics/pcb/mimosa-base-schematic.svg" target="_blank">原理图</a> · <a href="../electronics/pcb/mimosa-base-routing.svg" target="_blank">布线</a></span></li>
+            <li><span><strong>路线 A Gerber ZIP</strong>（10 文件含钻孔，直接发板厂）</span><a href="../electronics/pcb/gerbers/mimosa-base-servo-gerbers.zip" download><strong>下载 ZIP</strong></a></li>
+            <li><span>路线 A 源文件与三视图（.kicad_pcb / .kicad_dru / 原理图 / 布线 / 丝印）</span><span><a href="../electronics/pcb/mimosa-base-servo.kicad_pcb" download>PCB</a> · <a href="../electronics/pcb/mimosa-base-servo.kicad_dru" download>DRU</a> · <a href="../electronics/pcb/mimosa-base-servo-schematic.svg" target="_blank">原理图</a> · <a href="../electronics/pcb/mimosa-base-servo-routing.svg" target="_blank">布线</a></span></li>
+            <li><span>单源约束配置文件（机械/DFM/覆铜/丝印规则）</span><a href="../electronics/pcb/constraints.yaml" target="_blank">constraints.yaml</a></li>
+          </ul>
+        </div>
+
+        <div class="dir-card">
+          <h3>📁 05-Firmware &amp; 📁 06-Manuals-and-Params <span class="tag-ok">4 选 1 固件</span></h3>
+          <span class="dir-path">firmware/ &amp; genomes/ · 真 VL53L0X + 基因参数</span>
+          <ul class="file-list">
+            <li><span>PlatformIO 工程配置（4 环境：N20/Servo × Birch/Lotus）</span><a href="../firmware/platformio.ini" target="_blank">platformio.ini</a></li>
+            <li><span>主控固件与四态状态机（25 kHz 静音 PWM / Grove-Servo detach）</span><span><a href="../firmware/src/main.cpp" target="_blank">main.cpp</a> · <a href="../firmware/src/mimosa_fsm.h" target="_blank">mimosa_fsm.h</a></span></li>
             <li><span>方案 A / B 正式基因参数 JSON</span><span><a href="../genomes/genome-01-birch-mimosa.json" target="_blank">方案 A</a> · <a href="../genomes/genome-02-origami-lotus.json" target="_blank">方案 B</a></span></li>
+            <li><span>6 阶段实物制造与 19 项拍照记录说明书</span><button class="btn" style="padding:3px 9px; font-size:11.5px;" onclick="window.openDoc('mfg')">📖 在线阅读 / 下载</button></li>
           </ul>
         </div>
       </div>
@@ -772,6 +872,14 @@
       <div class="modal-head">
         <h3 id="modalTitle">文档标题</h3>
         <button class="btn" onclick="window.closeDoc()">关闭 ✕</button>
+      </div>
+      <div class="modal-tools">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btnCopyDoc" onclick="window.copyCurrentDoc()">📋 复制全文</button>
+          <button class="btn" onclick="window.downloadCurrentDoc()">⬇ 下载本手册 (.md)</button>
+          <button class="btn" onclick="window.print()">🖨️ 打印 / 存为 PDF</button>
+        </div>
+        <div id="modalQuickLinks" style="display:flex; gap:8px; flex-wrap:wrap; font-size:12px;"></div>
       </div>
       <div class="modal-body" id="modalBody"></div>
     </div>
@@ -886,18 +994,18 @@
           added: ['collar', 'hw_m3_top'], xray: false
         },
         {
-          name: isVarA ? '第 11 步｜装入 PETG 扇形齿座并侧向穿入 Ø2×14mm 钢销' : '第 11 步｜一体齿莲瓣根部对齿并穿入 Ø2×14mm 钢销',
+          name: isVarA ? '第 11 步｜装入 8×PETG 通用扇形齿座并穿入 Ø2×14mm 钢销' : '第 11 步｜装入 6×PETG 通用扇形齿座并穿入 Ø2×14mm 钢销',
           desc: isVarA
-            ? '【花瓣安装①】将平躺打印的 PETG 扇形齿座嵌入顶环耳叉并咬合中心齿条，侧向穿入 Ø2×14mm 不锈钢销轴（30 秒免工具拔销换冠）。'
-            : '【花瓣安装①】将 3 内 + 3 外磨砂一体齿莲瓣齿根嵌入 6 叉耳叉并咬合中心齿条，侧向穿入 Ø2×14mm 不锈钢销轴固定。',
-          added: isVarA ? ['gear_hub', 'hw_pins'] : ['hw_pins'], xray: false, state: 'observing'
+            ? '【花瓣安装①】将平躺打印的通用 PETG 扇形齿座嵌入 8 叉顶环耳叉并咬合中心齿条，侧向穿入 Ø2×14mm 不锈钢销轴（30 秒免工具拔销换冠）。'
+            : '【花瓣安装①】方案 B 与方案 A 共用同一套高强度 PETG 扇形齿座：将 6 枚齿座嵌入 6 叉顶环并穿入 Ø2×14mm 钢销，避免透明料齿轮易磨损。',
+          added: ['gear_hub', 'hw_pins'], xray: false, state: 'observing'
         },
         {
-          name: isVarA ? '第 12 步｜插装桦木宣纸叶、锁 M2 螺栓与 5V 限流验收' : '第 12 步｜3+3 莲瓣合拢校准与 5V 限流静音验收',
+          name: isVarA ? '第 12 步｜插装桦木宣纸叶、锁 8×M2 螺栓与 5V 限流验收' : '第 12 步｜插装统一榫头莲瓣、锁 6×M2 螺栓与 5V 限流验收',
           desc: isVarA
             ? '【花瓣安装②】将贴好宣纸的 3mm 桦木叶 10×6mm 榫头插入外移夹槽，拧入 8×M2×10mm 螺栓锁紧；随后完成 5.0V/150mA 限流通电与 0 dB 静音验收。'
-            : '核验 3 内 + 3 外莲瓣开合零碰擦；按 G5 闸门完成 5.0V 限流首测、四态距离交互（0.3s 暖光先行）与 30 分钟 0 dB 静音验收。',
-          added: isVarA ? ['blades', 'hw_m2_bolts'] : ['blades'], xray: false, state: 'blooming'
+            : '【花瓣安装②】将 3 内 + 3 外磨砂莲瓣底部标准化 10×6mm 榫头插入同一套 U 型夹槽，拧入 6×M2×10mm 螺栓锁紧，完成 5.0V 限流与 30 分钟静音验收。',
+          added: ['blades', 'hw_m2_bolts'], xray: false, state: 'blooming'
         }
       ];
     }
@@ -916,8 +1024,10 @@
     }
 
     let stepAnimStart = 0;
-    let grpBase, grpMidDeck, grpBaseUpper, grpPcb, grpMotor, grpRack, grpCollar, grpCrown, grpLed, grpWiring, grpMatrix;
+    let grpBase, grpMidDeck, grpBaseUpper, grpPcb, grpMotor, grpRack, grpCollar, grpCrown, grpLed, grpWiring, grpMatrix, grpSolo;
     let matrixMode = false;
+    let soloPartMode = false;
+    let soloReturnToMatrix = false;
     let matrixCellMap = new Map();
     let matrixCenter = { x: 0, z: 0 };
     let routeBGroups = [], routeAGroups = [];
@@ -1277,10 +1387,10 @@
         { id: 'rack', cat: '① 3D 打印件（一一对应 STL）', name: '12 齿空心垂直齿条', qty: '×1', proc: 'STL · PETG', color: '#e2e8f0', focus: [0, 58, 0], cam: [105, 82, 115], desc: 'ISO-53 20° 梯形齿（m=1.5mm），内孔已开前后双防转键槽（R=7.45mm，单边 +0.35mm 间隙），与中盘中心导轨精确滑配。', file: '../design/exports/mimosa-pushrod-hub.stl' },
         { id: 'pinion', cat: '① 3D 打印件（一一对应 STL）', name: isB ? '驱动小齿轮（D 扁孔）' : '驱动小齿轮（舵机花键）', qty: '×1', proc: 'STL · PETG 平躺', color: '#f59e0b', focus: [22.5, 45.6, 0], cam: [85, 55, 68], desc: isB ? 'ISO-53 z=10 渐开线小齿轮，中心为真实 Ø3.1mm D 型扁孔（防 1218-N20 空转打滑）。' : 'ISO-53 z=10 渐开线小齿轮，中心为 Grove-Servo 专用 Ø4.8mm 花键窝 + Ø2.2mm 紧固螺孔。', file: isB ? '../design/exports/mimosa-drive-pinion.stl' : '../design/exports/mimosa-drive-pinion-servo.stl' },
         { id: 'collar', cat: '① 3D 打印件（一一对应 STL）', name: isVarA ? '8 叉花冠顶环' : '6 叉花冠顶环', qty: '×1', proc: 'STL · PETG', color: '#64748b', focus: [0, 62, 0], cam: [105, 105, 110], desc: isVarA ? '8 叉开槽避让顶环（不含螺栓）：67.5/112.5/247.5/292.5° 已钻 4×Ø3.4mm 真实 M3 通孔，耳叉带 Ø2.3mm 贯通销孔。' : '6 叉顶环（耳叉已相位旋转 +30° 避让全部 4×M3 螺孔），与 8 叉共用同一底座 4 根立柱免改孔互换。', file: isVarA ? '../design/exports/mimosa-hinge-collar.stl' : '../design/exports/mimosa-hinge-collar-6x.stl' },
-        ...(isVarA ? [{ id: 'gear_hub', cat: '① 3D 打印件（一一对应 STL）', name: 'PETG 扇形齿轮座', qty: '×8', proc: 'STL · PETG 平躺', color: '#0f766e', focus: [0, 66, 30], cam: [65, 88, 92], desc: '方案 A 独立打印件：6 齿渐开线（含 Ø2.3mm 销孔）+ 外移 U 型夹槽（含 Ø2.2mm M2 孔），零耳叉碰撞。', file: '../design/exports/birch-gear-sector-hub.stl' }] : []),
+        { id: 'gear_hub', cat: '① 3D 打印件（一一对应 STL）', name: 'PETG 通用扇形齿轮座', qty: isVarA ? '×8' : '×6', proc: 'STL · PETG 平躺（A/B共用）', color: '#0f766e', focus: [0, 66, 30], cam: [65, 88, 92], desc: '方案 A 与方案 B 共用件：6 齿渐开线（Ø2.3mm 销孔）+ 标准化外移 U 型夹槽（Ø2.2mm M2 孔），通用夹紧 10×6mm 桦木叶或莲瓣榫头。', file: '../design/exports/birch-gear-sector-hub.stl' },
         // 2. 激光切割与光学件
-        { id: 'blades', cat: '② 激光切割与光学件', name: isVarA ? '桦木宣纸花瓣叶片' : '磨砂折纸一体莲瓣', qty: isVarA ? '×8' : '×6', proc: isVarA ? 'SVG · 3mm桦木+宣纸' : 'STL · 磨砂PETG', color: '#d6ad7b', focus: [0, 92, 38], cam: [145, 130, 165], desc: isVarA ? '3mm 桦木激光切割叶片（含 10×6mm 榫头与 Ø2.2mm 孔）+ 内衬宣纸柔光层。' : '3 内 + 3 外错层磨砂半透 PETG 一体齿莲瓣（含 Ø2.3mm 轴孔），30 秒拔销换装。', file: isVarA ? '../design/birch-mimosa-01-laser.svg' : '../design/exports/origami-lotus-02-petal.stl' },
-        { id: 'optical_window', cat: '② 激光切割与光学件', name: '2mm 茶色亚克力视窗', qty: '×1', proc: '激光切割 20×11mm', color: '#1c1917', focus: [0, 31, 42], cam: [48, 46, 112], desc: '独立光学镜片（嵌装于上罩前 28° 沉台开口），透红外防可见光杂散，距 ToF 芯片 1.2mm。' },
+        { id: 'blades', cat: '② 激光切割与光学件', name: isVarA ? '桦木宣纸花瓣叶片' : '磨砂折纸莲瓣（统一榫头）', qty: isVarA ? '×8' : '×6', proc: isVarA ? 'SVG · 3mm桦木+宣纸' : 'STL · 磨砂PETG平躺', color: '#d6ad7b', focus: [0, 92, 38], cam: [145, 130, 165], desc: isVarA ? '3mm 桦木激光切割叶片（含 10×6mm 榫头与 Ø2.2mm 孔）+ 内衬宣纸柔光层。' : '3 内 + 3 外错层磨砂半透 PETG 莲瓣，底部采用与方案 A 相同的 10×6mm 榫头 + Ø2.2mm M2 孔，直接锁入通用齿轮座 U 型夹槽。', file: isVarA ? '../design/birch-mimosa-01-laser.svg' : '../design/exports/origami-lotus-02-petal.stl' },
+        { id: 'optical_window', cat: '② 激光切割与光学件', name: '2mm 茶色亚克力视窗', qty: '×1', proc: '激光切割 38×15mm', color: '#1c1917', focus: [0, 31, 42], cam: [48, 46, 112], desc: '独立光学镜片（嵌装于上罩前 56° 加宽视窗），同时覆盖左侧 20×20mm VL53L0X ToF 与右侧 20×20mm 环境光传感器。' },
         // 3. 电子与执行器模块
         { id: 'pcb', cat: '③ 电子与执行器模块', name: isB ? 'Ø78mm 圆形 PCB（路线B）' : 'Ø78mm 圆形 PCB（路线A）', qty: '×1', proc: '2层 FR-4 · KiCad 9 0错误', color: '#15803d', focus: [0, 11, 0], cam: [95, 58, 115], desc: isB ? '含 XIAO ESP32-S3 + 真实 2×6 DRV8833 + 2.00mm JST-PH/HY2.0 + 90° 竖排丝印，通过 KiCad 9.0.6 0 错误与 11/11 门禁。' : '路线 A 极简板：取消 DRV8833 与限位口，新增 Grove HY2.0-4P 舵机口 + 1A PPTC，通过 KiCad 9.0.6 0 错误与 11/11 门禁。', file: isB ? '../electronics/pcb/mimosa-base.kicad_pcb' : '../electronics/pcb/mimosa-base-servo.kicad_pcb' },
         { id: 'motor', cat: '③ 电子与执行器模块', name: isB ? '1218-N20 蜗轮电机' : 'Seeed Grove-Servo 舵机', qty: '×1', proc: isB ? '外购 6V 236:1' : '外购 SKU 316010005', color: isB ? '#475569' : '#2563eb', focus: [22.5, 40, -10.5], cam: [95, 65, 75], desc: isB ? '仅电机本体（6V 236:1 全金属静音蜗轮，60mA 运行 / 120mA 堵转，Ø3mm D 轴），由四面槽 + 顶压板锁死。' : 'Seeed 原装 9g 舵机（4.8–6V，含 Grove 线），直装于路线 A 舵机塔，到位后 detach() 断脉静音。' },
@@ -1293,7 +1403,7 @@
         { id: 'hw_m3_top', cat: '④ 标准五金紧固件', name: 'M3×10mm 顶环螺栓', qty: '×4', proc: '不锈钢内六角', color: '#94a3b8', focus: [11, 61, 26], cam: [88, 96, 88], desc: '在 67.5/112.5/247.5/292.5° 穿通花冠顶环 4×Ø3.4mm 通孔，向下拧入中盘立柱顶端 4×M3 热熔螺母，同步压紧上罩。' },
         { id: 'hw_inserts', cat: '④ 标准五金紧固件', name: 'M3×4mm 黄铜热熔螺母', qty: '×8', proc: '外径 4.2–4.5mm', color: '#d97706', focus: [0, 38, 0], cam: [112, 85, 112], desc: '热熔压入中盘 8 处 Ø4.0mm 预埋孔（下层 R=34mm×4 锁 PCB、上立柱顶 R=27.0mm×4 锁顶环）。' },
         { id: 'hw_pins', cat: '④ 标准五金紧固件', name: 'Ø2×14mm 不锈钢销轴', qty: isVarA ? '×8' : '×6', proc: '免工具拔销换冠', color: '#cbd5e1', focus: [0, 64, 30], cam: [75, 86, 92], desc: '侧向穿通花冠顶环耳叉与花瓣齿座 Ø2.3mm 贯通销孔，实现 30 秒免工具拔销切换方案 A / B 花冠。' },
-        { id: 'hw_m2_bolts', cat: '④ 标准五金紧固件', name: 'M2×10mm 紧固螺栓', qty: isVarA ? '×10' : '×2', proc: '不锈钢内六角', color: '#64748b', focus: [22.5, 54, -10.5], cam: [85, 78, 56], desc: isB ? '2 颗用于将 PETG 电机顶压板锁入中盘电机槽壁；方案 A 另配 8 颗用于锁紧桦木叶榫头与齿座 U 型夹槽。' : '2 颗用于将 Grove-Servo 舵机固定耳锁入路线 A 舵机塔；方案 A 另配 8 颗用于锁紧桦木叶榫头。' }
+        { id: 'hw_m2_bolts', cat: '④ 标准五金紧固件', name: 'M2×10mm 紧固螺栓', qty: isVarA ? '×10' : '×8', proc: '不锈钢内六角', color: '#64748b', focus: [22.5, 54, -10.5], cam: [85, 78, 56], desc: isB ? '2 颗锁紧 PETG 电机顶压板；其余 8 颗（方案 A）或 6 颗（方案 B）统一用于锁紧花瓣 10×6mm 榫头与通用齿轮座夹槽。' : '1 颗锁紧 Grove-Servo 顶部固定耳；其余 8 颗（方案 A）或 6 颗（方案 B）统一用于锁紧花瓣 10×6mm 榫头与通用齿轮座夹槽。' }
       ];
       return items;
     }
@@ -1546,6 +1656,12 @@
     }
 
     window.toggleMatrixMode = (forceVal = null) => {
+      if (soloPartMode) {
+        soloPartMode = false;
+        if (grpSolo) grpSolo.visible = false;
+        const sb = document.getElementById('soloBar');
+        if (sb) sb.style.display = 'none';
+      }
       const next = (typeof forceVal === 'boolean') ? forceVal : !matrixMode;
       if (next === matrixMode) return;
       matrixMode = next;
@@ -1672,22 +1788,142 @@
 
       const p = getActivePartsCatalog().find(x => x.id === selectedPartId);
       if (!p) return;
-      const dl = p.file ? `<a href="${p.file}" target="_blank">⬇ 打开制造文件</a>` : '<span style="color:#94a3b8; font-size:11.5px;">外购标准件（见 BOM）</span>';
-      bar.innerHTML = `<span><strong>${p.name}（${p.qty} · ${p.proc}）</strong> — ${p.desc}</span>${dl}`;
+      const dl = p.file ? `<a href="${p.file}" target="_blank">⬇ 下载/打开制造文件</a>` : '<span style="color:#94a3b8; font-size:11.5px;">外购标准件（见 BOM）</span>';
+      const soloBtn = `<button class="btn btn-primary" style="padding:3px 9px; font-size:11.5px;" onclick="window.enterSoloMode('${p.id}')">🔍 独立细看此零件（360°翻转）</button>`;
+      bar.innerHTML = `<span><strong>${p.name}（${p.qty} · ${p.proc}）</strong> — ${p.desc}</span><span style="display:inline-flex; gap:10px; align-items:center;">${soloBtn}${dl}</span>`;
+
+      // Clicking a part while in Matrix Mode or Solo Mode jumps straight into clean Solo Inspect Mode!
+      if (matrixMode || soloPartMode) {
+        window.enterSoloMode(selectedPartId);
+        return;
+      }
 
       const autoFocus = document.getElementById('chkAutoFocus');
       if (autoFocus && autoFocus.checked && camera && controls) {
-        if (matrixMode && matrixCellMap.has(selectedPartId)) {
-          const cell = matrixCellMap.get(selectedPartId);
-          camTargetLook.set(cell.x, cell.h * 0.45, cell.z - 4);
-          camTargetPos.set(cell.x + 68, Math.max(72, cell.h * 1.4 + 45), cell.z + 96);
-          camLerpActive = true;
-        } else {
-          camTargetLook.set(...p.focus);
-          camTargetPos.set(...p.cam);
-          camLerpActive = true;
+        camTargetLook.set(...p.focus);
+        camTargetPos.set(...p.cam);
+        camLerpActive = true;
+      }
+    };
+
+    window.enterSoloMode = (partId) => {
+      if (!scene || !partId) return;
+      if (!soloPartMode) soloReturnToMatrix = matrixMode;
+      soloPartMode = true;
+      selectedPartId = partId;
+      if (autoTimer) window.toggleAutoPlay();
+      if (!grpSolo) {
+        grpSolo = new THREE.Group();
+        scene.add(grpSolo);
+      }
+      while (grpSolo.children.length > 0) grpSolo.remove(grpSolo.children[0]);
+
+      const asmGroups = [grpBase, grpPcb, grpMidDeck, grpMotor, grpLed, grpWiring, grpRack, grpBaseUpper, grpCollar, grpCrown];
+      for (const g of asmGroups) { if (g) g.updateMatrixWorld(true); }
+
+      const singleSpecimenIds = new Set(['gear_hub', 'blades', 'hw_pins']);
+      const smallHardwareIds = new Set(['hw_m3_bot', 'hw_m3_top', 'hw_inserts', 'hw_m2_bolts']);
+      let sourceMeshes = [];
+      if (singleSpecimenIds.has(partId) && petalEntries.length > 0) {
+        const firstEntry = petalEntries[0];
+        const srcObj = partId === 'gear_hub' ? firstEntry.hubGrp : (partId === 'blades' ? firstEntry.bladeGrp : firstEntry.pinMesh);
+        if (srcObj) srcObj.traverse(ch => { if (ch.isMesh && ch.userData.partId === partId) sourceMeshes.push(ch); });
+      } else {
+        for (const g of asmGroups) {
+          if (!g) continue;
+          g.traverse(ch => { if (ch.isMesh && ch.userData.partId === partId && !isUnderInactiveRoute(ch)) sourceMeshes.push(ch); });
+        }
+        if (smallHardwareIds.has(partId) && sourceMeshes.length > 2) {
+          const firstPos = new THREE.Vector3();
+          sourceMeshes[0].getWorldPosition(firstPos);
+          sourceMeshes = sourceMeshes.filter(m => {
+            const mp = new THREE.Vector3();
+            m.getWorldPosition(mp);
+            return Math.hypot(mp.x - firstPos.x, mp.z - firstPos.z) < 6.0;
+          });
         }
       }
+
+      const rawGrp = new THREE.Group();
+      for (const sm of sourceMeshes) {
+        const mat = sm.material.clone();
+        // Restore crisp natural material (no cyan selection wash!) so every hole, rib & chamfer is clearly visible
+        mat.transparent = (partId === 'optical_window' || (partId === 'blades' && curVariant === 'B'));
+        mat.opacity = (partId === 'optical_window') ? 0.72 : ((partId === 'blades' && curVariant === 'B') ? 0.90 : 1.0);
+        mat.depthWrite = true;
+        if (mat.emissive && partId !== 'led_bulb') { mat.emissive.setHex(0x000000); mat.emissiveIntensity = 0.0; }
+        const cl = new THREE.Mesh(sm.geometry, mat);
+        sm.updateWorldMatrix(true, false);
+        cl.applyMatrix4(sm.matrixWorld);
+        let rootAsm = sm;
+        while (rootAsm.parent && rootAsm.parent !== scene) rootAsm = rootAsm.parent;
+        if (rootAsm && rootAsm.position.y) cl.position.y -= rootAsm.position.y;
+        cl.userData.partId = partId;
+        rawGrp.add(cl);
+      }
+
+      const box = new THREE.Box3().setFromObject(rawGrp);
+      let fitR = 55;
+      if (!box.isEmpty()) {
+        const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+        const maxDim = Math.max(size.x, size.y, size.z, 1);
+        const sc = (maxDim < 28) ? Math.min(3.2, 62 / maxDim) : (maxDim > 110 ? 110 / maxDim : 1.0);
+        rawGrp.position.set(-center.x * sc, -center.y * sc + 38, -center.z * sc);
+        rawGrp.scale.setScalar(sc);
+        fitR = Math.max(42, maxDim * sc * 0.95);
+      }
+      grpSolo.add(rawGrp);
+      grpSolo.visible = true;
+      grpSolo.userData.fitR = fitR;
+      if (grpMatrix) grpMatrix.visible = false;
+
+      const p = getActivePartsCatalog().find(x => x.id === partId);
+      const sb = document.getElementById('soloBar');
+      const sn = document.getElementById('soloPartName');
+      if (sb) sb.style.display = 'inline-flex';
+      if (sn && p) sn.textContent = `🔍 细看：${p.name}`;
+      if (controls) controls.maxPolarAngle = Math.PI; // Allow flipping fully underneath to inspect bottom holes!
+      window.setSoloAngle('iso');
+      renderPartsList();
+      renderStepPartsChips();
+    };
+
+    window.setSoloAngle = (view) => {
+      if (!camera || !controls || !grpSolo) return;
+      const d = (grpSolo.userData.fitR || 55) * 1.95;
+      camTargetLook.set(0, 38, 0);
+      if (view === 'top') camTargetPos.set(0, 38 + d * 1.25, 0.1);
+      else if (view === 'bottom') camTargetPos.set(0, 38 - d * 1.15, d * 0.45);
+      else if (view === 'front') camTargetPos.set(0, 38, d * 1.25);
+      else camTargetPos.set(d * 0.85, 38 + d * 0.65, d * 0.95);
+      camLerpActive = true;
+    };
+
+    window.exitSoloMode = (goMatrix = false) => {
+      soloPartMode = false;
+      if (grpSolo) grpSolo.visible = false;
+      const sb = document.getElementById('soloBar');
+      if (sb) sb.style.display = 'none';
+      selectedPartId = null;
+      if (goMatrix) {
+        if (!matrixMode) window.toggleMatrixMode(true);
+        else {
+          if (grpMatrix) grpMatrix.visible = true;
+          applyPartHighlight();
+          window.resetCamera();
+        }
+      } else {
+        if (matrixMode) window.toggleMatrixMode(false);
+        else {
+          applyPartHighlight();
+          window.resetCamera();
+        }
+      }
+      renderPartsList();
+      renderStepPartsChips();
     };
 
     window.togglePartsSidebar = () => {
@@ -1941,8 +2177,10 @@
         pRoot.position.set(bx, 21.0, bz); grpMidDeck.add(tagPart(pRoot, 'mid_deck'));
         const boss = new THREE.Mesh(tallBossGeo, structMat);
         boss.position.set(bx, 29.0, bz); grpMidDeck.add(tagPart(boss, 'mid_deck'));
-        const rib = new THREE.Mesh(ribGeo, structMat);
-        rib.rotation.y = -rad; grpMidDeck.add(tagPart(rib, 'mid_deck'));
+        if (deg > 180) {
+          const rib = new THREE.Mesh(ribGeo, structMat);
+          rib.rotation.y = -rad; grpMidDeck.add(tagPart(rib, 'mid_deck'));
+        }
         const topInsert = new THREE.Mesh(insertGeo, brassMat);
         topInsert.position.set(bx, 52.1, bz); grpMidDeck.add(tagPart(topInsert, 'hw_inserts'));
       }
@@ -2027,21 +2265,21 @@
       };
       upperShellMeshes = [];
       upperShellMesh = makeBand(18.4, 24.5, 4, 0, Math.PI * 2);
-      // Middle band leaves a REAL 28° open front optical window centered on +Z (phi = 0)!
-      makeBand(24.5, 37.5, 6, 0.24, Math.PI * 2 - 0.48);
-      makeBand(37.5, 58.0, 8, 0, Math.PI * 2);
+      // Middle band leaves a REAL 56° open front optical window centered on +Z for BOTH 20x20mm Grove modules!
+      makeBand(24.0, 40.0, 6, 0.48, Math.PI * 2 - 0.96);
+      makeBand(40.0, 58.0, 8, 0, Math.PI * 2);
 
-      // Flush-recessed 2.0mm dark smoked acrylic lens seated cleanly INSIDE the open window (zero protrusion!)
+      // Flush-recessed 2.0mm dark smoked acrylic lens (38x15mm) seated cleanly INSIDE the 56° window
       tagPart(grpBaseUpper, 'base_upper');
       const bezelMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.55 });
       const winGrp = new THREE.Group();
-      const winFrameTop = new THREE.Mesh(new THREE.BoxGeometry(22.0, 1.4, 3.6), bezelMat); winFrameTop.position.set(0, 37.2, 42.4); winGrp.add(winFrameTop);
-      const winFrameBot = new THREE.Mesh(new THREE.BoxGeometry(22.0, 1.4, 3.6), bezelMat); winFrameBot.position.set(0, 24.8, 43.2); winGrp.add(winFrameBot);
+      const winFrameTop = new THREE.Mesh(new THREE.BoxGeometry(39.0, 1.4, 3.2), bezelMat); winFrameTop.position.set(0, 39.8, 40.8); winGrp.add(winFrameTop);
+      const winFrameBot = new THREE.Mesh(new THREE.BoxGeometry(39.0, 1.4, 3.2), bezelMat); winFrameBot.position.set(0, 24.2, 42.2); winGrp.add(winFrameBot);
       const smokedWin = new THREE.Mesh(
-        new THREE.BoxGeometry(20.4, 11.4, 2.0),
+        new THREE.BoxGeometry(38.0, 15.0, 2.0),
         new THREE.MeshPhysicalMaterial({ color: 0x0c0a09, roughness: 0.12, metalness: 0.08, clearcoat: 1.0, transparent: true, opacity: 0.72 })
       );
-      smokedWin.position.set(0, 31.0, 42.2); winGrp.add(smokedWin);
+      smokedWin.position.set(0, 32.0, 41.2); winGrp.add(smokedWin);
       grpBaseUpper.add(tagPart(winGrp, 'optical_window'));
       scene.add(grpBaseUpper);
 
@@ -2160,23 +2398,28 @@
       // === v0.7.0 COLLISION-FREE 1218-N20 VERTICAL WORM GEARMOTOR + EMBEDDED OPTICAL SENSOR BAFFLE ===
       const Y_PINION = 64.5 - 4.0 * CIRC_PITCH; // 45.65mm: engaged with >=2 teeth even at full 75° bloom!
       grpMotor = new THREE.Group();
-      // Front ToF + Light sensor module located by PCB guide walls + inner matte-black light-baffle shroud (<=1.5mm to window, LSN-0010!)
-      const sensorMount = new THREE.Mesh(new THREE.BoxGeometry(20, 12, 3.0), structMat);
-      sensorMount.position.set(0, 31, 35.5);
-      grpMotor.add(tagPart(sensorMount, 'mid_deck'));
-      for (const gx of [-10.2, 10.2]) {
-        const guide = new THREE.Mesh(new THREE.BoxGeometry(2.0, 12.0, 3.6), structMat);
-        guide.position.set(gx, 31, 37.2);
-        grpMotor.add(tagPart(guide, 'mid_deck'));
+      // v0.9.7 Real-Dimension Dual 20x20mm Grove Sensor Cradle (Left: VL53L0X ToF 20x20mm, Right: Light v1.2 20x20mm!)
+      const senRail = new THREE.Mesh(new THREE.BoxGeometry(42.0, 9.5, 1.6), structMat);
+      senRail.position.set(0, 36.25, 29.4); grpMotor.add(tagPart(senRail, 'mid_deck'));
+      const senDiv = new THREE.Mesh(new THREE.BoxGeometry(1.4, 20.0, 2.4), structMat);
+      senDiv.position.set(0, 31.0, 29.8); grpMotor.add(tagPart(senDiv, 'mid_deck'));
+      for (const gx of [-21.65, 21.65]) {
+        const guide = new THREE.Mesh(new THREE.BoxGeometry(1.5, 20.0, 2.4), structMat);
+        guide.position.set(gx, 31.0, 29.8); grpMotor.add(tagPart(guide, 'mid_deck'));
       }
-      const sensorMesh = new THREE.Mesh(new THREE.BoxGeometry(18, 10, 2.0), new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.35 }));
-      sensorMesh.position.set(0, 31, 38.0);
-      grpMotor.add(tagPart(sensorMesh, 'sensors'));
+      const senLip = new THREE.Mesh(new THREE.BoxGeometry(42.0, 2.0, 1.4), structMat);
+      senLip.position.set(0, 22.0, 31.2); grpMotor.add(tagPart(senLip, 'mid_deck'));
+      const tofMat = new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.35 });
+      const luxMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.35 });
+      const tofPcb = new THREE.Mesh(new THREE.BoxGeometry(20.0, 20.0, 1.6), tofMat);
+      tofPcb.position.set(-10.8, 31.5, 31.4); grpMotor.add(tagPart(tofPcb, 'sensors'));
+      const luxPcb = new THREE.Mesh(new THREE.BoxGeometry(20.0, 20.0, 1.6), luxMat);
+      luxPcb.position.set(10.8, 31.5, 31.4); grpMotor.add(tagPart(luxPcb, 'sensors'));
       const baffleMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.92 });
-      for (const bx of [-4.5, 4.5]) {
-        const lensEye = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 2.2, 16), baffleMat);
+      for (const bx of [-10.8, 10.8]) {
+        const lensEye = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 2.4, 16), baffleMat);
         lensEye.rotation.x = Math.PI / 2;
-        lensEye.position.set(bx, 31.0, 40.0);
+        lensEye.position.set(bx, 31.5, 33.4);
         grpMotor.add(tagPart(lensEye, 'sensors'));
       }
 
@@ -2323,16 +2566,14 @@
         const pivot = new THREE.Group();
         pivot.position.set(0, 64.5, 30.0);
 
-        // Sub-group 1: Non-intersecting Drilled PETG Gear-Sector Hub (narrow 6.8mm neck -> stepped-out jaws at y >= 6.5mm!)
+        // Sub-group 1: Universal Drilled PETG Gear-Sector Hub + U-Clamp Jaws (SHARED by BOTH Variant A & Variant B!)
         const hubGrp = new THREE.Group();
         hubGrp.add(new THREE.Mesh(sectorGeo, hubMat));
-        if (variant === 'A') {
-          const neck = new THREE.Mesh(new THREE.BoxGeometry(6.6, 4.0, 5.2), hubMat);
-          neck.position.set(0, 5.0, 0);
-          hubGrp.add(neck);
-          const jawF = new THREE.Mesh(jawGeo, hubMat); jawF.position.set(0, 11.0, 2.5); hubGrp.add(jawF);
-          const jawB = new THREE.Mesh(jawGeo, hubMat); jawB.position.set(0, 11.0, -2.5); hubGrp.add(jawB);
-        }
+        const neck = new THREE.Mesh(new THREE.BoxGeometry(6.6, 4.0, 5.2), hubMat);
+        neck.position.set(0, 5.0, 0);
+        hubGrp.add(neck);
+        const jawF = new THREE.Mesh(jawGeo, hubMat); jawF.position.set(0, 11.0, 2.5); hubGrp.add(jawF);
+        const jawB = new THREE.Mesh(jawGeo, hubMat); jawB.position.set(0, 11.0, -2.5); hubGrp.add(jawB);
         pivot.add(tagPart(hubGrp, 'gear_hub'));
 
         // Sub-group 2: Stainless Steel Ø2mm Dowel Pin dead-center in rounded clevis ear & gear bore
@@ -2370,14 +2611,24 @@
           m2BoltMesh.position.set(0, 11.2, 0);
           pivot.add(tagPart(m2BoltMesh, 'hw_m2_bolts'));
         } else {
+          // v0.9.7 Unified-Tang Lotus Petal: standardized 10x7.5mm root tang (3.0mm thick + Ø2.2mm M2 hole) fits the exact same U-clamp!
           const shape = new THREE.Shape();
           const wMid = isInner ? 14.5 : 17.5;
-          shape.moveTo(-6.0, 0); shape.lineTo(6.0, 0);
+          shape.moveTo(-5.0, 0); shape.lineTo(5.0, 0); shape.lineTo(5.0, 7.5);
           shape.bezierCurveTo(wMid * 1.1, pLen * 0.38, wMid * 0.9, pLen * 0.72, 0, pLen);
-          shape.bezierCurveTo(-wMid * 0.9, pLen * 0.72, -wMid * 1.1, pLen * 0.38, -6.0, 0);
-          const geo = new THREE.ExtrudeGeometry(shape, { depth: 1.6, bevelEnabled: true, bevelThickness: 0.3, bevelSize: 0.2, bevelSegments: 2 });
-          geo.translate(0, 3.5, isInner ? -2.4 : 1.0);
+          shape.bezierCurveTo(-wMid * 0.9, pLen * 0.72, -wMid * 1.1, pLen * 0.38, -5.0, 7.5);
+          shape.closePath();
+          const tangHole = new THREE.Path();
+          tangHole.absarc(0, 4.2, 1.1, 0, Math.PI * 2, true);
+          shape.holes.push(tangHole);
+          const geo = new THREE.ExtrudeGeometry(shape, { depth: 2.8, bevelEnabled: true, bevelThickness: 0.25, bevelSize: 0.18, bevelSegments: 2 });
+          geo.translate(0, 7.0, -1.4);
           bladeGrp.add(new THREE.Mesh(geo, isInner ? lotusInnerMat : lotusOuterMat));
+
+          m2BoltMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 8.2, 12), boltMat);
+          m2BoltMesh.rotation.x = Math.PI / 2;
+          m2BoltMesh.position.set(0, 11.2, 0);
+          pivot.add(tagPart(m2BoltMesh, 'hw_m2_bolts'));
         }
         pivot.add(tagPart(bladeGrp, 'blades'));
 
@@ -2445,7 +2696,7 @@
         [grpCrown, 10, 86, 0]
       ];
       for (const [grp, sIdx, yExp, dynY] of parts) {
-        const vis = matrixMode ? false : ((grp === grpWiring) ? (sIdx <= curStep && wiringVisible) : (sIdx <= curStep));
+        const vis = (matrixMode || soloPartMode) ? false : ((grp === grpWiring) ? (sIdx <= curStep && wiringVisible) : (sIdx <= curStep));
         grp.visible = vis;
         const tgtY = vis ? (yExp * e + dynY) : 180;
         grp.position.y += (tgtY - grp.position.y) * 0.16;
@@ -2457,8 +2708,9 @@
           });
         }
       }
-      if (grpMatrix) grpMatrix.visible = matrixMode;
-      if (ledLight) ledLight.visible = (!matrixMode && curStep >= 8);
+      if (grpMatrix) grpMatrix.visible = (matrixMode && !soloPartMode);
+      if (grpSolo) grpSolo.visible = soloPartMode;
+      if (ledLight) ledLight.visible = (!matrixMode && !soloPartMode && curStep >= 8);
 
       // Exact 2:1 ISO-53 pitch lock: Δy_rack = +15.0 * openRad, pinion r_p=7.5mm -> θ_pinion = -2.0 * openRad!
       pinionMesh.rotation.z = -2.0 * openRad;
@@ -2684,7 +2936,7 @@
     // ==================== IN-PAGE FORMATTED MANUALS (v0.8.0) ====================
     const DOCS = {
       mfg: {
-        title: '📸 v0.9.5 实物制造与拍照记录指导说明书（含止损红线）',
+        title: '📸 v0.9.7 实物制造与拍照记录指导说明书（含止损红线）',
         html: `
           <div class="callout"><strong>现场记录原则：</strong>每个阶段请按编号拍照/截图（如 <code>P1-01-slicer-layout.png</code>），遇到干涉、偏紧或电路异常时把照片和实测数据直接发回，即可精准定位到对应 STL/PCB 坐标闭环迭代。</div>
           <h4>阶段 0｜选定路线与物料齐套</h4>
@@ -2719,9 +2971,9 @@
           </ul>`
       },
       fab: {
-        title: '🔧 v0.9.5 三件套打印、热熔螺母与桦木切割手册',
+        title: '🔧 v0.9.7 三件套打印、热熔螺母与桦木切割手册',
         html: `
-          <div class="callout"><strong>v0.9.5 工艺铁律：</strong>全部齿轮与齿条须用 <strong>PETG 平躺 XY 打印</strong>（防 55°C 蠕变与层间剪断）；轮辐中盘共压入 <strong>8 颗 M3 黄铜热熔螺母</strong>（下层 4 颗锁 PCB 三明治、上层 4 颗锁顶环）；前光学视窗须装 <strong>2.0 mm 茶色亚克力</strong>（非遮光件，防串扰靠内侧哑黑挡光环）。</div>
+          <div class="callout"><strong>v0.9.7 工艺铁律：</strong>全部齿轮与齿条须用 <strong>PETG 平躺 XY 打印</strong>（防 55°C 蠕变与层间剪断）；轮辐中盘共压入 <strong>8 颗 M3 黄铜热熔螺母</strong>（下层 4 颗锁 PCB 三明治、上层 4 颗锁顶环）；前光学视窗须装 <strong>2.0 mm 茶色亚克力</strong>（非遮光件，防串扰靠内侧哑黑挡光环）。</div>
           <h4>1. 方案 A 激光切割（3 mm 桦木板 + 宣纸内衬）</h4>
           <ul>
             <li>导入 <code>design/birch-mimosa-01-laser.svg</code>（1:1 mm，幅面 195×192 mm），先切底部 2.75–3.15 mm 试片梳核对齿座插槽松紧。</li>
@@ -2741,9 +2993,9 @@
           </table>`
       },
       pcb: {
-        title: '⚡ v0.9.5 圆形结构 PCB、双面覆铜与 KiCad 9 规范',
+        title: '⚡ v0.9.7 圆形结构 PCB、双面覆铜与 KiCad 9 规范',
         html: `
-          <div class="callout"><strong>v0.9.5 真引擎闭环（LSN-0016 / LSN-0017）：</strong>由 <code>electronics/pcb/constraints.yaml</code> 单源驱动，双面 <code>F.Cu + B.Cu</code> GND 覆铜（间距 0.30 mm / 退边 0.50 mm / 30–31 颗缝合过孔 + 板边围栏），5V 电源与电机线加宽至 <strong>1.20 mm</strong>，通过 <strong>11/11 脚本门禁 + KiCad 9.0.6 原生 <code>ZONE_FILLER</code> &amp; DRC（0 错误 / 0 断路 / 0 悬空过孔）</strong>，已直接导出可发嘉立创的 10 文件 Gerber ZIP。后续打样支持 <strong>KiCad（开源/铣板）</strong>与 <strong>嘉立创 EDA 专业版（easyeda-api-skill / MCP 一键打样贴片）</strong>双引擎复核。</div>
+          <div class="callout"><strong>v0.9.7 真引擎闭环（LSN-0016 / LSN-0017）：</strong>由 <code>electronics/pcb/constraints.yaml</code> 单源驱动，双面 <code>F.Cu + B.Cu</code> GND 覆铜（间距 0.30 mm / 退边 0.50 mm / 30–31 颗缝合过孔 + 板边围栏），5V 电源与电机线加宽至 <strong>1.20 mm</strong>，通过 <strong>11/11 脚本门禁 + KiCad 9.0.6 原生 <code>ZONE_FILLER</code> &amp; DRC（0 错误 / 0 断路 / 0 悬空过孔）</strong>，已直接导出可发嘉立创的 10 文件 Gerber ZIP。后续打样支持 <strong>KiCad（开源/铣板）</strong>与 <strong>嘉立创 EDA 专业版（easyeda-api-skill / MCP 一键打样贴片）</strong>双引擎复核。</div>
           <table>
             <tr><th>XIAO 引脚</th><th>GPIO</th><th>网络</th><th>板面丝印与功能说明</th></tr>
             <tr><td>D0</td><td>GPIO1</td><td><code>LUX_A0</code></td><td><code>J_ANA</code> Pin1(A0) · Grove 环境光传感（3.3V）</td></tr>
@@ -2755,7 +3007,7 @@
           </table>`
       },
       bom: {
-        title: '📦 v0.9.5 路线 B / A 全套 BOM 与五金清单',
+        title: '📦 v0.9.7 路线 B / A 全套 BOM 与五金清单',
         html: `
           <h4>一、电子器件（15 项）</h4>
           <table>
@@ -2769,7 +3021,7 @@
             <tr><td>C1 / C3</td><td>电解电容</td><td>470 µF / 100 µF 10V</td><td>各 1</td><td>动力与灯珠去耦（长脚正极对准丝印 <code>+</code>）</td></tr>
             <tr><td>R1,R2,R4</td><td>贴片电阻</td><td>4.7 kΩ ×2 / 330 Ω ×1</td><td>3</td><td>I2C 上拉与 WS2812B 信号阻尼</td></tr>
           </table>
-          <h4>二、机械标准件与光学镜片（v0.9.5 必配 · 完整 CSV 见下方制造包）</h4>
+          <h4>二、机械标准件与光学镜片（v0.9.7 必配 · 完整 CSV 见下方制造包）</h4>
           <table>
             <tr><th>品类</th><th>规格</th><th>数量</th><th>装配位置</th></tr>
             <tr><td>黄铜热熔螺母</td><td>M3×4mm（外径 4.2–4.5mm）</td><td><strong>8 颗</strong></td><td>中盘下夹紧柱 4 颗 + 上立柱顶 4 颗</td></tr>
@@ -2779,7 +3031,7 @@
           </table>`
       },
       poweron: {
-        title: '🛡️ v0.9.5 焊前丝印核查与 5V/150mA 限流通电单',
+        title: '🛡️ v0.9.7 焊前丝印核查与 5V/150mA 限流通电单',
         html: `
           <div class="callout"><strong>首次通电红线（G5 闸门）：</strong>可调限流电源设 <strong>5.0 V / 150 mA 空载初测</strong>，1218-N20 堵转仅 120 mA，彻底杜绝 USB 过流风险。</div>
           <ol>
@@ -2792,12 +3044,70 @@
       }
     };
 
+    let currentDocKey = 'mfg';
+    const DOC_QUICK_LINKS = {
+      mfg: [
+        ['📦 路线 B 制造包 ZIP', '../releases/mimosa-v0.9.7-route-b-complete.zip', true],
+        ['📦 路线 A 制造包 ZIP', '../releases/mimosa-v0.9.7-route-a-complete.zip', true]
+      ],
+      fab: [
+        ['⬇ 通用齿轮座 STL', '../design/exports/birch-gear-sector-hub.stl', true],
+        ['打开桦木激光 SVG', '../design/birch-mimosa-01-laser.svg', false]
+      ],
+      pcb: [
+        ['⬇ 路线 B Gerber ZIP', '../electronics/pcb/gerbers/mimosa-base-gerbers.zip', true],
+        ['⬇ 路线 A Gerber ZIP', '../electronics/pcb/gerbers/mimosa-base-servo-gerbers.zip', true]
+      ],
+      bom: [
+        ['⬇ 路线 B BOM CSV', '../electronics/pcb/bom.csv', true],
+        ['⬇ 路线 A BOM CSV', '../electronics/pcb/bom-route-a.csv', true]
+      ],
+      poweron: [
+        ['打开固件 main.cpp', '../firmware/src/main.cpp', false],
+        ['打开 platformio.ini', '../firmware/platformio.ini', false]
+      ]
+    };
     window.openDoc = (key) => {
+      currentDocKey = key;
       document.getElementById('modalTitle').textContent = DOCS[key].title;
       document.getElementById('modalBody').innerHTML = DOCS[key].html;
+      const ql = document.getElementById('modalQuickLinks');
+      if (ql) {
+        ql.innerHTML = (DOC_QUICK_LINKS[key] || []).map(([lbl, href, isDl]) =>
+          `<a class="btn" style="padding:4px 9px; font-size:11.5px;" href="${href}" ${isDl ? 'download' : 'target="_blank"'}>${lbl}</a>`
+        ).join('');
+      }
+      const cpBtn = document.getElementById('btnCopyDoc');
+      if (cpBtn) cpBtn.textContent = '📋 复制全文';
       document.getElementById('docModal').classList.add('open');
     };
     window.closeDoc = () => document.getElementById('docModal').classList.remove('open');
+    window.copyCurrentDoc = async () => {
+      const title = document.getElementById('modalTitle')?.textContent || '';
+      const bodyTxt = document.getElementById('modalBody')?.innerText || '';
+      const payload = `# ${title}\n\n${bodyTxt}`;
+      try {
+        await navigator.clipboard.writeText(payload);
+        const btn = document.getElementById('btnCopyDoc');
+        if (btn) { btn.textContent = '✓ 已复制全文'; setTimeout(() => { btn.textContent = '📋 复制全文'; }, 1800); }
+      } catch {
+        window.downloadCurrentDoc();
+      }
+    };
+    window.downloadCurrentDoc = () => {
+      const title = document.getElementById('modalTitle')?.textContent || 'manual';
+      const bodyTxt = document.getElementById('modalBody')?.innerText || '';
+      const md = `# ${title}\n\n${bodyTxt}\n`;
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mimosa-v0.9.7-${currentDocKey}-manual.md`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
 
     // ==================== G1-G5 INTERACTIVE CHECKLIST (v0.8.0) ====================
     const CHECKS = [
@@ -8738,8 +9048,8 @@
       out += `<rect x="10" y="10" width="800" height="480" fill="none" stroke="#334155" stroke-width="1.2"/>`;
       out += `<rect x="10" y="10" width="800" height="26" fill="#1e293b" stroke="#334155" stroke-width="1"/>`;
       const schTitle = driveMode === 'B'
-        ? 'MIMOSA-v0.9.5-SCH [ROUTE B] | 1218-N20 WORM + 2x6 DRV8833 + DUAL LIMITS'
-        : 'MIMOSA-v0.9.5-SCH [ROUTE A] | SEEED GROVE-SERVO (SKU 316010005) ALL-SEEED MINIMAL';
+        ? 'MIMOSA-v0.9.7-SCH [ROUTE B] | 1218-N20 WORM + 2x6 DRV8833 + DUAL LIMITS'
+        : 'MIMOSA-v0.9.7-SCH [ROUTE A] | SEEED GROVE-SERVO (SKU 316010005) ALL-SEEED MINIMAL';
       out += `<text x="20" y="27" font-family="monospace" font-size="11" font-weight="700" fill="#f8fafc">${schTitle}</text>`;
       out += `<text x="800" y="27" text-anchor="end" font-family="monospace" font-size="10" fill="#38bdf8">REF: RES-0013 / LSN-0011</text>`;
 

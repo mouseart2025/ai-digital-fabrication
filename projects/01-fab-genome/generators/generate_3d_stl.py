@@ -407,7 +407,8 @@ def build_pebble_section(h_total: float, z_start: float, z_end: float, z_steps: 
             return False
         zm = z_start + (z_end - z_start) * (zi + 0.5) / z_steps
         am = 360.0 * (si + 0.5) / segs
-        return ((72.0 <= am <= 108.0) and (24.0 <= zm <= 38.0)) or ((255.0 <= am <= 285.0) and (9.0 <= zm <= 18.0))
+        # Front optical window widened to 56deg (62..118deg, Z=24..40mm) to clear BOTH 20x20mm Grove ToF + Light modules!
+        return ((62.0 <= am <= 118.0) and (24.0 <= zm <= 40.0)) or ((255.0 <= am <= 285.0) and (9.0 <= zm <= 18.0))
 
     solid = [[not is_cutout(zi, si) for si in range(segs)] for zi in range(z_steps)]
 
@@ -519,12 +520,12 @@ def add_spoked_truss_mid_deck(
                 return True
         if xm <= -9.0 and abs(ym) <= 4.5:
             return True
-        # v0.8.6 Notch-Free Motor/Servo Bed: tied 100% into outer rim on +X (zero right V-gap!) and bridged cleanly on rear-left!
-        if 14.6 <= xm <= r_out and -20.0 <= ym <= -2.5:
+        # v0.9.7 Real-Hardware Motor/Servo Bed + Dual 20x20mm Front Grove Sensor Deck:
+        if 14.2 <= xm <= r_out and -20.0 <= ym <= -2.5:
             return True
         if 10.5 <= xm <= 15.0 and -22.0 <= ym <= -10.5:
             return True
-        if abs(xm) <= 11.5 and ym >= 33.5:
+        if abs(xm) <= 22.0 and ym >= 29.0:
             return True
         return False
 
@@ -608,11 +609,17 @@ def _add_mid_deck_common(tris: list[Tri], platform: dict) -> float:
         add_hollow_frustum(tris, 5.6, 3.6, 1.7, 21.0, 29.0, segs=20, cx=cx, cy=cy)
         add_hollow_cylinder(tris, 3.6, 1.7, 29.0, 50.0, segs=20, cx=cx, cy=cy)
         add_hollow_cylinder(tris, 3.6, 2.0, 50.0, 56.0, segs=20, cx=cx, cy=cy)
-        add_radial_rib(tris, rad, 30.2, r_deck - 1.2, 21.0, 35.5, 22.8, thickness=2.8)
-    # Front Optical Sensor Bracket + PCB Guide Walls + Central Stationary Hollow LED Column + Dual Guide Rails
-    add_box(tris, 0.0, 35.5, 31.0, 20.0, 3.0, 12.0)
-    add_box(tris, -10.2, 36.8, 31.0, 2.0, 2.8, 12.0)
-    add_box(tris, 10.2, 36.8, 31.0, 2.0, 2.8, 12.0)
+        # Rear pillars (247.5/292.5°) get full outward radial rib; front pillars (67.5/112.5°) keep conical root clear of Dual 20x20mm Grove sensor bay!
+        if deg > 180.0:
+            add_radial_rib(tris, rad, 30.2, r_deck - 1.2, 21.0, 35.5, 22.8, thickness=2.8)
+    # v0.9.7 Dual 20x20mm Grove Sensor Cradle (fits real Seeed Grove VL53L0X 20x20mm + Grove Light v1.2 20x20mm side-by-side!)
+    # Seated at Y=28.6..31.0 (Z=21..41.0 -> +1.25mm Upper Shell clearance AND clears tall pillars at Y=28.54!)
+    # Left Bay X=-20.9..-0.7 (20.2mm wide) | Center Divider X=-0.7..+0.7 | Right Bay X=+0.7..+20.9 (20.2mm wide)
+    add_box(tris, 0.0, 29.4, 36.25, 42.0, 1.6, 9.5)    # Upper backing rail (Z=31.5..41.0; open bottom Z=21..31.5 clears rear HY2.0 plugs!)
+    add_box(tris, 0.0, 29.8, 31.0, 1.4, 2.4, 20.0)     # Center divider between ToF (left) & Light (right)
+    add_box(tris, -21.65, 29.8, 31.0, 1.5, 2.4, 20.0)  # Left PCB retaining wall (X=-22.4..-20.9)
+    add_box(tris, +21.65, 29.8, 31.0, 1.5, 2.4, 20.0)  # Right PCB retaining wall (X=+20.9..+22.4)
+    add_box(tris, 0.0, 31.2, 22.0, 42.0, 1.4, 2.0)     # Front bottom PCB seating lip (Z=21..23)
     add_hollow_cylinder(tris, 5.5, 3.0, 21.0, 95.0, segs=24)
     add_hollow_cylinder(tris, 8.2, 5.5, 21.0, 25.0, segs=24)
     add_box(tris, 0.0, 6.0, 50.0, 2.2, 2.0, 52.0)
@@ -621,19 +628,19 @@ def _add_mid_deck_common(tris: list[Tri], platform: dict) -> float:
 
 
 def build_mid_deck_chassis(platform: dict) -> list[Tri]:
-    """v0.8.2 Route B Mid-Deck — 4-Wall N20 Pocket with REAL top M2 clamp bores + Drilled Limit-Switch Post!"""
+    """v0.9.7 Route B Mid-Deck — Real 12.4mm-wide 1218-N20 (12x18x10mm) 4-Wall Pocket + Drilled Limit-Switch Post!"""
     tris: list[Tri] = []
     saved_ratio = _add_mid_deck_common(tris, platform)
     print(f"[MID-DECK TRUSS] Open-bay material reduction: {saved_ratio * 100:.1f}% filament saved vs solid disc!")
-    # v0.9.1 Collision-Free 4-Wall N20 Pocket (clears both Upper Shell & Rack by >=0.9mm!) + 45° Side Buttress Ribs!
-    add_box(tris, 28.4, -10.0, 33.4, 2.4, 8.4, 24.8)
-    add_drilled_rect_xy(tris, 28.0, -10.0, 3.0, 5.2, 1.55, 45.8, 51.8)
-    add_side_gusset_x(tris, 29.6, +3.8, -10.0, 7.6, 21.0, 27.5)
-    add_box(tris, 22.5, -16.8, 34.5, 10.6, 2.2, 27.0)
-    add_box(tris, 16.4, -12.0, 33.4, 2.0, 7.6, 24.8)
-    add_drilled_rect_xy(tris, 16.6, -10.8, 2.8, 4.8, 1.55, 45.8, 51.8)
-    add_side_gusset_x(tris, 15.4, -2.6, -12.8, 6.4, 21.0, 25.5)
-    add_box(tris, 22.5, -3.8, 28.5, 10.6, 2.0, 15.0)
+    # v0.9.7 Real-Dimension 1218-N20 Pocket: 12.4mm inner X cavity (X=16.3..28.7) x 11.2mm Y cavity (Y=-15.8..-4.6)
+    add_box(tris, 29.5, -10.5, 33.4, 1.6, 8.0, 24.8)
+    add_drilled_rect_xy(tris, 28.9, -10.3, 2.4, 3.8, 1.55, 45.8, 51.8)
+    add_side_gusset_x(tris, 30.3, +3.2, -10.5, 7.2, 21.0, 27.5)
+    add_box(tris, 22.5, -16.8, 34.5, 13.0, 2.0, 27.0)
+    add_box(tris, 15.5, -12.4, 33.4, 1.6, 6.4, 24.8)
+    add_drilled_rect_xy(tris, 15.9, -10.8, 2.4, 3.8, 1.55, 45.8, 51.8)
+    add_side_gusset_x(tris, 14.7, -2.0, -12.6, 6.0, 21.0, 25.0)
+    add_box(tris, 23.0, -3.7, 28.5, 10.0, 1.8, 15.0)   # Front stop lip X=18.0..28.0 (+1.87mm clear of rack!)
     # Full-Envelope Limit-Switch Post (Z=21..54.5mm) + 45° Dual Side Buttress Ribs + REAL M2 holes!
     add_box(tris, -26.2, 0.0, 22.5, 3.6, 8.0, 3.0)
     add_drilled_wall_x(tris, -26.2, 0.0, 27.0, 3.6, 8.0, 6.0, 1.0)
@@ -646,11 +653,10 @@ def build_mid_deck_chassis(platform: dict) -> list[Tri]:
 
 
 def build_motor_clamp() -> list[Tri]:
-    """v0.9.1 Collision-Free PETG Top U-Clamp (X=15.2..29.4, Y=-12.6..-8.4 -> >=0.99mm clear of Upper Shell & >=1.02mm clear of Rack!)."""
+    """v0.9.7 Collision-Free PETG Top U-Clamp for real 12.4mm 1218-N20 pocket (M2 holes at 15.9/-10.8 & 28.9/-10.3)."""
     tris: list[Tri] = []
-    # Left half (X=15.2..22.3) drilled at (16.6, -10.8); Right half (X=22.3..29.4) drilled at (28.0, -10.0)
-    add_drilled_rect_xy(tris, 18.75, -10.5, 7.1, 4.2, 1.1, 0.0, 2.2, hole_cx=16.6, hole_cy=-10.8)
-    add_drilled_rect_xy(tris, 25.85, -10.5, 7.1, 4.2, 1.1, 0.0, 2.2, hole_cx=28.0, hole_cy=-10.0)
+    add_drilled_rect_xy(tris, 18.55, -10.3, 7.7, 3.6, 1.1, 0.0, 2.2, hole_cx=15.9, hole_cy=-10.8)
+    add_drilled_rect_xy(tris, 26.20, -10.3, 7.6, 3.6, 1.1, 0.0, 2.2, hole_cx=28.9, hole_cy=-10.3)
     return tris
 
 
@@ -708,18 +714,19 @@ def add_drilled_wall_y(
 
 
 def build_mid_deck_servo(platform: dict) -> list[Tri]:
-    """v0.8.8 Route A Mid-Deck — Seeed Grove-Servo 9g Tower with Drop-In Bottom-Ear Retention Pocket (zero screwdriver obstruction!) + Unobstructed Top M2 Bore."""
+    """v0.9.7 Route A Mid-Deck — Real-Dimension 12.0mm Cavity for Seeed Grove-Servo (EMAX ES08A II: 23x11.5x24mm)!"""
     tris: list[Tri] = []
     _add_mid_deck_common(tris, platform)
-    add_box(tris, 29.2, -10.2, 36.5, 2.0, 7.6, 31.0)
-    add_box(tris, 16.4, -12.4, 36.5, 2.0, 8.4, 31.0)
-    add_side_gusset_x(tris, 30.2, +3.6, -10.2, 7.2, 21.0, 27.5)
-    add_side_gusset_x(tris, 15.4, -2.6, -12.4, 7.2, 21.0, 25.5)
+    # Inner cavity X=16.5..28.5 (12.0mm wide -> fits real 11.5mm EMAX ES08A II body with +0.5mm print clearance!)
+    add_box(tris, 29.35, -11.5, 36.25, 1.7, 5.0, 30.5)   # Outer wall X=28.5..30.2, Y=-14.0..-9.0, Z=21..51.5
+    add_box(tris, 15.65, -11.75, 36.25, 1.7, 4.5, 30.5)  # Inner wall X=14.8..16.5, Y=-14.0..-9.5, Z=21..51.5
+    add_side_gusset_x(tris, 30.2, +3.2, -11.5, 5.0, 21.0, 27.5)
+    add_side_gusset_x(tris, 14.8, -2.0, -12.5, 4.5, 21.0, 25.0)
     # Bottom retention pocket (captures servo bottom ear at Y=-14.2±1.1, Z=21..26mm with ZERO blocked bottom screw!)
-    add_box(tris, 22.5, -16.6, 23.5, 12.6, 2.2, 5.0)   # Rear backing stop wall
-    add_box(tris, 22.5, -11.6, 23.2, 12.6, 2.0, 4.4)   # Front retaining lip (leaves 2.8mm drop-in ear slot!)
-    # Unobstructed top M2 mounting bridge (Z=49.0..52.5 -> clears Upper Shell r_in=33.80mm by +0.75mm!)
-    add_drilled_wall_y(tris, 22.5, -14.8, 50.75, 12.4, 3.2, 3.5, 1.05)
+    add_box(tris, 22.5, -16.6, 23.5, 13.6, 2.2, 5.0)     # Rear backing stop wall
+    add_box(tris, 22.5, -11.6, 23.2, 13.6, 2.0, 4.4)     # Front retaining lip (leaves 2.8mm drop-in ear slot!)
+    # Unobstructed top M2 mounting bridge (Z=49.0..52.5, matches 27.5mm ES08A ear hole pitch & clears Upper Shell!)
+    add_drilled_wall_y(tris, 22.5, -14.8, 50.75, 13.6, 3.0, 3.5, 1.05)
     return tris
 
 
@@ -880,15 +887,19 @@ def build_birch_gear_sector_hub() -> list[Tri]:
 
 
 def build_origami_petal(genome: dict) -> list[Tri]:
+    """v0.9.7 Unified-Tang Frosted Lotus Petal: shares the exact same 10x6mm tang + Ø2.2mm M2 bolt hole as Variant A birch blades,
+    clamping cleanly into the universal PETG birch-gear-sector-hub.stl via M2x10mm bolt (zero floating blade / zero fragile translucent teeth!)."""
     plen = float(genome["morphology"]["petal_length_mm"])
     wall = float(genome.get("printing", {}).get("wall_thickness_mm", 1.6))
     tris: list[Tri] = []
-    add_extruded_ring_with_hole(tris, make_gear_sector_poly(), 0.0, 0.0, 1.15, 0.0, 5.0)
+    # Standardized 10.0 x 7.5mm root tang (3.0mm thick, real Ø2.2mm M2 through-hole at (0, 4.2)) — 1:1 fit in birch-gear-sector-hub.stl U-clamp!
+    add_drilled_rect_xy(tris, 0.0, 3.75, 10.0, 7.5, 1.1, 0.0, 3.0, hole_cx=0.0, hole_cy=4.2)
+    # Sculpted translucent frosted lotus blade (starts cleanly above tang at Y=7.5mm, prints flat with 0 supports!)
     petal_poly = [
-        (-5.0, 5.0), (5.0, 5.0), (14.0, 22.0), (17.5, plen * 0.55),
-        (0.0, plen + 6.0), (-17.5, plen * 0.55), (-14.0, 22.0),
+        (-5.0, 7.5), (5.0, 7.5), (14.5, 24.0), (17.5, plen * 0.55),
+        (0.0, plen + 6.0), (-17.5, plen * 0.55), (-14.5, 24.0),
     ]
-    add_extruded_polygon(tris, petal_poly, 1.0, 1.0 + wall)
+    add_extruded_polygon(tris, petal_poly, 0.0, wall)
     return tris
 
 
@@ -945,22 +956,22 @@ def main() -> int:
 
     r34_holes = [(f"M3_R34_{d}", 34.0 * math.cos(math.radians(d)), 34.0 * math.sin(math.radians(d))) for d in (45, 135, 225, 315)]
     r28_holes = [(f"M3_R27_{d}", 27.0 * math.cos(math.radians(d)), 27.0 * math.sin(math.radians(d))) for d in (67.5, 112.5, 247.5, 292.5)]
-    clamp_holes = [("M2_In", 16.6, -10.8), ("M2_Out", 28.0, -10.0)]
+    clamp_holes = [("M2_In", 15.9, -10.8), ("M2_Out", 28.9, -10.3)]
     rack_keyways = [("Center_Bore", 0.0, 0.0), ("Keyway_PosY", 0.0, 6.9), ("Keyway_NegY", 0.0, -6.9)]
 
     models = [
-        ("mimosa-base-shell.stl", build_base_lower(platform), "Mimosa v0.8.2 Lower Bowl (4x Real M3 Counterbored Holes)", r34_holes),
-        ("mimosa-mid-deck.stl", build_mid_deck_chassis(platform), "Mimosa v0.8.2 Route-B Mid-Deck (Drilled M3/M2 Bores)", r34_holes + r28_holes + [("LED_Center", 0.0, 0.0)]),
-        ("mimosa-motor-clamp.stl", build_motor_clamp(), "Mimosa v0.8.2 Route-B PETG Motor Clamp (2x Real M2 Bores)", clamp_holes),
-        ("mimosa-mid-deck-servo.stl", build_mid_deck_servo(platform), "Mimosa v0.8.2 Route-A Mid-Deck (Grove-Servo 9g Tower)", r34_holes + r28_holes + [("LED_Center", 0.0, 0.0)]),
-        ("mimosa-base-upper.stl", build_base_upper(platform), "Mimosa v0.8.2 Slide-Over Upper Ceramic Shell", None),
-        ("mimosa-hinge-collar.stl", build_hinge_collar(platform, 8), "Mimosa v0.8.2 Drilled 8-Fork Collar (4x Real M3 Bores)", r28_holes),
-        ("mimosa-hinge-collar-6x.stl", build_hinge_collar(platform, 6), "Mimosa v0.8.2 Drilled 6-Fork Collar (4x Real M3 Bores)", r28_holes),
-        ("mimosa-pushrod-hub.stl", build_vertical_rack_sleeve(), "Mimosa v0.8.2 Vertical Rack (Real Dual Anti-Rotation Keyways)", rack_keyways),
-        ("birch-gear-sector-hub.stl", build_birch_gear_sector_hub(), "Mimosa v0.8.2 Drilled PETG Gear Hub + M2 Clamp", [("Pivot", 0.0, 0.0), ("M2_Jaw", 0.0, 11.0)]),
-        ("origami-lotus-02-petal.stl", build_origami_petal(g2), "Mimosa v0.8.2 Drilled Geared Lotus Petal", [("Pivot", 0.0, 0.0)]),
-        ("mimosa-drive-pinion.stl", build_drive_pinion(), "Mimosa v0.8.2 Route-B Drive Pinion (Real D-Shaft Bore)", [("D_Shaft", 0.0, 0.0)]),
-        ("mimosa-drive-pinion-servo.stl", build_drive_pinion_servo(), "Mimosa v0.8.2 Route-A Drive Pinion (Grove-Servo Spline)", [("Servo_Center", 0.0, 0.0)]),
+        ("mimosa-base-shell.stl", build_base_lower(platform), "Mimosa v0.9.7 Lower Bowl (4x Real M3 Counterbored Holes)", r34_holes),
+        ("mimosa-mid-deck.stl", build_mid_deck_chassis(platform), "Mimosa v0.9.7 Route-B Mid-Deck (Real 12.4mm N20 + Dual 20x20 Grove)", r34_holes + r28_holes + [("LED_Center", 0.0, 0.0)]),
+        ("mimosa-motor-clamp.stl", build_motor_clamp(), "Mimosa v0.9.7 Route-B PETG Motor Clamp (2x Real M2 Bores)", clamp_holes),
+        ("mimosa-mid-deck-servo.stl", build_mid_deck_servo(platform), "Mimosa v0.9.7 Route-A Mid-Deck (Real 12.0mm ES08A + Dual 20x20 Grove)", r34_holes + r28_holes + [("LED_Center", 0.0, 0.0)]),
+        ("mimosa-base-upper.stl", build_base_upper(platform), "Mimosa v0.9.7 Slide-Over Upper Ceramic Shell (56deg Dual-Grove Window)", None),
+        ("mimosa-hinge-collar.stl", build_hinge_collar(platform, 8), "Mimosa v0.9.7 Drilled 8-Fork Collar (Full-Depth Cheek Plinths)", r28_holes),
+        ("mimosa-hinge-collar-6x.stl", build_hinge_collar(platform, 6), "Mimosa v0.9.7 Drilled 6-Fork Collar (Full-Depth Cheek Plinths)", r28_holes),
+        ("mimosa-pushrod-hub.stl", build_vertical_rack_sleeve(), "Mimosa v0.9.7 Vertical Rack (Real Dual Anti-Rotation Keyways)", rack_keyways),
+        ("birch-gear-sector-hub.stl", build_birch_gear_sector_hub(), "Mimosa v0.9.7 Universal PETG Gear Hub + M2 Clamp (Variant A & B)", [("Pivot", 0.0, 0.0), ("M2_Jaw", 0.0, 11.0)]),
+        ("origami-lotus-02-petal.stl", build_origami_petal(g2), "Mimosa v0.9.7 Unified-Tang Lotus Petal (10x6mm Tang + M2 Bore)", [("M2_Tang", 0.0, 4.2)]),
+        ("mimosa-drive-pinion.stl", build_drive_pinion(), "Mimosa v0.9.7 Route-B Drive Pinion (Real D-Shaft Bore)", [("D_Shaft", 0.0, 0.0)]),
+        ("mimosa-drive-pinion-servo.stl", build_drive_pinion_servo(), "Mimosa v0.9.7 Route-A Drive Pinion (Grove-Servo Spline)", [("Servo_Center", 0.0, 0.0)]),
     ]
     for name, tris, hdr, holes in models:
         out = EXPORTS_DIR / name
