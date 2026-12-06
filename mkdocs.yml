@@ -61,6 +61,7 @@ nav:
   - 知识沉淀与复盘:
       - REVIEW-0001｜设计完成态方法论复盘: knowledge/reviews/REVIEW-0001-project01-design-complete.md
       - REVIEW-0002｜十轮机械结构与 DFMA 攻坚复盘: knowledge/reviews/REVIEW-0002-project01-mechanical-dfma-iteration.md
+      - REVIEW-0003｜视觉复审到自动化硬门禁演进（v0.8.2→v0.9.1）: knowledge/reviews/REVIEW-0003-project01-v082-to-v091-visual-audit-to-automated-gates.md
       - LSN-0001｜双界面交付（3D+PCB HTML）: knowledge/lessons/LSN-0001-dual-surface-delivery.md
       - LSN-0002｜同源 2D/3D/PCB 生成管线: knowledge/lessons/LSN-0002-code-first-cad-and-pcb-pipeline.md
       - LSN-0003｜多变体主动激励单测: knowledge/lessons/LSN-0003-multi-variant-active-stimulus-testing.md
@@ -75,6 +76,7 @@ nav:
       - LSN-0012｜PCB 网络连通性与铣削公差: knowledge/lessons/LSN-0012-pcb-net-connectivity-and-milling-tolerance.md
       - LSN-0013｜约束先行、丝印管线与 3D 单源工程视图: knowledge/lessons/LSN-0013-constraints-first-silkscreen-pipeline-and-3d-single-source.md
       - LSN-0014｜FDM 受力立柱、宽连桥与零悬空门禁规范: knowledge/lessons/LSN-0014-fdm-boss-ribs-and-zero-overhang-design.md
+      - LSN-0015｜真实 STL 网格碰撞门禁、工具可达性与多视图核验: knowledge/lessons/LSN-0015-real-stl-mesh-collision-and-tool-access-gates.md
       - Fab Academy 研读与知识蒸馏管线: knowledge/harvest/README.md
   - 前沿研究:
       - RES-0001｜build123d & MCP: research/RES-0001-build123d-and-mcp.md
