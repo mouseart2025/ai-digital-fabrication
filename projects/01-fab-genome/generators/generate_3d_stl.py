@@ -96,11 +96,35 @@ def verify_watertight_manifold(name: str, tris: list[Tri]) -> None:
     open_edges = [e for e, cnt in edge_counts.items() if cnt % 2 != 0]
     if open_edges:
         raise ValueError(f"STL MANIFOLD FAILED on {name}: {len(open_edges)} open boundary edges!")
-    signed_vol = 0.0
-    for (x0, y0, z0), (x1, y1, z1), (x2, y2, z2) in tris:
-        signed_vol += (x0 * (y1 * z2 - z1 * y2) - y0 * (x1 * z2 - z1 * x2) + z0 * (x1 * y2 - y1 * x2)) / 6.0
-    if signed_vol <= 0.0:
-        raise ValueError(f"STL NORMALS INVERTED on {name}: signed_vol={signed_vol:.1f} mm³ <= 0!")
+    # Per-connected-shell signed volume check (prevents an inverted sub-shell from hiding behind a larger positive body!)
+    adj: dict[Vec3, list[int]] = {}
+    for idx, (a, b, c) in enumerate(tris):
+        for p in (q(a), q(b), q(c)):
+            adj.setdefault(p, []).append(idx)
+    visited = [False] * len(tris)
+    total_vol = 0.0
+    shell_idx = 0
+    for i in range(len(tris)):
+        if visited[i]:
+            continue
+        stack = [i]
+        visited[i] = True
+        shell_vol = 0.0
+        while stack:
+            ti = stack.pop()
+            (x0, y0, z0), (x1, y1, z1), (x2, y2, z2) = tris[ti]
+            shell_vol += (x0 * (y1 * z2 - z1 * y2) - y0 * (x1 * z2 - z1 * x2) + z0 * (x1 * y2 - y1 * x2)) / 6.0
+            for p in (q(tris[ti][0]), q(tris[ti][1]), q(tris[ti][2])):
+                for nb in adj[p]:
+                    if not visited[nb]:
+                        visited[nb] = True
+                        stack.append(nb)
+        if shell_vol <= 0.0:
+            raise ValueError(f"STL SUB-SHELL NORMALS INVERTED on {name} (shell #{shell_idx}): signed_vol={shell_vol:.1f} mm³ <= 0!")
+        total_vol += shell_vol
+        shell_idx += 1
+    if total_vol <= 0.0:
+        raise ValueError(f"STL NORMALS INVERTED on {name}: total_vol={total_vol:.1f} mm³ <= 0!")
 
 
 def write_binary_stl(path: Path, tris: list[Tri], header_txt: str, check_holes_xy: list[tuple[str, float, float]] | None = None) -> int:
@@ -133,6 +157,26 @@ def add_box(tris: list[Tri], cx: float, cy: float, cz: float, sx: float, sy: flo
     add_quad(tris, (x1, y1, z0), (x0, y1, z0), (x0, y1, z1), (x1, y1, z1))
     add_quad(tris, (x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1))
     add_quad(tris, (x0, y1, z0), (x0, y0, z0), (x0, y0, z1), (x0, y1, z1))
+
+
+def add_rot_box(
+    tris: list[Tri], cx: float, cy: float, cz: float, sx: float, sy: float, sz: float, ang: float
+) -> None:
+    """Watertight right-handed box rotated by `ang` around Z (sx along local +U radial, sy along local +V tangential, sz along +Z)."""
+    ca, sa = math.cos(ang), math.sin(ang)
+    hx, hy, hz = sx / 2.0, sy / 2.0, sz / 2.0
+
+    def wp(lx: float, ly: float, lz: float) -> Vec3:
+        return (cx + lx * ca - ly * sa, cy + lx * sa + ly * ca, cz + lz)
+
+    p000, p100, p110, p010 = wp(-hx, -hy, -hz), wp(+hx, -hy, -hz), wp(+hx, +hy, -hz), wp(-hx, +hy, -hz)
+    p001, p101, p111, p011 = wp(-hx, -hy, +hz), wp(+hx, -hy, +hz), wp(+hx, +hy, +hz), wp(-hx, +hy, +hz)
+    add_quad(tris, p001, p101, p111, p011)  # +Z top
+    add_quad(tris, p010, p110, p100, p000)  # -Z bottom
+    add_quad(tris, p000, p100, p101, p001)  # -V side
+    add_quad(tris, p110, p010, p011, p111)  # +V side
+    add_quad(tris, p100, p110, p111, p101)  # +U end
+    add_quad(tris, p010, p000, p001, p011)  # -U end
 
 
 def add_hollow_cylinder(
@@ -286,7 +330,7 @@ def add_drilled_clevis_cheek(
     ca, sa = math.cos(ang), math.sin(ang)
     tx, ty = -sa, ca
     hw_u = 3.5
-    thick_w = 2.6
+    thick_w = 2.4
     w0, w1 = side_offset - thick_w / 2, side_offset + thick_w / 2
 
     def to_world(u: float, v: float, w: float) -> Vec3:
@@ -305,16 +349,17 @@ def add_drilled_clevis_cheek(
         outer_uv.append((t * ca_, z_hole + t * sa_))
         inner_uv.append((hole_r * ca_, z_hole + hole_r * sa_))
 
+    # Note: (u=radial, v=+Z, w=tangential) is left-handed (u x v = -w), so flip quad winding for strictly outward normals!
     for i in range(segs):
         j = (i + 1) % segs
         ou0, ov0 = outer_uv[i]
         ou1, ov1 = outer_uv[j]
         iu0, iv0 = inner_uv[i]
         iu1, iv1 = inner_uv[j]
-        add_quad(tris, to_world(ou0, ov0, w0), to_world(ou1, ov1, w0), to_world(ou1, ov1, w1), to_world(ou0, ov0, w1))
-        add_quad(tris, to_world(iu1, iv1, w0), to_world(iu0, iv0, w0), to_world(iu0, iv0, w1), to_world(iu1, iv1, w1))
-        add_quad(tris, to_world(ou0, ov0, w1), to_world(ou1, ov1, w1), to_world(iu1, iv1, w1), to_world(iu0, iv0, w1))
-        add_quad(tris, to_world(iu0, iv0, w0), to_world(iu1, iv1, w0), to_world(ou1, ov1, w0), to_world(ou0, ov0, w0))
+        add_quad(tris, to_world(ou0, ov0, w0), to_world(ou0, ov0, w1), to_world(ou1, ov1, w1), to_world(ou1, ov1, w0))
+        add_quad(tris, to_world(iu1, iv1, w0), to_world(iu1, iv1, w1), to_world(iu0, iv0, w1), to_world(iu0, iv0, w0))
+        add_quad(tris, to_world(ou0, ov0, w1), to_world(iu0, iv0, w1), to_world(iu1, iv1, w1), to_world(ou1, ov1, w1))
+        add_quad(tris, to_world(iu0, iv0, w0), to_world(ou0, ov0, w0), to_world(ou1, ov1, w0), to_world(iu1, iv1, w0))
 
 
 def add_drilled_wall_x(
@@ -729,7 +774,15 @@ def build_hinge_collar(platform: dict, fork_count: int = 8) -> list[Tri]:
             add_drilled_annular_sector(tris, 22.5, 32.5, a_start, a_mid, 27.0 * math.cos(in_bolts[0]), 27.0 * math.sin(in_bolts[0]), 1.7, 4.0, 9.0, arc_segs=8)
             add_drilled_annular_sector(tris, 22.5, 32.5, a_mid, a_end, 27.0 * math.cos(in_bolts[1]), 27.0 * math.sin(in_bolts[1]), 1.7, 4.0, 9.0, arc_segs=8)
         ang = phase + 2 * math.pi * i / fork_count
+        ca, sa = math.cos(ang), math.sin(ang)
+        tx, ty = -sa, ca
         for side in (-5.0, 5.0):
+            # v0.9.6 Full-depth solid cheek-base plinth (z=4.0..9.0, r=25.8..34.2, side ±1.2mm -> stays inside R=35.0mm rim!)
+            # Eliminates 100% of floating ear overhang over the flared radial slot while keeping ±3.8mm (7.6mm) parallel gear clearance!
+            r_mid = 30.0
+            px = r_mid * ca + side * tx
+            py = r_mid * sa + side * ty
+            add_rot_box(tris, px, py, 6.5, 8.4, 2.4, 5.0, ang)
             add_drilled_clevis_cheek(tris, r_hinge, ang, side, z_bot=9.0, z_top=17.0, z_hole=13.5, hole_r=1.15)
     return tris
 

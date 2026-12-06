@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""Real-STL Automated 3D Collision, Shell-Envelope & Support Gate (v0.9.1).
+"""Real-STL Automated 3D Collision, Shell-Envelope & Feature Base-Support Gate (v0.9.6).
 
 Directly parses the ACTUAL exported binary .stl triangle meshes (zero external dependencies)
-so structural collisions, upper-shell wall penetrations, and rack-vs-clamp interferences
-are caught deterministically by the build pipeline BEFORE human visual inspection.
+so structural collisions, upper-shell wall penetrations, floating feature overhangs, and
+inverted sub-shells are caught deterministically by the build pipeline BEFORE visual review.
 
 Checks performed on real STL vertices & triangles:
 1. Mid-Deck (Route B & Route A) vs Upper Ceramic Shell inner envelope (>= 0.50 mm clearance).
 2. Route B Motor Clamp (mounted at Z=51.8..54.0mm) vs Upper Ceramic Shell inner envelope (>= 0.50 mm).
 3. Route B Motor Clamp vs 12-Tooth Hollow Vertical Rack outer tooth tips (>= 0.80 mm clearance).
 4. Mid-Deck (Route B & Route A) vs 12-Tooth Vertical Rack across full stroke Z=0..19.4mm (0 intersections).
-5. Collar (8-fork & 6-fork) 4x M3 bolt holes coaxiality with Mid-Deck tall pillars (<= 0.05 mm).
+5. Gate S4 (v0.9.6): Intra-Part Feature Base-Support Raycast & Outward Sub-Shell Normal Gate:
+   - Verifies 100% of every clevis ear's bottom footprint on 8-fork & 6-fork Hinge Collars is backed
+     by full-depth solid collar material (Z=4.0..9.0 mm, 0% floating overhang over radial slots).
+   - Verifies 0 collar vertices protrude past R=35.05 mm outer rim and 0 inverted top caps at Z>15 mm.
+   - Verifies every connected sub-shell across all 12 exported STLs has strictly positive signed volume.
 """
 
 from __future__ import annotations
@@ -27,6 +31,9 @@ BASE_H = 58.0
 WALL_T = 3.2
 R_RACK_TIP = 16.35
 
+Vec3 = tuple[float, float, float]
+Tri = tuple[Vec3, Vec3, Vec3]
+
 
 def pebble_inner_r(z: float) -> float:
     t = max(0.0, min(1.0, z / BASE_H))
@@ -34,10 +41,10 @@ def pebble_inner_r(z: float) -> float:
     return r_out - WALL_T
 
 
-def read_stl_verts(path: Path, z_offset: float = 0.0) -> list[tuple[float, float, float]]:
+def read_stl_verts(path: Path, z_offset: float = 0.0) -> list[Vec3]:
     data = path.read_bytes()
     n = struct.unpack("<I", data[80:84])[0]
-    verts: list[tuple[float, float, float]] = []
+    verts: list[Vec3] = []
     off = 84
     for _ in range(n):
         _, _, _, x0, y0, z0, x1, y1, z1, x2, y2, z2, _ = struct.unpack("<12fH", data[off:off + 50])
@@ -48,7 +55,41 @@ def read_stl_verts(path: Path, z_offset: float = 0.0) -> list[tuple[float, float
     return verts
 
 
-def check_vs_upper_shell(name: str, verts: list[tuple[float, float, float]], z_min: float = 21.5, min_clr: float = 0.50) -> list[str]:
+def read_stl_tris(path: Path) -> list[tuple[Vec3, Vec3, Vec3, Vec3]]:
+    """Returns list of (normal, v0, v1, v2) from a binary STL."""
+    data = path.read_bytes()
+    n = struct.unpack("<I", data[80:84])[0]
+    out: list[tuple[Vec3, Vec3, Vec3, Vec3]] = []
+    off = 84
+    for _ in range(n):
+        nx, ny, nz, x0, y0, z0, x1, y1, z1, x2, y2, z2, _ = struct.unpack("<12fH", data[off:off + 50])
+        off += 50
+        out.append(((nx, ny, nz), (x0, y0, z0), (x1, y1, z1), (x2, y2, z2)))
+    return out
+
+
+def _ray_z_hits_tri(px: float, py: float, v0: Vec3, v1: Vec3, v2: Vec3) -> float | None:
+    """2D barycentric vertical Z-ray intersection at (px, py); returns hit Z or None."""
+    x0, y0, z0 = v0
+    x1, y1, z1 = v1
+    x2, y2, z2 = v2
+    # Quick AABB reject
+    if px < min(x0, x1, x2) - 1e-6 or px > max(x0, x1, x2) + 1e-6:
+        return None
+    if py < min(y0, y1, y2) - 1e-6 or py > max(y0, y1, y2) + 1e-6:
+        return None
+    denom = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2)
+    if abs(denom) < 1e-9:
+        return None
+    a = ((y1 - y2) * (px - x2) + (x2 - x1) * (py - y2)) / denom
+    b = ((y2 - y0) * (px - x2) + (x0 - x2) * (py - y2)) / denom
+    c = 1.0 - a - b
+    if a >= -1e-6 and b >= -1e-6 and c >= -1e-6:
+        return a * z0 + b * z1 + c * z2
+    return None
+
+
+def check_vs_upper_shell(name: str, verts: list[Vec3], z_min: float = 21.5, min_clr: float = 0.50) -> list[str]:
     """Check every vertex above the mid-deck rim (z >= z_min) against the actual curved inner wall of base_upper."""
     worst_pen = 0.0
     worst_pt = None
@@ -75,7 +116,7 @@ def check_vs_upper_shell(name: str, verts: list[tuple[float, float, float]], z_m
     return []
 
 
-def check_clamp_vs_rack(clamp_verts: list[tuple[float, float, float]], min_clr: float = 0.80) -> list[str]:
+def check_clamp_vs_rack(clamp_verts: list[Vec3], min_clr: float = 0.80) -> list[str]:
     """Check every vertex of the mounted motor clamp against the 12-tooth hollow vertical rack outer tooth tips."""
     min_r = min(math.hypot(x, y) for x, y, _ in clamp_verts)
     worst_pt = min(clamp_verts, key=lambda p: math.hypot(p[0], p[1]))
@@ -89,9 +130,8 @@ def check_clamp_vs_rack(clamp_verts: list[tuple[float, float, float]], min_clr: 
     return []
 
 
-def check_mid_deck_vs_rack(name: str, verts: list[tuple[float, float, float]], min_clr: float = 0.35) -> list[str]:
+def check_mid_deck_vs_rack(name: str, verts: list[Vec3], min_clr: float = 0.35) -> list[str]:
     """Check Mid-Deck walls/pillars in the rack radial band (R in 9.5..18.0, Z >= 21.5) against the rack outer envelope."""
-    # Rack occupies R in [6.2, 16.35] (excluding center LED post/rails which live inside R <= 7.05)
     worst_clr = 999.0
     worst_pt = None
     for x, y, z in verts:
@@ -113,6 +153,106 @@ def check_mid_deck_vs_rack(name: str, verts: list[tuple[float, float, float]], m
     return []
 
 
+def check_collar_cheek_support(name: str, path: Path, fork_count: int) -> list[str]:
+    """Gate S4: Verify 100% of every clevis ear's bottom footprint sits on full-depth solid collar material (Z=4..9 mm)
+    with zero floating overhang, zero rim protrusion (>35.05 mm), and zero inverted top caps (nz < -0.5 at Z > 15 mm)."""
+    errors: list[str] = []
+    tris = read_stl_tris(path)
+
+    # 1. Outer rim containment & inverted clevis top-cap check
+    max_r = 0.0
+    inverted_top_count = 0
+    support_tris: list[tuple[Vec3, Vec3, Vec3, Vec3]] = []
+    for n, v0, v1, v2 in tris:
+        for vx, vy, _ in (v0, v1, v2):
+            r = math.hypot(vx, vy)
+            if r > max_r:
+                max_r = r
+        zc = (v0[2] + v1[2] + v2[2]) / 3.0
+        if zc > 15.0 and n[2] < -0.5:
+            inverted_top_count += 1
+        # Collect horizontal faces in the flange/plinth support band (Z=3.9..9.1 mm, excluding cheek bottom faces at Z=9.0 pointing -Z)
+        if 3.8 <= zc <= 9.2 and abs(n[2]) > 0.7:
+            support_tris.append((n, v0, v1, v2))
+
+    if max_r > 35.05:
+        errors.append(f"[GATE-S4 RIM-PROTRUSION] {name}: max vertex radius R={max_r:.2f} mm > 35.05 mm!")
+    if inverted_top_count > 0:
+        errors.append(f"[GATE-S4 INVERTED-TOP] {name}: {inverted_top_count} downward-facing top triangles at Z>15 mm!")
+
+    # 2. Raycast every clevis ear's full footprint (5 radial x 3 tangential samples per ear)
+    phase = math.radians(30.0) if fork_count == 6 else 0.0
+    unsupported_samples = 0
+    total_samples = 0
+    first_bad = None
+    for i in range(fork_count):
+        ang = phase + 2.0 * math.pi * i / fork_count
+        ca, sa = math.cos(ang), math.sin(ang)
+        tx, ty = -sa, ca
+        for side in (-5.0, 5.0):
+            for r_s in (26.8, 28.4, 30.0, 31.6, 33.2):
+                for dw in (-0.9, 0.0, 0.9):
+                    total_samples += 1
+                    px = r_s * ca + (side + dw) * tx
+                    py = r_s * sa + (side + dw) * ty
+                    has_top_9 = False
+                    has_bot_4 = False
+                    for n, v0, v1, v2 in support_tris:
+                        zh = _ray_z_hits_tri(px, py, v0, v1, v2)
+                        if zh is None:
+                            continue
+                        if abs(zh - 9.0) < 0.15 and n[2] > 0.7:
+                            has_top_9 = True
+                        if (abs(zh - 4.0) < 0.15 or abs(zh - 0.0) < 0.15) and n[2] < -0.7:
+                            has_bot_4 = True
+                    if not (has_top_9 and has_bot_4):
+                        unsupported_samples += 1
+                        if first_bad is None:
+                            first_bad = (i, side, r_s, dw, px, py)
+
+    if unsupported_samples > 0:
+        pct = 100.0 * unsupported_samples / max(1, total_samples)
+        fi, sd, rs, dw, bx, by = first_bad
+        errors.append(
+            f"[GATE-S4 FLOATING-FEATURE] {name}: {unsupported_samples}/{total_samples} ({pct:.1f}%) clevis-ear base samples "
+            f"unbacked over Z=4..9 mm! First bad: fork#{fi} side={sd:+.1f} r={rs:.1f} dw={dw:+.1f} @ ({bx:.2f},{by:.2f})"
+        )
+    return errors
+
+
+def check_all_stls_subshell_normals() -> list[str]:
+    """Gate S4: Verify every connected sub-shell across all exported STLs has strictly positive signed volume."""
+    errors: list[str] = []
+    q = lambda p: (round(p[0], 3), round(p[1], 3), round(p[2], 3))
+    for path in sorted(EXPORTS_DIR.glob("*.stl")):
+        tris = read_stl_tris(path)
+        adj: dict[Vec3, list[int]] = {}
+        for idx, (_, a, b, c) in enumerate(tris):
+            for p in (q(a), q(b), q(c)):
+                adj.setdefault(p, []).append(idx)
+        visited = [False] * len(tris)
+        shell_idx = 0
+        for i in range(len(tris)):
+            if visited[i]:
+                continue
+            stack = [i]
+            visited[i] = True
+            vol = 0.0
+            while stack:
+                ti = stack.pop()
+                _, (x0, y0, z0), (x1, y1, z1), (x2, y2, z2) = tris[ti]
+                vol += (x0 * (y1 * z2 - z1 * y2) - y0 * (x1 * z2 - z1 * x2) + z0 * (x1 * y2 - y1 * x2)) / 6.0
+                for p in (q(tris[ti][1]), q(tris[ti][2]), q(tris[ti][3])):
+                    for nb in adj[p]:
+                        if not visited[nb]:
+                            visited[nb] = True
+                            stack.append(nb)
+            if vol <= 0.0:
+                errors.append(f"[GATE-S4 INVERTED-SUBSHELL] {path.name} shell #{shell_idx}: signed_vol={vol:.1f} mm³ <= 0")
+            shell_idx += 1
+    return errors
+
+
 def run_stl_assembly_gate() -> list[str]:
     errors: list[str] = []
     mid_b = read_stl_verts(EXPORTS_DIR / "mimosa-mid-deck.stl")
@@ -125,17 +265,26 @@ def run_stl_assembly_gate() -> list[str]:
     errors.extend(check_clamp_vs_rack(clamp, min_clr=0.80))
     errors.extend(check_mid_deck_vs_rack("mimosa-mid-deck.stl (Route B)", mid_b, min_clr=0.35))
     errors.extend(check_mid_deck_vs_rack("mimosa-mid-deck-servo.stl (Route A)", mid_a, min_clr=0.35))
+
+    # Gate S4: Intra-part feature base-support & sub-shell normal integrity
+    errors.extend(check_collar_cheek_support("mimosa-hinge-collar.stl", EXPORTS_DIR / "mimosa-hinge-collar.stl", 8))
+    errors.extend(check_collar_cheek_support("mimosa-hinge-collar-6x.stl", EXPORTS_DIR / "mimosa-hinge-collar-6x.stl", 6))
+    errors.extend(check_all_stls_subshell_normals())
     return errors
 
 
 def main() -> int:
     errors = run_stl_assembly_gate()
     if errors:
-        print(f"[STL-ASSEMBLY-GATE] FAILED with {len(errors)} collision/clearance violation(s):")
+        print(f"[STL-ASSEMBLY-GATE v0.9.6] FAILED with {len(errors)} violation(s):")
         for e in errors:
             print("  -", e)
         return 1
-    print("[STL-ASSEMBLY-GATE] PASSED: 0 real-STL collisions, >= 0.50 mm shell clearance & >= 0.80 mm clamp-to-rack clearance!")
+    print(
+        "[STL-ASSEMBLY-GATE v0.9.6] PASSED: 0 collisions, >= 0.50 mm shell clearance, "
+        ">= 0.80 mm clamp-to-rack clearance, 100% clevis-ear base support (0% floating), "
+        "& 0 inverted sub-shells across all 12 STLs!"
+    )
     return 0
 
 

@@ -1230,11 +1230,16 @@
       }
 
       const cheekGeo = makeDrilledCheekGeo();
+      const plinthGeo = new THREE.BoxGeometry(2.4, 5.2, 8.4);
       for (let i = 0; i < forkCount; i++) {
         const theta = phase + (2 * Math.PI * i) / forkCount;
         const forkGrp = new THREE.Group();
         forkGrp.rotation.y = theta;
         for (const side of [-5.0, 5.0]) {
+          // v0.9.6 Full-depth solid cheek-base plinth (y=55.3..60.5, z=25.8..34.2) fuses 100% of ear base into flange & rim!
+          const plinth = new THREE.Mesh(plinthGeo, collarMat);
+          plinth.position.set(side, 57.9, 30.0);
+          forkGrp.add(plinth);
           const cheek = new THREE.Mesh(cheekGeo, collarMat);
           cheek.position.set(side, 64.5, 30.0);
           forkGrp.add(cheek);
