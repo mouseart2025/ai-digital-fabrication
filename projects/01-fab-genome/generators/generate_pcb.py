@@ -593,8 +593,73 @@ def build_board_data(platform: dict, constraints: dict, drive_mode: str = "B") -
 
     traces = [{**tr, "pts": chamfer_90_to_45(tr["pts"], ch=ch_mm)} for tr in raw_traces]
 
+    # v0.9.2 Automated Collision-Checked GND Stitching Vias (Via Fence + J_ANA Guard Vias + Cross-Neck Vias, LSN-0016!)
+    gcfg = constraints.get("grounding", {})
+    fence_r = float(gcfg.get("via_fence_radius_mm", 36.8))
+
+    def pt_seg_dist(px: float, py: float, ax: float, ay: float, bx: float, by: float) -> float:
+        vx, vy = bx - ax, by - ay
+        l2 = vx * vx + vy * vy
+        if l2 < 1e-8:
+            return math.hypot(px - ax, py - ay)
+        t = max(0.0, min(1.0, ((px - ax) * vx + (py - ay) * vy) / l2))
+        return math.hypot(px - (ax + t * vx), py - (ay + t * vy))
+
+    def via_is_clear(vx: float, vy: float) -> bool:
+        if vy > rear_chord_y - 1.5 or math.hypot(vx - cx, vy - cy) > board_r - 1.4:
+            return False
+        for mh in mounting_holes:
+            if math.hypot(vx - mh["x"], vy - mh["y"]) < (mh["pad"] / 2.0 + 1.2):
+                return False
+        for comp in components:
+            if (comp["x"] - comp["w"] / 2 - 0.8 <= vx <= comp["x"] + comp["w"] / 2 + 0.8) and (
+                comp["y"] - comp["h"] / 2 - 0.8 <= vy <= comp["y"] + comp["h"] / 2 + 0.8
+            ):
+                return False
+            for pad in comp["pads"]:
+                if math.hypot(vx - pad["x"], vy - pad["y"]) < (pad["size"] / 2.0 + 1.0):
+                    return False
+        for tp in test_points:
+            if math.hypot(vx - tp["x"], vy - tp["y"]) < 1.8:
+                return False
+        for ev in vias:
+            if math.hypot(vx - ev["x"], vy - ev["y"]) < 2.2:
+                return False
+        for tr in traces:
+            pts = tr["pts"]
+            for i in range(len(pts) - 1):
+                if pt_seg_dist(vx, vy, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]) < (tr["width"] / 2.0 + 0.95):
+                    return False
+        return True
+
+    # Candidate 1: J_ANA guard vias + ground-neck stitching vias flanking B.Cu signal lines + near C3/J_LED/J_ANA
+    extra_candidates: list[tuple[float, float, str]] = [
+        (55.5, 11.5, "guard"),   # J_ANA right guard via
+        (43.2, 11.5, "guard"),   # J_ANA left guard via
+        (46.8, 50.2, "pad"),     # C3 GND pad adjacent (5.09mm, clear of MOT_IN2 x=44.5 & 5V_ACT y=47)
+        (47.2, 36.27, "pad"),    # U2.4 GND pad adjacent (5.2mm, clear of x=49.5 +3V3)
+        (67.8, 36.27, "pad"),    # U2.9 GND pad adjacent (5.2mm, clear of x=66.0 5V_ACT)
+        (65.8, 38.0, "pad"),     # J_SERVO.4 GND pad adjacent
+        (24.0, 48.0, "neck"),    # Left B.Cu LIM neck
+        (33.5, 36.0, "neck"),    # Center-left B.Cu LUX/I2C neck
+        (46.5, 36.5, "neck"),    # Center-right B.Cu MOT/PWM neck
+        (51.5, 50.0, "neck"),    # Right B.Cu +3V3/5V neck
+        (30.0, 56.0, "neck"),    # Above U1 left neck
+        (52.0, 58.0, "neck"),    # Above U1 right neck
+    ]
+    # Candidate 2: Circular board-edge via fence every 18 degrees (20 points around R=36.8mm)
+    for k in range(20):
+        ang = math.radians(k * 18.0)
+        fx = round(cx + fence_r * math.cos(ang), 2)
+        fy = round(cy + fence_r * math.sin(ang), 2)
+        extra_candidates.append((fx, fy, "fence"))
+
+    for vx, vy, role in extra_candidates:
+        if via_is_clear(vx, vy):
+            vias.append({"net": "GND", "x": vx, "y": vy, "drill": 0.3, "size": 0.6, "stitch": True, "role": role})
+
     return {
-        "version": "0.8.1",
+        "version": "0.9.2",
         "drive_mode": drive_mode,
         "constraints": constraints,
         "board_mm": {
@@ -881,9 +946,28 @@ def verify_board_drc(board: dict) -> list[dict]:
             raise ValueError(f"[{mode}] Gate 9 FAIL: GND pad {ref} ({px},{py}) outside B.Cu pour!")
     report.append({
         "id": "DRC-9",
-        "name": "底层整面 GND 铺铜与缝合过孔",
+        "name": "双面 (F.Cu+B.Cu) GND 覆铜与缝合过孔",
         "status": "PASS",
         "detail": f"{len(gnd_pads)} 处 GND 焊盘全覆盖 + {len(gnd_vias)} 颗 GND 缝合过孔",
+    })
+
+    # Gate 11 (LSN-0016): Every GND pad must have a stitching via within pad_stitch_max_dist_mm + via fence active!
+    gcfg = c.get("grounding", {})
+    max_stitch_d = float(gcfg.get("pad_stitch_max_dist_mm", 5.5))
+    far_gnd = []
+    for ref, px, py in gnd_pads:
+        d_min = min(math.hypot(px - v["x"], py - v["y"]) for v in gnd_vias)
+        if d_min > max_stitch_d:
+            far_gnd.append(f"{ref}({d_min:.1f}mm)")
+    if far_gnd:
+        raise ValueError(f"[{mode}] Gate 11 FAIL GND PAD STITCH DISTANCE (>{max_stitch_d}mm): {far_gnd}")
+    fence_cnt = sum(1 for v in gnd_vias if v.get("role") == "fence")
+    neck_cnt = sum(1 for v in gnd_vias if v.get("role") in ("neck", "guard"))
+    report.append({
+        "id": "DRC-11",
+        "name": "双面网状地围栏与地颈缝合校验",
+        "status": "PASS",
+        "detail": f"全部 GND 焊盘 ≤{max_stitch_d}mm 配过孔 · 围栏 {fence_cnt} 颗 + 跨颈/保护 {neck_cnt} 颗",
     })
     return report
 
@@ -920,8 +1004,18 @@ def export_kicad_pcb(board: dict, out_path: Path) -> None:
         lines.append(f'  (gr_line (start {x1} {y1}) (end {x2} {y2}) (stroke (width 0.15) (type default)) (layer "Edge.Cuts") (uuid "{uid()}"))')
 
     gnd_nid = net_id.get("GND", 0)
+    gcfg = board["constraints"].get("grounding", {})
+    z_clr = float(gcfg.get("clearance_mm", 0.30))
+    z_min = float(gcfg.get("min_copper_width_mm", 0.25))
+    t_gap = float(gcfg.get("thermal_gap_mm", 0.35))
+    t_brg = float(gcfg.get("thermal_bridge_width_mm", 0.30))
     zone_pts = " ".join(f"(xy {round(cx + (x - cx) * 0.96, 2)} {round(cy + (y - cy) * 0.96, 2)})" for x, y in poly)
-    lines.append(f'  (zone (net {gnd_nid}) (net_name "GND") (layer "B.Cu") (uuid "{uid()}") (connect_pads (clearance 0.3)) (min_thickness 0.25) (fill yes (thermal_gap 0.4) (thermal_bridge_width 0.4)) (polygon (pts {zone_pts})))')
+    for z_layer in ("F.Cu", "B.Cu"):
+        lines.append(
+            f'  (zone (net {gnd_nid}) (net_name "GND") (layer "{z_layer}") (uuid "{uid()}")'
+            f' (connect_pads (clearance {z_clr})) (min_thickness {z_min}) (island_removal_mode 0)'
+            f' (fill yes (thermal_gap {t_gap}) (thermal_bridge_width {t_brg})) (polygon (pts {zone_pts})))'
+        )
 
     silk = board["silkscreen"]
     for leg in silk["board_legends"]:
@@ -1090,7 +1184,7 @@ def export_realistic_svg(board: dict, out_path: Path) -> None:
         rx, ry = tp["ref_pos"]
         out.append(f'  <text x="{sx(rx):.1f}" y="{sy(ry):.1f}" text-anchor="middle" dominant-baseline="middle" font-family="monospace" font-size="8.5" fill="#fef08a">{tp["ref"]}</text>')
 
-    out.append(f'  <text x="{svg_w/2:.0f}" y="{svg_h - 14:.0f}" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, \'PingFang SC\', sans-serif" font-size="11.5" fill="#94a3b8">constraints.yaml 单源驱动 ｜ 90° 竖排防粘连丝印 ｜ XIAO 14脚丝印 + USB-C 轮廓 ｜ 6 颗 GND 缝合过孔</text>')
+    out.append(f'  <text x="{svg_w/2:.0f}" y="{svg_h - 14:.0f}" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, \'PingFang SC\', sans-serif" font-size="11.5" fill="#94a3b8">constraints.yaml 单源驱动 ｜ 90° 竖排防粘连丝印 ｜ XIAO 14脚丝印 + USB-C 轮廓 ｜ 双面 F.Cu+B.Cu 铺地 + GND 缝合过孔围栏</text>')
     out.append("</svg>")
     out_path.write_text("\n".join(out) + "\n", encoding="utf-8")
 
@@ -1366,9 +1460,40 @@ def export_routing_svg(board: dict, out_path: Path) -> None:
         out.append(f'  <circle cx="{sx(v["x"]):.1f}" cy="{sy(v["y"]):.1f}" r="{v["size"]/2*scale + 1.2:.1f}" fill="{ring}" stroke="#ffffff" stroke-width="0.9"/>')
         out.append(f'  <circle cx="{sx(v["x"]):.1f}" cy="{sy(v["y"]):.1f}" r="{v["drill"]/2*scale:.1f}" fill="#090d16"/>')
 
-    out.append(f'  <text x="{svg_w/2:.0f}" y="{svg_h - 14:.0f}" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#94a3b8">线宽规范：5V/电机 0.8mm ｜ 3.3V 0.5mm ｜ 信号 0.25mm ｜ 全部 45° 倒角 · 0 同层交叉 · 黄环=换层过孔 · 蓝环=GND缝合过孔</text>')
+    out.append(f'  <text x="{svg_w/2:.0f}" y="{svg_h - 14:.0f}" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#94a3b8">线宽规范：5V/电机 1.2mm ｜ 3.3V 0.5mm ｜ 信号 0.25mm ｜ 全部 45° 倒角 · 0 同层交叉 · 黄环=换层过孔 · 蓝环=GND缝合过孔</text>')
     out.append("</svg>")
     out_path.write_text("\n".join(out) + "\n", encoding="utf-8")
+
+
+def export_kicad_dru(board: dict, out_path: Path) -> None:
+    """Export machine-readable KiCad Custom Design Rules (.kicad_dru) from constraints.yaml (IPC-2221C / IPC-2152 / LSN-0016)."""
+    c = board["constraints"]
+    dcfg = c["dfm"]
+    gcfg = c.get("grounding", {})
+    dru = f'''(version 1)
+# Auto-generated from constraints.yaml (v{board["version"]} Route-{board["drive_mode"]})
+# Engine-grounded DRC rules (IPC-2221C / IPC-2152 / TI SZZA009 / ADI MT-031)
+
+(rule "GND Copper Pour Clearance"
+  (condition "A.NetName == 'GND' && A.Type == 'Zone'")
+  (constraint clearance (min {gcfg.get("clearance_mm", 0.30)}mm)))
+
+(rule "5V Power & Actuator Trace Width (IPC-2152)"
+  (condition "A.NetName == '+5V_USB' || A.NetName == '5V_FUSED' || A.NetName == '5V_ACT' || A.NetName == 'MOT_OUT1' || A.NetName == 'MOT_OUT2'")
+  (constraint track_width (min {dcfg["power_5v_width_mm"]}mm)))
+
+(rule "3V3 Quiet Sensor Rail Width"
+  (condition "A.NetName == '+3V3'")
+  (constraint track_width (min {dcfg["power_3v3_width_mm"]}mm)))
+
+(rule "Board Edge Clearance (Circular CNC Milling)"
+  (constraint edge_clearance (min {gcfg.get("edge_clearance_mm", 0.50)}mm)))
+
+(rule "Silkscreen Pad Clearance"
+  (condition "A.Layer == 'F.SilkS'")
+  (constraint silk_clearance (min {c["silkscreen"]["pad_clearance_mm"]}mm)))
+'''
+    out_path.write_text(dru, encoding="utf-8")
 
 
 def main() -> int:
@@ -1385,12 +1510,13 @@ def main() -> int:
 
         (PCB_DIR / f"{stem}-layout.json").write_text(json.dumps(board, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         export_kicad_pcb(board, PCB_DIR / f"{stem}.kicad_pcb")
+        export_kicad_dru(board, PCB_DIR / f"{stem}.kicad_dru")
         export_realistic_svg(board, PCB_DIR / f"{stem}-render.svg")
         export_schematic_svg(board, PCB_DIR / f"{stem}-schematic.svg")
         export_routing_svg(board, PCB_DIR / f"{stem}-routing.svg")
         print(
-            f"[PCB-GEN v{board['version']} ROUTE-{mode}] ALL {len(drc_report)}/10 DRC+ERC GATES PASSED "
-            f"({len(board['components'])} comps, {len(board['traces'])} traces, {len(board['vias'])} vias) -> {stem}.kicad_pcb + schematic/routing SVGs"
+            f"[PCB-GEN v{board['version']} ROUTE-{mode}] ALL {len(drc_report)}/11 DRC+ERC GATES PASSED "
+            f"({len(board['components'])} comps, {len(board['traces'])} traces, {len(board['vias'])} vias) -> {stem}.kicad_pcb + .kicad_dru + 3 SVGs"
         )
     return 0
 

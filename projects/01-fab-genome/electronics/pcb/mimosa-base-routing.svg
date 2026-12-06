@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720" width="720" height="720" role="img" aria-label="机械含羞草 路线 B（1218-N20 + DRV8833） 2层铜箔布线图">
   <rect x="0" y="0" width="720" height="720" rx="14" fill="#090d16"/>
-  <text x="360" y="26" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#f8fafc">2 层铜箔布线核验图｜路线 B（1218-N20 + DRV8833）（F.Cu 红 25 条 · B.Cu 蓝 10 条 · 过孔 18 颗）</text>
+  <text x="360" y="26" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#f8fafc">2 层铜箔布线核验图｜路线 B（1218-N20 + DRV8833）（F.Cu 红 25 条 · B.Cu 蓝 10 条 · 过孔 42 颗）</text>
   <polygon points="648.6,346.0 647.5,371.2 644.2,396.1 638.8,420.7 631.2,444.7 621.6,468.0 609.9,490.3 596.4,511.5 581.1,531.5 564.1,550.1 545.5,567.1 525.5,582.4 504.3,595.9 482.0,607.6 458.7,617.2 434.7,624.8 410.1,627.2 385.2,627.2 360.0,627.2 334.8,627.2 309.9,627.2 285.3,624.8 261.3,617.2 238.0,607.6 215.7,595.9 194.5,582.4 174.5,567.1 155.9,550.1 138.9,531.5 123.6,511.5 110.1,490.3 98.4,468.0 88.8,444.7 81.2,420.7 75.8,396.1 72.5,371.2 71.4,346.0 72.5,320.8 75.8,295.9 81.2,271.3 88.8,247.3 98.4,224.0 110.1,201.7 123.6,180.5 138.9,160.5 155.9,141.9 174.5,124.9 194.5,109.6 215.7,96.1 238.0,84.4 261.3,74.8 285.3,67.2 309.9,61.8 334.8,58.5 360.0,57.4 385.2,58.5 410.1,61.8 434.7,67.2 458.7,74.8 482.0,84.4 504.3,96.1 525.5,109.6 545.5,124.9 564.1,141.9 581.1,160.5 596.4,180.5 609.9,201.7 621.6,224.0 631.2,247.3 638.8,271.3 644.2,295.9 647.5,320.8" fill="#0f172a" stroke="#475569" stroke-width="1.8" stroke-dasharray="6 4"/>
   <rect x="293.4" y="468.1" width="133.2" height="159.1" rx="3" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="3 2"/>
   <text x="360.0" y="458.5" text-anchor="middle" dominant-baseline="middle" font-family="monospace" font-size="8.8" fill="#64748b">U1</text>
@@ -40,7 +40,7 @@
   <circle cx="182.1" cy="523.9" r="11.8" fill="#090d16" stroke="#eab308" stroke-width="1"/>
   <circle cx="537.9" cy="523.9" r="23.7" fill="none" stroke="#eab308" stroke-width="1.4" stroke-dasharray="3 2"/>
   <circle cx="537.9" cy="523.9" r="11.8" fill="#090d16" stroke="#eab308" stroke-width="1"/>
-  <polyline points="552.4,379.3 552.4,262.0" fill="none" stroke="#38bdf8" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="552.4,379.3 552.4,262.0" fill="none" stroke="#38bdf8" stroke-width="8.9" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="552.4" y="316.7" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#38bdf8">5V_ACT</text>
   <polyline points="416.4,528.9 425.0,528.9 430.3,523.6 430.3,346.0" fill="none" stroke="#38bdf8" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="423.3" y="433.4" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#38bdf8">+3V3</text>
@@ -59,20 +59,20 @@
   <text x="319.7" y="442.8" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#38bdf8">LIM_CLOSED</text>
   <polyline points="416.4,566.4 330.4,566.4 200.9,436.9 200.9,360.8" fill="none" stroke="#38bdf8" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="308.6" y="459.6" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#38bdf8">LIM_OPEN</text>
-  <polyline points="416.4,491.3 469.5,491.3 478.4,482.4 478.4,449.6" fill="none" stroke="#f87171" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="416.4,491.3 469.5,491.3 478.4,482.4 478.4,449.6" fill="none" stroke="#f87171" stroke-width="8.9" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="447.4" y="466.4" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#f87171">+5V_USB</text>
-  <polyline points="500.6,449.6 533.4,449.6 537.6,445.4 537.6,438.5" fill="none" stroke="#f87171" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="500.6,449.6 533.4,449.6 537.6,445.4 537.6,438.5" fill="none" stroke="#f87171" stroke-width="8.9" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="519.1" y="440.1" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#f87171">5V_FUSED</text>
-  <polyline points="537.6,416.3 537.6,397.8 552.4,379.3 563.5,379.3" fill="none" stroke="#f87171" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="552.4,262.0 527.1,262.0" fill="none" stroke="#f87171" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="527.1,262.0 508.0,242.4 508.0,220.2 499.1,211.3 481.7,211.3" fill="none" stroke="#f87171" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="537.6,416.3 537.6,397.8 552.4,379.3 563.5,379.3" fill="none" stroke="#f87171" stroke-width="8.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="552.4,262.0 527.1,262.0" fill="none" stroke="#f87171" stroke-width="8.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="527.1,262.0 508.0,242.4 508.0,220.2 499.1,211.3 481.7,211.3" fill="none" stroke="#f87171" stroke-width="8.9" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="537.6,397.8 426.6,397.8" fill="none" stroke="#f87171" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="426.6,375.6 368.9,375.6 360.0,366.7 360.0,349.7" fill="none" stroke="#f87171" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="393.3" y="358.7" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#f87171">5V_LED</text>
   <polyline points="360.0,366.7 360.0,408.9" fill="none" stroke="#f87171" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="527.1,280.8 585.7,283.1" fill="none" stroke="#f87171" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="527.1,280.8 585.7,283.1" fill="none" stroke="#f87171" stroke-width="8.9" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="556.4" y="278.0" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#f87171">MOT_OUT1</text>
-  <polyline points="527.1,299.6 585.7,297.9" fill="none" stroke="#f87171" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="527.1,299.6 585.7,297.9" fill="none" stroke="#f87171" stroke-width="8.9" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="556.4" y="294.8" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#f87171">MOT_OUT2</text>
   <polyline points="430.3,346.0 430.3,240.2 421.4,231.3 360.0,231.3 312.9,231.3 304.5,222.9 304.5,209.1" fill="none" stroke="#f87171" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="304.5,209.1 300.8,186.9 300.8,138.8" fill="none" stroke="#f87171" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
@@ -232,5 +232,53 @@
   <circle cx="171.3" cy="331.2" r="1.1" fill="#090d16"/>
   <circle cx="334.1" cy="138.8" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
   <circle cx="334.1" cy="138.8" r="1.1" fill="#090d16"/>
-  <text x="360" y="706" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#94a3b8">线宽规范：5V/电机 0.8mm ｜ 3.3V 0.5mm ｜ 信号 0.25mm ｜ 全部 45° 倒角 · 0 同层交叉 · 黄环=换层过孔 · 蓝环=GND缝合过孔</text>
+  <circle cx="474.7" cy="135.1" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="474.7" cy="135.1" r="1.1" fill="#090d16"/>
+  <circle cx="410.3" cy="421.5" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="410.3" cy="421.5" r="1.1" fill="#090d16"/>
+  <circle cx="413.3" cy="318.4" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="413.3" cy="318.4" r="1.1" fill="#090d16"/>
+  <circle cx="565.7" cy="318.4" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="565.7" cy="318.4" r="1.1" fill="#090d16"/>
+  <circle cx="311.9" cy="316.4" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="311.9" cy="316.4" r="1.1" fill="#090d16"/>
+  <circle cx="632.3" cy="346.0" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="632.3" cy="346.0" r="1.1" fill="#090d16"/>
+  <circle cx="619.0" cy="430.1" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="619.0" cy="430.1" r="1.1" fill="#090d16"/>
+  <circle cx="580.3" cy="506.1" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="580.3" cy="506.1" r="1.1" fill="#090d16"/>
+  <circle cx="520.1" cy="566.3" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="520.1" cy="566.3" r="1.1" fill="#090d16"/>
+  <circle cx="444.1" cy="605.0" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="444.1" cy="605.0" r="1.1" fill="#090d16"/>
+  <circle cx="275.9" cy="605.0" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="275.9" cy="605.0" r="1.1" fill="#090d16"/>
+  <circle cx="199.9" cy="566.3" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="199.9" cy="566.3" r="1.1" fill="#090d16"/>
+  <circle cx="139.7" cy="506.1" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="139.7" cy="506.1" r="1.1" fill="#090d16"/>
+  <circle cx="101.0" cy="430.1" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="101.0" cy="430.1" r="1.1" fill="#090d16"/>
+  <circle cx="87.7" cy="346.0" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="87.7" cy="346.0" r="1.1" fill="#090d16"/>
+  <circle cx="101.0" cy="261.9" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="101.0" cy="261.9" r="1.1" fill="#090d16"/>
+  <circle cx="139.7" cy="185.9" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="139.7" cy="185.9" r="1.1" fill="#090d16"/>
+  <circle cx="199.9" cy="125.7" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="199.9" cy="125.7" r="1.1" fill="#090d16"/>
+  <circle cx="275.9" cy="87.0" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="275.9" cy="87.0" r="1.1" fill="#090d16"/>
+  <circle cx="360.0" cy="73.7" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="360.0" cy="73.7" r="1.1" fill="#090d16"/>
+  <circle cx="444.1" cy="87.0" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="444.1" cy="87.0" r="1.1" fill="#090d16"/>
+  <circle cx="520.1" cy="125.7" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="520.1" cy="125.7" r="1.1" fill="#090d16"/>
+  <circle cx="580.3" cy="185.9" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="580.3" cy="185.9" r="1.1" fill="#090d16"/>
+  <circle cx="619.0" cy="261.9" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
+  <circle cx="619.0" cy="261.9" r="1.1" fill="#090d16"/>
+  <text x="360" y="706" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#94a3b8">线宽规范：5V/电机 1.2mm ｜ 3.3V 0.5mm ｜ 信号 0.25mm ｜ 全部 45° 倒角 · 0 同层交叉 · 黄环=换层过孔 · 蓝环=GND缝合过孔</text>
 </svg>

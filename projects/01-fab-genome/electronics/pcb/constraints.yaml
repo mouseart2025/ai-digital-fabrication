@@ -1,11 +1,11 @@
-# Mechanical Mimosa (Project 01) — PCB Single-Source-of-Truth Constraints v0.8.0
-# Follows RES-0010, RES-0014, LSN-0008, LSN-0012, LSN-0013
-# Human-approved design rules consumed by generate_pcb.py and mirrored to guide/index.html
+# Mechanical Mimosa (Project 01) — PCB Single-Source-of-Truth Constraints v0.9.2
+# Follows IPC-2221C, IPC-2152, TI SZZA009, ADI MT-031, RES-0010, RES-0014, LSN-0013, LSN-0016
+# Human-approved design rules consumed by generate_pcb.py -> .kicad_pcb + .kicad_dru + guide/index.html
 
 board:
-  version: "0.8.0"
+  version: "0.9.2"
   name: "MIMOSA-BASE"
-  revision: "REV 0.8"
+  revision: "REV 0.9"
   date: "2026-12"
   fab_target: "JLCPCB-2L-1.6mm-1oz"
   shape: "circle_chord"
@@ -16,7 +16,7 @@ board:
   rear_chord_y_mm: 78.0
   thickness_mm: 1.6
   copper_oz: 1.0
-  gnd_plane_layer: "B.Cu"
+  gnd_plane_layer: "F.Cu+B.Cu"
 
 mounting:
   bolt_spec: "M3"
@@ -32,11 +32,24 @@ dfm:
   min_trace_width_mm: 0.20
   signal_trace_width_mm: 0.25
   power_3v3_width_mm: 0.50
-  power_5v_width_mm: 0.80
-  motor_trace_width_mm: 0.80
+  power_5v_width_mm: 1.20
+  motor_trace_width_mm: 1.20
   min_via_drill_mm: 0.30
   min_via_pad_mm: 0.60
   chamfer_45_mm: 1.2
+
+grounding:
+  net: "GND"
+  layers: ["F.Cu", "B.Cu"]
+  clearance_mm: 0.30
+  min_copper_width_mm: 0.25
+  edge_clearance_mm: 0.50
+  thermal_gap_mm: 0.35
+  thermal_bridge_width_mm: 0.30
+  remove_islands: true
+  via_fence_radius_mm: 36.8
+  pad_stitch_max_dist_mm: 5.5
+  min_stitch_vias: 16
 
 silkscreen:
   min_text_height_mm: 0.8
@@ -50,4 +63,4 @@ silkscreen:
 placement:
   max_decoupling_c1_to_u2_mm: 12.0
   max_decoupling_c3_to_jled_mm: 10.0
-  min_gnd_via_count: 4
+  min_gnd_via_count: 16
