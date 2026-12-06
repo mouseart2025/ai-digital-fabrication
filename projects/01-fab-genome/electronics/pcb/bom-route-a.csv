@@ -1,0 +1,23 @@
+Category,Designator,Part,Value/Spec,Package/Pitch,Qty,Function,Notes
+PCB,U1,Seeed Studio XIAO ESP32-S3,MCU Module (3.3V),XIAO-2x7-2.54mm,1,Main controller,Use 2x7 2.54mm female headers; USB-C flush with rear chord Y=78.0mm
+PCB,F1,PPTC Resettable Fuse,1.0A / 6V hold,1206 SMD,1,5V_ACT overcurrent protection,Sized for Seeed Grove-Servo 5V peak current
+PCB,D1,Schottky Diode,SS14 (1A 40V),SMA (DO-214AC),1,Reverse-polarity protection,Cathode K faces up toward 5V_ACT
+PCB,D2,Switching Diode,1N4148W (0.6V drop),SOD-123,1,WS2812B 5V->4.4V level shift,Drops 5V_ACT to ~4.4V (5V_LED) for 3.3V ESP32 DIN margin
+PCB,C1,Electrolytic Capacitor,470uF 10V,CP-Radial-6.3mm (2.5mm pitch),1,Servo 5V bulk decoupling,Align + lead with + silkscreen; prevents ESP32 brownout on servo start
+PCB,C3,Electrolytic Capacitor,100uF 10V,CP-Radial-5.0mm (2.0mm pitch),1,WS2812B 5V_LED decoupling,Align + lead with + silkscreen; adjacent to J_LED
+PCB,R1-R2,Chip Resistor,4.7k Ohm 1%,0805 SMD,2,I2C SCL/SDA pull-ups,3.3V pull-up for VL53L0X ToF bus
+PCB,R4,Chip Resistor,330 Ohm 1%,0805 SMD,1,WS2812B DIN damping resistor,Series on XIAO D3 (GPIO4) -> J_LED.1
+PCB,J_I2C,Grove 4-Pin Connector,HY2.0-4P,2.00mm 4-pin THT,1,Grove VL53L0X ToF (SCL/SDA/3V3/GND),90-deg vertical pinout silkscreen
+PCB,J_ANA,Grove 4-Pin Connector,HY2.0-4P,2.00mm 4-pin THT,1,Grove Light Sensor (A0/NC/3V3/GND),With GND guard via on PCB
+PCB,J_LED,JST-PH 3-Pin Connector,JST-PH-3P,2.00mm 3-pin THT,1,WS2812B central LED (DIN/4V4/GND),Center of Ø78mm board; routes straight up Ø6mm hollow post
+PCB,J_SERVO,Grove 4-Pin Connector,HY2.0-4P,2.00mm 4-pin THT,1,Grove-Servo direct plug (PWM/NC/5V/GND),PWM routed from XIAO D1 (GPIO2); 1.20mm 5V_ACT trace
+PCB,TP1-TP6,Test Points (PCB Pads),1.2mm SMD Pad,TP_5V/3V3/GND/PWM/LED/SDA,6,Bench bring-up probe pads,TP_PWM linked to B.Cu via plated via
+OFFBOARD,SRV1,Seeed Grove - Servo,SKU 316010005 (4.8-6V 9g),Grove HY2.0-4P cable included,1,Direct-plug petal actuator,Drop-in bottom-ear pocket + 1x top M2 screw; detach() silent idle
+OFFBOARD,S1,Seeed Grove Time-of-Flight,VL53L0X (I2C 0x29),Grove Module + 20cm HY2.0 cable,1,Hand proximity sensing (80-600mm),Mount behind 2mm smoked acrylic window (<=1.5mm air gap)
+OFFBOARD,S2,Seeed Grove Light Sensor,GL5528 Analog (3.3V),Grove Module + 20cm HY2.0 cable,1,Ambient lux sensing,Mounted beside ToF on front sensor bracket
+OFFBOARD,LED1,WS2812B LED Core,5V Addressable RGB (1-8 LEDs),3-pin JST-PH pigtail,1,2200K-3000K warm breathing core,Mounted atop stationary center column (after rack installation)
+HARDWARE,INS1-INS8,Brass Heat-Set Inserts,M3 x 4mm (OD 4.2-4.5mm),Knurled Brass,8,Mid-deck threaded anchors,4 lower (R=34mm PCB clamp) + 4 upper (R=27mm collar pillars)
+HARDWARE,BOLT_M3,Socket Head Cap Screws,M3x20mm (x4) + M3x10mm (x4),Stainless Steel,8,Sandwich base & collar lock,M3x20 from bowl bottom; M3x10 at 67.5/112.5/247.5/292.5 deg
+HARDWARE,PIN_D2,Stainless Dowel Pins,Ø2.0 x 14mm,Stainless Steel,8,Tool-free crown hinge axles,8 pcs for Variant A (6 pcs for Variant B)
+HARDWARE,BOLT_M2,M2 Socket Screws + Nuts,M2 x 10mm,Stainless Steel,9,Servo top ear (x1) + Variant A leaves (x8),1 pc locks servo top ear; 8 pcs lock birch tangs
+OPTICS,WIN1,Smoked Acrylic Window,2.0mm Cast Dark Smoked Acrylic,20 x 11mm laser-cut,1,IR-transmissive ToF front bezel,Seated flush in upper shell 28-deg front cutout
