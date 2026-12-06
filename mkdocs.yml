@@ -79,7 +79,8 @@ nav:
       - LSN-0014｜FDM 受力立柱、宽连桥与零悬空门禁规范: knowledge/lessons/LSN-0014-fdm-boss-ribs-and-zero-overhang-design.md
       - LSN-0015｜真实 STL 网格碰撞门禁、工具可达性与多视图核验: knowledge/lessons/LSN-0015-real-stl-mesh-collision-and-tool-access-gates.md
       - LSN-0016｜2 层 PCB 双面网状地覆铜与 .kicad_dru 规则闭环: knowledge/lessons/LSN-0016-2layer-pcb-grounding-pour-and-dru-rules.md
-      - LSN-0017｜交付文档与驾驶舱质量标准（CQS-1~6）: knowledge/lessons/LSN-0017-cockpit-delivery-qa-and-manufacturing-standards.md
+      - LSN-0017｜交付文档与驾驶舱质量标准（CQS-1~8）: knowledge/lessons/LSN-0017-cockpit-delivery-qa-and-manufacturing-standards.md
+      - LSN-0018｜外购模块结构尺寸与 CAD 获取管线: knowledge/lessons/LSN-0018-cots-module-dimension-and-cad-acquisition-pipeline.md
       - Fab Academy 研读与知识蒸馏管线: knowledge/harvest/README.md
   - 前沿研究:
       - RES-0001｜build123d & MCP: research/RES-0001-build123d-and-mcp.md
