@@ -620,8 +620,9 @@ def _add_mid_deck_common(tris: list[Tri], platform: dict) -> float:
     add_box(tris, -21.65, 29.8, 31.0, 1.5, 2.4, 20.0)  # Left PCB retaining wall (X=-22.4..-20.9)
     add_box(tris, +21.65, 29.8, 31.0, 1.5, 2.4, 20.0)  # Right PCB retaining wall (X=+20.9..+22.4)
     add_box(tris, 0.0, 31.2, 22.0, 42.0, 1.4, 2.0)     # Front bottom PCB seating lip (Z=21..23)
-    add_hollow_cylinder(tris, 5.5, 3.0, 21.0, 95.0, segs=24)
-    add_hollow_cylinder(tris, 8.2, 5.5, 21.0, 25.0, segs=24)
+    add_hollow_cylinder(tris, 5.5, 3.0, 21.0, 100.0, segs=24)
+    # v0.9.8 LED root collar capped at Z=21.0..23.0mm so 10-tooth rack clears by +0.87mm at full Shy bottom-out!
+    add_hollow_cylinder(tris, 8.2, 5.5, 21.0, 23.0, segs=24)
     add_box(tris, 0.0, 6.0, 50.0, 2.2, 2.0, 52.0)
     add_box(tris, 0.0, -6.0, 50.0, 2.2, 2.0, 52.0)
     return saved_ratio
@@ -795,7 +796,9 @@ def build_hinge_collar(platform: dict, fork_count: int = 8) -> list[Tri]:
 
 
 def build_vertical_rack_sleeve() -> list[Tri]:
-    """v0.8.2 ISO-53 20° 12-tooth annular rack with REAL dual longitudinal anti-rotation keyways clearing the ±Y guide rails!"""
+    """v0.9.8 ISO-53 20° 10-tooth annular rack (47.1mm tall, j=-9..0) with REAL dual anti-rotation keyways.
+    Assembled reference base Z_ref=22.37mm -> at Shy (+1.50mm) Z_bot=23.87mm (+0.87mm clear of LED collar & +2.87mm clear of Mid-Deck!),
+    at full 74deg Bloom (+20.87mm) lowest tooth Z=45.32mm engages pinion (45.65mm) & Z_top=90.30mm clears LED bulb (94.6mm)!"""
     tris: list[Tri] = []
     r_in_base = 6.2
     r_keyway = 7.45  # +0.45mm radial clearance over guide rail outer edge (R=7.0mm)!
@@ -805,17 +808,17 @@ def build_vertical_rack_sleeve() -> list[Tri]:
     half_root = half_pitch_tooth + (R_PITCH - R_ROOT) * tan20
     half_tip = half_pitch_tooth - (r_tip - R_PITCH) * tan20
 
-    # Profile points with flag is_inner so inner wall opens into ±Y keyway channels!
+    # 10 teeth (k=0..9 -> world j=-9..0): z0=0.0 -> z_top=47.06mm (zero Mid-Deck/PCB plunge & zero LED bulb crash!)
     prof: list[tuple[float, float, bool]] = [(r_in_base, 0.0, True), (R_ROOT, 0.0, False)]
-    for k in range(12):
-        zc = 3.0 + k * CIRC_PITCH
+    for k in range(10):
+        zc = 2.07 + k * CIRC_PITCH
         prof.extend([
             (R_ROOT, zc - half_root, False),
             (r_tip, zc - half_tip, False),
             (r_tip, zc + half_tip, False),
             (R_ROOT, zc + half_root, False),
         ])
-    z_top = 3.0 + 11 * CIRC_PITCH + half_root + 1.5
+    z_top = 2.07 + 9 * CIRC_PITCH + half_root + 0.8
     prof.extend([(R_ROOT, z_top, False), (r_in_base, z_top, True)])
 
     segs = 72

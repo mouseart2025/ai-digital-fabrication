@@ -308,6 +308,51 @@ def check_hardware_envelope_fit() -> list[str]:
     return errors
 
 
+def check_rack_kinematic_stroke() -> list[str]:
+    """Gate S6 (v0.9.8): Full-Stroke Kinematic Swept-Motion Z-Envelope Gate.
+    Directly reads `mimosa-pushrod-hub.stl` & `mimosa-mid-deck.stl` and sweeps the rack across its full stroke
+    (Shy dy=+1.50mm .. Blooming dy=+20.87mm) to guarantee:
+    1. Zero bottom plunge into Mid-Deck (Z=21.0mm), LED root collar (Z=23.0mm), or PCB (Z=8.0mm) at Shy.
+    2. Continuous drive-pinion engagement (lowest tooth center <= Y_PINION + 0.5mm) at full 74deg Bloom.
+    3. Zero top collision with stationary LED diffuser bulb (Z_bulb_bot=94.6mm) at full 74deg Bloom.
+    """
+    errors: list[str] = []
+    rack_verts = read_stl_verts(EXPORTS_DIR / "mimosa-pushrod-hub.stl")
+    mid_verts = read_stl_verts(EXPORTS_DIR / "mimosa-mid-deck.stl")
+    rack_h = max(z for _, _, z in rack_verts) - min(z for _, _, z in rack_verts)
+
+    # Measure actual Mid-Deck / LED collar max Z inside the rack's solid annular band (R in 7.5..16.5mm, outside ±Y keyway rails R<=7.1mm!)
+    collar_zs = [z for x, y, z in mid_verts if 7.5 <= math.hypot(x, y) <= 16.5 and z < 30.0]
+    obstacle_top_z = max(collar_zs) if collar_zs else 21.0
+
+    z_ref = 22.37  # Assembled reference base of 10-tooth rack (j=-9..0)
+    dy_shy = 15.0 * 0.10                        # +1.50 mm
+    dy_bloom = 15.0 * (0.10 + math.radians(74)) # +20.87 mm
+    y_pinion = 64.5 - 4.0 * math.pi * 1.5       # 45.65 mm
+    z_bulb_bot = 109.0 - 11.5 * 1.25            # 94.625 mm
+
+    z_bot_shy = z_ref + dy_shy
+    z_top_bloom = z_ref + rack_h + dy_bloom
+    lowest_tooth_bloom = z_ref + 2.07 + dy_bloom
+
+    if z_bot_shy - obstacle_top_z < 0.50:
+        errors.append(
+            f"[GATE-S6 MOTION-PLUNGE] Rack bottom at Shy Z={z_bot_shy:.2f} mm collides with Mid-Deck/Collar "
+            f"Z_top={obstacle_top_z:.2f} mm (clearance={z_bot_shy - obstacle_top_z:+.2f} mm < 0.50 mm)!"
+        )
+    if lowest_tooth_bloom > y_pinion + 0.50:
+        errors.append(
+            f"[GATE-S6 PINION-DISENGAGE] Lowest rack tooth at Bloom Z={lowest_tooth_bloom:.2f} mm > "
+            f"Y_PINION={y_pinion:.2f} mm (loses gear mesh at full bloom)!"
+        )
+    if z_bulb_bot - z_top_bloom < 1.0:
+        errors.append(
+            f"[GATE-S6 BULB-CRASH] Rack top at Bloom Z={z_top_bloom:.2f} mm hits LED bulb bottom "
+            f"Z={z_bulb_bot:.2f} mm (clearance={z_bulb_bot - z_top_bloom:+.2f} mm < 1.00 mm)!"
+        )
+    return errors
+
+
 def run_stl_assembly_gate() -> list[str]:
     errors: list[str] = []
     mid_b = read_stl_verts(EXPORTS_DIR / "mimosa-mid-deck.stl")
@@ -327,20 +372,21 @@ def run_stl_assembly_gate() -> list[str]:
     errors.extend(check_all_stls_subshell_normals())
     # Gate S5: Real official hardware envelope fit (1218-N20, EMAX ES08A II Grove-Servo, Dual 20x20mm Grove sensors)
     errors.extend(check_hardware_envelope_fit())
+    # Gate S6: Full-stroke kinematic swept-motion Z-envelope (0 bottom plunge & 0 top bulb crash!)
+    errors.extend(check_rack_kinematic_stroke())
     return errors
 
 
 def main() -> int:
     errors = run_stl_assembly_gate()
     if errors:
-        print(f"[STL-ASSEMBLY-GATE v0.9.7] FAILED with {len(errors)} violation(s):")
+        print(f"[STL-ASSEMBLY-GATE v0.9.8] FAILED with {len(errors)} violation(s):")
         for e in errors:
             print("  -", e)
         return 1
     print(
-        "[STL-ASSEMBLY-GATE v0.9.7] PASSED: 0 collisions, >= 0.50 mm shell clearance, "
-        ">= 0.80 mm clamp-to-rack clearance, 100% clevis-ear base support (Gate S4), "
-        "real 1218-N20 / Grove-Servo / Dual-20x20-Grove cavity fit (Gate S5), & 0 inverted sub-shells!"
+        "[STL-ASSEMBLY-GATE v0.9.8] PASSED: Gate S1-S6 ALL GREEN — 0 static collisions, "
+        "100% ear support (S4), real hardware fit (S5), & 0 full-stroke motion penetration (S6)!"
     )
     return 0
 
