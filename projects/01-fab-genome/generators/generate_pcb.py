@@ -343,15 +343,16 @@ def build_board_data(platform: dict, constraints: dict, drive_mode: str = "B") -
             {"net": "LUX_A0", "x": 46.0, "y": 18.0, "drill": 0.3, "size": 0.6},
             {"net": "I2C_SDA", "x": 27.5, "y": 55.0, "drill": 0.3, "size": 0.6},
             {"net": "I2C_SDA", "x": 27.5, "y": 32.0, "drill": 0.3, "size": 0.6},
-            {"net": "MOT_IN1", "x": 42.0, "y": 62.17, "drill": 0.3, "size": 0.6},
-            {"net": "MOT_IN2", "x": 44.5, "y": 64.71, "drill": 0.3, "size": 0.6},
+            {"net": "MOT_IN1", "x": 44.2, "y": 62.17, "drill": 0.3, "size": 0.6},
+            {"net": "MOT_IN1", "x": 47.0, "y": 28.65, "drill": 0.3, "size": 0.6},
+            {"net": "MOT_IN2", "x": 46.2, "y": 64.71, "drill": 0.3, "size": 0.6},
             {"net": "LIM_CLOSED", "x": 21.5, "y": 40.0, "drill": 0.3, "size": 0.6},
             {"net": "LIM_OPEN", "x": 18.5, "y": 42.0, "drill": 0.3, "size": 0.6},
-            # 6 GND stitching vias
-            {"net": "GND", "x": 50.5, "y": 62.17, "drill": 0.3, "size": 0.6, "stitch": True},
+            # 6 GND stitching vias (all clear of B.Cu signal corridors)
+            {"net": "GND", "x": 52.8, "y": 62.17, "drill": 0.3, "size": 0.6, "stitch": True},
             {"net": "GND", "x": 57.5, "y": 44.2, "drill": 0.3, "size": 0.6, "stitch": True},
             {"net": "GND", "x": 51.0, "y": 21.8, "drill": 0.3, "size": 0.6, "stitch": True},
-            {"net": "GND", "x": 44.5, "y": 40.5, "drill": 0.3, "size": 0.6, "stitch": True},
+            {"net": "GND", "x": 42.0, "y": 36.2, "drill": 0.3, "size": 0.6, "stitch": True},
             {"net": "GND", "x": 14.5, "y": 38.0, "drill": 0.3, "size": 0.6, "stitch": True},
             {"net": "GND", "x": 36.5, "y": 12.0, "drill": 0.3, "size": 0.6, "stitch": True},
         ]
@@ -364,19 +365,19 @@ def build_board_data(platform: dict, constraints: dict, drive_mode: str = "B") -
             {"net": "5V_ACT", "layer": "B.Cu", "width": pw_5v, "pts": [(66.0, 44.5), (66.0, 28.65)]},
             {"net": "5V_ACT", "layer": "F.Cu", "width": pw_5v, "pts": [(66.0, 28.65), (62.58, 28.65)]},
             {"net": "5V_ACT", "layer": "F.Cu", "width": pw_5v, "pts": [(62.58, 28.65), (60.0, 26.0), (60.0, 21.8), (56.45, 21.8)]},
-            {"net": "5V_ACT", "layer": "F.Cu", "width": 0.6, "pts": [(64.0, 47.0), (49.0, 47.0)]},
+            {"net": "5V_ACT", "layer": "F.Cu", "width": pw_5v, "pts": [(64.0, 47.0), (49.0, 47.0)]},
             {"net": "5V_LED", "layer": "F.Cu", "width": 0.6, "pts": [(49.0, 44.0), (41.2, 44.0), (40.0, 42.8), (40.0, 40.5)]},
             {"net": "5V_LED", "layer": "F.Cu", "width": 0.6, "pts": [(40.0, 42.8), (40.0, 48.5)]},
             # DRV8833 Motor outputs (2.00mm JST-PH)
             {"net": "MOT_OUT1", "layer": "F.Cu", "width": pw_mot, "pts": [(62.58, 31.19), (70.5, 31.5)]},
             {"net": "MOT_OUT2", "layer": "F.Cu", "width": pw_mot, "pts": [(62.58, 33.73), (70.5, 33.5)]},
-            # +3V3 Quiet Sensor Rail
+            # +3V3 Quiet Sensor Rail (uniform >= 0.50 mm per .kicad_dru)
             {"net": "+3V3", "layer": "B.Cu", "width": pw_3v3, "pts": [(47.62, 64.71), (49.5, 64.71), (49.5, 40.0)]},
             {"net": "+3V3", "layer": "F.Cu", "width": pw_3v3, "pts": [(49.5, 40.0), (49.5, 24.5), (40.0, 24.5), (32.5, 24.5), (32.5, 21.5)]},
-            {"net": "+3V3", "layer": "F.Cu", "width": 0.4, "pts": [(32.5, 21.5), (32.0, 18.5), (32.0, 12.0)]},
-            {"net": "+3V3", "layer": "F.Cu", "width": 0.4, "pts": [(49.5, 26.5), (50.0, 26.0), (50.0, 12.0)]},
-            {"net": "+3V3", "layer": "B.Cu", "width": 0.35, "pts": [(32.0, 18.5), (26.0, 18.5)]},
-            {"net": "+3V3", "layer": "F.Cu", "width": 0.35, "pts": [(26.0, 18.5), (26.0, 21.5)]},
+            {"net": "+3V3", "layer": "F.Cu", "width": pw_3v3, "pts": [(32.5, 21.5), (32.0, 18.5), (32.0, 12.0)]},
+            {"net": "+3V3", "layer": "F.Cu", "width": pw_3v3, "pts": [(49.5, 26.5), (50.0, 26.0), (50.0, 12.0)]},
+            {"net": "+3V3", "layer": "B.Cu", "width": pw_3v3, "pts": [(32.0, 18.5), (26.0, 18.5)]},
+            {"net": "+3V3", "layer": "F.Cu", "width": pw_3v3, "pts": [(26.0, 18.5), (26.0, 21.5)]},
             # Front Sensors: I2C & Analog
             {"net": "I2C_SCL", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 72.33), (24.0, 72.33), (24.0, 21.5), (24.0, 12.0), (28.0, 12.0)]},
             {"net": "I2C_SDA", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 69.79), (27.5, 69.79), (27.5, 55.0)]},
@@ -388,16 +389,16 @@ def build_board_data(platform: dict, constraints: dict, drive_mode: str = "B") -
             {"net": "LED_DIN", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 67.25), (29.5, 67.25), (29.5, 48.5), (29.5, 45.0)]},
             {"net": "LED_DIN", "layer": "F.Cu", "width": pw_sig, "pts": [(29.5, 48.5), (33.0, 48.5)]},
             {"net": "LED_OUT", "layer": "F.Cu", "width": pw_sig, "pts": [(35.0, 48.5), (38.0, 45.5), (38.0, 40.5)]},
-            # Motor Control (B.Cu under solid GND plane)
-            {"net": "MOT_IN1", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 62.17), (42.0, 62.17)]},
-            {"net": "MOT_IN1", "layer": "B.Cu", "width": pw_sig, "pts": [(42.0, 62.17), (42.0, 33.65), (47.0, 28.65), (52.42, 28.65)]},
-            {"net": "MOT_IN2", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 64.71), (44.5, 64.71)]},
-            {"net": "MOT_IN2", "layer": "B.Cu", "width": pw_sig, "pts": [(44.5, 64.71), (44.5, 35.0), (48.3, 31.19), (52.42, 31.19)]},
-            {"net": "MOT_SLEEP", "layer": "B.Cu", "width": pw_sig, "pts": [(47.62, 72.33), (52.42, 72.33), (52.42, 33.73)]},
-            # Left Limit Switches (2.00mm JST-PH)
-            {"net": "LIM_CLOSED", "layer": "B.Cu", "width": pw_sig, "pts": [(47.62, 67.25), (38.0, 67.25), (21.5, 50.75), (21.5, 40.0)]},
+            # Motor Control (B.Cu, clear of C3.2/J_LED.3 at x=42.0 and U2.4-6 at x=52.42)
+            {"net": "MOT_IN1", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 62.17), (44.2, 62.17)]},
+            {"net": "MOT_IN1", "layer": "B.Cu", "width": pw_sig, "pts": [(44.2, 62.17), (44.2, 31.45), (47.0, 28.65), (52.42, 28.65)]},
+            {"net": "MOT_IN2", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 64.71), (46.2, 64.71)]},
+            {"net": "MOT_IN2", "layer": "B.Cu", "width": pw_sig, "pts": [(46.2, 64.71), (46.2, 33.6), (48.61, 31.19), (52.42, 31.19)]},
+            {"net": "MOT_SLEEP", "layer": "B.Cu", "width": pw_sig, "pts": [(47.62, 72.33), (49.8, 72.33), (51.0, 71.13), (51.0, 35.15), (52.42, 33.73)]},
+            # Left Limit Switches (B.Cu routed cleanly through U1 pin gaps y=65.98 & y=68.52, zero PTH pad collision!)
+            {"net": "LIM_CLOSED", "layer": "B.Cu", "width": pw_sig, "pts": [(47.62, 67.25), (46.35, 65.98), (29.5, 65.98), (21.5, 57.98), (21.5, 40.0)]},
             {"net": "LIM_CLOSED", "layer": "F.Cu", "width": pw_sig, "pts": [(21.5, 40.0), (11.0, 40.0)]},
-            {"net": "LIM_OPEN", "layer": "B.Cu", "width": pw_sig, "pts": [(47.62, 69.79), (36.0, 69.79), (18.5, 52.29), (18.5, 42.0)]},
+            {"net": "LIM_OPEN", "layer": "B.Cu", "width": pw_sig, "pts": [(47.62, 69.79), (46.35, 68.52), (29.0, 68.52), (18.5, 58.02), (18.5, 42.0)]},
             {"net": "LIM_OPEN", "layer": "F.Cu", "width": pw_sig, "pts": [(18.5, 42.0), (11.0, 42.0)]},
         ]
 
@@ -482,19 +483,19 @@ def build_board_data(platform: dict, constraints: dict, drive_mode: str = "B") -
         ]
 
         vias = [
-            {"net": "5V_ACT", "x": 64.0, "y": 44.5, "drill": 0.3, "size": 0.6},
             {"net": "+3V3", "x": 49.5, "y": 40.0, "drill": 0.3, "size": 0.6},
             {"net": "+3V3", "x": 32.0, "y": 18.5, "drill": 0.3, "size": 0.6},
             {"net": "+3V3", "x": 26.0, "y": 18.5, "drill": 0.3, "size": 0.6},
             {"net": "LUX_A0", "x": 46.0, "y": 18.0, "drill": 0.3, "size": 0.6},
             {"net": "I2C_SDA", "x": 27.5, "y": 55.0, "drill": 0.3, "size": 0.6},
             {"net": "I2C_SDA", "x": 27.5, "y": 32.0, "drill": 0.3, "size": 0.6},
-            {"net": "SERVO_PWM", "x": 42.0, "y": 62.17, "drill": 0.3, "size": 0.6},
-            # 6 GND stitching vias
-            {"net": "GND", "x": 50.5, "y": 62.17, "drill": 0.3, "size": 0.6, "stitch": True},
+            {"net": "SERVO_PWM", "x": 44.2, "y": 62.17, "drill": 0.3, "size": 0.6},
+            {"net": "SERVO_PWM", "x": 47.0, "y": 32.0, "drill": 0.3, "size": 0.6},
+            # 6 GND stitching vias (all clear of B.Cu signal corridors)
+            {"net": "GND", "x": 52.0, "y": 62.17, "drill": 0.3, "size": 0.6, "stitch": True},
             {"net": "GND", "x": 60.5, "y": 41.0, "drill": 0.3, "size": 0.6, "stitch": True},
             {"net": "GND", "x": 51.0, "y": 36.0, "drill": 0.3, "size": 0.6, "stitch": True},
-            {"net": "GND", "x": 44.5, "y": 40.5, "drill": 0.3, "size": 0.6, "stitch": True},
+            {"net": "GND", "x": 42.0, "y": 36.2, "drill": 0.3, "size": 0.6, "stitch": True},
             {"net": "GND", "x": 16.0, "y": 40.0, "drill": 0.3, "size": 0.6, "stitch": True},
             {"net": "GND", "x": 36.5, "y": 12.0, "drill": 0.3, "size": 0.6, "stitch": True},
         ]
@@ -506,16 +507,16 @@ def build_board_data(platform: dict, constraints: dict, drive_mode: str = "B") -
             {"net": "5V_ACT", "layer": "F.Cu", "width": pw_5v, "pts": [(64.0, 49.5), (64.0, 47.0), (64.0, 44.5), (67.5, 44.5)]},
             {"net": "5V_ACT", "layer": "F.Cu", "width": pw_5v, "pts": [(64.0, 47.0), (58.0, 47.0), (58.0, 36.0), (55.75, 36.0)]},
             {"net": "5V_ACT", "layer": "F.Cu", "width": pw_5v, "pts": [(58.0, 38.0), (60.0, 36.0), (64.0, 36.0)]},
-            {"net": "5V_ACT", "layer": "F.Cu", "width": 0.6, "pts": [(64.0, 47.0), (49.0, 47.0)]},
+            {"net": "5V_ACT", "layer": "F.Cu", "width": pw_5v, "pts": [(64.0, 47.0), (49.0, 47.0)]},
             {"net": "5V_LED", "layer": "F.Cu", "width": 0.6, "pts": [(49.0, 44.0), (41.2, 44.0), (40.0, 42.8), (40.0, 40.5)]},
             {"net": "5V_LED", "layer": "F.Cu", "width": 0.6, "pts": [(40.0, 42.8), (40.0, 48.5)]},
-            # +3V3 Quiet Sensor Rail
+            # +3V3 Quiet Sensor Rail (uniform >= 0.50 mm per .kicad_dru)
             {"net": "+3V3", "layer": "B.Cu", "width": pw_3v3, "pts": [(47.62, 64.71), (49.5, 64.71), (49.5, 40.0)]},
             {"net": "+3V3", "layer": "F.Cu", "width": pw_3v3, "pts": [(49.5, 40.0), (49.5, 24.5), (40.0, 24.5), (32.5, 24.5), (32.5, 21.5)]},
-            {"net": "+3V3", "layer": "F.Cu", "width": 0.4, "pts": [(32.5, 21.5), (32.0, 18.5), (32.0, 12.0)]},
-            {"net": "+3V3", "layer": "F.Cu", "width": 0.4, "pts": [(49.5, 26.5), (50.0, 26.0), (50.0, 12.0)]},
-            {"net": "+3V3", "layer": "B.Cu", "width": 0.35, "pts": [(32.0, 18.5), (26.0, 18.5)]},
-            {"net": "+3V3", "layer": "F.Cu", "width": 0.35, "pts": [(26.0, 18.5), (26.0, 21.5)]},
+            {"net": "+3V3", "layer": "F.Cu", "width": pw_3v3, "pts": [(32.5, 21.5), (32.0, 18.5), (32.0, 12.0)]},
+            {"net": "+3V3", "layer": "F.Cu", "width": pw_3v3, "pts": [(49.5, 26.5), (50.0, 26.0), (50.0, 12.0)]},
+            {"net": "+3V3", "layer": "B.Cu", "width": pw_3v3, "pts": [(32.0, 18.5), (26.0, 18.5)]},
+            {"net": "+3V3", "layer": "F.Cu", "width": pw_3v3, "pts": [(26.0, 18.5), (26.0, 21.5)]},
             # Front Sensors
             {"net": "I2C_SCL", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 72.33), (24.0, 72.33), (24.0, 21.5), (24.0, 12.0), (28.0, 12.0)]},
             {"net": "I2C_SDA", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 69.79), (27.5, 69.79), (27.5, 55.0)]},
@@ -527,9 +528,9 @@ def build_board_data(platform: dict, constraints: dict, drive_mode: str = "B") -
             {"net": "LED_DIN", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 67.25), (29.5, 67.25), (29.5, 48.5), (29.5, 45.0)]},
             {"net": "LED_DIN", "layer": "F.Cu", "width": pw_sig, "pts": [(29.5, 48.5), (33.0, 48.5)]},
             {"net": "LED_OUT", "layer": "F.Cu", "width": pw_sig, "pts": [(35.0, 48.5), (38.0, 45.5), (38.0, 40.5)]},
-            # Grove-Servo PWM (D1 -> J_SERVO Pin 1)
-            {"net": "SERVO_PWM", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 62.17), (42.0, 62.17)]},
-            {"net": "SERVO_PWM", "layer": "B.Cu", "width": pw_sig, "pts": [(42.0, 62.17), (42.0, 32.0), (47.0, 32.0), (64.0, 32.0)]},
+            # Grove-Servo PWM (D1 -> J_SERVO Pin 1, clear of C3.2/J_LED.3 at x=42.0)
+            {"net": "SERVO_PWM", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 62.17), (44.2, 62.17)]},
+            {"net": "SERVO_PWM", "layer": "B.Cu", "width": pw_sig, "pts": [(44.2, 62.17), (44.2, 33.2), (45.4, 32.0), (47.0, 32.0), (64.0, 32.0)]},
         ]
 
         pin1_markers = [
@@ -605,17 +606,18 @@ def build_board_data(platform: dict, constraints: dict, drive_mode: str = "B") -
         t = max(0.0, min(1.0, ((px - ax) * vx + (py - ay) * vy) / l2))
         return math.hypot(px - (ax + t * vx), py - (ay + t * vy))
 
-    def via_is_clear(vx: float, vy: float) -> bool:
+    def via_is_clear(vx: float, vy: float, allow_under_module: bool = False) -> bool:
         if vy > rear_chord_y - 1.5 or math.hypot(vx - cx, vy - cy) > board_r - 1.4:
             return False
         for mh in mounting_holes:
             if math.hypot(vx - mh["x"], vy - mh["y"]) < (mh["pad"] / 2.0 + 1.2):
                 return False
         for comp in components:
-            if (comp["x"] - comp["w"] / 2 - 0.8 <= vx <= comp["x"] + comp["w"] / 2 + 0.8) and (
-                comp["y"] - comp["h"] / 2 - 0.8 <= vy <= comp["y"] + comp["h"] / 2 + 0.8
-            ):
-                return False
+            if not (allow_under_module and comp["kind"] == "mcu"):
+                if (comp["x"] - comp["w"] / 2 - 0.8 <= vx <= comp["x"] + comp["w"] / 2 + 0.8) and (
+                    comp["y"] - comp["h"] / 2 - 0.8 <= vy <= comp["y"] + comp["h"] / 2 + 0.8
+                ):
+                    return False
             for pad in comp["pads"]:
                 if math.hypot(vx - pad["x"], vy - pad["y"]) < (pad["size"] / 2.0 + 1.0):
                     return False
@@ -636,8 +638,8 @@ def build_board_data(platform: dict, constraints: dict, drive_mode: str = "B") -
     extra_candidates: list[tuple[float, float, str]] = [
         (55.5, 11.5, "guard"),   # J_ANA right guard via
         (43.2, 11.5, "guard"),   # J_ANA left guard via
-        (46.8, 50.2, "pad"),     # C3 GND pad adjacent (5.09mm, clear of MOT_IN2 x=44.5 & 5V_ACT y=47)
-        (47.2, 36.27, "pad"),    # U2.4 GND pad adjacent (5.2mm, clear of x=49.5 +3V3)
+        (40.2, 52.6, "pad"),     # C3 GND pad adjacent (4.48mm, clear of MOT_IN1/2 x=44.2/46.2 & U1 y=56.5)
+        (57.5, 36.27, "pad"),    # U2.4 & U2.9 shared GND stitch via centered under 2x6 DRV8833 module (5.08mm to both!)
         (67.8, 36.27, "pad"),    # U2.9 GND pad adjacent (5.2mm, clear of x=66.0 5V_ACT)
         (65.8, 38.0, "pad"),     # J_SERVO.4 GND pad adjacent
         (24.0, 48.0, "neck"),    # Left B.Cu LIM neck
@@ -655,7 +657,7 @@ def build_board_data(platform: dict, constraints: dict, drive_mode: str = "B") -
         extra_candidates.append((fx, fy, "fence"))
 
     for vx, vy, role in extra_candidates:
-        if via_is_clear(vx, vy):
+        if via_is_clear(vx, vy, allow_under_module=(role == "pad")):
             vias.append({"net": "GND", "x": vx, "y": vy, "drill": 0.3, "size": 0.6, "stitch": True, "role": role})
 
     return {
@@ -985,6 +987,8 @@ def export_kicad_pcb(board: dict, out_path: Path) -> None:
         '  (layers',
         '    (0 "F.Cu" signal)',
         '    (31 "B.Cu" signal)',
+        '    (34 "B.Paste" user)',
+        '    (35 "F.Paste" user)',
         '    (36 "B.SilkS" user "B.Silkscreen")',
         '    (37 "F.SilkS" user "F.Silkscreen")',
         '    (38 "B.Mask" user)',
@@ -993,6 +997,7 @@ def export_kicad_pcb(board: dict, out_path: Path) -> None:
         '    (46 "F.CrtYd" user "F.Courtyard")',
         '    (49 "F.Fab" user)',
         '  )',
+        '  (setup (pad_to_mask_clearance 0))',
         '  (net 0 "")',
     ]
     for n, nid in net_id.items():
@@ -1013,8 +1018,8 @@ def export_kicad_pcb(board: dict, out_path: Path) -> None:
     for z_layer in ("F.Cu", "B.Cu"):
         lines.append(
             f'  (zone (net {gnd_nid}) (net_name "GND") (layer "{z_layer}") (uuid "{uid()}")'
-            f' (connect_pads (clearance {z_clr})) (min_thickness {z_min}) (island_removal_mode 0)'
-            f' (fill yes (thermal_gap {t_gap}) (thermal_bridge_width {t_brg})) (polygon (pts {zone_pts})))'
+            f' (hatch edge 0.5) (connect_pads (clearance {z_clr})) (min_thickness {z_min}) (filled_areas_thickness no)'
+            f' (fill yes (thermal_gap {t_gap}) (thermal_bridge_width {t_brg}) (island_removal_mode 0)) (polygon (pts {zone_pts})))'
         )
 
     silk = board["silkscreen"]
@@ -1043,29 +1048,35 @@ def export_kicad_pcb(board: dict, out_path: Path) -> None:
 
     for mh in board["mounting_holes"]:
         lines.append(
-            f'  (footprint "MountingHole:MountingHole_3.2mm_M3" (layer "F.Cu") (at {mh["x"]} {mh["y"]})'
+            f'  (footprint "MountingHole:MountingHole_3.2mm_M3" (layer "F.Cu") (uuid "{uid()}") (at {mh["x"]} {mh["y"]})'
+            f' (property "Reference" "{mh["id"]}" (at 0 -4.0) (layer "F.Fab") (uuid "{uid()}") (effects (font (size 0.8 0.8) (thickness 0.15))))'
             f' (pad "1" np_thru_hole circle (at 0 0) (size {mh["drill"]} {mh["drill"]}) (drill {mh["drill"]}) (layers "*.Cu" "*.Mask") (uuid "{uid()}")))'
         )
 
     for c in board["components"]:
         rx, ry = c["ref_pos"]
-        lines.append(f'  (footprint "Mimosa:{c["pkg"]}" (layer "F.Cu") (at {c["x"]} {c["y"]})')
+        lines.append(f'  (footprint "Mimosa:{c["pkg"]}" (layer "F.Cu") (uuid "{uid()}") (at {c["x"]} {c["y"]})')
         lines.append(
             f'    (property "Reference" "{c["ref"]}" (at {round(rx - c["x"], 2)} {round(ry - c["y"], 2)}) (layer "F.SilkS") (uuid "{uid()}")'
             f' (effects (font (size 0.9 0.9) (thickness 0.15))))'
         )
-        lines.append(f'    (property "Value" "{c["value"]}" (at 0 {c["h"]/2 + 1.5:.2f}) (layer "F.Fab") (uuid "{uid()}"))')
+        lines.append(
+            f'    (property "Value" "{c["value"]}" (at 0 {c["h"]/2 + 1.5:.2f}) (layer "F.Fab") (uuid "{uid()}")'
+            f' (effects (font (size 0.8 0.8) (thickness 0.15))))'
+        )
         cyb = c["courtyard"]
         x0, y0 = round(cyb["x0"] - c["x"], 2), round(cyb["y0"] - c["y"], 2)
         x1, y1 = round(cyb["x1"] - c["x"], 2), round(cyb["y1"] - c["y"], 2)
         lines.append(f'    (fp_rect (start {x0} {y0}) (end {x1} {y1}) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd") (uuid "{uid()}"))')
         for p in c["pads"]:
             dx, dy = round(p["x"] - c["x"], 3), round(p["y"] - c["y"], 3)
-            nid = net_id.get(p["net"], 0)
+            is_nc = p["net"] == "NC" or p["net"].startswith("NC_") or p["net"].endswith("_RSVD")
+            nid = 0 if is_nc else net_id.get(p["net"], 0)
+            net_clause = "" if is_nc else f' (net {nid} "{p["net"]}")'
             if p["drill"] > 0:
                 lines.append(
                     f'    (pad "{p["num"]}" thru_hole circle (at {dx} {dy}) (size {p["size"]} {p["size"]}) (drill {p["drill"]})'
-                    f' (layers "*.Cu" "*.Mask") (net {nid} "{p["net"]}") (uuid "{uid()}"))'
+                    f' (layers "*.Cu" "*.Mask"){net_clause} (uuid "{uid()}"))'
                 )
             else:
                 lines.append(
@@ -1078,8 +1089,8 @@ def export_kicad_pcb(board: dict, out_path: Path) -> None:
         nid = net_id.get(tp["net"], 0)
         rx, ry = tp["ref_pos"]
         lines.append(
-            f'  (footprint "TestPoint:TestPoint_Pad_D1.2mm" (layer "F.Cu") (at {tp["x"]} {tp["y"]})'
-            f' (property "Reference" "{tp["ref"]}" (at {round(rx - tp["x"], 2)} {round(ry - tp["y"], 2)}) (layer "F.SilkS") (uuid "{uid()}"))'
+            f'  (footprint "TestPoint:TestPoint_Pad_D1.2mm" (layer "F.Cu") (uuid "{uid()}") (at {tp["x"]} {tp["y"]})'
+            f' (property "Reference" "{tp["ref"]}" (at {round(rx - tp["x"], 2)} {round(ry - tp["y"], 2)}) (layer "F.SilkS") (uuid "{uid()}") (effects (font (size 0.8 0.8) (thickness 0.15))))'
             f' (pad "1" smd circle (at 0 0) (size 1.2 1.2) (layers "F.Cu" "F.Mask") (net {nid} "{tp["net"]}") (uuid "{uid()}")))'
         )
 

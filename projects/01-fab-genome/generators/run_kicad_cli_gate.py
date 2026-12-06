@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Engine-Grounded KiCad CLI Gate & Gerber/Drill Export Pipeline (v0.9.3, LSN-0016).
+"""Engine-Grounded KiCad 9 CLI Gate & Gerber/Drill Export Pipeline (v0.9.3, LSN-0016).
 
-Automatically locates `kicad-cli` on macOS/Linux/Windows, then for BOTH Route B (`mimosa-base`)
-and Route A (`mimosa-base-servo`):
-  1. Runs native KiCad DRC (`kicad-cli pcb drc --refill-zones --severity-all --format json`),
+Automatically locates `kicad-cli` and KiCad's bundled `pcbnew` Python on macOS/Linux/Windows,
+then for BOTH Route B (`mimosa-base`) and Route A (`mimosa-base-servo`):
+  0. Runs genuine KiCad C++ `pcbnew.ZONE_FILLER(board).Fill(board.Zones())` to fill F.Cu + B.Cu GND pours.
+  1. Runs native KiCad 9 DRC (`kicad-cli pcb drc --severity-all --format json`),
      automatically enforcing the paired `.kicad_dru` custom rules file.
   2. Exports JLCPCB/PCBWay-ready Gerbers (`F.Cu, B.Cu, F.Mask, B.Mask, F.SilkS, B.SilkS, Edge.Cuts`)
      and Excellon drill files into `electronics/pcb/gerbers/<stem>/` + `<stem>-gerbers.zip`.
@@ -48,7 +49,34 @@ def find_kicad_cli() -> str | None:
     return None
 
 
-def run_board(kicad_cli: str, label: str, stem: str) -> bool:
+def find_kicad_python(kicad_cli: str) -> str | None:
+    """Locate KiCad's bundled Python (with pcbnew) on macOS for genuine C++ ZONE_FILLER execution."""
+    cli_path = Path(kicad_cli).resolve()
+    py_mac = cli_path.parent.parent / "Frameworks" / "Python.framework" / "Versions" / "Current" / "bin" / "python3"
+    if py_mac.is_file() and os.access(py_mac, os.X_OK):
+        return str(py_mac)
+    return None
+
+
+def fill_zones_with_pcbnew(kicad_py: str, pcb_file: Path) -> bool:
+    code = (
+        "import pcbnew, sys; "
+        "b = pcbnew.LoadBoard(sys.argv[1]); "
+        "f = pcbnew.ZONE_FILLER(b); "
+        "ok = f.Fill(b.Zones()); "
+        "b.Save(sys.argv[1]); "
+        "print(f'zones={len(b.Zones())} filled={ok}')"
+    )
+    res = subprocess.run([kicad_py, "-c", code, str(pcb_file)], capture_output=True, text=True)
+    if res.returncode != 0:
+        msg = (res.stderr.strip() + "\n" + res.stdout.strip()).strip()
+        print(f"  [WARN]  pcbnew zone fill failed (rc={res.returncode}): {msg}")
+        return False
+    print(f"  [POUR]  KiCad C++ ZONE_FILLER OK ({res.stdout.strip()})")
+    return True
+
+
+def run_board(kicad_cli: str, kicad_py: str | None, label: str, stem: str) -> bool:
     pcb_file = PCB_DIR / f"{stem}.kicad_pcb"
     dru_file = PCB_DIR / f"{stem}.kicad_dru"
     drc_json = PCB_DIR / f"{stem}-kicad-drc.json"
@@ -62,19 +90,23 @@ def run_board(kicad_cli: str, label: str, stem: str) -> bool:
     if dru_file.exists():
         print(f"  [RULE]  Paired custom rules detected: {dru_file.name}")
 
-    # 1. Native KiCad DRC with zone refill
+    # 0. Genuine KiCad C++ Zone Fill (F.Cu + B.Cu GND copper pour)
+    if kicad_py:
+        fill_zones_with_pcbnew(kicad_py, pcb_file)
+
+    # 1. Native KiCad 9 DRC
     drc_cmd = [
         kicad_cli, "pcb", "drc",
         "--format", "json",
         "--severity-all",
         "--units", "mm",
-        "--refill-zones",
         "--output", str(drc_json),
         str(pcb_file),
     ]
     res = subprocess.run(drc_cmd, capture_output=True, text=True)
-    if res.returncode not in (0, 5):  # KiCad CLI returns 5 when --exit-code-violations is set
-        print(f"  [ERROR] kicad-cli drc failed (rc={res.returncode}): {res.stderr.strip()}")
+    if res.returncode not in (0, 5):
+        msg = (res.stderr.strip() + "\n" + res.stdout.strip()).strip()
+        print(f"  [ERROR] kicad-cli drc failed (rc={res.returncode}): {msg}")
         return False
 
     report = json.loads(drc_json.read_text(encoding="utf-8"))
@@ -91,7 +123,7 @@ def run_board(kicad_cli: str, label: str, stem: str) -> bool:
     for u in unconnected[:8]:
         print(f"    - [OPEN] {u.get('description')}")
 
-    # 2. Export Gerbers (with zone refill)
+    # 2. Export Gerbers
     gerb_cmd = [
         kicad_cli, "pcb", "export", "gerbers",
         "--layers", GERBER_LAYERS,
@@ -102,7 +134,8 @@ def run_board(kicad_cli: str, label: str, stem: str) -> bool:
     ]
     g_res = subprocess.run(gerb_cmd, capture_output=True, text=True)
     if g_res.returncode != 0:
-        print(f"  [ERROR] Gerber export failed: {g_res.stderr.strip()}")
+        msg = (g_res.stderr.strip() + "\n" + g_res.stdout.strip()).strip()
+        print(f"  [ERROR] Gerber export failed: {msg}")
         return False
 
     # 3. Export Excellon Drill files
@@ -118,7 +151,8 @@ def run_board(kicad_cli: str, label: str, stem: str) -> bool:
     ]
     dr_res = subprocess.run(drill_cmd, capture_output=True, text=True)
     if dr_res.returncode != 0:
-        print(f"  [ERROR] Drill export failed: {dr_res.stderr.strip()}")
+        msg = (dr_res.stderr.strip() + "\n" + dr_res.stdout.strip()).strip()
+        print(f"  [ERROR] Drill export failed: {msg}")
         return False
 
     # 4. Package ready-to-upload Gerber ZIP (JLCPCB / PCBWay)
@@ -136,18 +170,17 @@ def main() -> int:
     kicad_cli = find_kicad_cli()
     if not kicad_cli:
         print("[KICAD-CLI-GATE] kicad-cli not found on this machine.")
-        print("Install on macOS via Homebrew:")
-        print("  brew install --cask kicad")
-        print("Then re-run:")
+        print("Install on macOS via official DMG or Homebrew, then re-run:")
         print("  python3 projects/01-fab-genome/generators/run_kicad_cli_gate.py")
         return 2
 
     ver = subprocess.run([kicad_cli, "--version"], capture_output=True, text=True).stdout.strip()
-    print(f"[KICAD-CLI-GATE] Using {kicad_cli} (version {ver})")
+    kicad_py = find_kicad_python(kicad_cli)
+    print(f"[KICAD-CLI-GATE] Using {kicad_cli} (version {ver})" + (f" + pcbnew" if kicad_py else ""))
 
     all_ok = True
     for label, stem in BOARDS:
-        ok = run_board(kicad_cli, label, stem)
+        ok = run_board(kicad_cli, kicad_py, label, stem)
         all_ok = all_ok and ok
 
     if all_ok:

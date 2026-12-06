@@ -1,0 +1,3123 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-06T20:34:36+0800",
+    "kicad_version": "9.0.6",
+    "schematic_parity": [],
+    "source": "mimosa-base.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "当前配置不包含封装库 'Mimosa'。",
+            "items": [
+                {
+                    "description": "封装 J_LIM",
+                    "pos": {
+                        "x": 11.0,
+                        "y": 40.0
+                    },
+                    "uuid": "01fedf70-2775-4e7e-bf6f-f3bdbe47c98b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'Mimosa'。",
+            "items": [
+                {
+                    "description": "封装 C3",
+                    "pos": {
+                        "x": 41.0,
+                        "y": 48.5
+                    },
+                    "uuid": "12981f16-bccc-4576-a31e-0b214c1b0791"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'Mimosa'。",
+            "items": [
+                {
+                    "description": "封装 J_I2C",
+                    "pos": {
+                        "x": 31.0,
+                        "y": 11.5
+                    },
+                    "uuid": "1a62319d-414a-4172-b293-972959d1bcef"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'Mimosa'。",
+            "items": [
+                {
+                    "description": "封装 J_MOTOR",
+                    "pos": {
+                        "x": 70.5,
+                        "y": 32.5
+                    },
+                    "uuid": "289506d4-13d5-4ce2-a97e-f8f5cb27eb7b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'Mimosa'。",
+            "items": [
+                {
+                    "description": "封装 F1",
+                    "pos": {
+                        "x": 57.5,
+                        "y": 54.0
+                    },
+                    "uuid": "3cc13d54-9711-484a-aaf8-73577a0c7002"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'Mimosa'。",
+            "items": [
+                {
+                    "description": "封装 R4",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 48.5
+                    },
+                    "uuid": "3cdcb763-42ca-4926-9b96-758efe1c699d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'Mimosa'。",
+            "items": [
+                {
+                    "description": "封装 D2",
+                    "pos": {
+                        "x": 49.0,
+                        "y": 45.5
+                    },
+                    "uuid": "3e8f118a-98a4-4442-a4c6-4a670aa5659d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'TestPoint'。",
+            "items": [
+                {
+                    "description": "封装 TP_LED",
+                    "pos": {
+                        "x": 29.5,
+                        "y": 45.0
+                    },
+                    "uuid": "62a4c215-a832-4cd3-a0d1-594699dbe4b9"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'TestPoint'。",
+            "items": [
+                {
+                    "description": "封装 TP_SDA",
+                    "pos": {
+                        "x": 27.5,
+                        "y": 28.0
+                    },
+                    "uuid": "62e30565-d6c4-470a-98f9-d1f1f3183a9c"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'TestPoint'。",
+            "items": [
+                {
+                    "description": "封装 TP_GND",
+                    "pos": {
+                        "x": 20.5,
+                        "y": 54.0
+                    },
+                    "uuid": "638dded0-e093-443f-9db2-4d764e142e91"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'MountingHole'。",
+            "items": [
+                {
+                    "description": "封装 MH3",
+                    "pos": {
+                        "x": 15.96,
+                        "y": 64.04
+                    },
+                    "uuid": "678a4bd4-9bb6-4c8d-b880-fdac4e297813"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'Mimosa'。",
+            "items": [
+                {
+                    "description": "封装 U1",
+                    "pos": {
+                        "x": 40.0,
+                        "y": 67.25
+                    },
+                    "uuid": "6816b11d-c11f-48f6-b3e5-3497643e8731"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'Mimosa'。",
+            "items": [
+                {
+                    "description": "封装 C1",
+                    "pos": {
+                        "x": 55.2,
+                        "y": 21.8
+                    },
+                    "uuid": "6f185039-e692-49eb-955d-f33043fbba22"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'Mimosa'。",
+            "items": [
+                {
+                    "description": "封装 D1",
+                    "pos": {
+                        "x": 64.0,
+                        "y": 51.0
+                    },
+                    "uuid": "6f29ce01-0f31-435b-8f3d-c6ab0e8e12fc"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'MountingHole'。",
+            "items": [
+                {
+                    "description": "封装 MH1",
+                    "pos": {
+                        "x": 15.96,
+                        "y": 15.96
+                    },
+                    "uuid": "99a440ac-a560-47a6-9750-d2517bbbd41d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'TestPoint'。",
+            "items": [
+                {
+                    "description": "封装 TP_IN1",
+                    "pos": {
+                        "x": 47.0,
+                        "y": 28.65
+                    },
+                    "uuid": "9f7581bf-5bde-4fc6-b1b4-c2b693cfbbba"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'MountingHole'。",
+            "items": [
+                {
+                    "description": "封装 MH4",
+                    "pos": {
+                        "x": 64.04,
+                        "y": 64.04
+                    },
+                    "uuid": "a0ac904b-6854-4948-a121-a5a2148848a8"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'Mimosa'。",
+            "items": [
+                {
+                    "description": "封装 J_LED",
+                    "pos": {
+                        "x": 40.0,
+                        "y": 40.5
+                    },
+                    "uuid": "be72aae4-7f37-4a5a-a9e7-48714ca37684"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'Mimosa'。",
+            "items": [
+                {
+                    "description": "封装 U2",
+                    "pos": {
+                        "x": 57.5,
+                        "y": 35.0
+                    },
+                    "uuid": "c065f90a-c983-4403-a9de-f6389feb6539"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'MountingHole'。",
+            "items": [
+                {
+                    "description": "封装 MH2",
+                    "pos": {
+                        "x": 64.04,
+                        "y": 15.96
+                    },
+                    "uuid": "d14e1829-c5ba-4cae-b795-071ed9e2d02d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'Mimosa'。",
+            "items": [
+                {
+                    "description": "封装 J_ANA",
+                    "pos": {
+                        "x": 49.0,
+                        "y": 11.5
+                    },
+                    "uuid": "fa9884bb-6bcc-4a29-9816-46e606dedae1"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'Mimosa'。",
+            "items": [
+                {
+                    "description": "封装 R2",
+                    "pos": {
+                        "x": 31.5,
+                        "y": 21.5
+                    },
+                    "uuid": "fdb7622b-8fbb-4e20-a568-993a98af6b9d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'TestPoint'。",
+            "items": [
+                {
+                    "description": "封装 TP_3V3",
+                    "pos": {
+                        "x": 40.0,
+                        "y": 24.5
+                    },
+                    "uuid": "fee812ac-41a4-44f8-9364-f6538e5f3a15"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'Mimosa'。",
+            "items": [
+                {
+                    "description": "封装 R1",
+                    "pos": {
+                        "x": 25.0,
+                        "y": 21.5
+                    },
+                    "uuid": "ff3732a1-498b-4112-81d2-425e1cad2043"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "当前配置不包含封装库 'TestPoint'。",
+            "items": [
+                {
+                    "description": "封装 TP_5V",
+                    "pos": {
+                        "x": 67.5,
+                        "y": 44.5
+                    },
+                    "uuid": "ffe3a57a-cf5f-49e0-98a5-69d443c8d236"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'GND'",
+                    "pos": {
+                        "x": 52.0,
+                        "y": 17.5
+                    },
+                    "uuid": "990433de-e2dd-4b8e-96de-91edc35bf1fd"
+                },
+                {
+                    "description": "C1 的 矩形, 位于 F.Courtyard",
+                    "pos": {
+                        "x": 51.6,
+                        "y": 18.2
+                    },
+                    "uuid": "ca76308a-2cb5-4bfd-afa6-8afa9f7458bb"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0250 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 圆形",
+                    "pos": {
+                        "x": 30.2,
+                        "y": 59.63
+                    },
+                    "uuid": "e208e389-c36a-4227-bfc9-3f026a8b529b"
+                },
+                {
+                    "description": "U1 的 矩形, 位于 F.Courtyard",
+                    "pos": {
+                        "x": 30.6,
+                        "y": 56.1
+                    },
+                    "uuid": "83cd2e85-e51a-4331-9afa-586651985516"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '+'",
+                    "pos": {
+                        "x": 37.9,
+                        "y": 48.5
+                    },
+                    "uuid": "b061c299-acb7-405e-b1fb-da9f72de415c"
+                },
+                {
+                    "description": "C3 的 矩形, 位于 F.Courtyard",
+                    "pos": {
+                        "x": 38.1,
+                        "y": 45.6
+                    },
+                    "uuid": "5b0f32ea-0284-4de9-ac2a-56be07b340e9"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0250 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 圆形",
+                    "pos": {
+                        "x": 50.4,
+                        "y": 28.65
+                    },
+                    "uuid": "21ccb58d-0325-4253-9518-219cc5eee8c5"
+                },
+                {
+                    "description": "U2 的 矩形, 位于 F.Courtyard",
+                    "pos": {
+                        "x": 50.8,
+                        "y": 26.7
+                    },
+                    "uuid": "c16f3c0b-516c-4b16-a788-e9950225c9f4"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'K'",
+                    "pos": {
+                        "x": 51.3,
+                        "y": 42.9
+                    },
+                    "uuid": "c7e7415e-66bd-412f-8fee-27fcb965c9dc"
+                },
+                {
+                    "description": "U2 的 矩形, 位于 F.Courtyard",
+                    "pos": {
+                        "x": 50.8,
+                        "y": 26.7
+                    },
+                    "uuid": "c16f3c0b-516c-4b16-a788-e9950225c9f4"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0738 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '4V4'",
+                    "pos": {
+                        "x": 40.0,
+                        "y": 36.8
+                    },
+                    "uuid": "12cffa53-6a14-4721-b680-53e1737c4c3b"
+                },
+                {
+                    "description": "J_LED 的 矩形, 位于 F.Courtyard",
+                    "pos": {
+                        "x": 35.6,
+                        "y": 37.85
+                    },
+                    "uuid": "8fcf0e0a-071c-4e4c-96e7-8583a426746e"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 线段",
+                    "pos": {
+                        "x": 62.6,
+                        "y": 48.2
+                    },
+                    "uuid": "ee7dfa2e-4f83-4b20-ad5d-0acf3af5cb47"
+                },
+                {
+                    "description": "D1 的 矩形, 位于 F.Courtyard",
+                    "pos": {
+                        "x": 62.3,
+                        "y": 48.3
+                    },
+                    "uuid": "2053d69d-f365-4f5f-8ac6-4944ca91add8"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1040 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '+'",
+                    "pos": {
+                        "x": 59.4,
+                        "y": 21.8
+                    },
+                    "uuid": "d8659015-1312-4ab6-9ece-b2901415e22b"
+                },
+                {
+                    "description": "C1 的 矩形, 位于 F.Courtyard",
+                    "pos": {
+                        "x": 51.6,
+                        "y": 18.2
+                    },
+                    "uuid": "ca76308a-2cb5-4bfd-afa6-8afa9f7458bb"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "U2 的参考字段",
+                    "pos": {
+                        "x": 57.5,
+                        "y": 25.8
+                    },
+                    "uuid": "a5c7e6d8-84fc-48ba-a61e-d0e4e5e9e9c3"
+                },
+                {
+                    "description": "C1 的 矩形, 位于 F.Courtyard",
+                    "pos": {
+                        "x": 51.6,
+                        "y": 18.2
+                    },
+                    "uuid": "ca76308a-2cb5-4bfd-afa6-8afa9f7458bb"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0357 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'GND'",
+                    "pos": {
+                        "x": 42.0,
+                        "y": 36.8
+                    },
+                    "uuid": "30854667-bc00-4282-9ece-b9eb738efa84"
+                },
+                {
+                    "description": "J_LED 的 矩形, 位于 F.Courtyard",
+                    "pos": {
+                        "x": 35.6,
+                        "y": 37.85
+                    },
+                    "uuid": "8fcf0e0a-071c-4e4c-96e7-8583a426746e"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1310 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'DIN'",
+                    "pos": {
+                        "x": 38.0,
+                        "y": 36.8
+                    },
+                    "uuid": "7e47a1cd-d37b-4611-8787-b976ee29919f"
+                },
+                {
+                    "description": "J_LED 的 矩形, 位于 F.Courtyard",
+                    "pos": {
+                        "x": 35.6,
+                        "y": 37.85
+                    },
+                    "uuid": "8fcf0e0a-071c-4e4c-96e7-8583a426746e"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'NC'",
+                    "pos": {
+                        "x": 48.0,
+                        "y": 17.5
+                    },
+                    "uuid": "03d03e6a-25f1-4f2c-a5f3-6e5e1f7ee97c"
+                },
+                {
+                    "description": "J_ANA 的值字段 (Grove-Light)",
+                    "pos": {
+                        "x": 49.0,
+                        "y": 16.75
+                    },
+                    "uuid": "dc379a3d-e2db-47c6-be49-c5aef5ea4a93"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1449 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'A0'",
+                    "pos": {
+                        "x": 46.0,
+                        "y": 17.5
+                    },
+                    "uuid": "4f8d0fca-5529-4f28-a865-5127ae89b46e"
+                },
+                {
+                    "description": "J_ANA 的值字段 (Grove-Light)",
+                    "pos": {
+                        "x": 49.0,
+                        "y": 16.75
+                    },
+                    "uuid": "dc379a3d-e2db-47c6-be49-c5aef5ea4a93"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0687 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'GND'",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 17.5
+                    },
+                    "uuid": "6409d3ee-1ed1-47f5-9e91-332db0a25e4d"
+                },
+                {
+                    "description": "J_I2C 的值字段 (Grove-I2C (ToF))",
+                    "pos": {
+                        "x": 31.0,
+                        "y": 16.75
+                    },
+                    "uuid": "7746adeb-c822-46c2-8d1d-151ebafc91b4"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0853 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'GND'",
+                    "pos": {
+                        "x": 52.0,
+                        "y": 17.5
+                    },
+                    "uuid": "990433de-e2dd-4b8e-96de-91edc35bf1fd"
+                },
+                {
+                    "description": "J_ANA 的值字段 (Grove-Light)",
+                    "pos": {
+                        "x": 49.0,
+                        "y": 16.75
+                    },
+                    "uuid": "dc379a3d-e2db-47c6-be49-c5aef5ea4a93"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0602 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '3V3'",
+                    "pos": {
+                        "x": 50.0,
+                        "y": 17.5
+                    },
+                    "uuid": "af81b452-8efc-4bce-817b-c215e08685f5"
+                },
+                {
+                    "description": "J_ANA 的值字段 (Grove-Light)",
+                    "pos": {
+                        "x": 49.0,
+                        "y": 16.75
+                    },
+                    "uuid": "dc379a3d-e2db-47c6-be49-c5aef5ea4a93"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0952 mm)",
+            "items": [
+                {
+                    "description": "C3 的参考字段",
+                    "pos": {
+                        "x": 41.0,
+                        "y": 52.3
+                    },
+                    "uuid": "bf8788e7-5b71-4a6b-94ac-8cf083551540"
+                },
+                {
+                    "description": "C3 的值字段 (100uF 10V)",
+                    "pos": {
+                        "x": 41.0,
+                        "y": 52.5
+                    },
+                    "uuid": "d1f3661a-b5ae-4422-a479-ebe7321371bf"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "R4 的参考字段",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 50.8
+                    },
+                    "uuid": "29234741-0ec1-4937-90a9-07c3f13ec981"
+                },
+                {
+                    "description": "R4 的值字段 (330R)",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 50.7
+                    },
+                    "uuid": "f92a4c50-df64-40f0-b705-563057826753"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0374 mm)",
+            "items": [
+                {
+                    "description": "U2 的参考字段",
+                    "pos": {
+                        "x": 57.5,
+                        "y": 25.8
+                    },
+                    "uuid": "a5c7e6d8-84fc-48ba-a61e-d0e4e5e9e9c3"
+                },
+                {
+                    "description": "C1 的值字段 (470uF 10V)",
+                    "pos": {
+                        "x": 55.2,
+                        "y": 26.5
+                    },
+                    "uuid": "02f65c9c-9a29-4dd6-975f-aa2238e30496"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'SDA'",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.5
+                    },
+                    "uuid": "0371e8f8-6b5e-441a-804d-eaec8437be90"
+                },
+                {
+                    "description": "J_I2C 的值字段 (Grove-I2C (ToF))",
+                    "pos": {
+                        "x": 31.0,
+                        "y": 16.75
+                    },
+                    "uuid": "7746adeb-c822-46c2-8d1d-151ebafc91b4"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0440 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'SCL'",
+                    "pos": {
+                        "x": 28.0,
+                        "y": 17.5
+                    },
+                    "uuid": "d19e5dab-43e5-4d4c-b14d-09ebf1217191"
+                },
+                {
+                    "description": "J_I2C 的值字段 (Grove-I2C (ToF))",
+                    "pos": {
+                        "x": 31.0,
+                        "y": 16.75
+                    },
+                    "uuid": "7746adeb-c822-46c2-8d1d-151ebafc91b4"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1429 mm)",
+            "items": [
+                {
+                    "description": "R1 的参考字段",
+                    "pos": {
+                        "x": 25.0,
+                        "y": 23.8
+                    },
+                    "uuid": "3fbf1164-79c3-44bb-8991-0012e8b1bd42"
+                },
+                {
+                    "description": "R1 的值字段 (4.7k)",
+                    "pos": {
+                        "x": 25.0,
+                        "y": 23.7
+                    },
+                    "uuid": "c09066f0-ac9d-4ff3-a96f-38e77573ff19"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1429 mm)",
+            "items": [
+                {
+                    "description": "R2 的参考字段",
+                    "pos": {
+                        "x": 31.5,
+                        "y": 23.8
+                    },
+                    "uuid": "6b0329cf-5adc-4891-b309-77926a07110d"
+                },
+                {
+                    "description": "R2 的值字段 (4.7k)",
+                    "pos": {
+                        "x": 31.5,
+                        "y": 23.7
+                    },
+                    "uuid": "56a45728-1ab4-45ed-ac1f-522636bdb18d"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '3V3'",
+                    "pos": {
+                        "x": 32.0,
+                        "y": 17.5
+                    },
+                    "uuid": "edff8235-edd3-4ba3-8971-b78e794a91dd"
+                },
+                {
+                    "description": "J_I2C 的值字段 (Grove-I2C (ToF))",
+                    "pos": {
+                        "x": 31.0,
+                        "y": 16.75
+                    },
+                    "uuid": "7746adeb-c822-46c2-8d1d-151ebafc91b4"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 圆形",
+                    "pos": {
+                        "x": 44.6,
+                        "y": 10.2
+                    },
+                    "uuid": "8d42523c-9c1b-4e98-bca7-380c9bcda843"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'NC'",
+                    "pos": {
+                        "x": 48.0,
+                        "y": 17.5
+                    },
+                    "uuid": "03d03e6a-25f1-4f2c-a5f3-6e5e1f7ee97c"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'A0'",
+                    "pos": {
+                        "x": 46.0,
+                        "y": 17.5
+                    },
+                    "uuid": "4f8d0fca-5529-4f28-a865-5127ae89b46e"
+                },
+                {
+                    "description": "走线 [LUX_A0] (F.Cu), 长度: 6.0000 mm",
+                    "pos": {
+                        "x": 46.0,
+                        "y": 18.0
+                    },
+                    "uuid": "71788af8-ced3-458e-956e-c17e08fa60d3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0585 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'A0'",
+                    "pos": {
+                        "x": 46.0,
+                        "y": 17.5
+                    },
+                    "uuid": "4f8d0fca-5529-4f28-a865-5127ae89b46e"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'GND'",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 17.5
+                    },
+                    "uuid": "6409d3ee-1ed1-47f5-9e91-332db0a25e4d"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1365 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'A0'",
+                    "pos": {
+                        "x": 46.0,
+                        "y": 17.5
+                    },
+                    "uuid": "4f8d0fca-5529-4f28-a865-5127ae89b46e"
+                },
+                {
+                    "description": "过孔 [LUX_A0] (F.Cu - B.Cu)",
+                    "pos": {
+                        "x": 46.0,
+                        "y": 18.0
+                    },
+                    "uuid": "7300aeaf-ff2d-44ce-8d2f-df5c254d1fd2"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'GND'",
+                    "pos": {
+                        "x": 52.0,
+                        "y": 17.5
+                    },
+                    "uuid": "990433de-e2dd-4b8e-96de-91edc35bf1fd"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1127 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '3V3'",
+                    "pos": {
+                        "x": 50.0,
+                        "y": 17.5
+                    },
+                    "uuid": "af81b452-8efc-4bce-817b-c215e08685f5"
+                },
+                {
+                    "description": "走线 [+3V3] (F.Cu), 长度: 14.0000 mm",
+                    "pos": {
+                        "x": 50.0,
+                        "y": 26.0
+                    },
+                    "uuid": "a674c456-df66-4958-9f84-4d680bfb99d8"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0378 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '3V3'",
+                    "pos": {
+                        "x": 50.0,
+                        "y": 17.5
+                    },
+                    "uuid": "af81b452-8efc-4bce-817b-c215e08685f5"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'D5'",
+                    "pos": {
+                        "x": 35.1,
+                        "y": 72.33
+                    },
+                    "uuid": "0e4df2cb-5d76-4783-8312-7dbc3314ee7e"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'D4'",
+                    "pos": {
+                        "x": 35.1,
+                        "y": 69.79
+                    },
+                    "uuid": "a5dd163e-da92-4e87-8a7b-1912d5858e17"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'D3'",
+                    "pos": {
+                        "x": 35.1,
+                        "y": 67.25
+                    },
+                    "uuid": "b3d52bdd-1127-4c12-a081-a7090cc2733e"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '5V'",
+                    "pos": {
+                        "x": 44.9,
+                        "y": 59.63
+                    },
+                    "uuid": "92ad7406-a9d3-43a0-8c31-bdda868aba3a"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1127 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'GND'",
+                    "pos": {
+                        "x": 44.9,
+                        "y": 62.17
+                    },
+                    "uuid": "b8d232e8-cee7-4ae9-9d9a-69ecb486f05e"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1234 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'GND'",
+                    "pos": {
+                        "x": 44.9,
+                        "y": 62.17
+                    },
+                    "uuid": "b8d232e8-cee7-4ae9-9d9a-69ecb486f05e"
+                },
+                {
+                    "description": "走线 [MOT_IN1] (F.Cu), 长度: 11.8200 mm",
+                    "pos": {
+                        "x": 32.38,
+                        "y": 62.17
+                    },
+                    "uuid": "2dc136ac-f04e-4a70-9d0a-510a1d1116ac"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '3V3'",
+                    "pos": {
+                        "x": 44.9,
+                        "y": 64.71
+                    },
+                    "uuid": "a33779c1-4a79-422c-86fa-23672e98f81a"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '3V3'",
+                    "pos": {
+                        "x": 44.9,
+                        "y": 64.71
+                    },
+                    "uuid": "a33779c1-4a79-422c-86fa-23672e98f81a"
+                },
+                {
+                    "description": "走线 [MOT_IN2] (F.Cu), 长度: 13.8200 mm",
+                    "pos": {
+                        "x": 32.38,
+                        "y": 64.71
+                    },
+                    "uuid": "89cd3560-7a56-4807-8ec9-cd71450f5cdc"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1381 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'GND'",
+                    "pos": {
+                        "x": 44.9,
+                        "y": 62.17
+                    },
+                    "uuid": "b8d232e8-cee7-4ae9-9d9a-69ecb486f05e"
+                },
+                {
+                    "description": "过孔 [MOT_IN1] (F.Cu - B.Cu)",
+                    "pos": {
+                        "x": 44.2,
+                        "y": 62.17
+                    },
+                    "uuid": "ffe9a68d-cfd7-4a06-8e7a-cc6923dd1245"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'D1'",
+                    "pos": {
+                        "x": 35.1,
+                        "y": 62.17
+                    },
+                    "uuid": "61ff3f71-2512-4dca-9f3d-4604266131e8"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'D1'",
+                    "pos": {
+                        "x": 35.1,
+                        "y": 62.17
+                    },
+                    "uuid": "61ff3f71-2512-4dca-9f3d-4604266131e8"
+                },
+                {
+                    "description": "走线 [MOT_IN1] (F.Cu), 长度: 11.8200 mm",
+                    "pos": {
+                        "x": 32.38,
+                        "y": 62.17
+                    },
+                    "uuid": "2dc136ac-f04e-4a70-9d0a-510a1d1116ac"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'D2'",
+                    "pos": {
+                        "x": 35.1,
+                        "y": 64.71
+                    },
+                    "uuid": "f50b5d1b-e85b-4df6-820f-20ce01035b72"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1234 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'D2'",
+                    "pos": {
+                        "x": 35.1,
+                        "y": 64.71
+                    },
+                    "uuid": "f50b5d1b-e85b-4df6-820f-20ce01035b72"
+                },
+                {
+                    "description": "走线 [MOT_IN2] (F.Cu), 长度: 13.8200 mm",
+                    "pos": {
+                        "x": 32.38,
+                        "y": 64.71
+                    },
+                    "uuid": "89cd3560-7a56-4807-8ec9-cd71450f5cdc"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1232 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '3V3'",
+                    "pos": {
+                        "x": 44.9,
+                        "y": 64.71
+                    },
+                    "uuid": "a33779c1-4a79-422c-86fa-23672e98f81a"
+                },
+                {
+                    "description": "过孔 [MOT_IN2] (F.Cu - B.Cu)",
+                    "pos": {
+                        "x": 46.2,
+                        "y": 64.71
+                    },
+                    "uuid": "085fa811-3aec-4e65-8c55-44a50bf824b6"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'D6'",
+                    "pos": {
+                        "x": 35.1,
+                        "y": 74.87
+                    },
+                    "uuid": "4a7de68d-246c-41d2-92ac-a32c772db3b0"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0259 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'USB-C ▼'",
+                    "pos": {
+                        "x": 40.0,
+                        "y": 76.2
+                    },
+                    "uuid": "47d5762e-ae0c-4be6-860a-05de48052973"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'D7'",
+                    "pos": {
+                        "x": 44.9,
+                        "y": 74.87
+                    },
+                    "uuid": "2273113c-21a1-4a23-8a3e-120358035913"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'D8'",
+                    "pos": {
+                        "x": 44.9,
+                        "y": 72.33
+                    },
+                    "uuid": "545ae0b6-22d7-4bc1-a012-29659ef87f78"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'D9'",
+                    "pos": {
+                        "x": 44.9,
+                        "y": 69.79
+                    },
+                    "uuid": "f9f93b90-8939-4c79-819a-2c6e398daadd"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'D10'",
+                    "pos": {
+                        "x": 44.9,
+                        "y": 67.25
+                    },
+                    "uuid": "64023c65-d0c6-4af9-ab77-3ce704e05905"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 圆形",
+                    "pos": {
+                        "x": 30.2,
+                        "y": 59.63
+                    },
+                    "uuid": "e208e389-c36a-4227-bfc9-3f026a8b529b"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'D0'",
+                    "pos": {
+                        "x": 35.1,
+                        "y": 59.63
+                    },
+                    "uuid": "0e9f73ed-80ad-4ced-bf2a-9c275e555b35"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "C3 的参考字段",
+                    "pos": {
+                        "x": 41.0,
+                        "y": 52.3
+                    },
+                    "uuid": "bf8788e7-5b71-4a6b-94ac-8cf083551540"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0473 mm)",
+            "items": [
+                {
+                    "description": "C3 的参考字段",
+                    "pos": {
+                        "x": 41.0,
+                        "y": 52.3
+                    },
+                    "uuid": "bf8788e7-5b71-4a6b-94ac-8cf083551540"
+                },
+                {
+                    "description": "过孔 [GND] (F.Cu - B.Cu)",
+                    "pos": {
+                        "x": 40.2,
+                        "y": 52.6
+                    },
+                    "uuid": "cc96fbaa-0a1e-4b05-aad2-3ab062a1a926"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '+'",
+                    "pos": {
+                        "x": 37.9,
+                        "y": 48.5
+                    },
+                    "uuid": "b061c299-acb7-405e-b1fb-da9f72de415c"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0751 mm)",
+            "items": [
+                {
+                    "description": "R4 的参考字段",
+                    "pos": {
+                        "x": 34.0,
+                        "y": 50.8
+                    },
+                    "uuid": "29234741-0ec1-4937-90a9-07c3f13ec981"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 圆形",
+                    "pos": {
+                        "x": 50.4,
+                        "y": 28.65
+                    },
+                    "uuid": "21ccb58d-0325-4253-9518-219cc5eee8c5"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1128 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 线段",
+                    "pos": {
+                        "x": 47.7,
+                        "y": 42.9
+                    },
+                    "uuid": "f59c1240-1ab9-4ee0-af80-6a77815f8bb4"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'K'",
+                    "pos": {
+                        "x": 51.3,
+                        "y": 42.9
+                    },
+                    "uuid": "c7e7415e-66bd-412f-8fee-27fcb965c9dc"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "TP_IN1 的参考字段",
+                    "pos": {
+                        "x": 47.0,
+                        "y": 26.8
+                    },
+                    "uuid": "54413dcf-012c-4449-90bb-807351558940"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '4V4'",
+                    "pos": {
+                        "x": 40.0,
+                        "y": 36.8
+                    },
+                    "uuid": "12cffa53-6a14-4721-b680-53e1737c4c3b"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 圆形",
+                    "pos": {
+                        "x": 68.7,
+                        "y": 31.5
+                    },
+                    "uuid": "20809f2f-f63b-4a53-8723-9d5865ed8716"
+                },
+                {
+                    "description": "走线 [MOT_OUT1] (F.Cu), 长度: 7.9261 mm",
+                    "pos": {
+                        "x": 62.58,
+                        "y": 31.19
+                    },
+                    "uuid": "680c5ea6-5a9f-4f23-bf02-34e669e240b3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1401 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'M1'",
+                    "pos": {
+                        "x": 74.2,
+                        "y": 31.5
+                    },
+                    "uuid": "d9e9d08d-0d03-4709-b9dd-495fcc8cc52a"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'M2'",
+                    "pos": {
+                        "x": 74.2,
+                        "y": 33.5
+                    },
+                    "uuid": "ea1c1938-70f9-4b25-82e4-1045a543e838"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0936 mm)",
+            "items": [
+                {
+                    "description": "J_MOTOR 的参考字段",
+                    "pos": {
+                        "x": 70.5,
+                        "y": 28.4
+                    },
+                    "uuid": "87962399-6f07-4977-9089-fa01d2199d34"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "D2 的参考字段",
+                    "pos": {
+                        "x": 52.0,
+                        "y": 45.8
+                    },
+                    "uuid": "475ccb8e-8d7b-4641-aa33-5fdf8b95af22"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1164 mm)",
+            "items": [
+                {
+                    "description": "D2 的参考字段",
+                    "pos": {
+                        "x": 52.0,
+                        "y": 45.8
+                    },
+                    "uuid": "475ccb8e-8d7b-4641-aa33-5fdf8b95af22"
+                },
+                {
+                    "description": "走线 [5V_ACT] (F.Cu), 长度: 15.0000 mm",
+                    "pos": {
+                        "x": 64.0,
+                        "y": 47.0
+                    },
+                    "uuid": "6d9fb3e7-f14a-41ec-8bbf-b256d4a5a379"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0505 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 线段",
+                    "pos": {
+                        "x": 62.6,
+                        "y": 48.2
+                    },
+                    "uuid": "ee7dfa2e-4f83-4b20-ad5d-0acf3af5cb47"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 线段",
+                    "pos": {
+                        "x": 62.6,
+                        "y": 48.2
+                    },
+                    "uuid": "ee7dfa2e-4f83-4b20-ad5d-0acf3af5cb47"
+                },
+                {
+                    "description": "走线 [5V_ACT] (F.Cu), 长度: 2.5000 mm",
+                    "pos": {
+                        "x": 64.0,
+                        "y": 49.5
+                    },
+                    "uuid": "455fd1a9-71c7-417c-8528-ba6e0b8e0e1d"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'K'",
+                    "pos": {
+                        "x": 66.5,
+                        "y": 48.2
+                    },
+                    "uuid": "2c05323f-97d8-46ca-b012-c5c543634433"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F1 的参考字段",
+                    "pos": {
+                        "x": 57.5,
+                        "y": 51.4
+                    },
+                    "uuid": "6ccceed7-060a-473e-91ee-981399210f4c"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0173 mm)",
+            "items": [
+                {
+                    "description": "D1 的参考字段",
+                    "pos": {
+                        "x": 67.4,
+                        "y": 51.0
+                    },
+                    "uuid": "c3924541-5f04-4c6f-a57f-e799d24569dd"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '+'",
+                    "pos": {
+                        "x": 59.4,
+                        "y": 21.8
+                    },
+                    "uuid": "d8659015-1312-4ab6-9ece-b2901415e22b"
+                },
+                {
+                    "description": "走线 [5V_ACT] (F.Cu), 长度: 1.6971 mm",
+                    "pos": {
+                        "x": 60.0,
+                        "y": 23.0
+                    },
+                    "uuid": "0e8e5c6d-183a-4f7a-bc23-69f922246101"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '+'",
+                    "pos": {
+                        "x": 59.4,
+                        "y": 21.8
+                    },
+                    "uuid": "d8659015-1312-4ab6-9ece-b2901415e22b"
+                },
+                {
+                    "description": "走线 [5V_ACT] (F.Cu), 长度: 2.3500 mm",
+                    "pos": {
+                        "x": 58.8,
+                        "y": 21.8
+                    },
+                    "uuid": "a56bfb46-8e63-4dfc-965a-e4c326ad53b7"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "C1 的参考字段",
+                    "pos": {
+                        "x": 55.2,
+                        "y": 17.5
+                    },
+                    "uuid": "7f6ba489-55f5-4f91-9c89-fa553e47a0d5"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1376 mm)",
+            "items": [
+                {
+                    "description": "U2 的参考字段",
+                    "pos": {
+                        "x": 57.5,
+                        "y": 25.8
+                    },
+                    "uuid": "a5c7e6d8-84fc-48ba-a61e-d0e4e5e9e9c3"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0216 mm)",
+            "items": [
+                {
+                    "description": "TP_5V 的参考字段",
+                    "pos": {
+                        "x": 70.8,
+                        "y": 44.5
+                    },
+                    "uuid": "f4da69fa-b424-4b4f-b2c4-d9a7b3363983"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '1218-N20 · Ø78mm'",
+                    "pos": {
+                        "x": 13.8,
+                        "y": 29.4
+                    },
+                    "uuid": "1b903d27-8ed1-4302-937f-172b995d2b1b"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'MIMOSA-B REV 0.8.1'",
+                    "pos": {
+                        "x": 13.8,
+                        "y": 27.2
+                    },
+                    "uuid": "72dcf89a-b038-44c6-bc41-cc11fc003f2a"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1242 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'SDA'",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.5
+                    },
+                    "uuid": "0371e8f8-6b5e-441a-804d-eaec8437be90"
+                },
+                {
+                    "description": "走线 [I2C_SDA] (F.Cu), 长度: 6.5000 mm",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 18.5
+                    },
+                    "uuid": "67832a3b-94db-4e9d-b703-80f7e54c6d0a"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'SDA'",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.5
+                    },
+                    "uuid": "0371e8f8-6b5e-441a-804d-eaec8437be90"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1462 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'SDA'",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.5
+                    },
+                    "uuid": "0371e8f8-6b5e-441a-804d-eaec8437be90"
+                },
+                {
+                    "description": "走线 [I2C_SDA] (F.Cu), 长度: 3.0414 mm",
+                    "pos": {
+                        "x": 30.5,
+                        "y": 21.5
+                    },
+                    "uuid": "19c69e7c-60cc-4165-80f7-54674b282292"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'SCL'",
+                    "pos": {
+                        "x": 28.0,
+                        "y": 17.5
+                    },
+                    "uuid": "d19e5dab-43e5-4d4c-b14d-09ebf1217191"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "R1 的参考字段",
+                    "pos": {
+                        "x": 25.0,
+                        "y": 23.8
+                    },
+                    "uuid": "3fbf1164-79c3-44bb-8991-0012e8b1bd42"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1357 mm)",
+            "items": [
+                {
+                    "description": "R1 的参考字段",
+                    "pos": {
+                        "x": 25.0,
+                        "y": 23.8
+                    },
+                    "uuid": "3fbf1164-79c3-44bb-8991-0012e8b1bd42"
+                },
+                {
+                    "description": "走线 [I2C_SCL] (F.Cu), 长度: 49.6300 mm",
+                    "pos": {
+                        "x": 24.0,
+                        "y": 71.13
+                    },
+                    "uuid": "eeeedcf6-3ca8-4eba-bfd8-032f1314019f"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0846 mm)",
+            "items": [
+                {
+                    "description": "R2 的参考字段",
+                    "pos": {
+                        "x": 31.5,
+                        "y": 23.8
+                    },
+                    "uuid": "6b0329cf-5adc-4891-b309-77926a07110d"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1357 mm)",
+            "items": [
+                {
+                    "description": "R2 的参考字段",
+                    "pos": {
+                        "x": 31.5,
+                        "y": 23.8
+                    },
+                    "uuid": "6b0329cf-5adc-4891-b309-77926a07110d"
+                },
+                {
+                    "description": "走线 [I2C_SDA] (F.Cu), 长度: 3.5000 mm",
+                    "pos": {
+                        "x": 30.5,
+                        "y": 25.0
+                    },
+                    "uuid": "4535d2ab-4e66-49dd-bb02-074f617afce7"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1393 mm)",
+            "items": [
+                {
+                    "description": "R2 的参考字段",
+                    "pos": {
+                        "x": 31.5,
+                        "y": 23.8
+                    },
+                    "uuid": "6b0329cf-5adc-4891-b309-77926a07110d"
+                },
+                {
+                    "description": "走线 [+3V3] (F.Cu), 长度: 1.8600 mm",
+                    "pos": {
+                        "x": 32.5,
+                        "y": 23.36
+                    },
+                    "uuid": "3c50d126-2c1c-48cd-883e-4d9a435797c0"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1421 mm)",
+            "items": [
+                {
+                    "description": "R2 的参考字段",
+                    "pos": {
+                        "x": 31.5,
+                        "y": 23.8
+                    },
+                    "uuid": "6b0329cf-5adc-4891-b309-77926a07110d"
+                },
+                {
+                    "description": "走线 [+3V3] (F.Cu), 长度: 1.6122 mm",
+                    "pos": {
+                        "x": 33.64,
+                        "y": 24.5
+                    },
+                    "uuid": "adc2678c-c9c1-4a18-8c08-a4c6b6982f19"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "TP_SDA 的参考字段",
+                    "pos": {
+                        "x": 27.5,
+                        "y": 30.0
+                    },
+                    "uuid": "376ad353-0ea1-44fb-b43c-46a7f7777751"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "TP_SDA 的参考字段",
+                    "pos": {
+                        "x": 27.5,
+                        "y": 30.0
+                    },
+                    "uuid": "376ad353-0ea1-44fb-b43c-46a7f7777751"
+                },
+                {
+                    "description": "走线 [I2C_SDA] (F.Cu), 长度: 4.0000 mm",
+                    "pos": {
+                        "x": 27.5,
+                        "y": 32.0
+                    },
+                    "uuid": "e6a86650-1822-4f87-8acf-a3925c789517"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0078 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 圆形",
+                    "pos": {
+                        "x": 26.6,
+                        "y": 10.2
+                    },
+                    "uuid": "d27fc3f4-a9e4-4a23-9f3c-b59a352a3c62"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '▲ FRONT (ToF)'",
+                    "pos": {
+                        "x": 40.0,
+                        "y": 5.0
+                    },
+                    "uuid": "abaf1b60-df60-49e9-88f1-44f80c8893b4"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '3V3'",
+                    "pos": {
+                        "x": 32.0,
+                        "y": 17.5
+                    },
+                    "uuid": "edff8235-edd3-4ba3-8971-b78e794a91dd"
+                },
+                {
+                    "description": "走线 [+3V3] (F.Cu), 长度: 6.5000 mm",
+                    "pos": {
+                        "x": 32.0,
+                        "y": 18.5
+                    },
+                    "uuid": "c1f5499d-ae04-4987-838b-3bfbce9e4bd2"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1132 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '3V3'",
+                    "pos": {
+                        "x": 32.0,
+                        "y": 17.5
+                    },
+                    "uuid": "edff8235-edd3-4ba3-8971-b78e794a91dd"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1146 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '3V3'",
+                    "pos": {
+                        "x": 32.0,
+                        "y": 17.5
+                    },
+                    "uuid": "edff8235-edd3-4ba3-8971-b78e794a91dd"
+                },
+                {
+                    "description": "走线 [+3V3] (F.Cu), 长度: 3.0414 mm",
+                    "pos": {
+                        "x": 32.5,
+                        "y": 21.5
+                    },
+                    "uuid": "c5db5787-4f07-4423-b4d2-05a578e1c039"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0991 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 '3V3'",
+                    "pos": {
+                        "x": 32.0,
+                        "y": 17.5
+                    },
+                    "uuid": "edff8235-edd3-4ba3-8971-b78e794a91dd"
+                },
+                {
+                    "description": "过孔 [+3V3] (F.Cu - B.Cu)",
+                    "pos": {
+                        "x": 32.0,
+                        "y": 18.5
+                    },
+                    "uuid": "15476854-23c9-420b-92ec-d1ee8df81073"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "J_I2C 的参考字段",
+                    "pos": {
+                        "x": 31.0,
+                        "y": 6.4
+                    },
+                    "uuid": "8bee314d-ad0a-4e92-8875-84dd89211d1e"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "J_ANA 的参考字段",
+                    "pos": {
+                        "x": 49.0,
+                        "y": 6.4
+                    },
+                    "uuid": "a602f388-52a6-4293-851f-0910ec6ea557"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 圆形",
+                    "pos": {
+                        "x": 9.2,
+                        "y": 38.0
+                    },
+                    "uuid": "5c20d3cd-9239-4d76-b3fa-581a4849606c"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'CLS'",
+                    "pos": {
+                        "x": 15.6,
+                        "y": 40.0
+                    },
+                    "uuid": "e2f5e58d-6e18-4e1c-9431-bbfb58587e2a"
+                },
+                {
+                    "description": "走线 [LIM_CLOSED] (F.Cu), 长度: 10.5000 mm",
+                    "pos": {
+                        "x": 21.5,
+                        "y": 40.0
+                    },
+                    "uuid": "95bf10c5-116a-4930-adcc-d140e809c636"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1025 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'CLS'",
+                    "pos": {
+                        "x": 15.6,
+                        "y": 40.0
+                    },
+                    "uuid": "e2f5e58d-6e18-4e1c-9431-bbfb58587e2a"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'OPN'",
+                    "pos": {
+                        "x": 15.6,
+                        "y": 42.4
+                    },
+                    "uuid": "2097642a-aea9-403c-836d-df0d07172087"
+                },
+                {
+                    "description": "走线 [LIM_OPEN] (F.Cu), 长度: 7.5000 mm",
+                    "pos": {
+                        "x": 18.5,
+                        "y": 42.0
+                    },
+                    "uuid": "6d71db3d-1c9c-4c8f-84e8-4d49773237c2"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1215 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'OPN'",
+                    "pos": {
+                        "x": 15.6,
+                        "y": 42.4
+                    },
+                    "uuid": "2097642a-aea9-403c-836d-df0d07172087"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "TP_LED 的参考字段",
+                    "pos": {
+                        "x": 29.5,
+                        "y": 43.0
+                    },
+                    "uuid": "977c41f1-fa83-49d0-b0ab-39da6e00a99b"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.1272 mm)",
+            "items": [
+                {
+                    "description": "TP_GND 的参考字段",
+                    "pos": {
+                        "x": 20.5,
+                        "y": 56.0
+                    },
+                    "uuid": "1c3d77f6-36c3-4ca1-afdc-576faf5a1795"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "J_LIM 的参考字段",
+                    "pos": {
+                        "x": 11.0,
+                        "y": 34.8
+                    },
+                    "uuid": "08e6d2da-8aeb-4f26-9402-54250f0d43fb"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'GND'",
+                    "pos": {
+                        "x": 15.6,
+                        "y": 37.6
+                    },
+                    "uuid": "9191a309-14df-4e2c-88e9-f401c31f041c"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0774 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'GND'",
+                    "pos": {
+                        "x": 15.6,
+                        "y": 37.6
+                    },
+                    "uuid": "9191a309-14df-4e2c-88e9-f401c31f041c"
+                },
+                {
+                    "description": "过孔 [GND] (F.Cu - B.Cu)",
+                    "pos": {
+                        "x": 14.5,
+                        "y": 38.0
+                    },
+                    "uuid": "6ba9e0e5-3cfd-4023-9f53-cca24916d251"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'GND'",
+                    "pos": {
+                        "x": 42.0,
+                        "y": 36.8
+                    },
+                    "uuid": "30854667-bc00-4282-9ece-b9eb738efa84"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'GND'",
+                    "pos": {
+                        "x": 42.0,
+                        "y": 36.8
+                    },
+                    "uuid": "30854667-bc00-4282-9ece-b9eb738efa84"
+                },
+                {
+                    "description": "过孔 [GND] (F.Cu - B.Cu)",
+                    "pos": {
+                        "x": 42.0,
+                        "y": 36.2
+                    },
+                    "uuid": "17325969-0113-454f-96ea-154e84d9fbed"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0223 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 圆形",
+                    "pos": {
+                        "x": 36.3,
+                        "y": 38.8
+                    },
+                    "uuid": "0b677325-1462-4035-8a7b-7af6837e4e1b"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "F.Silkscreen 上的 PCB 文本 'DIN'",
+                    "pos": {
+                        "x": 38.0,
+                        "y": 36.8
+                    },
+                    "uuid": "7e47a1cd-d37b-4611-8787-b976ee29919f"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "U1 的参考字段",
+                    "pos": {
+                        "x": 40.0,
+                        "y": 55.2
+                    },
+                    "uuid": "557409f4-9cb8-4637-8850-f5278fdb82bb"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "J_LED 的参考字段",
+                    "pos": {
+                        "x": 40.0,
+                        "y": 34.5
+                    },
+                    "uuid": "0690c1aa-9d59-4886-9c83-d7cdc6850748"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "丝印重叠 (Silkscreen Pad Clearance 间距 0.1500 mm; 实际 0.0000 mm)",
+            "items": [
+                {
+                    "description": "TP_3V3 的参考字段",
+                    "pos": {
+                        "x": 40.0,
+                        "y": 26.4
+                    },
+                    "uuid": "9e0f5145-a4bd-4262-9728-c972c8bade20"
+                },
+                {
+                    "description": "填充区[GND]在 F.Cu 上, 优先级 0",
+                    "pos": {
+                        "x": 77.44,
+                        "y": 40.0
+                    },
+                    "uuid": "c14f59a6-3bc7-40c7-a25b-2cffb8401bd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        }
+    ]
+}

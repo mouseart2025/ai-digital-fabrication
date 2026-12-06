@@ -63,3 +63,14 @@ supersedes: []
 | 日期 | 实验／项目 | 条件是否相同 | 结果 | 对规则的修改 |
 |---|---|---|---|---|
 | 2026-12-06 | Project 01 v0.9.2 双路线圆形板（`.kicad_dru` + 11/11 DRC+ERC） | — | 双面铺铜 + 过孔围栏 + 1.2mm 电源线一次通过 11/11 门禁 | — |
+
+
+## 5. KiCad 9.0.6 真引擎实测闭环记录（v0.9.3）
+
+在接入本机 `kicad-cli 9.0.6` 与内置 `pcbnew.ZONE_FILLER` 后，真引擎在首轮校验中直接暴露了自研 Python DRC 脚本遗漏的 **5 类真实物理与格式缺陷**，全部已完成闭环清零：
+
+1. **底层走线穿通 PTH 插件焊盘短路（`shorting_items` + `solder_mask_bridge`）**：自研脚本仅检查同层「走线 vs 走线」交叉，未检查 `B.Cu` 走线穿过异网通孔焊盘（如 `MOT_IN1`/`SERVO_PWM` 在 `x=42.0` 穿过 `C3.2`/`J_LED.3` 的 GND 焊盘、`MOT_SLEEP` 穿过 `U2.4–6`、`LIM_CLOSED/OPEN` 斜穿 `U1` 左侧焊盘）。通过移出安全走廊与从 `U1` 引脚中缝（`y=65.98 / 68.52`，两侧净距 `0.295 mm > 0.20 mm`）穿出彻底清零。
+2. **自定义规则 `.kicad_dru` 强制拦截隐性线宽不足（`track_width`）**：`+3V3` 分支残留的 `0.35 / 0.40 mm` 及 `5V_ACT → D2` 的 `0.60 mm` 被 `.kicad_dru` 自动拦截，已统一提升至 `0.50 mm` 与 `1.20 mm`。
+3. **测试点跨层悬空与 `NC` 共网陷阱（`unconnected_items`）**：`F.Cu` 贴片测试点（`TP_IN1`/`TP_PWM`）落在 `B.Cu` 走线上未打换层过孔；多个空脚共用 `"NC"` 网名被 KiCad 误判为待连网络（空脚在 `.kicad_pcb` 中必须留空网 `net 0`）。
+4. **KiCad 9 CLI 铺铜工作流**：KiCad 9.0.6 的 `kicad-cli pcb drc` 不支持 `--refill-zones` 参数，需在管线中先调用 `KiCad.app` 内置 Python 执行 `pcbnew.ZONE_FILLER(board).Fill(board.Zones())`，再运行 `kicad-cli pcb drc` 与 `kicad-cli pcb export gerbers/drill`。
+5. **实测最终结果**：路线 B（`mimosa-base.kicad_pcb`）与路线 A（`mimosa-base-servo.kicad_pcb`）均达到 **KiCad 9.0.6 `errors=0, unconnected=0, via_dangling=0`**，双面 `F.Cu + B.Cu` 铜皮真填充通过，并自动输出可直接发嘉立创/板厂的 10 文件 Gerber + Excellon 钻孔 ZIP 包。
