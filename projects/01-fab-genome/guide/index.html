@@ -607,10 +607,10 @@
             <button id="btnPcbDriveA" onclick="window.setDriveMode('A')">路线 A 板｜Grove-Servo 全Seeed</button>
           </div>
           <div class="box">
-            <div class="box-title" id="pcbLayerTitle">图层开关（15 器件 · 35 条 45°走线 · 18 过孔含 6 颗 GND 缝合过孔）</div>
+            <div class="box-title" id="pcbLayerTitle">图层开关（15 器件 · 35 条 45°走线 · 42 过孔含 30 颗 GND 缝合过孔）</div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:13px;">
               <label style="cursor:pointer;"><input type="checkbox" id="lyMask" checked onchange="window.renderPcbViewer()"/> 绿油阻焊 (Mask)</label>
-              <label style="cursor:pointer;"><input type="checkbox" id="lyFCu" checked onchange="window.renderPcbViewer()"/> 顶层铜线 (F.Cu 红)</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="lyFCu" checked onchange="window.renderPcbViewer()"/> 顶层铜线 &amp; 铺地 (F.Cu 红)</label>
               <label style="cursor:pointer;"><input type="checkbox" id="lyBCu" checked onchange="window.renderPcbViewer()"/> 底层铜线 &amp; 铺地 (B.Cu)</label>
               <label style="cursor:pointer;"><input type="checkbox" id="lyPads" checked onchange="window.renderPcbViewer()"/> 器件、焊盘与过孔</label>
               <label style="cursor:pointer;"><input type="checkbox" id="lySilk" checked onchange="window.renderPcbViewer()"/> 完整丝印 (F.SilkS)</label>
@@ -8386,12 +8386,23 @@
       const s = 6.2, ox = 112, oy = 32;
       const sx = x => (ox + x * s).toFixed(1);
       const sy = y => (oy + y * s).toFixed(1);
+      const cx = PCB_DATA.board_mm.cx || 40.0, cy = PCB_DATA.board_mm.cy || 40.0;
       const polyPts = (PCB_DATA.board_mm.outline || []).map(([x,y]) => `${sx(x)},${sy(y)}`).join(' ');
+      const pourPts = (PCB_DATA.board_mm.outline || []).map(([x,y]) => `${sx(cx + (x - cx)*0.96)},${sy(cy + (y - cy)*0.96)}`).join(' ');
       const fCnt = PCB_DATA.traces.filter(t => t.layer === 'F.Cu').length;
       const bCnt = PCB_DATA.traces.filter(t => t.layer === 'B.Cu').length;
+      const stitchCnt = (PCB_DATA.vias || []).filter(v => v.stitch).length;
+      const gndHot = activeNet === 'GND';
 
-      let out = `<rect x="0" y="0" width="720" height="560" fill="#090d16"/>`;
+      let out = `<defs><pattern id="rtFcuHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#f87171" stroke-opacity="${gndHot ? '0.45' : '0.22'}" stroke-width="1.4"/></pattern></defs>`;
+      out += `<rect x="0" y="0" width="720" height="560" fill="#090d16"/>`;
       out += `<polygon points="${polyPts}" fill="#0f172a" stroke="#475569" stroke-width="1.8" stroke-dasharray="6 4"/>`;
+      if (showBCu) {
+        out += `<polygon points="${pourPts}" fill="#0ea5e9" fill-opacity="${gndHot ? '0.28' : '0.13'}" stroke="#38bdf8" stroke-opacity="${gndHot ? '0.85' : '0.42'}" stroke-width="1.1" stroke-dasharray="5 4"/>`;
+      }
+      if (showFCu) {
+        out += `<polygon points="${pourPts}" fill="url(#rtFcuHatch)" stroke="#f87171" stroke-opacity="${gndHot ? '0.75' : '0.35'}" stroke-width="1.0" stroke-dasharray="3 3"/>`;
+      }
       for (const c of PCB_DATA.components) {
         const bx = ox + (c.x - c.w/2)*s, by = oy + (c.y - c.h/2)*s, bw = c.w*s, bh = c.h*s;
         out += `<g style="cursor:pointer;" onclick="window.inspectComp('${c.ref}')"><rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="transparent" stroke="#334155" stroke-width="1" stroke-dasharray="3 2"/></g>`;
@@ -8399,6 +8410,7 @@
         out += `<text x="${sx(rx)}" y="${sy(ry)}" text-anchor="middle" dominant-baseline="middle" font-family="monospace" font-size="8.5" fill="#64748b" style="pointer-events:none;">${c.ref}</text>`;
       }
       for (const mh of PCB_DATA.mounting_holes) {
+        out += `<circle cx="${sx(mh.x)}" cy="${sy(mh.y)}" r="${((mh.pad/2 + 0.5)*s).toFixed(1)}" fill="#090d16" fill-opacity="0.85"/>`;
         out += `<circle cx="${sx(mh.x)}" cy="${sy(mh.y)}" r="${(mh.pad/2*s).toFixed(1)}" fill="none" stroke="#eab308" stroke-width="1.4" stroke-dasharray="3 2"/>`;
         out += `<circle cx="${sx(mh.x)}" cy="${sy(mh.y)}" r="${(mh.drill/2*s).toFixed(1)}" fill="#090d16" stroke="#eab308" stroke-width="1"/>`;
       }
@@ -8410,6 +8422,7 @@
           const stroke = match ? (activeNet === 'ALL' ? col : '#fde047') : '#334155';
           const op = match ? '0.96' : '0.18';
           const pts = tr.pts.map(([x, y]) => `${sx(x)},${sy(y)}`).join(' ');
+          out += `<polyline points="${pts}" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="${((tr.width + 0.60)*s).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`;
           out += `<polyline points="${pts}" fill="none" stroke="${stroke}" stroke-opacity="${op}" stroke-width="${Math.max(1.8, tr.width*s).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`;
           if (match && !labeled.has(tr.net) && tr.pts.length >= 2) {
             const mx = (tr.pts[0][0] + tr.pts[tr.pts.length - 1][0]) / 2;
@@ -8437,8 +8450,8 @@
         out += `<circle cx="${sx(v.x)}" cy="${sy(v.y)}" r="${(v.size/2*s + 1.0).toFixed(1)}" fill="${ring}" stroke="#fff" stroke-width="0.9"/>`;
         out += `<circle cx="${sx(v.x)}" cy="${sy(v.y)}" r="${(v.drill/2*s).toFixed(1)}" fill="#090d16"/>`;
       }
-      out += `<text x="360" y="18" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#e2e8f0">2 层铜箔布线核验图（F.Cu 红 ${fCnt} 条 · B.Cu 蓝 ${bCnt} 条 · 过孔 ${PCB_DATA.vias.length} 颗 · 无绿油遮挡）</text>`;
-      out += `<text x="360" y="548" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#94a3b8">线宽：5V/电机 0.8mm ｜ 3.3V 0.5mm ｜ 信号 0.25mm ｜ 全部 45° 倒角 · 黄环=换层过孔 · 蓝环=GND缝合过孔</text>`;
+      out += `<text x="360" y="18" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#e2e8f0">2 层双面覆铜布线核验图（F.Cu 红 ${fCnt} 条 · B.Cu 蓝 ${bCnt} 条 · ${PCB_DATA.vias.length} 过孔含 ${stitchCnt} 颗 GND 缝合）</text>`;
+      out += `<text x="360" y="548" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#94a3b8">线宽：5V/电机 1.2mm ｜ 3.3V 0.5mm ｜ 信号 0.25mm ｜ F.Cu+B.Cu 双面覆铜(间距0.3mm/退边0.5mm) · 蓝环=GND缝合</text>`;
       svg.innerHTML = out;
     }
 
@@ -8477,7 +8490,8 @@
       const drcBox = document.getElementById('pcbDrcSummary');
       const lt = document.getElementById('pcbLayerTitle');
       if (lt) {
-        lt.textContent = `图层开关（${PCB_DATA.components.length} 器件 · ${PCB_DATA.traces.length} 条 45°走线 · ${PCB_DATA.vias.length} 过孔含 6 颗 GND 缝合过孔）`;
+        const stitchCnt = (PCB_DATA.vias || []).filter(v => v.stitch).length;
+        lt.textContent = `图层开关（${PCB_DATA.components.length} 器件 · ${PCB_DATA.traces.length} 条 45°走线 · ${PCB_DATA.vias.length} 过孔含 ${stitchCnt} 颗 GND 缝合过孔）`;
       }
       if (drcBox && PCB_DATA.drc_report) {
         drcBox.innerHTML = PCB_DATA.drc_report.map(g =>

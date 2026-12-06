@@ -1114,10 +1114,12 @@ def export_realistic_svg(board: dict, out_path: Path) -> None:
 
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {svg_w:.0f} {svg_h:.0f}" width="{svg_w:.0f}" height="{svg_h:.0f}" role="img" aria-label="机械含羞草 v{board["version"]} {mode_lbl} PCB">',
+        '  <defs><pattern id="fcuPour" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#f87171" stroke-opacity="0.24" stroke-width="1.4"/></pattern></defs>',
         f'  <rect x="0" y="0" width="{svg_w:.0f}" height="{svg_h:.0f}" rx="14" fill="#0f172a"/>',
-        f'  <text x="{svg_w/2:.0f}" y="28" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, \'PingFang SC\', sans-serif" font-size="14" font-weight="700" fill="#f8fafc">机械含羞草 v{board["version"]}｜{mode_lbl}（9/9 DRC · 真实 2.00mm 间距 · 90° 竖排丝印）</text>',
+        f'  <text x="{svg_w/2:.0f}" y="28" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, \'PingFang SC\', sans-serif" font-size="14" font-weight="700" fill="#f8fafc">机械含羞草 v{board["version"]}｜{mode_lbl}（11/11 DRC+ERC · 双面 GND 覆铜 · 90° 竖排丝印）</text>',
         f'  <polygon points="{poly_pts}" fill="#14532d" stroke="#22c55e" stroke-width="2" stroke-linejoin="round"/>',
-        f'  <polygon points="{pour_pts}" fill="#0ea5e9" fill-opacity="0.16" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="5 4"/>',
+        f'  <polygon points="{pour_pts}" fill="#0ea5e9" fill-opacity="0.16" stroke="#38bdf8" stroke-opacity="0.42" stroke-width="1" stroke-dasharray="5 4"/>',
+        f'  <polygon points="{pour_pts}" fill="url(#fcuPour)" stroke="#f87171" stroke-opacity="0.32" stroke-width="0.9" stroke-dasharray="3 3"/>',
     ]
 
     for cyb in board["courtyards"]:
@@ -1410,16 +1412,22 @@ def export_routing_svg(board: dict, out_path: Path) -> None:
     svg_h = 80.0 * scale + pad_y * 2 + 28
     sx = lambda x: pad_x + x * scale
     sy = lambda y: pad_y + y * scale
+    cx, cy = board["board_mm"]["cx"], board["board_mm"]["cy"]
     poly_pts = " ".join(f"{sx(x):.1f},{sy(y):.1f}" for x, y in board["board_mm"]["outline"])
+    pour_pts = " ".join(f"{sx(cx + (x - cx) * 0.96):.1f},{sy(cy + (y - cy) * 0.96):.1f}" for x, y in board["board_mm"]["outline"])
     mode_lbl = "路线 B（1218-N20 + DRV8833）" if board["drive_mode"] == "B" else "路线 A（Grove-Servo）"
     fcu_cnt = sum(1 for t in board["traces"] if t["layer"] == "F.Cu")
     bcu_cnt = sum(1 for t in board["traces"] if t["layer"] == "B.Cu")
+    stitch_cnt = sum(1 for v in board["vias"] if v.get("stitch"))
 
     out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {svg_w:.0f} {svg_h:.0f}" width="{svg_w:.0f}" height="{svg_h:.0f}" role="img" aria-label="机械含羞草 {mode_lbl} 2层铜箔布线图">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {svg_w:.0f} {svg_h:.0f}" width="{svg_w:.0f}" height="{svg_h:.0f}" role="img" aria-label="机械含羞草 {mode_lbl} 2层双面覆铜布线图">',
+        '  <defs><pattern id="fcuHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#f87171" stroke-opacity="0.22" stroke-width="1.4"/></pattern></defs>',
         f'  <rect x="0" y="0" width="{svg_w:.0f}" height="{svg_h:.0f}" rx="14" fill="#090d16"/>',
-        f'  <text x="{svg_w/2:.0f}" y="26" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#f8fafc">2 层铜箔布线核验图｜{mode_lbl}（F.Cu 红 {fcu_cnt} 条 · B.Cu 蓝 {bcu_cnt} 条 · 过孔 {len(board["vias"])} 颗）</text>',
+        f'  <text x="{svg_w/2:.0f}" y="26" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#f8fafc">2 层双面覆铜布线核验图｜{mode_lbl}（F.Cu 红 {fcu_cnt} 条 · B.Cu 蓝 {bcu_cnt} 条 · {len(board["vias"])} 过孔含 {stitch_cnt} 颗 GND 缝合）</text>',
         f'  <polygon points="{poly_pts}" fill="#0f172a" stroke="#475569" stroke-width="1.8" stroke-dasharray="6 4"/>',
+        f'  <polygon points="{pour_pts}" fill="#0ea5e9" fill-opacity="0.14" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.1" stroke-dasharray="5 4"/>',
+        f'  <polygon points="{pour_pts}" fill="url(#fcuHatch)" stroke="#f87171" stroke-opacity="0.38" stroke-width="1.0" stroke-dasharray="3 3"/>',
     ]
 
     # Subtle ghost component outlines so pad alignment is obvious
@@ -1430,16 +1438,18 @@ def export_routing_svg(board: dict, out_path: Path) -> None:
         out.append(f'  <text x="{sx(rx):.1f}" y="{sy(ry):.1f}" text-anchor="middle" dominant-baseline="middle" font-family="monospace" font-size="8.8" fill="#64748b">{c["ref"]}</text>')
 
     for mh in board["mounting_holes"]:
+        out.append(f'  <circle cx="{sx(mh["x"]):.1f}" cy="{sy(mh["y"]):.1f}" r="{(mh["pad"]/2 + 0.5)*scale:.1f}" fill="#090d16" fill-opacity="0.85"/>')
         out.append(f'  <circle cx="{sx(mh["x"]):.1f}" cy="{sy(mh["y"]):.1f}" r="{mh["pad"]/2*scale:.1f}" fill="none" stroke="#eab308" stroke-width="1.4" stroke-dasharray="3 2"/>')
         out.append(f'  <circle cx="{sx(mh["x"]):.1f}" cy="{sy(mh["y"]):.1f}" r="{mh["drill"]/2*scale:.1f}" fill="#090d16" stroke="#eab308" stroke-width="1"/>')
 
-    # Draw B.Cu then F.Cu traces with net-name callouts on midpoints of longer traces
+    # Draw B.Cu then F.Cu traces with 0.30mm GND pour clearance halos + net-name callouts
     labeled_nets: set[str] = set()
     for layer, color in (("B.Cu", "#38bdf8"), ("F.Cu", "#f87171")):
         for tr in board["traces"]:
             if tr["layer"] != layer:
                 continue
             pts_str = " ".join(f"{sx(x):.1f},{sy(y):.1f}" for x, y in tr["pts"])
+            out.append(f'  <polyline points="{pts_str}" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="{(tr["width"] + 0.60)*scale:.1f}" stroke-linecap="round" stroke-linejoin="round"/>')
             out.append(f'  <polyline points="{pts_str}" fill="none" stroke="{color}" stroke-width="{max(2.0, tr["width"]*scale):.1f}" stroke-linecap="round" stroke-linejoin="round"/>')
             if tr["net"] not in labeled_nets and len(tr["pts"]) >= 2:
                 mx = (tr["pts"][0][0] + tr["pts"][-1][0]) / 2.0

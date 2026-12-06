@@ -1,7 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720" width="720" height="720" role="img" aria-label="机械含羞草 路线 A（Grove-Servo） 2层铜箔布线图">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720" width="720" height="720" role="img" aria-label="机械含羞草 路线 A（Grove-Servo） 2层双面覆铜布线图">
+  <defs><pattern id="fcuHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#f87171" stroke-opacity="0.22" stroke-width="1.4"/></pattern></defs>
   <rect x="0" y="0" width="720" height="720" rx="14" fill="#090d16"/>
-  <text x="360" y="26" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#f8fafc">2 层铜箔布线核验图｜路线 A（Grove-Servo）（F.Cu 红 20 条 · B.Cu 蓝 5 条 · 过孔 39 颗）</text>
+  <text x="360" y="26" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#f8fafc">2 层双面覆铜布线核验图｜路线 A（Grove-Servo）（F.Cu 红 20 条 · B.Cu 蓝 5 条 · 39 过孔含 31 颗 GND 缝合）</text>
   <polygon points="648.6,346.0 647.5,371.2 644.2,396.1 638.8,420.7 631.2,444.7 621.6,468.0 609.9,490.3 596.4,511.5 581.1,531.5 564.1,550.1 545.5,567.1 525.5,582.4 504.3,595.9 482.0,607.6 458.7,617.2 434.7,624.8 410.1,627.2 385.2,627.2 360.0,627.2 334.8,627.2 309.9,627.2 285.3,624.8 261.3,617.2 238.0,607.6 215.7,595.9 194.5,582.4 174.5,567.1 155.9,550.1 138.9,531.5 123.6,511.5 110.1,490.3 98.4,468.0 88.8,444.7 81.2,420.7 75.8,396.1 72.5,371.2 71.4,346.0 72.5,320.8 75.8,295.9 81.2,271.3 88.8,247.3 98.4,224.0 110.1,201.7 123.6,180.5 138.9,160.5 155.9,141.9 174.5,124.9 194.5,109.6 215.7,96.1 238.0,84.4 261.3,74.8 285.3,67.2 309.9,61.8 334.8,58.5 360.0,57.4 385.2,58.5 410.1,61.8 434.7,67.2 458.7,74.8 482.0,84.4 504.3,96.1 525.5,109.6 545.5,124.9 564.1,141.9 581.1,160.5 596.4,180.5 609.9,201.7 621.6,224.0 631.2,247.3 638.8,271.3 644.2,295.9 647.5,320.8" fill="#0f172a" stroke="#475569" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <polygon points="637.1,346.0 636.0,370.2 632.9,394.1 627.6,417.7 620.4,440.8 611.1,463.1 599.9,484.5 587.0,504.9 572.3,524.1 555.9,541.9 538.1,558.3 518.9,573.0 498.5,585.9 477.1,597.1 454.8,606.4 431.7,613.6 408.1,616.0 384.2,616.0 360.0,616.0 335.8,616.0 311.9,616.0 288.3,613.6 265.2,606.4 242.9,597.1 221.5,585.9 201.1,573.0 181.9,558.3 164.1,541.9 147.7,524.1 133.0,504.9 120.1,484.5 108.9,463.1 99.6,440.8 92.4,417.7 87.1,394.1 84.0,370.2 82.9,346.0 84.0,321.8 87.1,297.9 92.4,274.3 99.6,251.2 108.9,228.9 120.1,207.5 133.0,187.1 147.7,167.9 164.1,150.1 181.9,133.7 201.1,119.0 221.5,106.1 242.9,94.9 265.2,85.6 288.3,78.4 311.9,73.1 335.8,70.0 360.0,68.9 384.2,70.0 408.1,73.1 431.7,78.4 454.8,85.6 477.1,94.9 498.5,106.1 518.9,119.0 538.1,133.7 555.9,150.1 572.3,167.9 587.0,187.1 599.9,207.5 611.1,228.9 620.4,251.2 627.6,274.3 632.9,297.9 636.0,321.8" fill="#0ea5e9" fill-opacity="0.14" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.1" stroke-dasharray="5 4"/>
+  <polygon points="637.1,346.0 636.0,370.2 632.9,394.1 627.6,417.7 620.4,440.8 611.1,463.1 599.9,484.5 587.0,504.9 572.3,524.1 555.9,541.9 538.1,558.3 518.9,573.0 498.5,585.9 477.1,597.1 454.8,606.4 431.7,613.6 408.1,616.0 384.2,616.0 360.0,616.0 335.8,616.0 311.9,616.0 288.3,613.6 265.2,606.4 242.9,597.1 221.5,585.9 201.1,573.0 181.9,558.3 164.1,541.9 147.7,524.1 133.0,504.9 120.1,484.5 108.9,463.1 99.6,440.8 92.4,417.7 87.1,394.1 84.0,370.2 82.9,346.0 84.0,321.8 87.1,297.9 92.4,274.3 99.6,251.2 108.9,228.9 120.1,207.5 133.0,187.1 147.7,167.9 164.1,150.1 181.9,133.7 201.1,119.0 221.5,106.1 242.9,94.9 265.2,85.6 288.3,78.4 311.9,73.1 335.8,70.0 360.0,68.9 384.2,70.0 408.1,73.1 431.7,78.4 454.8,85.6 477.1,94.9 498.5,106.1 518.9,119.0 538.1,133.7 555.9,150.1 572.3,167.9 587.0,187.1 599.9,207.5 611.1,228.9 620.4,251.2 627.6,274.3 632.9,297.9 636.0,321.8" fill="url(#fcuHatch)" stroke="#f87171" stroke-opacity="0.38" stroke-width="1.0" stroke-dasharray="3 3"/>
   <rect x="293.4" y="468.1" width="133.2" height="159.1" rx="3" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="3 2"/>
   <text x="360.0" y="458.5" text-anchor="middle" dominant-baseline="middle" font-family="monospace" font-size="8.8" fill="#64748b">U1</text>
   <rect x="256.4" y="107.3" width="74.0" height="55.5" rx="3" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="3 2"/>
@@ -28,49 +31,78 @@
   <text x="541.3" y="261.6" text-anchor="middle" dominant-baseline="middle" font-family="monospace" font-size="8.8" fill="#64748b">J_SERVO</text>
   <rect x="443.6" y="292.7" width="47.4" height="47.4" rx="3" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="3 2"/>
   <text x="467.3" y="283.8" text-anchor="middle" dominant-baseline="middle" font-family="monospace" font-size="8.8" fill="#64748b">C1</text>
+  <circle cx="182.1" cy="168.1" r="27.4" fill="#090d16" fill-opacity="0.85"/>
   <circle cx="182.1" cy="168.1" r="23.7" fill="none" stroke="#eab308" stroke-width="1.4" stroke-dasharray="3 2"/>
   <circle cx="182.1" cy="168.1" r="11.8" fill="#090d16" stroke="#eab308" stroke-width="1"/>
+  <circle cx="537.9" cy="168.1" r="27.4" fill="#090d16" fill-opacity="0.85"/>
   <circle cx="537.9" cy="168.1" r="23.7" fill="none" stroke="#eab308" stroke-width="1.4" stroke-dasharray="3 2"/>
   <circle cx="537.9" cy="168.1" r="11.8" fill="#090d16" stroke="#eab308" stroke-width="1"/>
+  <circle cx="182.1" cy="523.9" r="27.4" fill="#090d16" fill-opacity="0.85"/>
   <circle cx="182.1" cy="523.9" r="23.7" fill="none" stroke="#eab308" stroke-width="1.4" stroke-dasharray="3 2"/>
   <circle cx="182.1" cy="523.9" r="11.8" fill="#090d16" stroke="#eab308" stroke-width="1"/>
+  <circle cx="537.9" cy="523.9" r="27.4" fill="#090d16" fill-opacity="0.85"/>
   <circle cx="537.9" cy="523.9" r="23.7" fill="none" stroke="#eab308" stroke-width="1.4" stroke-dasharray="3 2"/>
   <circle cx="537.9" cy="523.9" r="11.8" fill="#090d16" stroke="#eab308" stroke-width="1"/>
+  <polyline points="416.4,528.9 425.0,528.9 430.3,523.6 430.3,346.0" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="8.1" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="416.4,528.9 425.0,528.9 430.3,523.6 430.3,346.0" fill="none" stroke="#38bdf8" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="423.3" y="433.4" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#38bdf8">+3V3</text>
+  <polyline points="300.8,186.9 256.4,186.9" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="7.0" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="300.8,186.9 256.4,186.9" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="267.5,457.0 267.5,286.8" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="6.3" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="267.5,457.0 267.5,286.8" fill="none" stroke="#38bdf8" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="267.5" y="367.9" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#38bdf8">I2C_SDA</text>
+  <polyline points="303.6,491.3 334.1,460.7 334.1,253.5 404.4,183.2" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="6.3" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="303.6,491.3 334.1,460.7 334.1,253.5 404.4,183.2" fill="none" stroke="#38bdf8" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="354.0" y="333.2" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#38bdf8">LUX_A0</text>
+  <polyline points="374.8,510.1 374.8,295.7 383.7,286.8 411.8,286.8 537.6,286.8" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="6.3" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="374.8,510.1 374.8,295.7 383.7,286.8 411.8,286.8 537.6,286.8" fill="none" stroke="#38bdf8" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="456.2" y="394.4" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#38bdf8">SERVO_PWM</text>
+  <polyline points="416.4,491.3 469.5,491.3 478.4,482.4 478.4,449.6" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="13.3" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="416.4,491.3 469.5,491.3 478.4,482.4 478.4,449.6" fill="none" stroke="#f87171" stroke-width="8.9" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="447.4" y="466.4" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#f87171">+5V_USB</text>
+  <polyline points="500.6,449.6 533.4,449.6 537.6,445.4 537.6,438.5" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="13.3" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="500.6,449.6 533.4,449.6 537.6,445.4 537.6,438.5" fill="none" stroke="#f87171" stroke-width="8.9" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="519.1" y="440.1" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#f87171">5V_FUSED</text>
+  <polyline points="537.6,416.3 537.6,397.8 537.6,386.3 544.6,379.3 563.5,379.3" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="13.3" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="537.6,416.3 537.6,397.8 537.6,386.3 544.6,379.3 563.5,379.3" fill="none" stroke="#f87171" stroke-width="8.9" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="550.5" y="393.8" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#f87171">5V_ACT</text>
+  <polyline points="537.6,397.8 502.1,397.8 493.2,388.9 493.2,322.7 486.9,316.4 476.6,316.4" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="13.3" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="537.6,397.8 502.1,397.8 493.2,388.9 493.2,322.7 486.9,316.4 476.6,316.4" fill="none" stroke="#f87171" stroke-width="8.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="493.2,331.2 508.0,316.4 537.6,316.4" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="13.3" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="493.2,331.2 508.0,316.4 537.6,316.4" fill="none" stroke="#f87171" stroke-width="8.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="537.6,397.8 426.6,397.8" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="8.9" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="537.6,397.8 426.6,397.8" fill="none" stroke="#f87171" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="426.6,375.6 368.9,375.6 360.0,366.7 360.0,349.7" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="8.9" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="426.6,375.6 368.9,375.6 360.0,366.7 360.0,349.7" fill="none" stroke="#f87171" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="393.3" y="358.7" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#f87171">5V_LED</text>
+  <polyline points="360.0,366.7 360.0,408.9" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="8.9" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="360.0,366.7 360.0,408.9" fill="none" stroke="#f87171" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="430.3,346.0 430.3,240.2 421.4,231.3 360.0,231.3 312.9,231.3 304.5,222.9 304.5,209.1" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="8.1" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="430.3,346.0 430.3,240.2 421.4,231.3 360.0,231.3 312.9,231.3 304.5,222.9 304.5,209.1" fill="none" stroke="#f87171" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="304.5,209.1 300.8,186.9 300.8,138.8" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="304.5,209.1 300.8,186.9 300.8,138.8" fill="none" stroke="#f87171" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="430.3,246.1 434.0,242.4 434.0,138.8" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="430.3,246.1 434.0,242.4 434.0,138.8" fill="none" stroke="#f87171" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="256.4,186.9 256.4,209.1" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="7.0" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="256.4,186.9 256.4,209.1" fill="none" stroke="#f87171" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="303.6,585.2 250.5,585.2 241.6,576.4 241.6,209.1 241.6,147.7 250.5,138.8 271.2,138.8" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="6.3" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="303.6,585.2 250.5,585.2 241.6,576.4 241.6,209.1 241.6,147.7 250.5,138.8 271.2,138.8" fill="none" stroke="#f87171" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="287.4" y="358.0" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#f87171">I2C_SCL</text>
+  <polyline points="303.6,566.4 276.4,566.4 267.5,557.6 267.5,457.0" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="6.3" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="303.6,566.4 276.4,566.4 267.5,557.6 267.5,457.0" fill="none" stroke="#f87171" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="267.5,286.8 267.5,257.2 289.7,235.0 289.7,209.1 286.0,186.9 286.0,138.8" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="6.3" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="267.5,286.8 267.5,257.2 289.7,235.0 289.7,209.1 286.0,186.9 286.0,138.8" fill="none" stroke="#f87171" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="404.4,183.2 404.4,138.8" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="6.3" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="404.4,183.2 404.4,138.8" fill="none" stroke="#f87171" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="303.6,547.7 290.4,547.7 282.3,539.6 282.3,408.9 282.3,383.0" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="6.3" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="303.6,547.7 290.4,547.7 282.3,539.6 282.3,408.9 282.3,383.0" fill="none" stroke="#f87171" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="293.0" y="461.3" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#f87171">LED_DIN</text>
+  <polyline points="282.3,408.9 308.2,408.9" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="6.3" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="282.3,408.9 308.2,408.9" fill="none" stroke="#f87171" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="323.0,408.9 345.2,386.7 345.2,349.7" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="6.3" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="323.0,408.9 345.2,386.7 345.2,349.7" fill="none" stroke="#f87171" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="334.1" y="375.3" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="700" fill="#f87171">LED_OUT</text>
+  <polyline points="303.6,510.1 374.8,510.1" fill="none" stroke="#090d16" stroke-opacity="0.82" stroke-width="6.3" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="303.6,510.1 374.8,510.1" fill="none" stroke="#f87171" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="303.6" cy="491.3" r="6.3" fill="#facc15" fill-opacity="0.85" stroke="#0f172a" stroke-width="0.8"/>
   <circle cx="303.6" cy="491.3" r="3.7" fill="#090d16"/>
