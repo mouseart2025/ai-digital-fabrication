@@ -8646,6 +8646,19 @@
     }
   ]
 };
+    const getCurPcb = () => (driveMode === 'A' ? PCB_DATA_A : PCB_DATA_B);
+    let activeNet = 'ALL';
+    let pcbViewMode = 'pcb'; // 'pcb' | 'schematic' | 'routing'
+
+    window.setPcbViewMode = (mode) => {
+      pcbViewMode = mode;
+      const map = { pcb: 'btnPcbTabPcb', schematic: 'btnPcbTabSch', routing: 'btnPcbTabRoute' };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', k === mode);
+      });
+      window.renderPcbViewer();
+    };
 
     function renderInteractiveSchematic(svg, PCB_DATA) {
       svg.setAttribute('viewBox', '0 0 840 580');
