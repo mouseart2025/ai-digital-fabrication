@@ -330,7 +330,7 @@ def build_board_data(platform: dict, constraints: dict, drive_mode: str = "B") -
             {"ref": "TP_3V3", "x": 40.0, "y": 24.5, "net": "+3V3", "ref_pos": [40.0, 26.4]},
             {"ref": "TP_GND", "x": 20.5, "y": 54.0, "net": "GND", "ref_pos": [20.5, 56.0]},
             {"ref": "TP_IN1", "x": 47.0, "y": 28.65, "net": "MOT_IN1", "ref_pos": [47.0, 26.8]},
-            {"ref": "TP_LED", "x": 29.5, "y": 45.0, "net": "LED_DIN", "ref_pos": [29.5, 43.0]},
+            {"ref": "TP_LED", "x": 29.5, "y": 52.5, "net": "LED_DIN", "ref_pos": [26.6, 52.5]},
             {"ref": "TP_SDA", "x": 27.5, "y": 28.0, "net": "I2C_SDA", "ref_pos": [27.5, 30.0]},
         ]
 
@@ -361,33 +361,32 @@ def build_board_data(platform: dict, constraints: dict, drive_mode: str = "B") -
             # High-current 5V power rails (Right Quadrant)
             {"net": "+5V_USB", "layer": "F.Cu", "width": pw_5v, "pts": [(47.62, 59.63), (56.0, 59.63), (56.0, 54.0)]},
             {"net": "5V_FUSED", "layer": "F.Cu", "width": pw_5v, "pts": [(59.0, 54.0), (64.0, 54.0), (64.0, 52.5)]},
-            {"net": "5V_ACT", "layer": "F.Cu", "width": pw_5v, "pts": [(64.0, 49.5), (64.0, 47.0), (66.0, 44.5), (67.5, 44.5)]},
+            {"net": "5V_ACT", "layer": "F.Cu", "width": pw_5v, "pts": [(64.0, 49.5), (64.0, 46.5), (66.0, 44.5), (67.5, 44.5)]},
             {"net": "5V_ACT", "layer": "B.Cu", "width": pw_5v, "pts": [(66.0, 44.5), (66.0, 28.65)]},
             {"net": "5V_ACT", "layer": "F.Cu", "width": pw_5v, "pts": [(66.0, 28.65), (62.58, 28.65)]},
-            {"net": "5V_ACT", "layer": "F.Cu", "width": pw_5v, "pts": [(62.58, 28.65), (60.0, 26.0), (60.0, 21.8), (56.45, 21.8)]},
+            {"net": "5V_ACT", "layer": "F.Cu", "width": pw_5v, "pts": [(62.58, 28.65), (60.0, 26.07), (60.0, 21.8), (56.45, 21.8)]},
             {"net": "5V_ACT", "layer": "F.Cu", "width": pw_5v, "pts": [(64.0, 47.0), (49.0, 47.0)]},
             {"net": "5V_LED", "layer": "F.Cu", "width": 0.6, "pts": [(49.0, 44.0), (41.2, 44.0), (40.0, 42.8), (40.0, 40.5)]},
             {"net": "5V_LED", "layer": "F.Cu", "width": 0.6, "pts": [(40.0, 42.8), (40.0, 48.5)]},
-            # DRV8833 Motor outputs (2.00mm JST-PH)
-            {"net": "MOT_OUT1", "layer": "F.Cu", "width": pw_mot, "pts": [(62.58, 31.19), (70.5, 31.5)]},
-            {"net": "MOT_OUT2", "layer": "F.Cu", "width": pw_mot, "pts": [(62.58, 33.73), (70.5, 33.5)]},
-            # +3V3 Quiet Sensor Rail (uniform >= 0.50 mm per .kicad_dru)
+            # DRV8833 Motor outputs (2.00mm JST-PH, strict 0°/45°/90° routing)
+            {"net": "MOT_OUT1", "layer": "F.Cu", "width": pw_mot, "pts": [(62.58, 31.19), (66.5, 31.19), (66.81, 31.5), (70.5, 31.5)]},
+            {"net": "MOT_OUT2", "layer": "F.Cu", "width": pw_mot, "pts": [(62.58, 33.73), (66.5, 33.73), (66.73, 33.5), (70.5, 33.5)]},
+            # +3V3 Quiet Sensor Rail (uniform >= 0.50 mm per .kicad_dru, strict 0°/45°/90°)
             {"net": "+3V3", "layer": "B.Cu", "width": pw_3v3, "pts": [(47.62, 64.71), (49.5, 64.71), (49.5, 40.0)]},
             {"net": "+3V3", "layer": "F.Cu", "width": pw_3v3, "pts": [(49.5, 40.0), (49.5, 24.5), (40.0, 24.5), (32.5, 24.5), (32.5, 21.5)]},
-            {"net": "+3V3", "layer": "F.Cu", "width": pw_3v3, "pts": [(32.5, 21.5), (32.0, 18.5), (32.0, 12.0)]},
+            {"net": "+3V3", "layer": "F.Cu", "width": pw_3v3, "pts": [(32.5, 21.5), (32.5, 19.0), (32.0, 18.5), (32.0, 12.0)]},
             {"net": "+3V3", "layer": "F.Cu", "width": pw_3v3, "pts": [(49.5, 26.5), (50.0, 26.0), (50.0, 12.0)]},
             {"net": "+3V3", "layer": "B.Cu", "width": pw_3v3, "pts": [(32.0, 18.5), (26.0, 18.5)]},
             {"net": "+3V3", "layer": "F.Cu", "width": pw_3v3, "pts": [(26.0, 18.5), (26.0, 21.5)]},
-            # Front Sensors: I2C & Analog
+            # Front Sensors: I2C & Analog (strict 0°/45°/90°)
             {"net": "I2C_SCL", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 72.33), (24.0, 72.33), (24.0, 21.5), (24.0, 12.0), (28.0, 12.0)]},
             {"net": "I2C_SDA", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 69.79), (27.5, 69.79), (27.5, 55.0)]},
             {"net": "I2C_SDA", "layer": "B.Cu", "width": pw_sig, "pts": [(27.5, 55.0), (27.5, 32.0)]},
-            {"net": "I2C_SDA", "layer": "F.Cu", "width": pw_sig, "pts": [(27.5, 32.0), (27.5, 28.0), (30.5, 25.0), (30.5, 21.5), (30.0, 18.5), (30.0, 12.0)]},
-            {"net": "LUX_A0", "layer": "B.Cu", "width": pw_sig, "pts": [(32.38, 59.63), (36.5, 55.5), (36.5, 27.5), (46.0, 18.0)]},
+            {"net": "I2C_SDA", "layer": "F.Cu", "width": pw_sig, "pts": [(27.5, 32.0), (27.5, 28.0), (30.5, 25.0), (30.5, 21.5), (30.5, 19.0), (30.0, 18.5), (30.0, 12.0)]},
+            {"net": "LUX_A0", "layer": "B.Cu", "width": pw_sig, "pts": [(32.38, 59.63), (36.5, 55.51), (36.5, 27.5), (46.0, 18.0)]},
             {"net": "LUX_A0", "layer": "F.Cu", "width": pw_sig, "pts": [(46.0, 18.0), (46.0, 12.0)]},
-            # LED Signal
-            {"net": "LED_DIN", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 67.25), (29.5, 67.25), (29.5, 48.5), (29.5, 45.0)]},
-            {"net": "LED_DIN", "layer": "F.Cu", "width": pw_sig, "pts": [(29.5, 48.5), (33.0, 48.5)]},
+            # LED Signal (zero-stub inline TP_LED at 29.5, 52.5)
+            {"net": "LED_DIN", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 67.25), (29.5, 67.25), (29.5, 48.5), (33.0, 48.5)]},
             {"net": "LED_OUT", "layer": "F.Cu", "width": pw_sig, "pts": [(35.0, 48.5), (38.0, 45.5), (38.0, 40.5)]},
             # Motor Control (B.Cu, clear of C3.2/J_LED.3 at x=42.0 and U2.4-6 at x=52.42)
             {"net": "MOT_IN1", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 62.17), (44.2, 62.17)]},
@@ -441,7 +440,7 @@ def build_board_data(platform: dict, constraints: dict, drive_mode: str = "B") -
             {"ref": "J_MOTOR", "pin": "2", "text": "M2", "x": 74.2, "y": 33.5, "rot": 0},
         ]
         board_legends = [
-            {"id": "TITLE", "text": "MIMOSA-B REV 0.8.1", "x": 13.8, "y": 27.2, "size": 0.95},
+            {"id": "TITLE", "text": "MIMOSA-B REV 0.9", "x": 13.8, "y": 27.2, "size": 0.95},
             {"id": "SUBTITLE", "text": "1218-N20 · Ø78mm", "x": 13.8, "y": 29.4, "size": 0.82},
             {"id": "FRONT_ARROW", "text": "▲ FRONT (ToF)", "x": 40.0, "y": 5.0, "size": 0.9},
             {"id": "USB_ARROW", "text": "USB-C ▼", "x": 40.0, "y": 76.2, "size": 0.95},
@@ -478,7 +477,7 @@ def build_board_data(platform: dict, constraints: dict, drive_mode: str = "B") -
             {"ref": "TP_3V3", "x": 40.0, "y": 24.5, "net": "+3V3", "ref_pos": [40.0, 26.4]},
             {"ref": "TP_GND", "x": 20.5, "y": 54.0, "net": "GND", "ref_pos": [20.5, 56.0]},
             {"ref": "TP_PWM", "x": 47.0, "y": 32.0, "net": "SERVO_PWM", "ref_pos": [47.0, 30.0]},
-            {"ref": "TP_LED", "x": 29.5, "y": 45.0, "net": "LED_DIN", "ref_pos": [29.5, 43.0]},
+            {"ref": "TP_LED", "x": 29.5, "y": 52.5, "net": "LED_DIN", "ref_pos": [26.6, 52.5]},
             {"ref": "TP_SDA", "x": 27.5, "y": 28.0, "net": "I2C_SDA", "ref_pos": [27.5, 30.0]},
         ]
 
@@ -513,20 +512,19 @@ def build_board_data(platform: dict, constraints: dict, drive_mode: str = "B") -
             # +3V3 Quiet Sensor Rail (uniform >= 0.50 mm per .kicad_dru)
             {"net": "+3V3", "layer": "B.Cu", "width": pw_3v3, "pts": [(47.62, 64.71), (49.5, 64.71), (49.5, 40.0)]},
             {"net": "+3V3", "layer": "F.Cu", "width": pw_3v3, "pts": [(49.5, 40.0), (49.5, 24.5), (40.0, 24.5), (32.5, 24.5), (32.5, 21.5)]},
-            {"net": "+3V3", "layer": "F.Cu", "width": pw_3v3, "pts": [(32.5, 21.5), (32.0, 18.5), (32.0, 12.0)]},
+            {"net": "+3V3", "layer": "F.Cu", "width": pw_3v3, "pts": [(32.5, 21.5), (32.5, 19.0), (32.0, 18.5), (32.0, 12.0)]},
             {"net": "+3V3", "layer": "F.Cu", "width": pw_3v3, "pts": [(49.5, 26.5), (50.0, 26.0), (50.0, 12.0)]},
             {"net": "+3V3", "layer": "B.Cu", "width": pw_3v3, "pts": [(32.0, 18.5), (26.0, 18.5)]},
             {"net": "+3V3", "layer": "F.Cu", "width": pw_3v3, "pts": [(26.0, 18.5), (26.0, 21.5)]},
-            # Front Sensors
+            # Front Sensors (strict 0°/45°/90°)
             {"net": "I2C_SCL", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 72.33), (24.0, 72.33), (24.0, 21.5), (24.0, 12.0), (28.0, 12.0)]},
             {"net": "I2C_SDA", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 69.79), (27.5, 69.79), (27.5, 55.0)]},
             {"net": "I2C_SDA", "layer": "B.Cu", "width": pw_sig, "pts": [(27.5, 55.0), (27.5, 32.0)]},
-            {"net": "I2C_SDA", "layer": "F.Cu", "width": pw_sig, "pts": [(27.5, 32.0), (27.5, 28.0), (30.5, 25.0), (30.5, 21.5), (30.0, 18.5), (30.0, 12.0)]},
-            {"net": "LUX_A0", "layer": "B.Cu", "width": pw_sig, "pts": [(32.38, 59.63), (36.5, 55.5), (36.5, 27.5), (46.0, 18.0)]},
+            {"net": "I2C_SDA", "layer": "F.Cu", "width": pw_sig, "pts": [(27.5, 32.0), (27.5, 28.0), (30.5, 25.0), (30.5, 21.5), (30.5, 19.0), (30.0, 18.5), (30.0, 12.0)]},
+            {"net": "LUX_A0", "layer": "B.Cu", "width": pw_sig, "pts": [(32.38, 59.63), (36.5, 55.51), (36.5, 27.5), (46.0, 18.0)]},
             {"net": "LUX_A0", "layer": "F.Cu", "width": pw_sig, "pts": [(46.0, 18.0), (46.0, 12.0)]},
-            # LED Signal
-            {"net": "LED_DIN", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 67.25), (29.5, 67.25), (29.5, 48.5), (29.5, 45.0)]},
-            {"net": "LED_DIN", "layer": "F.Cu", "width": pw_sig, "pts": [(29.5, 48.5), (33.0, 48.5)]},
+            # LED Signal (zero-stub inline TP_LED at 29.5, 52.5)
+            {"net": "LED_DIN", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 67.25), (29.5, 67.25), (29.5, 48.5), (33.0, 48.5)]},
             {"net": "LED_OUT", "layer": "F.Cu", "width": pw_sig, "pts": [(35.0, 48.5), (38.0, 45.5), (38.0, 40.5)]},
             # Grove-Servo PWM (D1 -> J_SERVO Pin 1, clear of C3.2/J_LED.3 at x=42.0)
             {"net": "SERVO_PWM", "layer": "F.Cu", "width": pw_sig, "pts": [(32.38, 62.17), (44.2, 62.17)]},
@@ -564,7 +562,7 @@ def build_board_data(platform: dict, constraints: dict, drive_mode: str = "B") -
             {"ref": "J_SERVO", "pin": "4", "text": "GND", "x": 70.6, "y": 38.0, "rot": 0},
         ]
         board_legends = [
-            {"id": "TITLE", "text": "MIMOSA-A REV 0.8.1", "x": 13.8, "y": 29.5, "size": 0.95},
+            {"id": "TITLE", "text": "MIMOSA-A REV 0.9", "x": 13.8, "y": 29.5, "size": 0.95},
             {"id": "SUBTITLE", "text": "GROVE-SERVO · Ø78mm", "x": 13.8, "y": 31.8, "size": 0.82},
             {"id": "FRONT_ARROW", "text": "▲ FRONT (ToF)", "x": 40.0, "y": 5.0, "size": 0.9},
             {"id": "USB_ARROW", "text": "USB-C ▼", "x": 40.0, "y": 76.2, "size": 0.95},
@@ -661,7 +659,7 @@ def build_board_data(platform: dict, constraints: dict, drive_mode: str = "B") -
             vias.append({"net": "GND", "x": vx, "y": vy, "drill": 0.3, "size": 0.6, "stitch": True, "role": role})
 
     return {
-        "version": "0.9.2",
+        "version": "0.9.12",
         "drive_mode": drive_mode,
         "constraints": constraints,
         "board_mm": {
@@ -768,10 +766,18 @@ def verify_board_drc(board: dict) -> list[dict]:
         raise ValueError(f"[{mode}] Gate 4 FAIL FLOATING PADS ({len(floating)}): {floating}")
     report.append({"id": "DRC-4", "name": "零悬空信号/电源焊盘", "status": "PASS", "detail": "全部有效焊盘已连接，仅白名单 NC/RSVD 除外"})
 
-    # Gate 5: Zero 90-degree sharp bend check
+    # Gate 5: Zero 90-degree sharp bends + strict 0°/45°/90° segment angle quantization (LSN-0016)
     right_angles = []
+    crooked_segs = []
     for tr in board["traces"]:
         pts = tr["pts"]
+        for i in range(len(pts) - 1):
+            dx, dy = pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]
+            if math.hypot(dx, dy) > 0.05:
+                ang = abs(math.degrees(math.atan2(dy, dx))) % 45.0
+                dev = min(ang, 45.0 - ang)
+                if dev > 1.5:
+                    crooked_segs.append(f"{tr['net']}:{pts[i]}->{pts[i+1]} (dev={dev:.1f}°)")
         for i in range(1, len(pts) - 1):
             v1 = (pts[i - 1][0] - pts[i][0], pts[i - 1][1] - pts[i][1])
             v2 = (pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1])
@@ -782,7 +788,9 @@ def verify_board_drc(board: dict) -> list[dict]:
                     right_angles.append(f"{tr['net']}@{pts[i]}")
     if right_angles:
         raise ValueError(f"[{mode}] Gate 5 FAIL 90-DEGREE BENDS ({len(right_angles)}): {right_angles}")
-    report.append({"id": "DRC-5", "name": "全板 45° 倒角走线", "status": "PASS", "detail": "0 处 90° 直角折线（IPC-2221）"})
+    if crooked_segs:
+        raise ValueError(f"[{mode}] Gate 5 FAIL NON-45° CROOKED SEGMENTS ({len(crooked_segs)}): {crooked_segs}")
+    report.append({"id": "DRC-5", "name": "全板严格 0°/45°/90° 倒角走线", "status": "PASS", "detail": "0 处 90° 直角 · 0 处任意斜角歪线（IPC-2221）"})
 
     # Gate 6: Per-Net Graph Connectivity Assertion (BFS, 0 isolated islands)
     def pt_on_seg(p: tuple[float, float], a: tuple[float, float], b: tuple[float, float], eps: float = 0.06) -> bool:

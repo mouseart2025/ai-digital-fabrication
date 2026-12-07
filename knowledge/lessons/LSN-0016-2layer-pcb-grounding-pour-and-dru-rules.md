@@ -74,3 +74,13 @@ supersedes: []
 3. **测试点跨层悬空与 `NC` 共网陷阱（`unconnected_items`）**：`F.Cu` 贴片测试点（`TP_IN1`/`TP_PWM`）落在 `B.Cu` 走线上未打换层过孔；多个空脚共用 `"NC"` 网名被 KiCad 误判为待连网络（空脚在 `.kicad_pcb` 中必须留空网 `net 0`）。
 4. **KiCad 9 CLI 铺铜工作流**：KiCad 9.0.6 的 `kicad-cli pcb drc` 不支持 `--refill-zones` 参数，需在管线中先调用 `KiCad.app` 内置 Python 执行 `pcbnew.ZONE_FILLER(board).Fill(board.Zones())`，再运行 `kicad-cli pcb drc` 与 `kicad-cli pcb export gerbers/drill`。
 5. **实测最终结果**：路线 B（`mimosa-base.kicad_pcb`）与路线 A（`mimosa-base-servo.kicad_pcb`）均达到 **KiCad 9.0.6 `errors=0, unconnected=0, via_dangling=0`**，双面 `F.Cu + B.Cu` 铜皮真填充通过，并自动输出可直接发嘉立创/板厂的 10 文件 Gerber + Excellon 钻孔 ZIP 包。
+
+## 6. 交付级 PCB 布线蓝图标准（v0.9.12 强制门禁）
+
+早期自绘 SVG 布线图存在 5 类非交付缺陷：**假斜线铺铜背景（非真铺铜避让）、静态网络文字堆叠互压、非 45° 歪斜短线段（如 `MOT_OUT1/2`、`+3V3`、`I2C_SDA`）、测试点天线残桩（`LED_DIN` → `TP_LED`）以及 SMD 焊盘错画成圆点**。从 v0.9.12 起固化以下交付标准：
+
+1. **真引擎原生出图取代手绘假覆铜**：在 `run_kicad_cli_gate.py` 中紧随 `pcbnew.ZONE_FILLER` 与 0 错误 DRC 之后，直接调用 `kicad-cli pcb export svg --mode-single --page-size-mode 2 --exclude-drawing-sheet --drill-shape-opt 2` 分别输出 **`TOP LAYER (F.Cu + F.SilkS + Edge.Cuts)`** 与 **`BOTTOM LAYER (B.Cu + Edge.Cuts)`** 并排双面铜箔蓝图，确保真实覆铜退让间距（0.30 mm）、真实 4 辐条热焊盘与真实圆角矩形 SMD 焊盘 1:1 可见，且顶层铺铜不遮挡底层走线。
+2. **标准工程图框与制造信息块**：交付蓝图必须包含板名/版本号、层叠与线宽规范（`2L FR-4 1.6mm 1oz`）、颜色图例、`10.0 mm` 比例尺、实时统计钻孔表（按孔径分类与总孔数）以及 `KiCad 9.0.6 DRC: 0 ERR · 0 OPEN` 签核章。
+3. **严格 `0° / 45° / 90°` 线段角度量化门禁（`Gate 5`）**：在 `generate_pcb.py` 的 `DRC-5` 中对全部铜箔线段强制校验 `min(θ mod 45°, 45° - θ mod 45°) ≤ 1.5°`，从源头拦截任意歪斜线段；同时测试点必须 inline 落在主干走线上，禁止拉出悬空 T 型残桩。
+4. **驾驶舱双视图协同（零文字碰撞）**：`2 层铜箔布线图` 标签默认展示 **KiCad 9.0.6 原生双面覆铜蓝图**；交互式网络核验模式严禁在整板视图上堆叠静态网络标签（仅在悬停 `<title>` 或点选单条网络时显示高亮胶囊标签），并真实区分圆角矩形 SMD 焊盘与带 4 辐条热焊盘标记的 GND 通孔焊盘。
+
