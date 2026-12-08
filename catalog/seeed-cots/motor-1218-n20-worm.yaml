@@ -3,6 +3,7 @@ name: "1218-N20 6V 236:1 All-Metal Worm Gearmotor"
 sku: "1218-N20-6V-236"
 source_url: "https://www.pololu.com/category/60/micro-metal-gearmotors"
 verified_date: "2026-12-06"
+evidence_level: "E2_cad_verified"
 envelope_mm:
   gearbox_width: 12.0
   gearbox_length: 18.0

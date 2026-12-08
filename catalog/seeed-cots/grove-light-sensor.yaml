@@ -3,6 +3,8 @@ name: "Grove - Light Sensor v1.2 (LS06-S)"
 sku: "101020132"
 source_url: "https://wiki.seeedstudio.com/Grove-Light_Sensor/"
 verified_date: "2026-12-06"
+evidence_level: "E2_cad_verified"
+extends: "bases/grove-mechanical-grid.yaml#grove_1x1+smd_vertical"
 envelope_mm:
   length: 20.0
   width: 20.0

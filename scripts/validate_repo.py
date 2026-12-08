@@ -166,6 +166,16 @@ def main() -> int:
         if rel_parent in DIR_RULES:
             check_structured_file(md_path, rel_parent, text, errors, warnings)
 
+    # Also run COTS hardware catalog validator
+    try:
+        from validate_catalog import validate_catalog
+        cat_cnt, cat_errs, cat_warns = validate_catalog()
+        errors.extend(cat_errs)
+        warnings.extend(cat_warns)
+        print(f"Checked {cat_cnt} COTS hardware catalog YAML file(s).")
+    except Exception as exc:
+        warnings.append(f"[CATALOG] Skipped catalog validation: {exc}")
+
     print(f"Checked {len(md_files)} markdown files.")
     for w in warnings:
         print(f"WARN  {w}")

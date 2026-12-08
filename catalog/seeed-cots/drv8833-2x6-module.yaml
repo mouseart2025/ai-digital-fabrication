@@ -3,6 +3,7 @@ name: "TI DRV8833 Dual H-Bridge Motor Driver Module (2x6 Pin)"
 sku: "DRV8833-2X6-MOD"
 source_url: "https://www.ti.com/product/DRV8833"
 verified_date: "2026-12-06"
+evidence_level: "E2_cad_verified"
 envelope_mm:
   length: 15.8
   width: 12.6

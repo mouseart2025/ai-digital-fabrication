@@ -1,0 +1,34 @@
+# Official Seeed Studio Grove Standardized Mechanical Grid (5 Sizes x 3 Socket Orientations)
+# Source: https://wiki.seeedstudio.com/Grove_System/ (Grove Mechanical Drawing ZIPs)
+
+base_id: grove-mechanical-grid
+name: "Seeed Grove Standardized 20mm Modular Grid"
+source_url: "https://wiki.seeedstudio.com/Grove_System/"
+verified_date: "2026-12-08"
+evidence_level: "E2_cad_verified"
+
+board_sizes_mm:
+  grove_1x1: { length: 20.0, width: 20.0, pcb_thickness: 1.6, mounting_hole_pitch: 20.0, hole_diameter: 2.0, screw: "M2" }
+  grove_1x2: { length: 40.0, width: 20.0, pcb_thickness: 1.6, mounting_hole_pitch: 20.0, hole_diameter: 2.0, screw: "M2" }
+  grove_1x3: { length: 60.0, width: 20.0, pcb_thickness: 1.6, mounting_hole_pitch: 20.0, hole_diameter: 2.0, screw: "M2" }
+  grove_2x2: { length: 40.0, width: 40.0, pcb_thickness: 1.6, mounting_hole_pitch: 20.0, hole_diameter: 2.0, screw: "M2" }
+  grove_2x3: { length: 60.0, width: 40.0, pcb_thickness: 1.6, mounting_hole_pitch: 20.0, hole_diameter: 2.0, screw: "M2" }
+
+socket_orientations:
+  dip_vertical:
+    socket_size_mm: { width: 10.0, depth: 7.5, height: 9.0 }
+    plug_and_bend_clearance_mm: 15.0
+    bracket_rule: "Socket protrudes perpendicular to PCB; bracket back MUST remain open behind the socket bay."
+  smd_vertical:
+    socket_size_mm: { width: 10.0, depth: 7.5, height: 9.0 }
+    plug_and_bend_clearance_mm: 15.0
+    bracket_rule: "Perpendicular rear/front socket; reserve >= 15.0 mm perpendicular clearance along plug insertion axis (LSN-0018)."
+  smd_horizontal:
+    socket_size_mm: { width: 10.0, depth: 9.0, height: 7.5 }
+    plug_and_bend_clearance_mm: 14.0
+    bracket_rule: "Edge-facing right-angle socket; reserve >= 14.0 mm planar clearance along the PCB edge."
+
+fdm_mounting_tolerances_mm:
+  m2_clearance_hole: 2.2
+  m2_self_tap_hole: 1.9
+  pcb_slot_clearance: 0.4

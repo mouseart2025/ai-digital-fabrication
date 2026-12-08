@@ -13,7 +13,7 @@
    - 写第一行参数化 3D/PCB 代码前，必须先给用户呈现：① **多视角外观与交互概念草图**（视觉渲染图或清晰 SVG 三视图）；② **结构分件与装配思路**（螺栓/止口/热熔螺母/过线方式）；③ **电源树与信号框图**；④ 优先从 [catalog/seeed-cots/README.md](catalog/seeed-cots/README.md) 锁定的初步器件选型。
    - **停下来等待用户对概念草图与选型拍板后，才允许进入代码化生成**。
 3. **Stage 2｜实测尺寸核验与单源约束（[LSN-0018](knowledge/lessons/LSN-0018-cots-module-dimension-and-cad-acquisition-pipeline.md)）**
-   - 优先读取 `catalog/seeed-cots/*.yaml` 获取经过实测的外形包络、安装孔、立式插座拔插净空与 KiCad 封装；若器件不在库中，必须先检索官方 Wiki / Datasheet 核定尺寸并按 Schema 补录入库，**严禁凭记忆编造尺寸**。
+   - 优先读取 `catalog/seeed-cots/*.yaml` 与 `catalog/seeed-cots/bases/` 获取经过实测的外形包络、安装孔、立式插座拔插净空与 KiCad 封装；若器件不在库中，必须严格按 [AI 自主研究硬件文档 5 步协议](catalog/seeed-cots/RESEARCH-PROTOCOL.md) 检索官方 Wiki / Datasheet 核定尺寸、标注 `evidence_level` 并运行 `python3 scripts/validate_catalog.py` 补录入库，**严禁凭记忆编造尺寸**。
    - 锁定 `constraints.yaml` 与 `genome.json` 作为机械与电子的单一真相源。
 4. **Stage 3｜机电软同源生成**：用零依赖 Python 脚本单源产出水密 STL / 激光 SVG、2 层 KiCad PCB（`.kicad_pcb` + `.kicad_dru`）、嵌入式固件与 1:1 BOM CSV。
 5. **Stage 4｜真引擎硬门禁自检**：必须通过 STL 水密/全行程防穿模/安装螺孔射线通畅校验，以及 KiCad 9 CLI 原生 `ZONE_FILLER` 铺铜 + `0 errors / 0 unconnected` DRC + 双面覆铜蓝图导出（若用户本机未装 KiCad，需如实说明并提供安装与运行指引，不得伪造 DRC 通过）。

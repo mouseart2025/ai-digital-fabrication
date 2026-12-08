@@ -1,0 +1,46 @@
+# Official Seeed Studio Grove 4-Pin Electrical Interface & Cable Standards
+# Source: https://wiki.seeedstudio.com/Grove_System/
+
+base_id: grove-electrical-interfaces
+name: "Seeed Grove HY2.0-4P Electrical & Wire Standards"
+source_url: "https://wiki.seeedstudio.com/Grove_System/"
+verified_date: "2026-12-08"
+evidence_level: "E2_cad_verified"
+
+connector_pitch_mm: 2.0
+wire_colors:
+  pin1: "Yellow (Primary Signal / SCL / RX)"
+  pin2: "White (Secondary Signal / SDA / TX)"
+  pin3: "Red (VCC: 3.3V or 5V — always verify module datasheet!)"
+  pin4: "Black (GND)"
+
+standard_cable_lengths_cm: [5, 20, 30, 40, 50]
+
+interfaces:
+  grove_digital:
+    pin1: "Dn (Primary Digital I/O)"
+    pin2: "Dn+1 (Secondary Digital I/O)"
+    pin3: "VCC (3.3V / 5V)"
+    pin4: "GND"
+  grove_analog:
+    pin1: "An (Primary Analog)"
+    pin2: "An+1 (Secondary Analog / NC)"
+    pin3: "VCC (3.3V / 5V)"
+    pin4: "GND"
+  grove_uart:
+    pin1: "RX (Base Unit Receive)"
+    pin2: "TX (Base Unit Transmit)"
+    pin3: "VCC (3.3V / 5V)"
+    pin4: "GND"
+  grove_i2c:
+    pin1: "SCL (Clock)"
+    pin2: "SDA (Data)"
+    pin3: "VCC (3.3V / 5V)"
+    pin4: "GND"
+    pullup_note: "Standard 4.7k ohm pull-ups to 3.3V on bus when using 3.3V MCUs like XIAO."
+
+kicad_footprint:
+  name: "Mimosa:HY2.0-4P-2.00mm"
+  pitch_mm: 2.0
+  drill_mm: 0.8
+  pad_mm: 1.35

@@ -3,6 +3,7 @@ name: "Seeed Grove - Servo (EMAX ES08A II 9g)"
 sku: "316010005"
 source_url: "https://wiki.seeedstudio.com/Grove-Servo/"
 verified_date: "2026-12-06"
+evidence_level: "E2_cad_verified"
 envelope_mm:
   body_length: 23.0
   body_width: 11.5

@@ -3,6 +3,7 @@ name: "WS2812B Addressable RGB LED (5050 / Mini Disc)"
 sku: "WS2812B-5050"
 source_url: "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
 verified_date: "2026-12-06"
+evidence_level: "E2_cad_verified"
 envelope_mm:
   length: 5.0
   width: 5.0

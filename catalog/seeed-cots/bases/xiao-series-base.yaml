@@ -1,0 +1,34 @@
+# Universal Seeed Studio XIAO Series Mechanical & Electrical Base Primitive
+# Applies to: XIAO ESP32-S3 / ESP32-C3 / ESP32-C6 / RP2040 / nRF52840 / SAMD21 / RA4M1 / MG24
+
+base_id: xiao-series-base
+name: "Seeed Studio XIAO Universal Form Factor (21.0 x 17.5 mm)"
+source_url: "https://wiki.seeedstudio.com/SeeedStudio_XIAO_Series_Introduction/"
+verified_date: "2026-12-08"
+evidence_level: "E2_cad_verified"
+
+envelope_mm:
+  length: 21.0
+  width: 17.5
+  thickness_pcb: 1.6
+  max_height_with_components: 5.0
+  usbc_protrusion_mm: 1.2
+
+pin_header:
+  layout: "2x7"
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  drill_mm: 1.0
+  pad_mm: 1.7
+  standard_pins:
+    left_1_to_7: ["D0/A0", "D1/A1", "D2/A2", "D3/A3", "D4/SDA", "D5/SCL", "D6/TX"]
+    right_14_to_8: ["5V_USB", "GND", "3V3", "D10/MOSI", "D9/MISO", "D8/SCK", "D7/RX"]
+
+mounting_rules:
+  method: "2x7 2.54mm pin headers or SMD castellated pads (no M2/M3 holes)"
+  usbc_flush_rule: "USB-C edge MUST sit flush with outer enclosure wall; reserve >= 11.0 x 6.0 mm shell cutout and >= 12.0 mm external plug clearance."
+
+kicad_footprint:
+  name: "Mimosa:XIAO-2x7-2.54mm"
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24

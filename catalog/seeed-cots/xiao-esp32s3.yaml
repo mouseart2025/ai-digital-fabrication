@@ -3,6 +3,8 @@ name: "Seeed Studio XIAO ESP32-S3"
 sku: "113991114"
 source_url: "https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/"
 verified_date: "2026-12-06"
+evidence_level: "E2_cad_verified"
+extends: "bases/xiao-series-base.yaml"
 envelope_mm:
   length: 21.0
   width: 17.5

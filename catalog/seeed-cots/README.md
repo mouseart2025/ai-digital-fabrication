@@ -1,8 +1,11 @@
 # Seeed & 常用机电模块实测级数字孪生库（`catalog/seeed-cots/`）
 
-本目录沉淀了经过官方 Wiki / Datasheet 或实物核验的 COTS（Commercial Off-The-Shelf）标准硬件结构与电气元数据（遵循 [LSN-0018](../../knowledge/lessons/LSN-0018-cots-module-dimension-and-cad-acquisition-pipeline.md)）。
+本目录沉淀了经过官方 Wiki / Datasheet 或实物核验的 COTS（Commercial Off-The-Shelf）标准硬件结构与电气元数据（遵循 [LSN-0018](../../knowledge/lessons/LSN-0018-cots-module-dimension-and-cad-acquisition-pipeline.md) 与 [AI 自主研究硬件文档 5 步协议](RESEARCH-PROTOCOL.md)）。
 
-**核心原则**：AI 在设计外壳、支架、安装孔、过线通道或 PCB 封装前，**必须先查阅本目录的 `.yaml` 文件**；若目标器件未收录，须先检索官方图纸并按下方 Schema 补录入库，严禁凭记忆估算尺寸。
+- **标准化基元底座（`bases/`）**：[XIAO 全系列通用基元](bases/xiao-series-base.yaml) ｜ [Grove 5×3 机械网格基元](bases/grove-mechanical-grid.yaml) ｜ [Grove 4 类电气接口基元](bases/grove-electrical-interfaces.yaml)
+- **自动入库与门禁校验**：新增任意器件 YAML 后，必须运行 `python3 scripts/validate_catalog.py` 校验来源链接、日期、证据等级（`E0–E3`）与结构字段。
+
+**核心原则**：AI 在设计外壳、支架、安装孔、过线通道或 PCB 封装前，**必须先查阅本目录的 `.yaml` 文件**；若目标器件未收录，须先按 [RESEARCH-PROTOCOL.md](RESEARCH-PROTOCOL.md) 检索官方图纸并补录入库，严禁凭记忆估算尺寸。
 
 ## 已收录实测器件（v1.0 · 8 项）
 

@@ -3,6 +3,8 @@ name: "Seeed Grove HY2.0-4P & JST-PH 2P/3P (2.00mm Pitch)"
 sku: "HY2.0-4P / JST-PH-2.00MM"
 source_url: "https://wiki.seeedstudio.com/Grove_System/"
 verified_date: "2026-12-06"
+evidence_level: "E2_cad_verified"
+extends: "bases/grove-electrical-interfaces.yaml"
 envelope_mm:
   hy20_4p: { width: 10.0, depth: 7.5, height: 9.0 }
   jst_ph_2p: { width: 5.9, depth: 4.5, height: 6.0 }
