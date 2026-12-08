@@ -1,14 +1,32 @@
 # AGENTS.md｜AI 协作操作契约
 
-本文件面向参与 `ai-digital-fabrication` 仓库维护、研究、实验与代码生成的 AI Agent。执行任何修改前，请先遵守本契约。
+本文件面向参与 `ai-digital-fabrication` 仓库维护、研究、实验以及**基于本方法新建科创硬件项目**的所有 AI Agent（Cursor、Claude Code、Gemini CLI、Windsurf 等）。执行任何操作前，请先遵守本契约。
+
+## 0. 新建科创项目强制工作流（Fab Academy 6 阶段门禁流）
+
+当用户说“帮我用本仓库的方法设计/制作一个新硬件项目”时，**严禁拿到一句话就跳过沟通直接写 CAD/PCB 代码**，必须严格按以下 6 阶段推进：
+
+1. **Stage 0｜需求对齐与一页纸 PRD（必须等人类签核 Gate 0）**
+   - 先对照 [templates/project-prd-template.md](templates/project-prd-template.md)，通过 1–2 轮精炼的结构化提问锁定：使用场景、交互状态机（≤5 态）、MVP 边界（做与不做）、手头制造设备（3D 打印/激光/打样）、整体尺寸与供电预算。
+   - 产出 `projects/<slug>/prd.md`（可先调用 `python3 scripts/init_project.py <slug> --title "<项目名>"` 生成骨架），**停下来等待用户明确确认 PRD 后再进入下一阶段**。
+2. **Stage 1｜概念草图与系统框图（必须等人类签核 Gate 1）**
+   - 写第一行参数化 3D/PCB 代码前，必须先给用户呈现：① **多视角外观与交互概念草图**（视觉渲染图或清晰 SVG 三视图）；② **结构分件与装配思路**（螺栓/止口/热熔螺母/过线方式）；③ **电源树与信号框图**；④ 优先从 [catalog/seeed-cots/README.md](catalog/seeed-cots/README.md) 锁定的初步器件选型。
+   - **停下来等待用户对概念草图与选型拍板后，才允许进入代码化生成**。
+3. **Stage 2｜实测尺寸核验与单源约束（[LSN-0018](knowledge/lessons/LSN-0018-cots-module-dimension-and-cad-acquisition-pipeline.md)）**
+   - 优先读取 `catalog/seeed-cots/*.yaml` 获取经过实测的外形包络、安装孔、立式插座拔插净空与 KiCad 封装；若器件不在库中，必须先检索官方 Wiki / Datasheet 核定尺寸并按 Schema 补录入库，**严禁凭记忆编造尺寸**。
+   - 锁定 `constraints.yaml` 与 `genome.json` 作为机械与电子的单一真相源。
+4. **Stage 3｜机电软同源生成**：用零依赖 Python 脚本单源产出水密 STL / 激光 SVG、2 层 KiCad PCB（`.kicad_pcb` + `.kicad_dru`）、嵌入式固件与 1:1 BOM CSV。
+5. **Stage 4｜真引擎硬门禁自检**：必须通过 STL 水密/全行程防穿模/安装螺孔射线通畅校验，以及 KiCad 9 CLI 原生 `ZONE_FILLER` 铺铜 + `0 errors / 0 unconnected` DRC + 双面覆铜蓝图导出（若用户本机未装 KiCad，需如实说明并提供安装与运行指引，不得伪造 DRC 通过）。
+6. **Stage 5｜交互驾驶舱与制造闭环**：交付交互式 `guide/index.html`（含 3D 视口、原理图/双面蓝图、页内手册、G1–G5 验收单）与 6 目录制造 ZIP；鼓励用户按阶段拍照记录制造过程并回写实测公差。
 
 ## 1. 启动阅读顺序
 
-1. [README.md](README.md)：项目定位、四类核心产物与目录总览。
-2. [docs/PRD-v0.1.md](docs/PRD-v0.1.md)：范围边界、双轴评价（M0–M4 / E0–E3）与安全原则。
-3. [context/lab-profile.md](context/lab-profile.md)：真实设备、材料、库存与板厂工艺约束（涉及具体硬件或制造任务时必读）。
+1. [README.md](README.md)：项目定位、3 步上手指南与目录总览。
+2. [docs/PRD-v0.2-maker-starter-kit.md](docs/PRD-v0.2-maker-starter-kit.md) & [docs/PRD-v0.1.md](docs/PRD-v0.1.md)：产品定位、双轴评价（M0–M4 / E0–E3）与安全原则。
+3. [catalog/seeed-cots/README.md](catalog/seeed-cots/README.md) & [context/lab-profile.md](context/lab-profile.md)：实测标准件数字孪生库与真实设备/材料/板厂工艺约束（涉及具体硬件或制造任务时必读）。
 4. [knowledge/reviews/REVIEW-0001-project01-design-complete.md](knowledge/reviews/REVIEW-0001-project01-design-complete.md)、[REVIEW-0002](knowledge/reviews/REVIEW-0002-project01-mechanical-dfma-iteration.md) 与 `knowledge/lessons/`：先读既有实战经验与反模式，避免重复踩坑。
 5. 对应任务上下文：
+   - 新建项目启动：[docs/START-YOUR-PROJECT.md](docs/START-YOUR-PROJECT.md)、[templates/project-prd-template.md](templates/project-prd-template.md)
    - 能力映射与研究：[skills/skill-tree-v0.1.md](skills/skill-tree-v0.1.md)、[knowledge/README.md](knowledge/README.md)、[knowledge/research-queue.md](knowledge/research-queue.md)
    - 项目方案与日志：`projects/<project>/experiment-plan.md` 与 `projects/<project>/log/`
 

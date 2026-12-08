@@ -1,0 +1,33 @@
+id: grove-servo-es08a
+name: "Seeed Grove - Servo (EMAX ES08A II 9g)"
+sku: "316010005"
+source_url: "https://wiki.seeedstudio.com/Grove-Servo/"
+verified_date: "2026-12-06"
+envelope_mm:
+  body_length: 23.0
+  body_width: 11.5
+  body_height: 24.0
+  flange_total_length: 32.0
+  shaft_offset_from_top_mm: 5.8
+  spline_diameter_mm: 4.8
+mounting_holes:
+  pitch_mm: 27.5
+  diameter_mm: 2.0
+  recommended_screw: "M2"
+  notes: "上下固定耳片总长 32.0mm、孔距 27.5mm；腔体宽留 12.0mm（单边 +0.25mm）；底部建议 U 型限位槽承托，顶部无遮挡处用 M2 锁紧，彻底避开底座螺柱冲突。"
+connector_keepout:
+  type: "JR-3P -> Grove HY2.0-4P"
+  orientation: "bottom_side_cable_exit"
+  clearance_mm: 8.0
+  notes: "标配 3 线转 Grove HY2.0-4P 线缆（黄 PWM / 红 5V / 棕 GND），出线口需留 ≥8mm 弯折空间。"
+electrical:
+  voltage_v: "4.8V - 6.0V (5V typ)"
+  peak_current_ma: 650
+  interface: "50Hz PWM (Pin 1), NC (Pin 2), 5V (Pin 3), GND (Pin 4)"
+  recommended_trace_width_mm: 1.20
+  notes: "须配 1.0A PPTC + 470uF 储能电容；桌面静音场景到位后调用 detach() 断脉实现 0 dB 待机。"
+kicad_footprint:
+  name: "Mimosa:HY2.0-4P-2.00mm"
+  pitch_mm: 2.0
+  drill_mm: 0.8
+  pad_mm: 1.35

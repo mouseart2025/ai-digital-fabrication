@@ -1,0 +1,34 @@
+id: grove-vl53l0x
+name: "Grove - Time of Flight Distance Sensor (VL53L0X)"
+sku: "101020532"
+source_url: "https://wiki.seeedstudio.com/Grove-Time_of_Flight_Distance_Sensor-VL53L0X/"
+verified_date: "2026-12-06"
+envelope_mm:
+  length: 20.0
+  width: 20.0
+  thickness_pcb: 1.6
+  max_height_with_components: 10.6
+mounting_holes:
+  pitch_mm: 20.0
+  diameter_mm: 2.0
+  recommended_screw: "M2"
+  notes: "标准 Seeed Grove 1x1 (20x20mm) 板型：半圆安装缺口位于中轴两端（间距 20.0mm，R=1.0mm），3D 打印螺孔建议 Ø2.0-2.2mm。"
+connector_keepout:
+  type: "HY2.0-4P"
+  orientation: "vertical_rear_perpendicular"
+  clearance_mm: 15.0
+  notes: "背面立式垂直插座（7.5x10.0x9.0mm）加插头与弯折线束需预留 ≥15mm 开放式背面净空，严禁背面做成封闭实墙（LSN-0018）。"
+optical_notes:
+  i2c_addr: "0x29"
+  window_gap_max_mm: 1.5
+  notes: "前置 2.0mm 茶色亚克力视窗时，芯片至镜片间距应 ≤1.5mm 并配哑黑遮光环防内部红外串扰（LSN-0010）。"
+electrical:
+  voltage_v: "3.3V / 5V"
+  peak_current_ma: 40
+  interface: "I2C (SCL, SDA, VCC, GND)"
+  recommended_trace_width_mm: 0.25
+kicad_footprint:
+  name: "Mimosa:HY2.0-4P-2.00mm"
+  pitch_mm: 2.0
+  drill_mm: 0.8
+  pad_mm: 1.35

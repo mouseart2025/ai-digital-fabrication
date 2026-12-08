@@ -1,0 +1,11 @@
+# Cursor Rules for ai-digital-fabrication
+# Always read and strictly follow AGENTS.md before making any design or code changes.
+
+1. Read AGENTS.md first. It is the single authoritative contract for this repository.
+2. When a user asks to design or build a new hardware / maker project:
+   - NEVER jump directly into generating CAD, STL, PCB, or firmware code from a one-sentence prompt.
+   - Stage 0 (Gate 0): Co-author a 1-page project PRD using `templates/project-prd-template.md` through 1-2 rounds of focused questions, and WAIT for explicit user sign-off.
+   - Stage 1 (Gate 1): Produce multi-view concept sketches (visual render or clean SVG views), structural assembly breakdown, and power/signal block diagram, referencing verified parts in `catalog/seeed-cots/`, and WAIT for user sign-off.
+   - Stage 2: Run `python3 scripts/init_project.py <slug> --title "<Title>"` to scaffold `projects/<slug>/`. Never invent COTS module dimensions, mounting holes, or connector clearances; always read `catalog/seeed-cots/*.yaml` or fetch official datasheets first (LSN-0018).
+   - Stage 3-5: Generate single-source parametric STL/SVG, KiCad 9 PCB (with `.kicad_dru` and native ZONE_FILLER/DRC), firmware, interactive HTML cockpit, and 6-folder delivery ZIP.
+3. After any repository edits, run `python3 scripts/validate_repo.py` and ensure 0 errors.

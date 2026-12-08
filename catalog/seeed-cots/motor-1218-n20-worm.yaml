@@ -1,0 +1,36 @@
+id: motor-1218-n20-worm
+name: "1218-N20 6V 236:1 All-Metal Worm Gearmotor"
+sku: "1218-N20-6V-236"
+source_url: "https://www.pololu.com/category/60/micro-metal-gearmotors"
+verified_date: "2026-12-06"
+envelope_mm:
+  gearbox_width: 12.0
+  gearbox_length: 18.0
+  gearbox_depth: 10.0
+  motor_can_diameter: 10.0
+  motor_can_length: 15.0
+  shaft_diameter: 3.0
+  shaft_flat_thickness: 2.5
+  shaft_length: 9.0
+mounting_holes:
+  pitch_mm: 13.0
+  diameter_mm: 2.2
+  recommended_screw: "M2 (via independent PETG top clamp)"
+  notes: "四面定位腔内宽必须 ≥12.4mm（12.0mm 本体 +0.4mm 公差，LSN-0018）；独立 PETG 顶压板跨压齿轮箱顶部并用 2xM2x10mm 锁紧；输出小齿轮须带真实 Ø3.1mm D 型扁孔防打滑。"
+connector_keepout:
+  type: "JST-PH-2P (24AWG Silicone)"
+  orientation: "bottom_rear_exit"
+  clearance_mm: 6.0
+  notes: "电机底部尾端出线，中盘下方开放扇区直插 PCB J_MOTOR。"
+electrical:
+  voltage_v: "5V - 6V"
+  running_current_ma: 60
+  stall_current_ma: 120
+  interface: "H-Bridge (MOT_OUT1, MOT_OUT2 · 25kHz PWM)"
+  recommended_trace_width_mm: 1.20
+  notes: "蜗轮天然机械自锁，到位后关闭驱动芯片即可实现 0 dB 待机、不垂瓣。"
+kicad_footprint:
+  name: "Mimosa:JST-PH-2P-2.00mm"
+  pitch_mm: 2.0
+  drill_mm: 0.8
+  pad_mm: 1.4

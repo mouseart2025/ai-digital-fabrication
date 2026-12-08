@@ -1,0 +1,31 @@
+id: led-ws2812b-5050
+name: "WS2812B Addressable RGB LED (5050 / Mini Disc)"
+sku: "WS2812B-5050"
+source_url: "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
+verified_date: "2026-12-06"
+envelope_mm:
+  length: 5.0
+  width: 5.0
+  height: 1.6
+  pcb_disc_diameter_mm: 9.5
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "press-fit or silicone mount inside diffuser"
+  notes: "动态灯具场景中建议装在静止空心中心柱顶端，3P 硅胶线直穿零弯折，避免疲劳断线。"
+connector_keepout:
+  type: "JST-PH-3P (26AWG Silicone)"
+  orientation: "vertical_center_tube"
+  clearance_mm: 6.0
+  notes: "中心穿线管内径 ≥6.0mm，允许 3 根 26AWG 硅胶线顺畅穿过。"
+electrical:
+  voltage_v: "4.4V (via 1N4148W diode drop from 5V for reliable 3.3V DIN logic)"
+  peak_current_ma: 60
+  interface: "Single-wire DIN (330 ohm series damping resistor R4)"
+  recommended_trace_width_mm: 0.60
+  notes: "J_LED 10mm 内必须就近放 100uF 去耦电容（C3）；3.3V MCU 驱动时用 D2 降压至 ~4.4V 保证 VIH 裕量。"
+kicad_footprint:
+  name: "Mimosa:JST-PH-3P-2.00mm"
+  pitch_mm: 2.0
+  drill_mm: 0.8
+  pad_mm: 1.4

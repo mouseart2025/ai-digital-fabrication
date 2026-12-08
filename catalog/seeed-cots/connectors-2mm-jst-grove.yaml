@@ -1,0 +1,29 @@
+id: connectors-2mm-jst-grove
+name: "Seeed Grove HY2.0-4P & JST-PH 2P/3P (2.00mm Pitch)"
+sku: "HY2.0-4P / JST-PH-2.00MM"
+source_url: "https://wiki.seeedstudio.com/Grove_System/"
+verified_date: "2026-12-06"
+envelope_mm:
+  hy20_4p: { width: 10.0, depth: 7.5, height: 9.0 }
+  jst_ph_2p: { width: 5.9, depth: 4.5, height: 6.0 }
+  jst_ph_3p: { width: 7.9, depth: 4.5, height: 6.0 }
+mounting_holes:
+  pitch_mm: 2.0
+  diameter_mm: 0.8
+  recommended_screw: "none (PCB through-hole)"
+  notes: "全板统一 2.00mm 针距（HY2.0 与 JST-PH），防止与 2.54mm 排针混用导致物理错位（LSN-0011）。"
+connector_keepout:
+  type: "Keyed 2.00mm Wire-to-Board"
+  orientation: "top_or_side_entry"
+  clearance_mm: 12.0
+  notes: "3D 结构过线槽开口须容许接插件塑壳整头直穿（免拆焊穿线）；PCB 丝印采用 90° 竖排防 2.00mm 间距文字粘连（LSN-0013）。"
+electrical:
+  voltage_v: "3.3V / 5V"
+  peak_current_ma: 2000
+  interface: "Power / I2C / Analog / PWM / Motor / Limit"
+  recommended_trace_width_mm: 0.25
+kicad_footprint:
+  name: "Mimosa:HY2.0-4P-2.00mm / Mimosa:JST-PH-xP-2.00mm"
+  pitch_mm: 2.0
+  drill_mm: 0.8
+  pad_mm: 1.35
