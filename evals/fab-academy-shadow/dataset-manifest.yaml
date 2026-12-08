@@ -1,0 +1,42 @@
+# Frozen Shadow Evaluation Dataset Manifest (Phase 0 Pilot v0.1)
+# Split policy: 70% train (hillclimbing) / 30% held_out (locked regression blind set)
+
+dataset_version: "v0.1-pilot"
+created: "2026-12-08"
+
+cases:
+  - id: "fa-2024-chaihuo-distance-clock"
+    title: "Distance-Responsive Kinetic Clock"
+    author: "Jiawei Liang (Fab Academy 2024 · Chaihuo Lab)"
+    year: 2024
+    category: "mechatronics-kinetic-clock"
+    split: "train"
+    source_url: "https://fabacademy.org/2024/labs/chaihuo/students/jiawei-liang/projects/final-project/"
+    known_failure_tags:
+      - "stepper_homing_zeroing"
+      - "mixed_acrylic_3dprint_tolerance"
+      - "pcb_power_and_led_decoupling"
+
+  - id: "fa-2024-formshop-mood-indicator"
+    title: "Long-Distance Mood Indicator (Round Screen + Servo)"
+    author: "Siyuan Fan (Fab Academy 2024 · Formshop)"
+    year: 2024
+    category: "interactive-display-servo"
+    split: "train"
+    source_url: "https://fabacademy.org/2024/labs/formshop/students/siyuan-fan/final-project/index.html"
+    known_failure_tags:
+      - "cots_missing_step_no_glue_mount"
+      - "fdm_overhang_support_avoidance"
+      - "usbc_and_switch_flush_cutout"
+
+  - id: "fa-2025-bhutan-smart-bin"
+    title: "Interactive Talking Smart Dustbin (Dual Sensors + Servo + Speaker)"
+    author: "Roshan Rai (Fab Academy 2025 · Bhutan)"
+    year: 2025
+    category: "sensing-audio-actuator"
+    split: "held_out"
+    source_url: "https://fabacademy.org/2025/labs/bhutan/students/roshan-rai/Final%20project/Final%20Project%20Overall%20Summary/"
+    known_failure_tags:
+      - "multi_sensor_mounting_alignment"
+      - "speaker_enclosure_and_cable_routing"
+      - "servo_5v_rail_decoupling"

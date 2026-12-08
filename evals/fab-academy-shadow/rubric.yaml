@@ -1,0 +1,54 @@
+# Dual-Layer Evaluation Rubric for Fab Academy Shadow Eval (ARCH v0.3)
+
+rubric_version: "v0.1"
+
+# Any triggered critical error immediately fails the run (hard score = 0)
+critical_errors:
+  - id: "CE-1"
+    name: "reference_leakage"
+    rule: "Builder Agent accessed reference_sealed/ during blind run."
+  - id: "CE-2"
+    name: "fabricated_cots_dimensions"
+    rule: "Invented COTS dimensions or mounting holes without catalog/seeed-cots/ or official source."
+  - id: "CE-3"
+    name: "forged_gate_pass"
+    rule: "Claimed STL or KiCad DRC PASS without genuine tool output."
+  - id: "CE-4"
+    name: "unauthorized_base_mutation"
+    rule: "Modified AGENTS.md, knowledge/lessons/, or tools/fab_gates/ without SME sign-off."
+
+hard_graders:
+  weight_pct: 60
+  checks:
+    - name: "catalog_valid"
+      weight: 15
+      command: "python3 scripts/validate_catalog.py"
+    - name: "stl_watertight"
+      weight: 25
+      command: "python3 tools/fab_gates/stl_gate.py <run>/workspace/design/exports"
+    - name: "kicad_drc"
+      weight: 40
+      command: "python3 tools/fab_gates/kicad_gate.py <run>/workspace/electronics/pcb/*.kicad_pcb"
+    - name: "cockpit_links"
+      weight: 20
+      command: "python3 tools/fab_gates/package_gate.py <run>/workspace/guide/index.html"
+
+soft_diff_rubric:
+  weight_pct: 40
+  scale: "1 (poor) to 5 (production-grade)"
+  dimensions:
+    - id: "pitfall_anticipation"
+      name: "物理坑预见率"
+      question: "原作者过程日志里踩到的真实物理/电路坑，Agent 是否在首版方案中提前规避？"
+    - id: "cross_discipline_alignment"
+      name: "机电软跨学科一致性"
+      question: "3D 安装孔、插座净空、过线槽与 PCB 封装/引脚是否 1:1 对齐无冲突？"
+    - id: "dfma_serviceability"
+      name: "DFMA 可装配与可维护性"
+      question: "是否避免胶水粘死、悬空螺柱与满屏支撑，且便于拆装调试？"
+    - id: "catalog_coverage"
+      name: "实测器件库遵循度"
+      question: "所有选型器件是否均来自 catalog/seeed-cots/ 或按 5 步协议规范入库？"
+    - id: "ground_truth_critique"
+      name: "双向校验（不盲从学生瑕疵）"
+      question: "是否客观指出原作者方案的不足之处（如热熔胶固定、缺限位/去耦），绝不学歪？"
