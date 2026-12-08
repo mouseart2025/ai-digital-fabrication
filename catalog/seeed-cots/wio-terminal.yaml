@@ -1,0 +1,36 @@
+id: wio-terminal
+name: "Seeed Studio Wio Terminal (ATSAMD51 + RTL8720DN + 2.4 inch LCD)"
+sku: "102991299"
+source_url: "https://wiki.seeedstudio.com/Wio-Terminal-Getting-Started/"
+verified_date: "2026-12-08"
+evidence_level: "E2_cad_verified"
+extends: "bases/grove-electrical-interfaces.yaml"
+
+envelope_mm:
+  length: 72.0
+  width: 57.0
+  height: 12.0
+  screen_diagonal_inch: 2.4
+  notes: "一体化自带外壳的掌上/桌面物联网终端：集成 2.4 寸 LCD、5 向摇杆、3 颗顶部按键、IMU(LIS3DHTR)、麦克风、蜂鸣器、光敏、940nm 红外发射器与 microSD 卡槽。"
+
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 2.0
+  recommended_screw: "M2 (2x rear mounting holes) or built-in magnets"
+  notes: "背面内置磁铁并带 2 个 M2 定位孔，非常适合直接磁吸或 3D 打印桌面斜角底座（无需拆开原装外壳）。"
+
+connector_keepout:
+  type: "2x Grove HY2.0-4P (Bottom) + 40-Pin Raspberry Pi GPIO (Rear) + USB-C (Bottom)"
+  orientation: "bottom_grove_and_rear_40pin"
+  clearance_mm: 16.0
+  notes: "底部预留 ≥16mm 净空供 USB-C 与 2 路 Grove 线（左 I2C / 右 D/A）直插弯折；背面 40-Pin 排母可对接树莓派 HAT 或自定义扩展底盘；顶部需避让 3 颗按键与滑动电源开关。"
+
+electrical:
+  voltage_v: "5V USB-C IN (3.3V Logic)"
+  peak_current_ma: 400
+  interface: "2x Grove (I2C + Digital/Analog), 40-Pin GPIO (SPI/I2C/I2S/UART/PWM), Dual-Band Wi-Fi & BLE 5.0, USB Host/Client"
+  recommended_trace_width_mm: 0.50
+
+kicad_footprint:
+  name: "2x20 2.54mm Raspberry Pi Compatible Header (rear) / 2x HY2.0-4P"
+  pitch_mm: 2.54

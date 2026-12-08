@@ -1,0 +1,37 @@
+id: xiao-epaper-ee04
+name: "Seeed Studio XIAO ePaper Display Board - EE04 (ESP32-S3 Plus)"
+sku: "EE04-EPAPER"
+source_url: "https://wiki.seeedstudio.com/epaper_ee04/"
+verified_date: "2026-12-08"
+evidence_level: "E1_wiki_only"
+extends: "bases/xiao-series-base.yaml"
+
+envelope_mm:
+  length: 55.0
+  width: 30.0
+  thickness_pcb: 1.2
+  max_height_with_components: 7.0
+  notes: "集成 XIAO ESP32-S3 Plus、24-pin & 50-pin 0.5mm FPC 墨水屏接口、锂电充电与 3 个用户侧按键；具体孔距与板边在紧配外壳前建议核对官方图纸或实物卡尺。"
+
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 2.0
+  recommended_screw: "M2 / recessed display frame"
+  notes: "墨水屏玻璃极脆！外壳必须为屏幕面板四周留 +0.5mm 缓冲沉台与平整背板支撑，严禁点状顶压玻璃背面。"
+
+connector_keepout:
+  type: "24/50-pin 0.5mm FPC + JST 2.0mm Battery + USB-C + 3x Side User Buttons + Slide Switch"
+  orientation: "edge_buttons_and_fpc_tail"
+  clearance_mm: 12.0
+  notes: "必须为 FPC 排线留 ≥2.0mm 最小弯折半径；壳体侧壁需精准对齐 1×Reset + 3×User 按键导柱、电源拨动开关与 USB-C 口。"
+
+electrical:
+  voltage_v: "3.7V Li-Po (JST 2.0mm) / 5V USB-C"
+  peak_current_ma: 150
+  sleep_notes: "典型休眠续航可达约 3 个月（按默认刷新间隔）"
+  interface: "SPI FPC (24-pin / 50-pin) + Wi-Fi / BLE"
+  recommended_trace_width_mm: 0.25
+
+kicad_footprint:
+  name: "Stand-alone ePaper Driver Board (no custom carrier PCB required)"
+  pitch_mm: 2.0

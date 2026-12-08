@@ -1,0 +1,37 @@
+id: mmwave-24ghz-xiao
+name: "Seeed Studio 24GHz mmWave Human Static Presence Sensor for XIAO"
+sku: "101010001"
+source_url: "https://wiki.seeedstudio.com/mmwave_for_xiao/"
+verified_date: "2026-12-08"
+evidence_level: "E2_cad_verified"
+extends: "bases/xiao-series-base.yaml"
+
+envelope_mm:
+  length: 22.0
+  width: 18.0
+  thickness_pcb: 1.6
+  max_height_with_components: 6.5
+  notes: "18 x 22 mm 紧凑型 24GHz FMCW 毫米波雷达，直接叠插在 XIAO 排针上，支持 0.75-6m 静态人体存在检测（±60°）。"
+
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "none (stacked on XIAO 2x7 header)"
+  notes: "与 XIAO 叠插固定，无需额外螺柱；但外壳设计须保证雷达天线面正对检测方向且朝外。"
+
+connector_keepout:
+  type: "2x7 2.54mm XIAO Stack Header + Radar RF Keepout"
+  orientation: "front_antenna_facing_outward"
+  clearance_mm: 2.0
+  notes: "可穿透非金属塑料/木质外壳免开视窗！但天线正前方严禁放置金属螺丝、铜柱、PCB 铺铜或含金属粉/碳纤耗材，外壳壁厚建议 1.5-3.0mm PLA/PETG。"
+
+electrical:
+  voltage_v: "3.3V (from XIAO)"
+  peak_current_ma: 80
+  interface: "UART Soft-Serial (D2=TX, D3=RX) + Bluetooth config (HLKRadarTool)"
+  recommended_trace_width_mm: 0.25
+  notes: "仅占用 XIAO D2/D3 引脚，其余引脚可自由扩展 Grove 或执行器。"
+
+kicad_footprint:
+  name: "Mimosa:XIAO-2x7-2.54mm (stacked)"
+  pitch_mm: 2.54

@@ -1,0 +1,33 @@
+id: respeaker-xvf3800-44mm
+name: "Seeed Studio reSpeaker XMOS XVF3800 4-Mic Array (44mm, XIAO ESP32-S3 Ready)"
+sku: "100040880 / 100066841"
+source_url: "https://wiki.seeedstudio.com/respeaker_44mm_introduction/"
+verified_date: "2026-12-08"
+evidence_level: "E1_wiki_only"
+extends: "bases/xiao-series-base.yaml"
+
+envelope_mm:
+  mic_pitch_diameter: 44.0
+  notes: "4 颗 PDM MEMS 麦克风呈 Ø44mm 环形阵列（360° 远场 5m 拾音、AEC/DoA/波束成形）+ 24 颗 WS2812 环形灯珠 + LM48511 5W D 类功放 + 背面 XIAO ESP32-S3 Plus 焊盘；紧配外壳前建议下载官方机械图或实物卡尺核对外径与螺孔坐标。"
+
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 3.0
+  recommended_screw: "M3 (enclosure-matched fixing holes)"
+  notes: "同系列 reSpeaker Flex 核心板为 4xM3、环形麦板为 3xM3；外罩必须将 4 颗顶部麦克风拾音孔用硅胶垫/泡棉圈与内部 5W 扬声器腔体严格声学隔离，防止功放回授破坏 AEC 效果！"
+
+connector_keepout:
+  type: "USB-C (PD 5W Speaker) + 3.5mm AUX + Vertical JST Speaker (4ohm 5W) + IPEX Antenna"
+  orientation: "rear_and_side_exit"
+  clearance_mm: 14.0
+  notes: "背面携带 USB-C、3.5mm 音频口、立式 JST 喇叭接口与 XIAO ESP32-S3 Plus 安装位；外壳底部/侧壁需留 ≥14mm 线束净空与 3 颗物理按键（音量+/音量-/静音）导柱。"
+
+electrical:
+  voltage_v: "5V USB-C (USB PD recommended when driving 4ohm 5W speaker)"
+  peak_current_ma: 1500
+  interface: "USB UAC 2.0 / I2S + I2C (to XIAO ESP32-S3), 3x GPI / 5x GPO, 24x WS2812"
+  recommended_trace_width_mm: 1.20
+
+kicad_footprint:
+  name: "Stand-alone Audio Array with onboard XIAO ESP32-S3 Plus footprint"
+  pitch_mm: 2.54

@@ -1,0 +1,39 @@
+id: xiao-round-display
+name: "Seeed Studio Round Display for XIAO (1.28 inch Touch)"
+sku: "104030087"
+source_url: "https://wiki.seeedstudio.com/get_start_round_display/"
+verified_date: "2026-12-08"
+evidence_level: "E2_cad_verified"
+extends: "bases/xiao-series-base.yaml"
+
+envelope_mm:
+  diameter: 39.0
+  length: 39.0
+  width: 39.0
+  screen_diagonal_inch: 1.28
+  resolution: "240x240"
+  notes: "Ø39mm 圆形一体化触摸屏扩展板，背面带 XIAO 母座、RTC、锂电充电芯片与 TF 卡槽。"
+
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "bezel clamp / recessed circular cradle (Ø39.4mm)"
+  notes: "无标准 M2/M3 安装孔；外壳须采用 Ø39.4mm 圆形沉台 + 背面压环或止口夹紧，注意避让屏幕正面玻璃边缘。"
+
+connector_keepout:
+  type: "XIAO Socket + TF Card Slot + JST 1.25mm Li-Po Battery"
+  orientation: "rear_and_side_edge"
+  clearance_mm: 10.0
+  notes: "背面需为插装的 XIAO + USB-C、TF 卡槽插拔与 JST 1.25mm 锂电池插头预留 ≥10mm 腔体深度与侧向开口。"
+
+electrical:
+  voltage_v: "5V USB-C / 3.7V Li-Po Battery"
+  peak_current_ma: 100
+  charge_current_ma: 485
+  interface: "SPI (LCD & SD: D2/D8/D9/D10) + I2C (RTC & Touch: D4/D5) + A0 (Battery ADC)"
+  recommended_trace_width_mm: 0.25
+  notes: "自带 2 位拨码开关可释放 A0/D6 引脚；扩展外设时注意避让已占用的 SPI/I2C 引脚。"
+
+kicad_footprint:
+  name: "Mimosa:XIAO-2x7-2.54mm (plugged onto rear of Round Display)"
+  pitch_mm: 2.54

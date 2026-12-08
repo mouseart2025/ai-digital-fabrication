@@ -1,0 +1,34 @@
+id: recamera-2002w
+name: "Seeed Studio reCamera 2002w (Modular 1-TOPS RISC-V AI Camera)"
+sku: "102991899"
+source_url: "https://wiki.seeedstudio.com/recamera_2002_series_hardware_and_specs/"
+verified_date: "2026-12-08"
+evidence_level: "E2_cad_verified"
+
+envelope_mm:
+  length: 40.0
+  width: 40.0
+  depth: 36.5
+  notes: "40 x 40 x 36.5 mm 模块化开源边缘 AI 相机（SG2002 RISC-V 1 TOPS + OV5647 5MP@30fps + Wi-Fi/BLE + 0.3W 补光灯 + 板载麦 + 100Mbps 网口/USB-C）；另有双无刷 360°/180° reCamera Gimbal 云台版。"
+
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 6.35
+  recommended_screw: "1/4-20 tripod thread or 40x40mm snap-fit cradle"
+  notes: "Tier 3 边缘视觉终端：无需自画高速主板，直接针对 40 x 40 x 36.5 mm 机身设计 3D 打印快装云台、机械臂法兰或桌面支架（留 +0.4mm 滑配间隙）。"
+
+connector_keepout:
+  type: "USB-C (5V/1A) + TF Card Slot + Reset/Boot Buttons + Front Lens & 0.3W Fill LED"
+  orientation: "rear_usbc_and_front_65deg_fov"
+  clearance_mm: 15.0
+  notes: "前方镜头（65° FOV）与 0.3W 补光灯严禁遮挡；后侧预留 ≥15mm 净空供 USB-C 供电/通信线与外接天线（如有）弯折，同时注意机身散热对流开孔。"
+
+electrical:
+  voltage_v: "5V (USB-C) [Gimbal edition: 12V XT30]"
+  peak_current_ma: 1000
+  interface: "Wi-Fi 2.4G/5G, BLE 5.0, USB-C 2.0, 100Mbps Ethernet, UART/SDIO (internal base board), Node-RED & YOLO11"
+  recommended_trace_width_mm: 1.20
+
+kicad_footprint:
+  name: "Tier-3 Standalone Edge AI Camera (mechanical mount & power/UART harness only)"
+  pitch_mm: 2.0

@@ -1,0 +1,36 @@
+id: grove-vision-ai-v2
+name: "Seeed Studio Grove - Vision AI Module V2 (WiseEye2 HX6538)"
+sku: "101021112"
+source_url: "https://wiki.seeedstudio.com/grove_vision_ai_v2/"
+verified_date: "2026-12-08"
+evidence_level: "E1_wiki_only"
+extends: "bases/grove-electrical-interfaces.yaml"
+
+envelope_mm:
+  length: 40.0
+  width: 20.0
+  thickness_pcb: 1.6
+  max_height_with_components: 10.0
+  notes: "拇指级 Arm Cortex-M55 + Ethos-U55 边缘视觉 AI 模组（支持 SenseCraft AI 免代码部署 YOLOv5/v8、人脸/手势识别）；具体外形与孔距在紧配外壳前建议核对官方 CAD/实物卡尺。"
+
+mounting_holes:
+  pitch_mm: 20.0
+  diameter_mm: 2.0
+  recommended_screw: "M2 (open-tolerance bracket until caliper-checked)"
+  notes: "因 evidence_level 为 E1_wiki_only，支架须采用开放式卡槽/可微调孔位，并预留外接 OV5647 CSI 摄像头模组的独立镜头安装座。"
+
+connector_keepout:
+  type: "CSI Ribbon + Grove HY2.0-4P + USB-C + SD Slot + XIAO Socket"
+  orientation: "multi_side_csi_and_grove"
+  clearance_mm: 15.0
+  notes: "必须为 CSI 摄像头排线预留平滑弯折路径（严禁死折）与镜头 62°+ FOV 前方无遮挡开孔；同时留出 Grove I2C 与 USB-C 烧录口净空。"
+
+electrical:
+  voltage_v: "5V (via USB-C or Grove/XIAO)"
+  peak_current_ma: 200
+  interface: "I2C (Grove / XIAO) + CSI Camera + Onboard PDM Mic + SD Card"
+  recommended_trace_width_mm: 0.50
+
+kicad_footprint:
+  name: "Mimosa:HY2.0-4P-2.00mm (or XIAO 2x7 stack)"
+  pitch_mm: 2.0
