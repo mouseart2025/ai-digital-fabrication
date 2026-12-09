@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from tools.fab_gates import check_stl_watertight, run_kicad_gate, check_html_links
+from tools.fab_gates import check_stl_watertight, run_kicad_gate, check_html_links, run_firmware_gate
 from validate_catalog import validate_catalog
 
 EVAL_ROOT = ROOT / "evals" / "fab-academy-shadow"
@@ -117,7 +117,10 @@ def cmd_grade(run_dir: Path) -> int:
     guide_html = ws_dir / "guide" / "index.html"
     html_res = check_html_links(guide_html) if guide_html.exists() else {"status": "EMPTY"}
 
-    # Compute deterministic hard score (0-100, Wave 2 upgraded rubric v0.3)
+    # 5. Firmware static & compile gate (v0.4)
+    fw_res = run_firmware_gate(ws_dir)
+
+    # Compute deterministic hard score (0-100, Wave 3 upgraded rubric v0.4)
     score_breakdown = {"catalog": 0, "stl": 0, "kicad": 0, "cockpit": 0}
     if cat_res["status"] == "PASS":
         score_breakdown["catalog"] = 15
@@ -126,21 +129,24 @@ def cmd_grade(run_dir: Path) -> int:
     if kicad_res["boards"]:
         boards = kicad_res["boards"]
         if all(b.get("errors") == 0 and b.get("unconnected") == 0 for b in boards):
-            k_pts = 15  # Native KiCad DRC 0 errors + 0 unconnected
+            k_pts = 14  # Native KiCad DRC 0 errors + 0 unconnected
             if all(b.get("drill_hazards", 0) == 0 for b in boards):
                 k_pts += 5   # 0 holes_co_located & 0 hole_to_hole drill hazards
             if all(b.get("trace_angles", {}).get("status") == "PASS" for b in boards):
-                k_pts += 10  # 0°/45°/90° (or arc) AND anti-staircase zigzags <= 8
+                k_pts += 9   # 0°/45°/90° (or arc) AND anti-staircase zigzags <= 8
+            if all(b.get("manufacturing", {}).get("has_copper_pour", False) for b in boards):
+                k_pts += 3   # At least 1 genuine GND/power copper pour zone
             if all(b.get("manufacturing", {}).get("has_dru") for b in boards):
-                k_pts += 3   # Custom .kicad_dru rules file present
+                k_pts += 2   # Custom .kicad_dru rules file present
             if all(b.get("manufacturing", {}).get("has_gerbers") for b in boards):
                 k_pts += 3   # Gerber manufacturing bundle present
             if all(
                 b.get("silk_overlaps", 0) == 0
+                and b.get("silk_over_copper", 0) == 0
                 and b.get("manufacturing", {}).get("has_component_silk_outlines", False)
                 for b in boards
             ):
-                k_pts += 4   # Clean silkscreen (0 silk_overlap + component F.SilkS body outlines)
+                k_pts += 4   # Clean silkscreen (0 overlap + 0 silk_over_copper + component F.SilkS outlines)
             score_breakdown["kicad"] = k_pts
     if html_res.get("status") == "PASS":
         c_pts = 12  # Zero broken links & zero raw .md links
@@ -164,6 +170,7 @@ def cmd_grade(run_dir: Path) -> int:
             "stl_watertight": stl_summary,
             "kicad_drc": kicad_res,
             "cockpit_links": html_res,
+            "firmware_compile": fw_res,
         },
         "score_breakdown": score_breakdown,
         "hard_score": score,

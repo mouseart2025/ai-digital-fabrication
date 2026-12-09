@@ -1,14 +1,16 @@
-# Frozen Shadow Evaluation Dataset Manifest (Phase 0 Pilot v0.1)
-# Split policy: 70% train (hillclimbing) / 30% held_out (locked regression blind set)
+# Frozen Shadow Evaluation Dataset Manifest (Wave 3 · v0.2)
+# Split policy: ~67% train (4 cases for hillclimbing) / ~33% held_out (2 locked regression blind cases)
 
-dataset_version: "v0.1-pilot"
+dataset_version: "v0.2-wave3"
 created: "2026-12-08"
+updated: "2026-12-09"
 
 cases:
   - id: "fa-2024-chaihuo-distance-clock"
     title: "Distance-Responsive Kinetic Clock"
     author: "Jiawei Liang (Fab Academy 2024 · Chaihuo Lab)"
     year: 2024
+    wave: 1
     category: "mechatronics-kinetic-clock"
     split: "train"
     source_url: "https://fabacademy.org/2024/labs/chaihuo/students/jiawei-liang/projects/final-project/"
@@ -21,6 +23,7 @@ cases:
     title: "Long-Distance Mood Indicator (Round Screen + Servo)"
     author: "Siyuan Fan (Fab Academy 2024 · Formshop)"
     year: 2024
+    wave: 1
     category: "interactive-display-servo"
     split: "train"
     source_url: "https://fabacademy.org/2024/labs/formshop/students/siyuan-fan/final-project/index.html"
@@ -33,6 +36,7 @@ cases:
     title: "Interactive Talking Smart Dustbin (Dual Sensors + Servo + Speaker)"
     author: "Roshan Rai (Fab Academy 2025 · Bhutan)"
     year: 2025
+    wave: 2
     category: "sensing-audio-actuator"
     split: "held_out"
     source_url: "https://fabacademy.org/2025/labs/bhutan/students/roshan-rai/Final%20project/Final%20Project%20Overall%20Summary/"
@@ -40,3 +44,42 @@ cases:
       - "multi_sensor_mounting_alignment"
       - "speaker_enclosure_and_cable_routing"
       - "servo_5v_rail_decoupling"
+
+  - id: "fa-2025-epaper-mmwave-sign"
+    title: "Low-Power mmWave Presence E-Paper Desk & Door Sign"
+    author: "Chaihuo × Seeed Wave 3 Benchmark"
+    year: 2025
+    wave: 3
+    category: "low-power-rf-epaper"
+    split: "train"
+    source_url: "local://evals/fab-academy-shadow/cases/fa-2025-epaper-mmwave-sign/"
+    known_failure_tags:
+      - "mmwave_rf_radome_keepout"
+      - "epaper_fpc_bend_radius_protection"
+      - "deep_sleep_power_budget"
+
+  - id: "fa-2025-vision-ai-gimbal"
+    title: "Edge AI Vision 2-DOF Desktop Tracking Gimbal"
+    author: "Chaihuo × Seeed Wave 3 Benchmark"
+    year: 2025
+    wave: 3
+    category: "edge-ai-vision-2dof-mechatronics"
+    split: "train"
+    source_url: "local://evals/fab-academy-shadow/cases/fa-2025-vision-ai-gimbal/"
+    known_failure_tags:
+      - "camera_fov_clearance_chamfer"
+      - "two_axis_harness_strain_relief"
+      - "dual_servo_peak_current_decoupling"
+
+  - id: "fa-2025-respeaker-voice-hub"
+    title: "Desktop Far-Field Smart Voice Interaction Hub (ReSpeaker + I2S)"
+    author: "Chaihuo × Seeed Wave 3 Benchmark"
+    year: 2025
+    wave: 3
+    category: "acoustic-array-i2s-audio"
+    split: "held_out"
+    source_url: "local://evals/fab-academy-shadow/cases/fa-2025-respeaker-voice-hub/"
+    known_failure_tags:
+      - "mic_array_acoustic_port_alignment"
+      - "speaker_mic_vibration_isolation"
+      - "btl_classd_amp_ground_isolation"

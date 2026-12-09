@@ -122,6 +122,7 @@ def check_manufacturing_outputs(pcb_path: Path) -> dict[str, Any]:
     fp_silk_outlines = len(
         re.findall(r"\(fp_(?:line|rect|circle|arc|poly)\b[\s\S]{0,260}?\(layer\s+\"[FB]\.SilkS\"\)", txt)
     )
+    zone_count = len(re.findall(r"\(zone\b", txt))
     return {
         "has_dru": len(dru_files) > 0,
         "dru_files": dru_files,
@@ -129,6 +130,8 @@ def check_manufacturing_outputs(pcb_path: Path) -> dict[str, Any]:
         "gerber_artifacts": gerber_zips + [d.name + "/" for d in gerber_dirs],
         "component_silk_outlines": fp_silk_outlines,
         "has_component_silk_outlines": fp_silk_outlines > 0,
+        "zone_count": zone_count,
+        "has_copper_pour": zone_count > 0,
     }
 
 
@@ -191,6 +194,7 @@ def run_kicad_gate(pcb_path: Path, refill_zones: bool = True) -> dict[str, Any]:
 
     drill_hazards = warn_counts.get("holes_co_located", 0) + warn_counts.get("hole_to_hole", 0)
     silk_overlaps = warn_counts.get("silk_overlap", 0)
+    silk_over_copper = warn_counts.get("silk_over_copper", 0)
     drc_passed = len(errors) == 0 and len(unconnected) == 0 and drill_hazards == 0
     full_passed = drc_passed and angle_res["status"] == "PASS"
 
@@ -204,6 +208,7 @@ def run_kicad_gate(pcb_path: Path, refill_zones: bool = True) -> dict[str, Any]:
         "warning_breakdown": dict(warn_counts),
         "drill_hazards": drill_hazards,
         "silk_overlaps": silk_overlaps,
+        "silk_over_copper": silk_over_copper,
         "unconnected": len(unconnected),
         "trace_angles": angle_res,
         "manufacturing": mfg_res,

@@ -1,0 +1,35 @@
+id: max98357a-i2s-amp
+name: "MAX98357A I2S 3W Class-D Mono Audio Amplifier Breakout"
+sku: "MAX98357A-I2S-MOD"
+source_url: "https://www.analog.com/en/products/max98357a.html"
+verified_date: "2026-12-09"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  length: 19.4
+  width: 17.8
+  thickness_pcb: 1.6
+  max_height_with_components: 5.5
+mounting_holes:
+  pitch_mm: 12.7
+  diameter_mm: 2.2
+  recommended_screw: "2x M2 (or 1x7 2.54mm pin header vertical mount)"
+  notes: "市售常见 MAX98357A 紫板/黑板（Adafruit 3006 兼容尺寸 19.4x17.8mm），底部 1x7 2.54mm 排针 + 顶部 2P 3.5mm/2.54mm 喇叭端子。"
+connector_keepout:
+  type: "1x7 2.54mm Header + 2P Speaker Terminal"
+  orientation: "vertical_thru_hole"
+  clearance_mm: 6.0
+  notes: "1x7 排针顺序：LRC, BCLK, DIN, GAIN, SD, GND, Vin；喇叭输出为 BTL 差分桥接，严禁将 SPK- 接 GND！"
+electrical:
+  voltage_v: "2.7V - 5.5V (5V typ)"
+  peak_current_ma: 800
+  sleep_current_ua: 0.6
+  interface: "I2S (BCLK, LRC, DIN) + SD_MODE shutdown GPIO"
+  recommended_trace_width_mm: 0.80
+  notes: "Vin 15mm 内必须就近放置 220uF 电解 + 100nF 陶瓷去耦电容；待机将 SD 引脚拉低进入 0.6uA 静音模式实现 0 dB 待机；GAIN 悬空默认 9 dB。"
+kicad_footprint:
+  name: "Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical"
+  standard_fallback: "Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical"
+  pitch_mm: 2.54
+  row_spacing_mm: 0.0
+  drill_mm: 1.0
+  pad_mm: 1.7
