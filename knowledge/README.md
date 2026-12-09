@@ -1,6 +1,6 @@
 # 自主迭代学习型知识库 v0.1
 
-- 日期：2026-12-04
+- 日期：2026-12-04（最新更新：2026-12-10）
 - 状态：模块规则草案；尚未开启定时采集或外部代码自动执行
 - 定位：连接技术前沿、技能树、实验项目与经验复用的学习系统，而不是资料收藏夹
 
@@ -167,12 +167,15 @@ inbox → triaged → queued → testing → validated → distilled
 3. 再把重复、稳定的公开来源监测与索引步骤自动化。
 4. 只有当条目和关联明显增加后，才考虑数据库、全文索引或向量检索；首版仍以 Markdown、结构化字段和链接为准。
 
-## 11. 当前文件
+## 11. 当前文件与知识资产总览（截至 2026-12-10）
 
-- [AI Agent 协作契约](../AGENTS.md)
-- [来源注册表](source-registry.md)
-- [研究队列](research-queue.md)
-- [资源与研究卡模板](../templates/resource-card.md)
-- [经验卡模板](../templates/lesson-card.md)
-- [阶段知识复盘模板](../templates/knowledge-review.md)
-- [仓库校验脚本](../scripts/validate_repo.py)
+- **制度与模板**：[AI Agent 协作契约](../AGENTS.md) ｜ [来源注册表](source-registry.md) ｜ [研究队列](research-queue.md) ｜ [经验卡模板](../templates/lesson-card.md) ｜ [阶段复盘模板](../templates/knowledge-review.md) ｜ [仓库校验脚本](../scripts/validate_repo.py)
+- **阶段工程复盘（4 篇）**：
+  - [REVIEW-0001｜Project 01 设计完成态复盘](reviews/REVIEW-0001-project01-design-complete.md)
+  - [REVIEW-0002｜Project 01 机械 DFMA 迭代复盘](reviews/REVIEW-0002-project01-mechanical-dfma-iteration.md)
+  - [REVIEW-0003｜Project 01 视觉复审到自动化门禁闭环（v0.8.2 → v0.9.1）](reviews/REVIEW-0003-project01-v082-to-v091-visual-audit-to-automated-gates.md)
+  - [REVIEW-0004｜Wave 3 & Wave 4 盲测总复盘（pilot-04 ~ pilot-08 连续满分与底座泛化验证）](reviews/REVIEW-0004-wave3-wave4-blind-evals-pilot04-to-pilot08.md)
+- **最新实证经验卡（`lessons/LSN-0001` ~ `LSN-0023`，共 23 张）**：
+  - `LSN-0001 ~ LSN-0015`：双界面交付、Code-CAD、齿轮/DFMA、圆形 PCB、限位/光学窗、线束、真实 STL 网格碰撞门禁
+  - `LSN-0016 ~ LSN-0020`：[2 层 PCB 覆铜与 KiCad 9 `ZONE_FILLER` 防护](lessons/LSN-0016-2layer-pcb-grounding-pour-and-dru-rules.md)、[驾驶舱交付 QA](lessons/LSN-0017-cockpit-delivery-qa-and-manufacturing-standards.md)、[外购模块实测与 CAD 管线](lessons/LSN-0018-cots-module-dimension-and-cad-acquisition-pipeline.md)、[圆形 PCB 与圆屏避坑](lessons/LSN-0019-circular-pcb-and-round-display-pitfalls.md)、[混合工艺参考壳与零方孔原语](lessons/LSN-0020-hybrid-laser-fdm-and-parametric-primitives.md)
+  - `LSN-0021 ~ LSN-0023`（Wave 3–4 新增）：[射频透波、光学视场与声学隔离外壳红线](lessons/LSN-0021-rf-optical-acoustic-enclosure-redlines.md)、[水电干湿分舱、感性负载保护与人机公差](lessons/LSN-0022-wet-dry-isolation-inductive-load-and-hid-tolerances.md)、[高面数 STL 渲染禁止隔面抽稀与 MkDocs 双语链接](lessons/LSN-0023-high-poly-stl-webgl-cockpit-and-mkdocs-i18n-pitfalls.md)

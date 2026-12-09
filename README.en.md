@@ -138,7 +138,7 @@ You can contribute in **15 minutes with zero coding** via GitHub Issues (see [`C
 ├── tools/                # Deterministic toolchain (fab_gates / fab_cockpit v1.2 / fab_sch / fab_cad / fab_wiring)
 ├── evals/                # Fab Academy shadow evaluation suite & automated grading harness
 ├── projects/             # End-to-end benchmark project (Project 01 Mechanical Mimosa)
-├── knowledge/            # 20 empirical lessons (LSN-0001~0020) & engineering reviews
+├── knowledge/            # 23 empirical lessons (LSN-0001~0023) & 4 engineering reviews (REVIEW-0001~0004)
 ├── research/             # AI + EDA/CAD landscape evidence cards (RES-0001~0015)
 ├── skills/               # Fab Academy 2026 skill tree & competency cards
 ├── context/              # Chaihuo Makerspace lab profile & manufacturing baselines

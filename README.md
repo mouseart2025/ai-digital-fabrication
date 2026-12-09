@@ -131,7 +131,7 @@ AI 时代最稀缺的不是“更会聊天的模型”，而是**一线教师用
 ├── tools/                # 确定性工具链（fab_gates / fab_cockpit v1.2 / fab_sch / fab_cad / fab_wiring）
 ├── evals/                # Fab Academy 影子盲测题库与自动评分裁判脚本
 ├── projects/             # 端到端数字制造标杆项目（Project 01 机械含羞草全套日志与制造包）
-├── knowledge/            # 20 条实证经验卡（LSN-0001~0020）与阶段工程复盘（REVIEW）
+├── knowledge/            # 23 条实证经验卡（LSN-0001~0023）与 4 篇阶段工程复盘（REVIEW-0001~0004）
 ├── research/             # 前沿 AI + EDA/CAD 调研证据卡（RES-0001~0015）
 ├── skills/               # Fab Academy 2026 能力骨架与技能点卡片
 ├── context/              # 柴火实验室设备、材料与板厂工艺基线（Lab Profile）
