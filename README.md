@@ -5,7 +5,7 @@
 
 ### 👉 首次访问？推荐直接打开交互入口
 
-- **[AI 数字制造成果陈列馆（本地/在线 3D 交互画廊）](showcase/index.html)**（在线文档站：[mouseart2025.github.io/ai-digital-fabrication](https://mouseart2025.github.io/ai-digital-fabrication/)）  
+- **[AI 数字制造成果陈列馆（在线 3D 交互画廊）](https://mouseart2025.github.io/ai-digital-fabrication/showcase/)**（本地离线请用浏览器打开 `showcase/index.html`）（在线文档站：[mouseart2025.github.io/ai-digital-fabrication](https://mouseart2025.github.io/ai-digital-fabrication/)）  
   一站体验 **4 个真实工程项目的 WebGL 交互式 3D 驾驶舱**：支持在线旋转、爆炸视图、一键「零件矩阵」平铺、分步装配引导、KiCad 9 原生原理图与双面覆铜 PCB 蓝图。
 - **[机械含羞草标杆 3D 驾驶舱（在线版）](https://mouseart2025.github.io/ai-digital-fabrication/projects/01-fab-genome/guide/)** ｜ **[3 分钟上手指南](docs/START-YOUR-PROJECT.md)** ｜ **[创客教师共创指南（邀请加入）](CONTRIBUTING.md)**
 
@@ -23,12 +23,14 @@
 
 ## 精选成果示例（全部通过自动化硬门禁）
 
-| 项目 | 类型 | 核心硬件与工艺 | 硬门禁实测结果 | 本地离线体验 |
+| 项目 | 类型 | 核心硬件与工艺 | 硬门禁实测结果 | 在线 3D 交互体验 |
 |---|---|---|---|---|
-| **机械含羞草桌面小灯** | 人机协作标杆（Project 01） | Ø78mm 圆形 2L PCB · 1218-N20 蜗轮自锁 · ISO-53 齿轮 · 木片/折纸双变体 | 9×STL 水密 · PCB 9/9 DRC PASS · 12 步装配动画 | [`projects/01-fab-genome/guide/index.html`](projects/01-fab-genome/guide/index.html) |
-| **端侧 AI 视觉双轴追踪云台** | AI 盲测精选（pilot-05） | XIAO ESP32-S3 · Grove Vision AI V2 · 双 ES08A · 62° 视场扩口 | 9×STL 水密 & 双轴扫掠 0 干涉 · KiCad 9 原理图 ERC 0 & PCB DRC 0/0 · 真 ESP32 编译 PASS | [`showcase/vision-ai-gimbal/index.html`](showcase/vision-ai-gimbal/index.html) |
-| **桌面智能语音交互终端** | AI 盲测精选（pilot-06） | Ø150 扁圆声学盒 · reSpeaker XVF3800 · MAX98357A · 物理 DPDT 硬静音 | 8×真圆弧 STL 水密 · Ø120 双面覆铜 PCB DRC 0 错 · KiCad 9 原理图 ERC 0 错 | [`showcase/voice-hub/index.html`](showcase/voice-hub/index.html) |
-| **混合工艺智能分类垃圾桶** | AI 盲测精选（pilot-03） | 3mm 桦木板激光切割壳体 + 3D 打印舵机连杆 + XIAO 主控 PCB | 激光/3D 混合结构 · KiCad 9 DRC 0 错 · 1 天工作坊可复现 | [`showcase/smart-bin/index.html`](showcase/smart-bin/index.html) |
+| **机械含羞草桌面小灯** | 人机协作标杆（Project 01） | Ø78mm 圆形 2L PCB · 1218-N20 蜗轮自锁 · ISO-53 齿轮 · 木片/折纸双变体 | 9×STL 水密 · PCB 9/9 DRC PASS · 12 步装配动画 | [打开在线驾驶舱](https://mouseart2025.github.io/ai-digital-fabrication/projects/01-fab-genome/guide/) |
+| **端侧 AI 视觉双轴追踪云台** | AI 盲测精选（pilot-05） | XIAO ESP32-S3 · Grove Vision AI V2 · 双 ES08A · 62° 视场扩口 | 9×STL 水密 & 双轴扫掠 0 干涉 · KiCad 9 原理图 ERC 0 & PCB DRC 0/0 · 真 ESP32 编译 PASS | [打开在线驾驶舱](https://mouseart2025.github.io/ai-digital-fabrication/showcase/vision-ai-gimbal/) |
+| **桌面智能语音交互终端** | AI 盲测精选（pilot-06） | Ø150 扁圆声学盒 · reSpeaker XVF3800 · MAX98357A · 物理 DPDT 硬静音 | 8×真圆弧 STL 水密 · Ø120 双面覆铜 PCB DRC 0 错 · KiCad 9 原理图 ERC 0 错 | [打开在线驾驶舱](https://mouseart2025.github.io/ai-digital-fabrication/showcase/voice-hub/) |
+| **混合工艺智能分类垃圾桶** | AI 盲测精选（pilot-03） | 3mm 桦木板激光切割壳体 + 3D 打印舵机连杆 + XIAO 主控 PCB | 激光/3D 混合结构 · KiCad 9 DRC 0 错 · 1 天工作坊可复现 | [打开在线驾驶舱](https://mouseart2025.github.io/ai-digital-fabrication/showcase/smart-bin/) |
+
+> 本地离线演示：克隆仓库后直接用浏览器双击打开 `showcase/index.html` 即可，零外网依赖。
 
 ## 邀请创客教师与开源伙伴一起共创
 
@@ -66,9 +68,9 @@
 
 ## 从这里开始
 
-- **[AI 数字制造成果陈列馆](showcase/index.html)** ｜ **[创客教师共创指南](CONTRIBUTING.md)** ｜ **[3 分钟上手指南](docs/START-YOUR-PROJECT.md)**
+- **[AI 数字制造成果陈列馆（在线版）](https://mouseart2025.github.io/ai-digital-fabrication/showcase/)** ｜ **[创客教师共创指南](CONTRIBUTING.md)** ｜ **[3 分钟上手指南](docs/START-YOUR-PROJECT.md)**
 - **[创客教师 15 分钟现场演示节奏卡](docs/DEMO-GUIDE-for-teachers.md)** ｜ **[系统架构 ARCH v0.3](docs/ARCH-v0.3-self-evolving-fab-agent.md)** ｜ **[AI Agent 协作契约（AGENTS.md）](AGENTS.md)**
-- **[标杆项目：机械含羞草 3D 驾驶舱](projects/01-fab-genome/guide/index.html)** ｜ [物理验收总清单](projects/01-fab-genome/reproduction/verification-checklist.md) ｜ [Log 00 创意](projects/01-fab-genome/log/log-00-ideation-and-precedents.md) ｜ [Log 03 参数化 CAD](projects/01-fab-genome/log/log-03-parametric-cad.md) ｜ [Log 06 自制 2 层 PCB](projects/01-fab-genome/log/log-06-pcb-design-and-bringup.md)
+- **[标杆项目：机械含羞草 3D 驾驶舱（在线版）](https://mouseart2025.github.io/ai-digital-fabrication/projects/01-fab-genome/guide/)** ｜ [物理验收总清单](projects/01-fab-genome/reproduction/verification-checklist.md) ｜ [Log 00 创意](projects/01-fab-genome/log/log-00-ideation-and-precedents.md) ｜ [Log 03 参数化 CAD](projects/01-fab-genome/log/log-03-parametric-cad.md) ｜ [Log 06 自制 2 层 PCB](projects/01-fab-genome/log/log-06-pcb-design-and-bringup.md)
 - [物理环境与设备基线（Lab Profile）](context/lab-profile.md) ｜ [PRD v0.1 讨论稿](docs/PRD-v0.1.md)
 
 ## 收录原则

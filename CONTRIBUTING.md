@@ -26,7 +26,7 @@
 | **2. 投稿一道真实课堂题目** | 带创客课、STEM 课、竞赛的老师 | ~15 分钟 | 用 1 页纸描述一个真实教学项目（使用场景、必备模块、尺寸与安全红线），作为 AI Agent 的新盲测考题 | Issue 表单 `02-classroom-case` / `evals/fab-academy-shadow/cases/` |
 | **3. 校准实验室工艺公差** | 管理 3D 打印机/激光切割机的老师 | ~10 分钟 | 分享实验室机器的实测滑配/紧配间隙、热熔螺母孔径、激光割缝补偿（kerf） | Issue 表单 `03-lesson-or-fabrication-feedback` / `catalog/tolerances.yaml` |
 | **4. 沉淀一条防踩坑经验** | 带学生踩过无数坑的老师 | ~15 分钟 | 总结一条“学生和 AI 都容易犯的机电/电路/装配错误”和检查办法，升级为 `LSN-XXXX` | Issue 表单 `03-lesson-or-fabrication-feedback` / `knowledge/lessons/` |
-| **5. 认领一次实物打样验收** | 想直接打印/打板试试效果的老师 | 1 次课 | 从 [成果陈列馆](showcase/index.html) 选一个项目打印或打板，按 G1–G5 清单拍照反馈实测装配体验 | Issue 表单 `03-lesson-or-fabrication-feedback` |
+| **5. 认领一次实物打样验收** | 想直接打印/打板试试效果的老师 | 1 次课 | 从 [成果陈列馆（在线版）](https://mouseart2025.github.io/ai-digital-fabrication/showcase/) 选一个项目打印或打板，按 G1–G5 清单拍照反馈实测装配体验 | Issue 表单 `03-lesson-or-fabrication-feedback` |
 
 ## 给熟悉 Git / Python 的开发者与极客
 
