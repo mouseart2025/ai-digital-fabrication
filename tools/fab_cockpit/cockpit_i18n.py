@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Inject a lightweight, zero-CDN Chinese/English (中文 | EN) UI toggle into Fab Cockpit HTML files."""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+MARKER = "<!-- FAB_COCKPIT_I18N -->"
+
+SNIPPET = r"""<!-- FAB_COCKPIT_I18N -->
+<style>
+  #fabLangBar {
+    position: fixed;
+    top: 14px;
+    right: 16px;
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    background: rgba(251, 248, 241, 0.96);
+    border: 1.5px solid #1F2937;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(31, 41, 55, 0.14);
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+  }
+  #fabLangBar button {
+    border: 0;
+    background: transparent;
+    color: #1F2937;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1.2;
+  }
+  #fabLangBar button.active {
+    background: #1F2937;
+    color: #FFFFFF;
+  }
+</style>
+<div id="fabLangBar" role="group" aria-label="Language switch">
+  <button type="button" id="fabLangZh" class="active">中文</button>
+  <button type="button" id="fabLangEn">EN</button>
+</div>
+<script>
+(function () {
+  const EXACT = {
+    "桌面/门牌两用低功耗毫米波墨水屏状态看板": "mmWave E-Paper Desk/Door Status Sign",
+    "端侧 AI 视觉双轴桌面追踪云台": "Edge AI Dual-Axis Vision Tracking Gimbal",
+    "桌面智能语音交互终端 · FA-VOICE-HUB": "Desktop AI Voice Hub · FA-VOICE-HUB",
+    "互动语音智能垃圾桶 · doudou-bin": "Hybrid-Process Smart Sorting Bin · doudou-bin",
+    "机械含羞草（Mechanical Mimosa）": "Mechanical Mimosa Desk Lamp",
+    "机械含羞草 v0.9.12（双动力制造交付版）": "Mechanical Mimosa v0.9.12 (Dual-Drive Fabrication Edition)",
+    "柴火创客空间 × SEEED STUDIO · 数字制造交互驾驶舱 (V0.4)": "CHAIHUO MAKERSPACE × SEEED STUDIO · DIGITAL FABRICATION COCKPIT (V0.4)",
+    "柴火创客空间 × SEEED STUDIO · 数字制造交互驾驶舱 (V0.5)": "CHAIHUO MAKERSPACE × SEEED STUDIO · DIGITAL FABRICATION COCKPIT (V0.5)",
+    "柴火创客空间 × SEEED STUDIO · 数字制造交互驾驶舱": "CHAIHUO MAKERSPACE × SEEED STUDIO · DIGITAL FABRICATION COCKPIT",
+    "适用场景": "Use Case",
+    "所需制造设备": "Lab Machines Required",
+    "供电与安全预算": "Power & Safety Budget",
+    "可维护性指标": "Serviceability",
+    "等轴测": "Isometric",
+    "正视": "Front",
+    "侧视": "Side",
+    "俯视": "Top",
+    "零件矩阵：关": "Parts Matrix: Off",
+    "零件矩阵：开": "Parts Matrix: On",
+    "爆炸系数": "Explode",
+    "幽灵透视 (Ghost)": "Ghost / X-Ray",
+    "参考壳/板卡": "Reference Shell",
+    "← 上一步": "← Prev",
+    "下一步 →": "Next →",
+    "▶ 自动播放": "▶ Auto Play",
+    "⏸ 暂停播放": "⏸ Pause",
+    "整机视图": "Full View",
+    "3D 打印与结构件": "3D-Printed & Structural Parts",
+    "外购电子与模组": "COTS Electronics & Modules",
+    "标准五金与紧固件": "Hardware & Fasteners",
+    "分步细化装配引导（步内点选零件高亮，不跳转整机）": "Step-by-Step Assembly Guide (click parts to highlight)",
+    "左键旋转 · 滚轮缩放 · 支持零件矩阵平铺与分步装配引导": "Drag to orbit · Scroll to zoom · Parts Matrix & step-by-step assembly",
+    "点击上方步骤号或「下一步」开始逐层拆解装配；也可点击右上角「零件矩阵」一键平铺清点全部零件。": "Click a step number or 'Next' to inspect assembly layer by layer, or toggle 'Parts Matrix' to lay out all parts.",
+    "01 交互式 3D 装配视口（WebGL 硬件深度缓冲 · 真 STL 离线渲染）": "01 Interactive 3D Assembly Viewport (WebGL · Offline STL)",
+    "02A KiCad 原生电路原理图（板内电气逻辑）": "02A Native KiCad 9 Schematic (On-Board Circuit Logic)",
+    "02 KiCad 原生双面覆铜 PCB 蓝图（F.Cu / B.Cu）": "02 Native KiCad 9 2-Layer Copper-Pour PCB Blueprints (F.Cu / B.Cu)",
+    "03 电子工程接线图与外观概念图": "03 Engineering Wiring Diagram & Concept Sketch",
+    "04 引脚映射表与 1:1 物料清单（BOM）": "04 Pinout Table & 1:1 Bill of Materials (BOM)",
+    "05 G1–G5 现场制造验收单与源文件下载": "05 G1–G5 Lab Verification Checklist & Source Downloads",
+    "顶层（F.Cu + 丝印）": "Top Layer (F.Cu + Silkscreen)",
+    "底层（B.Cu 覆铜）": "Bottom Layer (B.Cu Copper Pour)",
+    "双面并排": "Side-by-Side",
+    "电子工程接线图": "Engineering Wiring Diagram",
+    "外观概念图": "Concept Sketch",
+    "引脚映射表": "Pinout Mapping",
+    "1:1 物料清单（BOM）": "1:1 Bill of Materials (BOM)",
+    "源文件下载": "Manufacturing File Downloads",
+    "G1–G5 现场制造与验收进度（自动保存在浏览器）": "G1–G5 Lab Fabrication & Verification Checklist (Auto-Saved)",
+    "标准 EE 电源树与 5 路防呆线束图 5 路防呆接插件 · 轮辐 4 大开放扇区": "Standard EE Power Tree & 5-Channel Keyed Harness Diagram",
+    "v0.9.12 双路线电路原理图、2 层双面覆铜布线图与丝印检视器 KiCad 9.0.6 0错误 · 双面覆铜 · Gerber ZIP": "v0.9.12 Dual-Route Schematics, 2L Copper-Pour PCB & Silkscreen Inspector",
+    "v0.9.12 实物制造与操作手册（点击即弹窗阅读，零 .md 源码）": "v0.9.12 Fabrication & Operation Manuals (Formatted In-Page Reader)",
+    "v0.9.12 制造交付包（一键下载分类 ZIP + 6 大标准目录）": "v0.9.12 Fabrication Packages (One-Click ZIP + 6 Standard Folders)",
+    "Live 3D 工程视图卡片 单源真相 · 取代过期 2D 矢量插图": "Live 3D Engineering View Cards (Single Source of Truth)"
+  };
+
+  const REPLACE_RULES = [
+    [/^交互式 3D 装配视口（WebGL 硬件深度缓冲 · 真 STL 离线渲染）$/, "Interactive 3D Assembly Viewport (WebGL · Offline STL)"],
+    [/^KiCad 原生电路原理图（板内电气逻辑）$/, "Native KiCad 9 Schematic (On-Board Circuit Logic)"],
+    [/^KiCad 原生双面覆铜 PCB 蓝图（F\.Cu \/ B\.Cu）$/, "Native KiCad 9 2-Layer Copper-Pour PCB Blueprints (F.Cu / B.Cu)"],
+    [/^电子工程接线图与外观概念图$/, "Engineering Wiring Diagram & Concept Sketch"],
+    [/^引脚映射表与 1:1 物料清单（BOM）$/, "Pinout Table & 1:1 Bill of Materials (BOM)"],
+    [/^G1–G5 现场制造验收单与源文件下载$/, "G1–G5 Lab Verification Checklist & Source Downloads"],
+    [/^整机装配总览（共\s*(\d+)\s*步）$/, "Full Assembly Overview ($1 Steps)"],
+    [/^第\s*(\d+)\s*步$/, "Step $1"],
+    [/^(\d+)\s*项$/, "$1 items"],
+    [/^整机装配\s*·\s*(\d+)\s*件\s*STL/, "Full Assembly · $1 STLs"],
+    [/包络\s*/, "Envelope "],
+    [/^零件矩阵：关$/, "Parts Matrix: Off"],
+    [/^零件矩阵：开$/, "Parts Matrix: On"]
+  ];
+
+  const savedOrig = new WeakMap();
+  let currentLang = "zh";
+
+  function translateString(s) {
+    const t = s.trim();
+    if (!t) return null;
+    if (Object.prototype.hasOwnProperty.call(EXACT, t)) {
+      return s.replace(t, EXACT[t]);
+    }
+    let out = t;
+    let changed = false;
+    for (const [re, rep] of REPLACE_RULES) {
+      if (re.test(out)) {
+        out = out.replace(re, rep);
+        changed = true;
+      }
+    }
+    return changed ? s.replace(t, out) : null;
+  }
+
+  function walkTextNodes(root, fn) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const p = node.parentElement;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        const tag = p.tagName;
+        if (tag === "SCRIPT" || tag === "STYLE" || tag === "SVG" || p.closest("#fabLangBar")) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return node.nodeValue && node.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    let n;
+    while ((n = walker.nextNode())) fn(n);
+  }
+
+  function applyLang(lang) {
+    currentLang = lang;
+    const isEn = lang === "en";
+    document.documentElement.lang = isEn ? "en" : "zh-CN";
+    walkTextNodes(document.body, (node) => {
+      if (!savedOrig.has(node)) savedOrig.set(node, node.nodeValue);
+      const orig = savedOrig.get(node);
+      if (isEn) {
+        const tr = translateString(orig);
+        if (tr !== null) node.nodeValue = tr;
+      } else {
+        node.nodeValue = orig;
+      }
+    });
+    document.getElementById("fabLangZh").classList.toggle("active", !isEn);
+    document.getElementById("fabLangEn").classList.toggle("active", isEn);
+    try { localStorage.setItem("fab_lang", lang); } catch (e) {}
+  }
+
+  document.getElementById("fabLangZh").addEventListener("click", () => applyLang("zh"));
+  document.getElementById("fabLangEn").addEventListener("click", () => applyLang("en"));
+
+  // Re-translate dynamic button text (e.g., Parts Matrix toggle / Step transitions) when in EN mode
+  const btnMatrix = document.getElementById("btnMatrix");
+  if (btnMatrix) {
+    btnMatrix.addEventListener("click", () => {
+      if (currentLang === "en") {
+        setTimeout(() => {
+          const tr = translateString(btnMatrix.textContent || "");
+          if (tr) btnMatrix.textContent = tr;
+        }, 0);
+      }
+    });
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const q = params.get("lang");
+  let saved = null;
+  try { saved = localStorage.getItem("fab_lang"); } catch (e) {}
+  if (q === "en" || (!q && saved === "en")) {
+    applyLang("en");
+  }
+})();
+</script>
+"""
+
+
+def inject_html(html: str) -> str:
+    """Idempotently inject the bilingual toggle before </body>."""
+    if MARKER in html:
+        start = html.index(MARKER)
+        end_tag = "</script>\n"
+        end_idx = html.find(end_tag, start)
+        if end_idx != -1:
+            html = html[:start] + html[end_idx + len(end_tag):]
+    idx = html.rfind("</body>")
+    if idx == -1:
+        return html + "\n" + SNIPPET
+    return html[:idx] + SNIPPET + "\n" + html[idx:]
+
+
+def inject_file(path: Path) -> bool:
+    text = path.read_text(encoding="utf-8")
+    updated = inject_html(text)
+    if updated != text:
+        path.write_text(updated, encoding="utf-8")
+        return True
+    return False
+
+
+if __name__ == "__main__":
+    targets = [Path(arg) for arg in sys.argv[1:]]
+    if not targets:
+        print("Usage: python3 tools/fab_cockpit/cockpit_i18n.py <file1.html> [file2.html ...]")
+        sys.exit(1)
+    for t in targets:
+        changed = inject_file(t)
+        print(f"[{'UPDATED' if changed else 'UNCHANGED'}] {t}")

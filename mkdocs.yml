@@ -47,9 +47,13 @@ markdown_extensions:
 
 nav:
   - 首页: README.md
-  - English: README.en.md
   - 成果陈列馆: https://mouseart2025.github.io/ai-digital-fabrication/showcase/
   - 3D 交互驾驶舱: https://mouseart2025.github.io/ai-digital-fabrication/projects/01-fab-genome/guide/
+  - English Docs:
+      - Overview (README): README.en.md
+      - Co-Creation Guide: CONTRIBUTING.en.md
+      - 3-Minute Quick Start: docs/START-YOUR-PROJECT.en.md
+      - 15-Min Educator Demo Script: docs/DEMO-GUIDE-for-teachers.en.md
   - 上手与共创:
       - 创客教师共创指南: CONTRIBUTING.md
       - 3 分钟上手指南: docs/START-YOUR-PROJECT.md

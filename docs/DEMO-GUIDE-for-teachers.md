@@ -1,5 +1,9 @@
 # 创客教师 15 分钟现场演示节奏卡
 
+<p align="left">
+  <strong>简体中文</strong> ｜ <a href="DEMO-GUIDE-for-teachers.en.md">English</a>
+</p>
+
 本节奏卡用于面向一线创客教师、Fab Lab 导师及开源教育伙伴做现场演示与共创招募，全程支持**纯离线本地演示**（不依赖会场 Wi-Fi）。
 
 ## 会前 2 分钟离线检查清单

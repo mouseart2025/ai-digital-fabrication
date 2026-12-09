@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI 数字制造成果陈列馆｜柴火创客空间 × Seeed Studio</title>
+  <title>AI 数字制造成果陈列馆｜AI Digital Fabrication Showcase</title>
   <style>
     :root {
       --bg: #FBF8F1;
@@ -28,12 +28,36 @@
     }
     .wrap { max-width: 1120px; margin: 0 auto; padding: 36px 20px 64px; }
     .hero {
+      position: relative;
       background: var(--surface);
       border: 2px solid var(--ink);
       border-radius: 18px;
       padding: 32px 32px 28px;
       box-shadow: 6px 6px 0 var(--ink);
       margin-bottom: 32px;
+    }
+    .lang-bar {
+      position: absolute;
+      top: 20px;
+      right: 22px;
+      display: inline-flex;
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
     }
     .kicker {
       font-size: 12px;
@@ -42,6 +66,7 @@
       color: var(--amber);
       text-transform: uppercase;
       margin-bottom: 8px;
+      padding-right: 120px;
     }
     h1 { margin: 0 0 10px; font-size: 30px; line-height: 1.25; }
     .sub { margin: 0 0 18px; color: var(--muted); font-size: 15px; max-width: 820px; }
@@ -170,73 +195,101 @@
       color: var(--muted);
     }
     footer a { color: var(--accent); text-decoration: none; }
+    @media (max-width: 640px) {
+      .lang-bar { position: static; margin-bottom: 12px; }
+      .kicker { padding-right: 0; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="hero">
+      <div class="lang-bar" role="group" aria-label="Language switch">
+        <button class="lang-btn active" id="btnZh" type="button">中文</button>
+        <button class="lang-btn" id="btnEn" type="button">English</button>
+      </div>
       <div class="kicker">Chaihuo Makerspace × Seeed Studio · AI Digital Fabrication v0.5</div>
-      <h1>AI 数字制造成果陈列馆</h1>
-      <p class="sub">
+      <h1 data-en="AI Digital Fabrication Showcase">AI 数字制造成果陈列馆</h1>
+      <p class="sub" data-en="These are not concept renders—they are real engineering deliverables built by human makers and AI Agents on our Fab Academy hard-gate foundation: interactive offline WebGL 3D assemblies, one-click Parts Matrix, step-by-step assembly guides, native KiCad 9 schematics, and 2-layer copper-pour PCB blueprints.">
         这里展示的不是概念渲染图，而是由人类创客与 AI Agent 基于同一套 Fab Academy 硬门禁底座生成的真实工程交付包：
         包含可旋转的离线 WebGL 3D 装配、一键零件矩阵、分步装配引导、KiCad 9 原生原理图与双面覆铜 PCB 蓝图。
       </p>
       <div class="pills">
-        <span class="pill">零 CDN 离线可用</span>
-        <span class="pill">STL 水密流形校验</span>
-        <span class="pill">KiCad 9 原理图 ERC 0 错误</span>
-        <span class="pill">KiCad 9 PCB DRC 0 错误</span>
-        <span class="pill amber">面向创客教师开放共创</span>
+        <span class="pill" data-en="Zero-CDN Offline Ready">零 CDN 离线可用</span>
+        <span class="pill" data-en="Watertight STL Manifold">STL 水密流形校验</span>
+        <span class="pill" data-en="KiCad 9 Schematic ERC 0 Errors">KiCad 9 原理图 ERC 0 错误</span>
+        <span class="pill" data-en="KiCad 9 PCB DRC 0 Errors">KiCad 9 PCB DRC 0 错误</span>
+        <span class="pill amber" data-en="Open Co-Creation for Educators">面向创客教师开放共创</span>
       </div>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="../">返回文档站首页</a>
-        <a class="btn btn-secondary" href="../CONTRIBUTING/">创客教师共创指南</a>
-        <a class="btn btn-secondary" href="../docs/START-YOUR-PROJECT/">3 分钟上手指南</a>
+        <a class="btn btn-primary" data-href-zh="../" data-href-en="../README.en/" data-en="Back to Docs Home" href="../">返回文档站首页</a>
+        <a class="btn btn-secondary" data-href-zh="../CONTRIBUTING/" data-href-en="../CONTRIBUTING.en/" data-en="Educator Co-Creation Guide" href="../CONTRIBUTING/">创客教师共创指南</a>
+        <a class="btn btn-secondary" data-href-zh="../docs/START-YOUR-PROJECT/" data-href-en="../docs/START-YOUR-PROJECT.en/" data-en="3-Minute Quick Start" href="../docs/START-YOUR-PROJECT/">3 分钟上手指南</a>
       </div>
     </header>
 
     <div class="section-head">
-      <h2>精选交互式 3D 驾驶舱（点击即可在线/离线旋转与拆解）</h2>
-      <span>桌面浏览器体验最佳，支持左键旋转、滚轮缩放、零件矩阵与分步装配</span>
+      <h2 data-en="Featured Interactive 3D Cockpits (Click to Orbit &amp; Inspect)">精选交互式 3D 驾驶舱（点击即可在线/离线旋转与拆解）</h2>
+      <span data-en="Best on desktop browser: drag to orbit, scroll to zoom, toggle Parts Matrix &amp; step-by-step assembly">桌面浏览器体验最佳，支持左键旋转、滚轮缩放、零件矩阵与分步装配</span>
     </div>
 
     <section class="grid">
       <article class="card featured">
         <div>
           <div class="tag-row">
-            <span class="tag ok">人机协作标杆 · Project 01</span>
-            <span class="tag">双变体 Genome</span>
+            <span class="tag ok" data-en="Human + AI Benchmark · Project 01">人机协作标杆 · Project 01</span>
+            <span class="tag" data-en="Dual-Variant Genome">双变体 Genome</span>
           </div>
-          <h3>机械含羞草桌面小灯</h3>
-          <p>项目 01 全栈标杆：Ø78mm 圆形结构化 2 层 FR-4 PCB、1218-N20 蜗轮自锁传动、ISO-53 渐开线齿轮与 12 步可动装配引导。</p>
+          <h3 data-en="Mechanical Mimosa Desk Lamp">机械含羞草桌面小灯</h3>
+          <p data-en="Full-stack Project 01 benchmark: Ø78 mm circular structural 2-layer FR-4 PCB, 1218-N20 self-locking worm gear drive, ISO-53 involute gears, and 12-step animated assembly.">项目 01 全栈标杆：Ø78mm 圆形结构化 2 层 FR-4 PCB、1218-N20 蜗轮自锁传动、ISO-53 渐开线齿轮与 12 步可动装配引导。</p>
           <ul class="metrics">
-            <li><strong>结构</strong>：9 件水密 STL + 木片/折纸双花冠变体</li>
-            <li><strong>电子</strong>：圆形 2 层 PCB（9/9 DRC PASS）+ 4×M3 三明治堆叠</li>
-            <li><strong>交互</strong>：实时距离模拟 + 12 步装配引导 + 零件矩阵</li>
+            <li data-en="&lt;strong&gt;Mechanics&lt;/strong&gt;: 9 watertight STLs + Wood / Origami dual canopy variants"><strong>结构</strong>：9 件水密 STL + 木片/折纸双花冠变体</li>
+            <li data-en="&lt;strong&gt;Electronics&lt;/strong&gt;: Circular 2L PCB (9/9 DRC PASS) + 4×M3 sandwich stack"><strong>电子</strong>：圆形 2 层 PCB（9/9 DRC PASS）+ 4×M3 三明治堆叠</li>
+            <li data-en="&lt;strong&gt;Interactive&lt;/strong&gt;: Live proximity sim + 12-step assembly + Parts Matrix"><strong>交互</strong>：实时距离模拟 + 12 步装配引导 + 零件矩阵</li>
           </ul>
         </div>
         <div class="card-foot">
-          <a class="open-link" href="../projects/01-fab-genome/guide/index.html">打开 3D 驾驶舱 →</a>
-          <span class="meta-note">人机协作原型</span>
+          <a class="open-link cockpit-link" data-base="../projects/01-fab-genome/guide/index.html" data-en="Open 3D Cockpit →" href="../projects/01-fab-genome/guide/index.html">打开 3D 驾驶舱 →</a>
+          <span class="meta-note" data-en="Human + AI Benchmark">人机协作原型</span>
         </div>
       </article>
 
       <article class="card featured">
         <div>
           <div class="tag-row">
-            <span class="tag ok">AI 盲测 100/100 (v0.4)</span>
-            <span class="tag v12">v1.2 含原理图 + 分步装配</span>
+            <span class="tag ok" data-en="AI Blind Eval 100/100 (First v0.5)">AI 盲测 100/100 (v0.5 首个满分)</span>
+            <span class="tag v12" data-en="v1.2 Schematic + Step Assembly">v1.2 含原理图 + 分步装配</span>
           </div>
-          <h3>端侧 AI 视觉双轴追踪云台</h3>
-          <p>仅凭 1 页自然语言题目由 AI Agent 独立端到端生成：Grove Vision AI V2 + XIAO ESP32-S3 + 双 ES08A 舵机，含 62° 视场扩口与急停静音。</p>
+          <h3 data-en="mmWave E-Paper Desk/Door Status Sign">桌面/门牌两用毫米波墨水屏状态看板</h3>
+          <p data-en="XIAO ESP32-S3 + 24 GHz mmWave presence radar + 2.9&quot; e-paper: 1.7 mm RF-transparent front recess, P-MOS radar power gating (~10.8-day battery life), and physical slide switch.">XIAO ESP32-S3 + 24GHz 毫米波存在雷达 + 2.9" 电子纸：1.7mm 前面板透波沉台、P-MOS 雷达门控（深睡续航 ≈10.8 天）与物理拨动硬切换。</p>
           <ul class="metrics">
-            <li><strong>结构</strong>：9 件水密 STL，Pan ±70° / Tilt ±35° 扫掠 0 干涉</li>
-            <li><strong>电子</strong>：KiCad 9 原理图 ERC 0 错 + PCB DRC 0 错 0 警告 0 锯齿</li>
-            <li><strong>固件</strong>：真 ESP32-S3 编译 PASS + 宿主状态机单测</li>
+            <li data-en="&lt;strong&gt;Mechanics&lt;/strong&gt;: 3 manifold3d true-arc watertight STLs + 20° desk stand"><strong>结构</strong>：3 件 manifold3d 真圆弧水密 STL + 20° 桌面斜立托架</li>
+            <li data-en="&lt;strong&gt;Electronics&lt;/strong&gt;: KiCad 9 schematic ERC 0 + 2L copper-pour PCB DRC 0/0"><strong>电子</strong>：KiCad 9 原理图 ERC 0 错 + 双面覆铜 PCB DRC 0 错 0 警告</li>
+            <li data-en="&lt;strong&gt;Firmware&lt;/strong&gt;: PlatformIO ESP32-S3 compile PASS + 101 host test assertions"><strong>固件</strong>：PlatformIO 真机编译 PASS + 宿主机 101 项断言全过</li>
           </ul>
         </div>
         <div class="card-foot">
-          <a class="open-link" href="vision-ai-gimbal/index.html">打开 3D 驾驶舱 →</a>
+          <a class="open-link cockpit-link" data-base="epaper-mmwave-sign/index.html" data-en="Open 3D Cockpit →" href="epaper-mmwave-sign/index.html">打开 3D 驾驶舱 →</a>
+          <span class="meta-note" data-en="pilot-04 · First v0.5 100/100">pilot-04 · 首个 v0.5 满分</span>
+        </div>
+      </article>
+
+      <article class="card featured">
+        <div>
+          <div class="tag-row">
+            <span class="tag ok" data-en="AI Blind Eval 100/100 (v0.4)">AI 盲测 100/100 (v0.4)</span>
+            <span class="tag v12" data-en="v1.2 Schematic + Step Assembly">v1.2 含原理图 + 分步装配</span>
+          </div>
+          <h3 data-en="Edge AI Dual-Axis Vision Tracking Gimbal">端侧 AI 视觉双轴追踪云台</h3>
+          <p data-en="Built end-to-end by an AI Agent from a 1-page prompt: Grove Vision AI V2 + XIAO ESP32-S3 + dual ES08A servos, 62° FOV camera shroud, and physical e-stop mute.">仅凭 1 页自然语言题目由 AI Agent 独立端到端生成：Grove Vision AI V2 + XIAO ESP32-S3 + 双 ES08A 舵机，含 62° 视场扩口与急停静音。</p>
+          <ul class="metrics">
+            <li data-en="&lt;strong&gt;Mechanics&lt;/strong&gt;: 9 watertight STLs, 0 interference across Pan ±70° / Tilt ±35°"><strong>结构</strong>：9 件水密 STL，Pan ±70° / Tilt ±35° 扫掠 0 干涉</li>
+            <li data-en="&lt;strong&gt;Electronics&lt;/strong&gt;: KiCad 9 schematic ERC 0 + PCB DRC 0 errors / 0 zigzags"><strong>电子</strong>：KiCad 9 原理图 ERC 0 错 + PCB DRC 0 错 0 警告 0 锯齿</li>
+            <li data-en="&lt;strong&gt;Firmware&lt;/strong&gt;: Real ESP32-S3 compile PASS + host state-machine tests"><strong>固件</strong>：真 ESP32-S3 编译 PASS + 宿主状态机单测</li>
+          </ul>
+        </div>
+        <div class="card-foot">
+          <a class="open-link cockpit-link" data-base="vision-ai-gimbal/index.html" data-en="Open 3D Cockpit →" href="vision-ai-gimbal/index.html">打开 3D 驾驶舱 →</a>
           <span class="meta-note">pilot-05 · Kimi K3.1 Pro</span>
         </div>
       </article>
@@ -244,97 +297,116 @@
       <article class="card featured">
         <div>
           <div class="tag-row">
-            <span class="tag ok">AI 盲测 100/100 (v0.4)</span>
-            <span class="tag v12">v1.2 含原理图 + 分步装配</span>
+            <span class="tag ok" data-en="AI Blind Eval 100/100 (v0.4)">AI 盲测 100/100 (v0.4)</span>
+            <span class="tag v12" data-en="v1.2 Schematic + Step Assembly">v1.2 含原理图 + 分步装配</span>
           </div>
-          <h3>桌面智能语音交互终端 FA-VOICE-HUB</h3>
-          <p>Ø150 扁圆声学盒体：XIAO ESP32-S3 + reSpeaker XVF3800 四麦阵列 + MAX98357A 3W 功放 + 物理 DPDT 一键硬静音链路。</p>
+          <h3 data-en="Desktop AI Voice Hub (FA-VOICE-HUB)">桌面智能语音交互终端 FA-VOICE-HUB</h3>
+          <p data-en="Ø150 acoustic puck enclosure: XIAO ESP32-S3 + reSpeaker XVF3800 4-mic array + MAX98357A 3W amp + physical DPDT hardware mute circuit.">Ø150 扁圆声学盒体：XIAO ESP32-S3 + reSpeaker XVF3800 四麦阵列 + MAX98357A 3W 功放 + 物理 DPDT 一键硬静音链路。</p>
           <ul class="metrics">
-            <li><strong>结构</strong>：8 件真圆弧水密 STL，4×M3 贯通免胶水快拆</li>
-            <li><strong>电子</strong>：Ø120 圆形双面覆铜 PCB + KiCad 9 原生原理图 ERC 0 错</li>
-            <li><strong>交互</strong>：5 步装配引导 + 一键零件矩阵 + 5 个参考板卡包络</li>
+            <li data-en="&lt;strong&gt;Mechanics&lt;/strong&gt;: 8 true-arc watertight STLs, 4×M3 glue-free quick disassembly"><strong>结构</strong>：8 件真圆弧水密 STL，4×M3 贯通免胶水快拆</li>
+            <li data-en="&lt;strong&gt;Electronics&lt;/strong&gt;: Ø120 circular 2L copper-pour PCB + KiCad 9 ERC 0"><strong>电子</strong>：Ø120 圆形双面覆铜 PCB + KiCad 9 原生原理图 ERC 0 错</li>
+            <li data-en="&lt;strong&gt;Interactive&lt;/strong&gt;: 5-step assembly guide + Parts Matrix + 5 reference board volumes"><strong>交互</strong>：5 步装配引导 + 一键零件矩阵 + 5 个参考板卡包络</li>
           </ul>
         </div>
         <div class="card-foot">
-          <a class="open-link" href="voice-hub/index.html">打开 3D 驾驶舱 →</a>
+          <a class="open-link cockpit-link" data-base="voice-hub/index.html" data-en="Open 3D Cockpit →" href="voice-hub/index.html">打开 3D 驾驶舱 →</a>
           <span class="meta-note">pilot-06 · DeepSeek V4.1 Flash</span>
-        </div>
-      </article>
-
-      <article class="card featured">
-        <div>
-          <div class="tag-row">
-            <span class="tag ok">AI 盲测 100/100 (v0.5 首个满分)</span>
-            <span class="tag v12">v1.2 含原理图 + 分步装配</span>
-          </div>
-          <h3>桌面/门牌两用毫米波墨水屏状态看板</h3>
-          <p>XIAO ESP32-S3 + 24GHz 毫米波存在雷达 + 2.9" 电子纸：1.7mm 前面板透波沉台、P-MOS 雷达门控（深睡续航 ≈10.8 天）与物理拨动硬切换。</p>
-          <ul class="metrics">
-            <li><strong>结构</strong>：3 件 manifold3d 真圆弧水密 STL + 20° 桌面斜立托架</li>
-            <li><strong>电子</strong>：KiCad 9 原理图 ERC 0 错 + 双面覆铜 PCB DRC 0 错 0 警告</li>
-            <li><strong>固件</strong>：PlatformIO 真机编译 PASS + 宿主机 101 项断言全过</li>
-          </ul>
-        </div>
-        <div class="card-foot">
-          <a class="open-link" href="epaper-mmwave-sign/index.html">打开 3D 驾驶舱 →</a>
-          <span class="meta-note">pilot-04 · 首个 v0.5 满分</span>
         </div>
       </article>
 
       <article class="card">
         <div>
           <div class="tag-row">
-            <span class="tag ok">AI 盲测 100/100 (v0.3)</span>
-            <span class="tag">激光 + 3D 打印混合工艺</span>
+            <span class="tag ok" data-en="AI Blind Eval 100/100 (v0.3)">AI 盲测 100/100 (v0.3)</span>
+            <span class="tag" data-en="Laser + 3D Print Hybrid">激光 + 3D 打印混合工艺</span>
           </div>
-          <h3>智能感应分类垃圾桶（混合工艺版）</h3>
-          <p>验证“3mm 桦木板激光切割壳体 + 3D 打印舵机连杆/铰链 + XIAO 主控 PCB”混合工艺，展示多设备协同教学案例。</p>
+          <h3 data-en="Hybrid-Process Smart Sorting Bin">智能感应分类垃圾桶（混合工艺版）</h3>
+          <p data-en="Validates hybrid fabrication: 3 mm birch plywood laser-cut housing + 3D-printed servo linkage/hinges + XIAO carrier PCB for multi-machine workshops.">验证“3mm 桦木板激光切割壳体 + 3D 打印舵机连杆/铰链 + XIAO 主控 PCB”混合工艺，展示多设备协同教学案例。</p>
           <ul class="metrics">
-            <li><strong>结构</strong>：6 块激光切板参考体 + 4 件水密打印件</li>
-            <li><strong>电子</strong>：2 层主控载板 KiCad 9 DRC 0 错误</li>
-            <li><strong>教学价值</strong>：适合中小学/高校工作坊 1 天内激光+3D 联做</li>
+            <li data-en="&lt;strong&gt;Mechanics&lt;/strong&gt;: 6 laser-cut panel volumes + 4 watertight printed parts"><strong>结构</strong>：6 块激光切板参考体 + 4 件水密打印件</li>
+            <li data-en="&lt;strong&gt;Electronics&lt;/strong&gt;: 2-layer carrier PCB with KiCad 9 DRC 0 errors"><strong>电子</strong>：2 层主控载板 KiCad 9 DRC 0 错误</li>
+            <li data-en="&lt;strong&gt;Education&lt;/strong&gt;: Ready for 1-day laser + 3D-printing school workshops"><strong>教学价值</strong>：适合中小学/高校工作坊 1 天内激光+3D 联做</li>
           </ul>
         </div>
         <div class="card-foot">
-          <a class="open-link" href="smart-bin/index.html">打开 3D 驾驶舱 →</a>
-          <span class="meta-note">pilot-03 · 混合工艺示例</span>
+          <a class="open-link cockpit-link" data-base="smart-bin/index.html" data-en="Open 3D Cockpit →" href="smart-bin/index.html">打开 3D 驾驶舱 →</a>
+          <span class="meta-note" data-en="pilot-03 · Hybrid Process">pilot-03 · 混合工艺示例</span>
         </div>
       </article>
     </section>
 
     <section class="cocreate">
-      <h2>邀请创客教师一起共创开源底座</h2>
-      <p>
+      <h2 data-en="Co-Create This Open Hardware Foundation with Us">邀请创客教师一起共创开源底座</h2>
+      <p data-en="In the AI era, the scarcest asset is not another chat model—it is &lt;strong&gt;real caliper measurements, workshop tolerances, authentic classroom briefs, and hard-won mechatronics lessons from educators&lt;/strong&gt;. No Python or Git CLI needed: spend 15 minutes filling out a GitHub Issue form to share your expertise with makers and AI Agents worldwide.">
         我们相信，AI 时代最稀缺的不是“会聊天的模型”，而是<strong>一线创客教师用游标卡尺量出来的真实公差、在课堂里踩过的真实机电坑，以及贴近学生的真实项目题目</strong>。
         你不需要会写 Python，也不需要熟悉复杂的 Git 流程——花 15 分钟在仓库 Issues 填一张中文表单，就能把你的经验沉淀进全网 AI Agent 都能共同遵守的工程记忆里。
       </p>
       <div class="ways">
-        <div class="way">
+        <div class="way" data-en="&lt;strong&gt;1. Measure a COTS Module Card&lt;/strong&gt;Measure common sensors, servos, or screens with calipers so AI Agents stop guessing mounting holes.">
           <strong>1. 量一张实测器件卡</strong>
           用卡尺量手头常用传感器、舵机或屏幕的孔距与尺寸，补进器件库，让全网 AI 不再瞎猜尺寸。
         </div>
-        <div class="way">
+        <div class="way" data-en="&lt;strong&gt;2. Submit a Classroom Brief&lt;/strong&gt;Turn a class assignment or competition prompt into a 1-page brief and get an interactive 3D cockpit back.">
           <strong>2. 投稿一道课堂题目</strong>
           把你常带的创客课作业或竞赛题写成 1 页需求卡，直接作为 AI Agent 的盲测新考题。
         </div>
-        <div class="way">
+        <div class="way" data-en="&lt;strong&gt;3. Calibrate Lab Tolerances&lt;/strong&gt;Share real fit clearances from your school's 3D printers and laser cutters to support more machines.">
           <strong>3. 校准实验室公差</strong>
           分享你们学校 3D 打印机与激光切割机的实测间隙，帮助底座适配更多真实设备。
         </div>
-        <div class="way">
+        <div class="way" data-en="&lt;strong&gt;4. Log Pitfalls &amp; Test-Build&lt;/strong&gt;Print or fabricate a showcase project and report real fit feedback—credited permanently in lesson cards.">
           <strong>4. 沉淀防踩坑经验 &amp; 实物验收</strong>
           打印/打板任意示例项目并反馈哪里紧了或干涉了，你的名字将永久写入经验卡与致谢墙。
         </div>
       </div>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="../CONTRIBUTING/">阅读完整《创客教师共创指南》</a>
-        <a class="btn btn-secondary" href="../docs/DEMO-GUIDE-for-teachers/">查看 15 分钟现场演示节奏卡</a>
+        <a class="btn btn-primary" data-href-zh="../CONTRIBUTING/" data-href-en="../CONTRIBUTING.en/" data-en="Read Full Co-Creation Guide" href="../CONTRIBUTING/">阅读完整《创客教师共创指南》</a>
+        <a class="btn btn-secondary" data-href-zh="../docs/DEMO-GUIDE-for-teachers/" data-href-en="../docs/DEMO-GUIDE-for-teachers.en/" data-en="View 15-Min Educator Demo Script" href="../docs/DEMO-GUIDE-for-teachers/">查看 15 分钟现场演示节奏卡</a>
       </div>
     </section>
 
-    <footer>
-      柴火创客空间 × Seeed Studio · AI Digital Fabrication 开源共创底座
+    <footer data-en="Chaihuo Makerspace × Seeed Studio · AI Digital Fabrication Open Co-Creation Foundation (MIT + CC BY-SA 4.0)">
+      柴火创客空间 × Seeed Studio · AI Digital Fabrication 开源共创底座（MIT + CC BY-SA 4.0）
     </footer>
   </div>
+
+  <script>
+    (function () {
+      const nodes = Array.from(document.querySelectorAll('[data-en]'));
+      nodes.forEach((el) => { el.dataset.zh = el.innerHTML; });
+
+      function applyLang(lang) {
+        const isEn = lang === 'en';
+        document.documentElement.lang = isEn ? 'en' : 'zh-CN';
+        document.title = isEn
+          ? 'AI Digital Fabrication Showcase | Chaihuo Makerspace × Seeed Studio'
+          : 'AI 数字制造成果陈列馆｜柴火创客空间 × Seeed Studio';
+        nodes.forEach((el) => {
+          el.innerHTML = isEn ? el.dataset.en : el.dataset.zh;
+        });
+        document.querySelectorAll('[data-href-en]').forEach((a) => {
+          a.setAttribute('href', isEn ? a.dataset.hrefEn : a.dataset.hrefZh);
+        });
+        document.querySelectorAll('.cockpit-link').forEach((a) => {
+          const base = a.dataset.base;
+          a.setAttribute('href', isEn ? base + '?lang=en' : base);
+        });
+        document.getElementById('btnZh').classList.toggle('active', !isEn);
+        document.getElementById('btnEn').classList.toggle('active', isEn);
+        try { localStorage.setItem('fab_lang', lang); } catch (e) {}
+      }
+
+      document.getElementById('btnZh').addEventListener('click', () => applyLang('zh'));
+      document.getElementById('btnEn').addEventListener('click', () => applyLang('en'));
+
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get('lang');
+      let saved = null;
+      try { saved = localStorage.getItem('fab_lang'); } catch (e) {}
+      if (q === 'en' || (!q && saved === 'en')) {
+        applyLang('en');
+      }
+    })();
+  </script>
 </body>
 </html>

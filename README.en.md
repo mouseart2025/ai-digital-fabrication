@@ -33,15 +33,15 @@ If you have ever asked a general-purpose AI to design a piece of hardware, you p
 
 No installation required. Click any link below to **orbit the 3D assembly, toggle the Parts Matrix, step through assembly instructions, and inspect native KiCad 9 schematics & PCB layers** right in your browser:
 
-- 👉 **[Open the AI Digital Fabrication Showcase Gallery (All 5 Projects)](https://mouseart2025.github.io/ai-digital-fabrication/showcase/)** *(or open `showcase/index.html` locally offline)*
+- 👉 **[Open the AI Digital Fabrication Showcase Gallery (All 5 Projects)](https://mouseart2025.github.io/ai-digital-fabrication/showcase/?lang=en)** *(or open `showcase/index.html` locally offline)*
 
 | Featured Project | Mode | Core Hardware & Process | Verified Hard-Gate Results | Live 3D Cockpit |
 |---|---|---|---|---|
-| **Mechanical Mimosa Desk Lamp** | Human + AI Benchmark (Project 01) | Ø78 mm circular 2L PCB · 1218-N20 worm gear · ISO-53 gears · Wood/Origami dual variants | 9× watertight STLs · 9/9 PCB DRC PASS · 12-step animated assembly | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/projects/01-fab-genome/guide/) |
-| **mmWave E-Paper Status Sign** | AI Blind Eval **First v0.5 100/100** (pilot-04) | XIAO ESP32-S3 · 24 GHz mmWave Radar · 2.9" E-Paper · 1.7 mm RF window · P-MOS power gate | 3× watertight STLs · KiCad 9 ERC 0 & DRC 0/0 · PlatformIO ESP32-S3 compile PASS | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/showcase/epaper-mmwave-sign/) |
-| **Edge AI Dual-Axis Vision Gimbal** | AI Blind Eval Pick (pilot-05) | XIAO ESP32-S3 · Grove Vision AI V2 · Dual ES08A servos · 62° FOV shroud | 9× watertight STLs · 0 swept collision · KiCad 9 ERC 0 & DRC 0/0 · MCU compile PASS | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/showcase/vision-ai-gimbal/) |
-| **Desktop AI Voice Hub** | AI Blind Eval Pick (pilot-06) | Ø150 acoustic enclosure · reSpeaker XVF3800 · MAX98357A · Hardware DPDT mute | 8× true-arc watertight STLs · Ø120 2L PCB DRC 0 · KiCad 9 schematic ERC 0 | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/showcase/voice-hub/) |
-| **Hybrid-Process Smart Bin** | AI Blind Eval Pick (pilot-03) | 3 mm birch plywood laser-cut body + 3D-printed linkage + XIAO carrier PCB | Laser + FDM hybrid assembly · KiCad 9 DRC 0 · 1-day workshop ready | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/showcase/smart-bin/) |
+| **Mechanical Mimosa Desk Lamp** | Human + AI Benchmark (Project 01) | Ø78 mm circular 2L PCB · 1218-N20 worm gear · ISO-53 gears · Wood/Origami dual variants | 9× watertight STLs · 9/9 PCB DRC PASS · 12-step animated assembly | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/projects/01-fab-genome/guide/?lang=en) |
+| **mmWave E-Paper Status Sign** | AI Blind Eval **First v0.5 100/100** (pilot-04) | XIAO ESP32-S3 · 24 GHz mmWave Radar · 2.9" E-Paper · 1.7 mm RF window · P-MOS power gate | 3× watertight STLs · KiCad 9 ERC 0 & DRC 0/0 · PlatformIO ESP32-S3 compile PASS | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/showcase/epaper-mmwave-sign/?lang=en) |
+| **Edge AI Dual-Axis Vision Gimbal** | AI Blind Eval Pick (pilot-05) | XIAO ESP32-S3 · Grove Vision AI V2 · Dual ES08A servos · 62° FOV shroud | 9× watertight STLs · 0 swept collision · KiCad 9 ERC 0 & DRC 0/0 · MCU compile PASS | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/showcase/vision-ai-gimbal/?lang=en) |
+| **Desktop AI Voice Hub** | AI Blind Eval Pick (pilot-06) | Ø150 acoustic enclosure · reSpeaker XVF3800 · MAX98357A · Hardware DPDT mute | 8× true-arc watertight STLs · Ø120 2L PCB DRC 0 · KiCad 9 schematic ERC 0 | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/showcase/voice-hub/?lang=en) |
+| **Hybrid-Process Smart Bin** | AI Blind Eval Pick (pilot-03) | 3 mm birch plywood laser-cut body + 3D-printed linkage + XIAO carrier PCB | Laser + FDM hybrid assembly · KiCad 9 DRC 0 · 1-day workshop ready | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/showcase/smart-bin/?lang=en) |
 
 ---
 
@@ -49,9 +49,9 @@ No installation required. Click any link below to **orbit the 3D assembly, toggl
 
 ### Path A｜For Educators & Classroom Demos (Zero Code · 1 Minute)
 
-1. **Present live in class**: Open the [Online Showcase Gallery](https://mouseart2025.github.io/ai-digital-fabrication/showcase/) to let students interactively inspect real 3D assemblies, wiring harnesses, and 2-layer PCBs.
+1. **Present live in class**: Open the [Online Showcase Gallery](https://mouseart2025.github.io/ai-digital-fabrication/showcase/?lang=en) to let students interactively inspect real 3D assemblies, wiring harnesses, and 2-layer PCBs.
 2. **Fabricate in your lab**: Follow the benchmark [Manufacturing Guide](projects/01-fab-genome/reproduction/manufacturing-guide.md) and [Physical Verification Checklist](projects/01-fab-genome/reproduction/verification-checklist.md).
-3. **Co-create without coding**: See [`CONTRIBUTING.md`](CONTRIBUTING.md) for 15-minute zero-code contribution paths (including using familiar web AI tools).
+3. **Co-create without coding**: See [`CONTRIBUTING.md`](CONTRIBUTING.en.md) for 15-minute zero-code contribution paths (including using familiar web AI tools).
 
 ### Path B｜Build a New Hardware Project with Your AI Agent (3 Steps)
 
@@ -103,7 +103,7 @@ python3 tools/fab_cockpit/build_cockpit.py <project>/guide/cockpit-manifest.json
 
 What AI hardware design lacks most is not better chat—it is **real caliper measurements, workshop tolerances, authentic classroom briefs, and hard-won fabrication lessons** from makers and educators.
 
-You can contribute in **15 minutes with zero coding** via GitHub Issues (see [`CONTRIBUTING.md`](CONTRIBUTING.md)):
+You can contribute in **15 minutes with zero coding** via GitHub Issues (see [`CONTRIBUTING.md`](CONTRIBUTING.en.md)):
 
 1. **Measure a COTS module card** (`catalog/seeed-cots/`) so AI Agents stop guessing mounting holes.
 2. **Submit a classroom project brief** (`evals/`) to benchmark AI Agents and bring 3D cockpits back to your students.
@@ -137,7 +137,7 @@ You can contribute in **15 minutes with zero coding** via GitHub Issues (see [`C
 ```
 
 - **Online Docs Site**: [https://mouseart2025.github.io/ai-digital-fabrication/](https://mouseart2025.github.io/ai-digital-fabrication/)
-- **Getting Started**: [3-Minute Quick Start (ZH)](docs/START-YOUR-PROJECT.md) ｜ [15-Min Teacher Demo Guide (ZH)](docs/DEMO-GUIDE-for-teachers.md) ｜ [Co-Creation Guide (ZH)](CONTRIBUTING.md)
+- **Getting Started**: [3-Minute Quick Start](docs/START-YOUR-PROJECT.en.md) ｜ [15-Min Teacher Demo Guide](docs/DEMO-GUIDE-for-teachers.en.md) ｜ [Co-Creation Guide](CONTRIBUTING.en.md)
 - **Architecture & Contract**: [`AGENTS.md`](AGENTS.md) ｜ [System Architecture ARCH v0.3](docs/ARCH-v0.3-self-evolving-fab-agent.md)
 
 </details>

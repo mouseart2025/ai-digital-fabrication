@@ -936,8 +936,9 @@ render3D();
 </body>
 </html>
 """
+    from cockpit_i18n import inject_html  # local sibling module
     out_html = guide_dir / "index.html"
-    out_html.write_text(page, encoding="utf-8")
+    out_html.write_text(inject_html(page), encoding="utf-8")
     return out_html
 
 
