@@ -4,6 +4,15 @@ All notable changes to the **AI Digital Fabrication** foundation are documented 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses Semantic Versioning (`0.x.y` during E2 digital verification; `1.0.0` upon the first full E3 physical fabrication & caliper-calibrated loop).
 
+## [0.6.1] - 2026-12-10
+
+### Changed
+- **Industrial CAD-Grade 3D Cockpit Viewport (v1.3)** (`tools/fab_cockpit/build_cockpit.py`, `tools/fab_cockpit/cockpit_i18n.py`):
+  - **Visual Quality**: upgraded WebGL 1.0 shader to 3-point Blinn-Phong + Fresnel studio lighting with automatic client-side CAD crease-edge extraction (`>28°` dihedral & boundary lines with `polygonOffset` anti-Z-fighting) and a live 3D XYZ orientation gizmo.
+  - **Single-Part Inspection**: added pixel-accurate offscreen color-ID 3D canvas picking (single-click select, double-click isolate), Solo/Isolate mode with dynamic orbit pivot & 260ms smooth camera focus, floating Part Inspector bar (`W×D×H mm`, Focus/Isolate/Hide/STL download), and per-part 🎯/👁 controls in the catalog.
+  - **Navigation & Resilience**: added Right-drag / Shift+drag / Middle-drag panning, keyboard shortcuts (`F`/`I`/`H`/`E`/`R`/`Esc`), and automatic path resolution for both `guide/`-relative and `workspace/`-relative manifests.
+- **Showcase Sync**: recompiled and synced all 6 interactive showcase cockpits (`smart-bin`, `epaper-mmwave-sign`, `vision-ai-gimbal`, `voice-hub`, `smart-planter`, `macro-knob-deck`) to v1.3 with full Chinese/English i18n coverage.
+
 ## [0.6.0] - 2026-12-10
 
 ### Added

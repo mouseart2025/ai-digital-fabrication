@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Standardized Offline Hardware Cockpit Compiler v1.2 (Chaihuo Makerspace x Seeed Studio).
+"""Standardized Offline Hardware Cockpit Compiler v1.3 (Chaihuo Makerspace x Seeed Studio).
 
 Compiles a declarative `guide/cockpit-manifest.json` + genuine engineering assets
 (binary STLs, optional translucent context volumes for laser panels/PCB/COTS,
 optional KiCad schematic SVG, KiCad-exported F.Cu/B.Cu SVGs, wiring SVG,
 concept SVG, BOM CSV) into a unified, 100% offline, zero-CDN `guide/index.html`
-powered by a native WebGL 1.0 hardware Z-buffer CAD viewport featuring:
-  - Studio lighting + floor reference grid + camera presets (iso/front/side/top)
-  - Knolling Parts Matrix Mode (zero-config flat grid layout of all STL parts)
-  - Categorized Parts & Hardware Catalog (printed / electronics / fasteners)
-  - Step-by-Step Assembly Guide (prev/next/autoplay, per-step highlight without
-    leaving step mode, and dynamic installed/current/pending status badges)
+powered by a native WebGL 1.0 CAD viewport featuring:
+  - 3-point studio Blinn-Phong + Fresnel shading with automatic CAD crease-edge overlay
+  - Pixel-accurate 3D canvas click-to-pick & double-click-to-isolate
+  - Solo / Isolate single-part inspection with smooth camera focus & dynamic orbit pivot
+  - Right-drag / Shift+drag pan, zoom, XYZ orientation gizmo, and keyboard shortcuts (F/I/H/E/R)
+  - Per-part visibility eye toggle, Knolling Parts Matrix Mode, and Step-by-Step Assembly Guide
   - Separated 3-drawing electronics review (Schematic + Dual-Layer PCB + Wiring)
 
 Usage:
@@ -23,18 +23,29 @@ import base64
 import csv
 import html
 import json
-import math
+import os
 import struct
 import sys
 from pathlib import Path
 from typing import Any
 
 
+def _resolve_asset(guide_dir: Path, rel: str) -> tuple[Path, str]:
+    """Resolve manifest path relative to guide_dir, falling back to workspace root (guide_dir.parent)."""
+    cand = (guide_dir / rel).resolve()
+    if cand.exists():
+        return cand, rel
+    cand2 = (guide_dir.parent / rel).resolve()
+    if cand2.exists():
+        return cand2, os.path.relpath(cand2, guide_dir).replace(os.sep, "/")
+    return cand, rel
+
+
 def _load_binary_stl_webgl(stl_path: Path) -> dict[str, Any]:
     """Read 100% of binary STL triangles into compact base64 Float32Array positions for WebGL.
 
-    Flat face normals are computed in JS on load (cutting embedded HTML size by ~50% while
-    guaranteeing zero stride-dropped triangles / Swiss-cheese holes on high-poly parts).
+    Flat face normals and CAD crease edges are computed in JS on load (keeping embedded HTML
+    compact while guaranteeing zero stride-dropped triangles on high-poly parts).
     """
     raw = stl_path.read_bytes()
     if len(raw) < 84:
@@ -124,7 +135,7 @@ def compile_cockpit(manifest_path: Path) -> Path:
     # Optional assembly transforms
     asm_map: dict[str, list[float]] = {}
     if m.get("assembly_json"):
-        asm_p = (guide_dir / m["assembly_json"]).resolve()
+        asm_p, _ = _resolve_asset(guide_dir, m["assembly_json"])
         if asm_p.exists():
             try:
                 asm_raw = json.loads(asm_p.read_text(encoding="utf-8"))
@@ -144,7 +155,7 @@ def compile_cockpit(manifest_path: Path) -> Path:
     palette = ["#E07A22", "#2A9D8F", "#3B82F6", "#D97706", "#6366F1", "#0891B2", "#DC2626", "#16A34A"]
     for idx, p in enumerate(m.get("parts", [])):
         rel = p["stl"]
-        stl_p = (guide_dir / rel).resolve()
+        stl_p, safe_href = _resolve_asset(guide_dir, rel)
         if not stl_p.exists():
             raise FileNotFoundError(f"Missing STL declared in manifest: {rel}")
         mesh = _load_binary_stl_webgl(stl_p)
@@ -153,7 +164,7 @@ def compile_cockpit(manifest_path: Path) -> Path:
             "id": p.get("id") or f"part-{idx}",
             "name": p.get("name", stl_p.stem),
             "file": stl_p.name,
-            "href": rel,
+            "href": safe_href,
             "color": p.get("color", palette[idx % len(palette)]),
             "category": p.get("category", "printed"),
             "step": p.get("step"),
@@ -169,15 +180,15 @@ def compile_cockpit(manifest_path: Path) -> Path:
 
     # Load genuine KiCad SVG blueprints + optional schematic SVG
     pcb = m.get("pcb", {})
-    sch_svg = _read_svg_clean((guide_dir / pcb["schematic_svg"]).resolve()) if pcb.get("schematic_svg") else ""
-    fcu_svg = _read_svg_clean((guide_dir / pcb["fcu_svg"]).resolve()) if pcb.get("fcu_svg") else ""
-    bcu_svg = _read_svg_clean((guide_dir / pcb["bcu_svg"]).resolve()) if pcb.get("bcu_svg") else ""
+    sch_svg = _read_svg_clean(_resolve_asset(guide_dir, pcb["schematic_svg"])[0]) if pcb.get("schematic_svg") else ""
+    fcu_svg = _read_svg_clean(_resolve_asset(guide_dir, pcb["fcu_svg"])[0]) if pcb.get("fcu_svg") else ""
+    bcu_svg = _read_svg_clean(_resolve_asset(guide_dir, pcb["bcu_svg"])[0]) if pcb.get("bcu_svg") else ""
     if not fcu_svg:
         raise ValueError("Missing pcb.fcu_svg (must be exported via `kicad-cli pcb export svg`).")
 
-    wiring_svg = _read_svg_clean((guide_dir / m["wiring_svg"]).resolve()) if m.get("wiring_svg") else ""
-    concept_svg = _read_svg_clean((guide_dir / m["concept_svg"]).resolve()) if m.get("concept_svg") else ""
-    bom_hdr, bom_rows = _read_bom_rows((guide_dir / m["bom_csv"]).resolve()) if m.get("bom_csv") else ([], [])
+    wiring_svg = _read_svg_clean(_resolve_asset(guide_dir, m["wiring_svg"])[0]) if m.get("wiring_svg") else ""
+    concept_svg = _read_svg_clean(_resolve_asset(guide_dir, m["concept_svg"])[0]) if m.get("concept_svg") else ""
+    bom_hdr, bom_rows = _read_bom_rows(_resolve_asset(guide_dir, m["bom_csv"])[0]) if m.get("bom_csv") else ([], [])
 
     # Safe downloads (inline markdown docs instead of raw .md href)
     safe_downloads = []
@@ -186,7 +197,7 @@ def compile_cockpit(manifest_path: Path) -> Path:
         href = d.get("href", "")
         if not href:
             continue
-        tgt = (guide_dir / href).resolve()
+        tgt, safe_href = _resolve_asset(guide_dir, href)
         if not tgt.exists():
             continue
         if href.lower().endswith(".md"):
@@ -195,7 +206,7 @@ def compile_cockpit(manifest_path: Path) -> Path:
                 "content": tgt.read_text(encoding="utf-8", errors="ignore"),
             })
         else:
-            safe_downloads.append({"label": d.get("label", tgt.name), "href": href, "kind": d.get("kind", "file")})
+            safe_downloads.append({"label": d.get("label", tgt.name), "href": safe_href, "kind": d.get("kind", "file")})
 
     seen_hrefs = {d["href"] for d in safe_downloads}
     for k, lbl in (
@@ -208,12 +219,16 @@ def compile_cockpit(manifest_path: Path) -> Path:
         ("bcu_svg", "B.Cu 底层蓝图 SVG"),
     ):
         h = pcb.get(k)
-        if h and h not in seen_hrefs and (guide_dir / h).resolve().exists():
-            safe_downloads.append({"label": lbl, "href": h, "kind": "pcb"})
-            seen_hrefs.add(h)
-    if m.get("bom_csv") and m["bom_csv"] not in seen_hrefs and (guide_dir / m["bom_csv"]).resolve().exists():
-        safe_downloads.append({"label": "1:1 物料清单 BOM (CSV)", "href": m["bom_csv"], "kind": "bom"})
-        seen_hrefs.add(m["bom_csv"])
+        if h:
+            hp, sh = _resolve_asset(guide_dir, h)
+            if sh not in seen_hrefs and hp.exists():
+                safe_downloads.append({"label": lbl, "href": sh, "kind": "pcb"})
+                seen_hrefs.add(sh)
+    if m.get("bom_csv"):
+        bp, sh = _resolve_asset(guide_dir, m["bom_csv"])
+        if sh not in seen_hrefs and bp.exists():
+            safe_downloads.append({"label": "1:1 物料清单 BOM (CSV)", "href": sh, "kind": "bom"})
+            seen_hrefs.add(sh)
     for p in parts_payload:
         if p["href"] not in seen_hrefs:
             safe_downloads.append({"label": f"STL · {p['name']} ({p['file']})", "href": p["href"], "kind": "stl"})
@@ -259,7 +274,7 @@ def compile_cockpit(manifest_path: Path) -> Path:
     step_panel_html = """
     <div id="stepPanel" class="step-panel">
       <div class="step-top">
-        <div class="step-title">分步细化装配引导（步内点选零件高亮，不跳转整机）</div>
+        <div class="step-title">分步细化装配引导（步内点选零件高亮，双击可独显聚焦）</div>
         <div class="step-btns" id="stepBtns"></div>
       </div>
       <div class="step-body">
@@ -289,7 +304,7 @@ def compile_cockpit(manifest_path: Path) -> Path:
     """ if sch_svg else ""
 
     page = f"""<!DOCTYPE html>
-<!-- fab-cockpit-builder:v1.2-webgl -->
+<!-- fab-cockpit-builder:v1.3-webgl-cad -->
 <html lang="{html.escape(m.get('language', 'zh-CN'))}">
 <head>
 <meta charset="utf-8">
@@ -320,24 +335,46 @@ h1 {{ margin: 4px 0 8px; font-size: 28px; line-height: 1.2; }}
 .sec-h {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }}
 .sec-title {{ font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 10px; margin: 0; }}
 .sec-num {{ background: var(--accent-soft); color: #92400E; border: 1px solid var(--ink); border-radius: 8px; padding: 2px 8px; font-size: 12px; }}
-.viewport-grid {{ display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; }}
-@media (max-width: 920px) {{ .viewport-grid {{ grid-template-columns: 1fr; }} }}
-.canvas-box {{ position: relative; background: linear-gradient(180deg, #F5F2EB 0%, #E7E2D6 100%); border-radius: 12px; overflow: hidden; border: 1.5px solid var(--ink); min-height: 500px; }}
-#cad3d {{ width: 100%; height: 500px; display: block; cursor: grab; }}
+.viewport-grid {{ display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: 16px; }}
+@media (max-width: 960px) {{ .viewport-grid {{ grid-template-columns: 1fr; }} }}
+.canvas-box {{ position: relative; background: radial-gradient(circle at 50% 35%, #FAF8F3 0%, #EBE6DA 65%, #DFD9CB 100%); border-radius: 12px; overflow: hidden; border: 1.5px solid var(--ink); min-height: 540px; user-select: none; }}
+#cad3d {{ width: 100%; height: 540px; display: block; cursor: grab; }}
 #cad3d:active {{ cursor: grabbing; }}
+#cadGizmo {{ position: absolute; right: 14px; bottom: 62px; width: 64px; height: 64px; pointer-events: auto; cursor: pointer; }}
 .cam-bar {{ position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; pointer-events: none; }}
-.cam-bar button {{ pointer-events: auto; background: rgba(255,255,255,0.92); color: var(--ink); border: 1px solid #A1A1AA; border-radius: 7px; padding: 4px 10px; cursor: pointer; font-size: 12px; font-weight: 600; }}
+.cam-bar button {{ pointer-events: auto; background: rgba(255,255,255,0.92); color: var(--ink); border: 1px solid #A1A1AA; border-radius: 7px; padding: 4px 10px; cursor: pointer; font-size: 12px; font-weight: 600; backdrop-filter: blur(4px); }}
 .cam-bar button:hover {{ background: var(--accent-soft); border-color: var(--ink); }}
 .cam-bar button.on {{ background: var(--teal); color: #FFFFFF; border-color: var(--teal); }}
-.hud {{ position: absolute; left: 12px; bottom: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: rgba(24,24,27,0.88); color: #F4F4F5; padding: 8px 12px; border-radius: 10px; font-size: 12px; }}
-.hud button {{ background: #27272A; color: #FAFAFA; border: 1px solid #52525B; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 12px; }}
+.part-inspector {{ position: absolute; left: 12px; top: 48px; right: 12px; display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: rgba(255,255,255,0.95); border: 1.5px solid var(--ink); border-radius: 10px; padding: 7px 12px; box-shadow: 0 4px 14px rgba(24,24,27,0.12); font-size: 12px; backdrop-filter: blur(6px); }}
+.part-inspector.show {{ display: flex; }}
+.pi-main {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
+.pi-name {{ font-weight: 800; font-size: 13px; color: var(--ink); }}
+.pi-dims {{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; color: var(--muted); }}
+.pi-actions {{ display: flex; gap: 5px; flex-wrap: wrap; }}
+.pi-actions button, .pi-actions a {{ text-decoration: none; background: #FFF; color: var(--ink); border: 1px solid #A1A1AA; border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }}
+.pi-actions button:hover, .pi-actions a:hover {{ background: var(--accent-soft); border-color: var(--ink); }}
+.pi-actions button.on {{ background: var(--teal); color: #FFF; border-color: var(--teal); }}
+.hud {{ position: absolute; left: 12px; bottom: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: rgba(24,24,27,0.88); color: #F4F4F5; padding: 8px 12px; border-radius: 10px; font-size: 12px; backdrop-filter: blur(4px); }}
+.hud button {{ background: #27272A; color: #FAFAFA; border: 1px solid #52525B; border-radius: 6px; padding: 4px 9px; cursor: pointer; font-size: 12px; }}
+.hud button:hover {{ border-color: #D4D4D8; }}
 .hud button.on {{ background: var(--accent); color: #18181B; border-color: var(--accent); font-weight: 700; }}
-.part-list {{ display: flex; flex-direction: column; gap: 6px; max-height: 500px; overflow-y: auto; padding-right: 2px; }}
+.part-list-wrap {{ display: flex; flex-direction: column; max-height: 540px; }}
+.part-list-bar {{ display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; font-size: 11px; color: var(--muted); }}
+.part-list-bar button {{ background: var(--bg); border: 1px solid var(--ink); border-radius: 6px; padding: 2px 8px; font-size: 11px; font-weight: 700; cursor: pointer; color: var(--ink); }}
+.part-list-bar button:hover {{ background: var(--accent-soft); }}
+.part-list {{ display: flex; flex-direction: column; gap: 6px; overflow-y: auto; padding-right: 2px; flex: 1; }}
 .cat-hdr {{ font-size: 11px; font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: 0.04em; margin: 6px 0 2px; display: flex; justify-content: space-between; }}
 .part-item {{ border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; cursor: pointer; transition: 0.15s; background: var(--bg); }}
+.part-item:hover {{ border-color: #A1A1AA; }}
 .part-item.active {{ border-color: var(--ink); background: var(--accent-soft); box-shadow: 2px 2px 0 var(--ink); }}
+.part-item.solo {{ border-color: var(--teal); background: #CCFBF1; box-shadow: 2px 2px 0 var(--teal); }}
+.part-item.hidden-part {{ opacity: 0.45; background: #F4F4F5; }}
 .part-item.hw-static {{ cursor: default; opacity: 0.92; }}
 .part-head {{ display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; font-weight: 700; }}
+.part-tools {{ display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }}
+.pt-btn {{ background: #FFF; border: 1px solid #D4D4D8; border-radius: 5px; padding: 1px 5px; font-size: 11px; cursor: pointer; line-height: 1.3; color: var(--ink); }}
+.pt-btn:hover {{ border-color: var(--ink); background: var(--accent-soft); }}
+.pt-btn.on {{ background: var(--teal); color: #FFF; border-color: var(--teal); }}
 .swatch {{ width: 11px; height: 11px; border-radius: 3px; border: 1px solid var(--ink); display: inline-block; margin-right: 6px; flex-shrink: 0; }}
 .part-meta {{ font-size: 11px; color: var(--muted); margin-top: 2px; }}
 .st-pill {{ font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; border: 1px solid #D4D4D8; background: #FFF; color: #52525B; white-space: nowrap; }}
@@ -399,26 +436,49 @@ code {{ background: #F4F4F5; padding: 1px 5px; border-radius: 4px; font-size: 12
   <section class="sec">
     <div class="sec-h">
       <h2 class="sec-title"><span class="sec-num">01</span> 交互式 3D 装配视口（WebGL 硬件深度缓冲 · 真 STL 离线渲染）</h2>
-      <span style="font-size:12px;color:var(--muted);">左键旋转 · 滚轮缩放 · 支持零件矩阵平铺与分步装配引导</span>
+      <span style="font-size:12px;color:var(--muted);">左键旋转 · 右键/Shift平移 · 滚轮缩放 · 点击/双击零件聚焦独显</span>
     </div>
     <div class="viewport-grid">
       <div class="canvas-box">
         <canvas id="cad3d"></canvas>
+        <canvas id="cadGizmo" width="128" height="128" title="点击重置视角 (R)"></canvas>
         <div class="cam-bar">
           <button type="button" data-cam="iso">等轴测</button>
           <button type="button" data-cam="front">正视</button>
           <button type="button" data-cam="side">侧视</button>
           <button type="button" data-cam="top">俯视</button>
+          <button type="button" id="btnResetCam" title="快捷键 R">重置视角</button>
           <button type="button" id="btnMatrix" style="margin-left:auto;">零件矩阵：关</button>
+        </div>
+        <div id="partInspector" class="part-inspector">
+          <div class="pi-main">
+            <i id="piSwatch" class="swatch"></i>
+            <span id="piName" class="pi-name"></span>
+            <span id="piDims" class="pi-dims"></span>
+          </div>
+          <div class="pi-actions">
+            <button type="button" id="btnPiFocus" title="快捷键 F">居中聚焦</button>
+            <button type="button" id="btnPiSolo" title="快捷键 I">仅看此件</button>
+            <button type="button" id="btnPiHide" title="快捷键 H">隐藏此件</button>
+            <a id="btnPiDl" href="#" download>下载 STL</a>
+            <button type="button" id="btnPiClose" title="快捷键 Esc">✕</button>
+          </div>
         </div>
         <div class="hud">
           <label>爆炸系数 <input id="explodeRange" type="range" min="0" max="100" value="0" style="vertical-align:middle;"></label>
+          <button id="btnEdges" type="button" class="on" title="快捷键 E">特征棱线</button>
           <button id="btnGhost" type="button">幽灵透视 (Ghost)</button>
           {ctx_btn_html}
           <span id="hudInfo" style="margin-left:auto;color:#D4D4D8;"></span>
         </div>
       </div>
-      <div class="part-list" id="partList"></div>
+      <div class="part-list-wrap">
+        <div class="part-list-bar">
+          <span>单击选中 · 双击或点 🎯 独显聚焦 · 👁 隐藏</span>
+          <button type="button" id="btnShowAll" style="display:none;">显示全部</button>
+        </div>
+        <div class="part-list" id="partList"></div>
+      </div>
     </div>
     {step_panel_html}
   </section>
@@ -471,13 +531,16 @@ code {{ background: #F4F4F5; padding: 1px 5px; border-radius: 4px; font-size: 12
 </div>
 
 <script>
-// Zero-CDN Native WebGL 1.0 Hardware-Depth CAD Engine v1.2
-// Features: Studio Lighting, Floor Grid, Context Volumes, Knolling Parts Matrix & Step-by-Step Assembly Guide
+// Zero-CDN Native WebGL 1.0 Industrial CAD Engine v1.3
+// Features: Blinn-Phong + Fresnel Studio Shading, Crease-Edge Overlay, 3D ID-Picking,
+// Single-Part Solo/Isolate & Smooth Camera Focus, Pan/Orbit/Zoom, XYZ Gizmo, Matrix & Steps
 const PARTS = {parts_json};
 const CTX_VOLS = {ctx_json};
 const HW_ITEMS = {hw_json};
 const STEPS = {steps_json};
 const canvas = document.getElementById('cad3d');
+const gizmoCanvas = document.getElementById('cadGizmo');
+const gizmoCtx = gizmoCanvas ? gizmoCanvas.getContext('2d') : null;
 const gl = canvas.getContext('webgl', {{ antialias: true, preserveDrawingBuffer: true, alpha: true }});
 
 function b64ToF32(b64) {{
@@ -496,6 +559,41 @@ function computeFlatNormals(pos) {{
     nrm[i]=nrm[i+3]=nrm[i+6]=nx; nrm[i+1]=nrm[i+4]=nrm[i+7]=ny; nrm[i+2]=nrm[i+5]=nrm[i+8]=nz;
   }}
   return nrm;
+}}
+function extractCreaseEdges(pos, nrm, cosThresh) {{
+  // Extract sharp CAD edges (dihedral > ~28 deg) and boundary edges for crisp silhouette clarity
+  const edgeMap = new Map();
+  const q = x => Math.round(x * 100);
+  const vKey = (x, y, z) => q(x) + ',' + q(y) + ',' + q(z);
+  const out = [];
+  for (let i = 0; i < pos.length; i += 9) {{
+    const nx = nrm[i], ny = nrm[i+1], nz = nrm[i+2];
+    const verts = [
+      [pos[i], pos[i+1], pos[i+2]],
+      [pos[i+3], pos[i+4], pos[i+5]],
+      [pos[i+6], pos[i+7], pos[i+8]],
+    ];
+    for (let e = 0; e < 3; e++) {{
+      const a = verts[e], b = verts[(e + 1) % 3];
+      const ka = vKey(a[0], a[1], a[2]), kb = vKey(b[0], b[1], b[2]);
+      const ek = ka < kb ? (ka + '|' + kb) : (kb + '|' + ka);
+      const prev = edgeMap.get(ek);
+      if (!prev) {{
+        edgeMap.set(ek, [nx, ny, nz, a[0], a[1], a[2], b[0], b[1], b[2], 1]);
+      }} else {{
+        prev[9] += 1;
+        const dot = prev[0]*nx + prev[1]*ny + prev[2]*nz;
+        if (dot < cosThresh) {{
+          out.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+          prev[9] = 99; // already emitted
+        }}
+      }}
+    }}
+  }}
+  for (const v of edgeMap.values()) {{
+    if (v[9] === 1) out.push(v[3], v[4], v[5], v[6], v[7], v[8]);
+  }}
+  return new Float32Array(out);
 }}
 function hexRgb(hex) {{
   const c = (hex || '#888888').replace('#','');
@@ -525,12 +623,14 @@ function makeBoxBuffers(cx, cy, cz, sx, sy, sz) {{
   return {{ pos: new Float32Array(pos), nrm: new Float32Array(nrm), count: 36, edges, edgeCount: 24 }};
 }}
 
-// Compute assembly bounding box + automatic Knolling Parts Matrix offsets
+// Compute assembly bounding box + per-part span + Knolling Parts Matrix offsets
 let gMin = [1e9,1e9,1e9], gMax = [-1e9,-1e9,-1e9];
 let maxCellW = 20, maxCellD = 20;
-PARTS.forEach(p => {{
+PARTS.forEach((p, idx) => {{
+  p._idx = idx;
   const [ox, oy, oz] = p.offset; const b = p.bbox;
   p.size = [b[1]-b[0], b[3]-b[2], b[5]-b[4]];
+  p.span = Math.max(8, Math.hypot(p.size[0], p.size[1], p.size[2]));
   p.center = [(b[0]+b[1])/2 + ox, (b[2]+b[3])/2 + oy, (b[4]+b[5])/2 + oz];
   maxCellW = Math.max(maxCellW, p.size[0]);
   maxCellD = Math.max(maxCellD, p.size[1]);
@@ -560,7 +660,6 @@ PARTS.forEach((p, idx) => {{
 }});
 const matrixSpan = Math.max(gSpan, Math.hypot(mCols * cellX, mRows * cellY) * 0.95);
 
-// Map parts to assembly steps (if assembly_steps provided)
 function partMatchesToken(p, tok) {{
   const t = String(tok || '').toLowerCase();
   return t === p.id.toLowerCase() || t === p.name.toLowerCase() || t === p.file.toLowerCase();
@@ -574,40 +673,100 @@ if (STEPS.length) {{
   }});
 }}
 
-let yaw = 0.72, pitch = 0.45, dist = gSpan * 1.45, explode = 0.0;
-let ghost = false, showCtx = true, matrixMode = false, selectedId = null;
-let activeStepIdx = -1; // -1 = full assembly view
+// Dynamic camera state (supports dynamic orbit pivot, smooth animation, panning & solo focus)
+let target = [...gCenter];
+let yaw = 0.72, pitch = 0.45, dist = gSpan * 1.42, explode = 0.0;
+let ghost = false, showCtx = true, showEdges = true, matrixMode = false;
+let selectedId = null, soloId = null;
+const hiddenIds = new Set();
+let activeStepIdx = -1;
 let playTimer = null;
+let animFrame = null;
 
-// Build WebGL shaders
+function getPartShift(p) {{
+  if (soloId === p.id) {{
+    // Center isolated part cleanly at origin of local inspect space (its own offset)
+    return [p.offset[0], p.offset[1], p.offset[2]];
+  }}
+  if (matrixMode) return p.matrixShift;
+  return [
+    p.offset[0] + (p.center[0] - gCenter[0]) * explode * 0.7,
+    p.offset[1] + (p.center[1] - gCenter[1]) * explode * 0.7,
+    p.offset[2] + (p.center[2] - gCenter[2]) * explode * 0.7
+  ];
+}}
+function getPartWorldCenter(p) {{
+  const sh = getPartShift(p), b = p.bbox;
+  return [(b[0]+b[1])/2 + sh[0], (b[2]+b[3])/2 + sh[1], (b[4]+b[5])/2 + sh[2]];
+}}
+function getActiveSpan() {{
+  if (soloId) {{
+    const p = PARTS.find(x => x.id === soloId);
+    if (p) return p.span;
+  }}
+  if (selectedId) {{
+    const p = PARTS.find(x => x.id === selectedId);
+    if (p) return Math.min(matrixMode ? matrixSpan : gSpan, Math.max(p.span, gSpan * 0.25));
+  }}
+  return matrixMode ? matrixSpan : gSpan;
+}}
+
+function animateCamTo(toTarget, toDist, toYaw, toPitch, ms = 260) {{
+  if (animFrame) cancelAnimationFrame(animFrame);
+  const sT = [...target], sD = dist, sY = yaw, sP = pitch;
+  const t0 = performance.now();
+  function step(now) {{
+    const u = Math.min(1, (now - t0) / ms);
+    const e = 1 - Math.pow(1 - u, 3);
+    target = [sT[0]+(toTarget[0]-sT[0])*e, sT[1]+(toTarget[1]-sT[1])*e, sT[2]+(toTarget[2]-sT[2])*e];
+    dist = sD + (toDist - sD) * e;
+    if (toYaw !== null && toYaw !== undefined) yaw = sY + (toYaw - sY) * e;
+    if (toPitch !== null && toPitch !== undefined) pitch = sP + (toPitch - sP) * e;
+    render3D();
+    if (u < 1) animFrame = requestAnimationFrame(step);
+    else animFrame = null;
+  }}
+  animFrame = requestAnimationFrame(step);
+}}
+
+// Build WebGL shaders (Blinn-Phong + Fresnel Studio Shading + Pick/Unlit mode)
 const vsSrc = `
   attribute vec3 aPos; attribute vec3 aNrm;
   uniform mat4 uMVP; uniform vec3 uShift;
-  varying vec3 vNrm;
+  varying vec3 vNrm; varying vec3 vWorldPos;
   void main() {{
+    vec3 wp = aPos + uShift;
+    vWorldPos = wp;
     vNrm = aNrm;
-    gl_Position = uMVP * vec4(aPos + uShift, 1.0);
+    gl_Position = uMVP * vec4(wp, 1.0);
   }}`;
 const fsSrc = `
   precision mediump float;
-  uniform vec4 uColor; uniform float uUnlit;
-  varying vec3 vNrm;
+  uniform vec4 uColor; uniform float uUnlit; uniform vec3 uEye; uniform float uBoost;
+  varying vec3 vNrm; varying vec3 vWorldPos;
   void main() {{
     if (uUnlit > 0.5) {{ gl_FragColor = uColor; return; }}
     vec3 n = normalize(vNrm);
-    vec3 l1 = normalize(vec3(0.55, -0.45, 0.72));
-    vec3 l2 = normalize(vec3(-0.60, 0.55, 0.35));
-    float d1 = abs(dot(n, l1)) * 0.58;
-    float d2 = abs(dot(n, l2)) * 0.24;
-    float hemi = 0.30 + 0.12 * (n.z * 0.5 + 0.5);
-    vec3 col = uColor.rgb * min(1.18, hemi + d1 + d2);
-    gl_FragColor = vec4(col, uColor.a);
+    if (!gl_FrontFacing) n = -n;
+    vec3 v = normalize(uEye - vWorldPos);
+    vec3 l1 = normalize(vec3(0.58, -0.46, 0.72));
+    vec3 l2 = normalize(vec3(-0.62, 0.54, 0.36));
+    float d1 = max(dot(n, l1), 0.0) * 0.56 + max(dot(-n, l1), 0.0) * 0.12;
+    float d2 = max(dot(n, l2), 0.0) * 0.24;
+    float hemi = 0.28 + 0.14 * (n.z * 0.5 + 0.5);
+    vec3 h1 = normalize(l1 + v);
+    float spec = pow(max(dot(n, h1), 0.0), 28.0) * 0.16;
+    float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0) * 0.11;
+    vec3 base = uColor.rgb * min(1.16, hemi + d1 + d2) + vec3(spec) + uColor.rgb * rim;
+    base = mix(base, vec3(1.0, 0.96, 0.86), uBoost * 0.18);
+    gl_FragColor = vec4(min(base, vec3(1.0)), uColor.a);
   }}`;
 
 function compile(type, src) {{
   const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s;
 }}
-let prog, aPos, aNrm, uMVP, uShift, uColor, uUnlit, gridBuf, gridCount = 0;
+let prog, aPos, aNrm, uMVP, uShift, uColor, uUnlit, uEye, uBoost;
+let gridBuf, gridCount = 0, gridStepMm = 10;
 
 if (gl) {{
   prog = gl.createProgram();
@@ -621,13 +780,18 @@ if (gl) {{
   uShift = gl.getUniformLocation(prog, 'uShift');
   uColor = gl.getUniformLocation(prog, 'uColor');
   uUnlit = gl.getUniformLocation(prog, 'uUnlit');
+  uEye = gl.getUniformLocation(prog, 'uEye');
+  uBoost = gl.getUniformLocation(prog, 'uBoost');
 
   PARTS.forEach(p => {{
     const pos = b64ToF32(p.pos_b64);
     const nrm = p.nrm_b64 ? b64ToF32(p.nrm_b64) : computeFlatNormals(pos);
+    const edges = extractCreaseEdges(pos, nrm, 0.88);
     p.vBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, p.vBuf); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
     p.nBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, p.nBuf); gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.STATIC_DRAW);
+    p.eBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, p.eBuf); gl.bufferData(gl.ARRAY_BUFFER, edges, gl.STATIC_DRAW);
     p.vCount = p.sampled_tris * 3;
+    p.eCount = edges.length / 3;
     p.rgb = hexRgb(p.color);
   }});
   CTX_VOLS.forEach(v => {{
@@ -641,12 +805,12 @@ if (gl) {{
     v.rgb = hexRgb(v.color || '#C8A97E');
     v.alpha = v.alpha ?? 0.16;
   }});
-  const step = Math.pow(10, Math.floor(Math.log10(matrixSpan / 6)));
-  const half = Math.ceil((matrixSpan * 0.85) / step) * step;
+  gridStepMm = Math.pow(10, Math.floor(Math.log10(matrixSpan / 6)));
+  const half = Math.ceil((matrixSpan * 0.9) / gridStepMm) * gridStepMm;
   const gLines = [];
-  for (let t = -half; t <= half + 0.01; t += step) {{
-    gLines.push(gCenter[0]+t, gCenter[1]-half, gMin[2]-0.5, gCenter[0]+t, gCenter[1]+half, gMin[2]-0.5);
-    gLines.push(gCenter[0]-half, gCenter[1]+t, gMin[2]-0.5, gCenter[0]+half, gCenter[1]+t, gMin[2]-0.5);
+  for (let t = -half; t <= half + 0.01; t += gridStepMm) {{
+    gLines.push(gCenter[0]+t, gCenter[1]-half, gMin[2]-0.4, gCenter[0]+t, gCenter[1]+half, gMin[2]-0.4);
+    gLines.push(gCenter[0]-half, gCenter[1]+t, gMin[2]-0.4, gCenter[0]+half, gCenter[1]+t, gMin[2]-0.4);
   }}
   gridBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, gridBuf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(gLines), gl.STATIC_DRAW);
@@ -675,7 +839,8 @@ function lookAt(eye, ctr, up) {{
   ]);
 }}
 
-function drawMesh(vBuf, nBuf, count, shift, rgba, unlit) {{
+function drawMesh(vBuf, nBuf, count, shift, rgba, unlit, boost = 0.0) {{
+  if (!count) return;
   gl.bindBuffer(gl.ARRAY_BUFFER, vBuf);
   gl.enableVertexAttribArray(aPos);
   gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
@@ -689,64 +854,143 @@ function drawMesh(vBuf, nBuf, count, shift, rgba, unlit) {{
   gl.uniform3fv(uShift, shift);
   gl.uniform4fv(uColor, rgba);
   gl.uniform1f(uUnlit, unlit ? 1.0 : 0.0);
+  gl.uniform1f(uBoost, boost);
   gl.drawArrays(unlit ? gl.LINES : gl.TRIANGLES, 0, count);
 }}
 
-function render3D() {{
+function getCameraEye() {{
+  return [
+    target[0] + dist * Math.cos(pitch) * Math.cos(yaw),
+    target[1] + dist * Math.cos(pitch) * Math.sin(yaw),
+    target[2] + dist * Math.sin(pitch)
+  ];
+}}
+
+function drawGizmo() {{
+  if (!gizmoCtx) return;
+  const ctx = gizmoCtx, w = gizmoCanvas.width, h = gizmoCanvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.beginPath();
+  ctx.arc(w/2, h/2, 50, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.78)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(24,24,27,0.18)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  const eye = getCameraEye();
+  const vm = lookAt(eye, target, [0, 0, 1]);
+  const axes = [
+    {{ lbl: 'X', v: [1,0,0], col: '#DC2626' }},
+    {{ lbl: 'Y', v: [0,1,0], col: '#16A34A' }},
+    {{ lbl: 'Z', v: [0,0,1], col: '#2563EB' }},
+  ].map(a => {{
+    const x = vm[0]*a.v[0] + vm[4]*a.v[1] + vm[8]*a.v[2];
+    const y = vm[1]*a.v[0] + vm[5]*a.v[1] + vm[9]*a.v[2];
+    const z = vm[2]*a.v[0] + vm[6]*a.v[1] + vm[10]*a.v[2];
+    return {{ ...a, sx: w/2 + x*34, sy: h/2 - y*34, z }};
+  }}).sort((a, b) => a.z - b.z);
+
+  axes.forEach(a => {{
+    ctx.beginPath();
+    ctx.moveTo(w/2, h/2);
+    ctx.lineTo(a.sx, a.sy);
+    ctx.strokeStyle = a.col;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(a.sx, a.sy, 9, 0, Math.PI*2);
+    ctx.fillStyle = a.col;
+    ctx.fill();
+    ctx.fillStyle = '#FFF';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(a.lbl, a.sx, a.sy + 0.5);
+  }});
+}}
+
+function render3D(pickMode = false) {{
   if (!gl) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const cw = canvas.clientWidth || 880, ch = canvas.clientHeight || 500;
+  const cw = canvas.clientWidth || 880, ch = canvas.clientHeight || 540;
   if (canvas.width !== cw*dpr || canvas.height !== ch*dpr) {{ canvas.width = cw*dpr; canvas.height = ch*dpr; }}
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);
+
+  const curSpan = Math.max(8, getActiveSpan());
+  const eye = getCameraEye();
+  const mvp = mul4(perspective(0.66, cw/ch, Math.max(0.2, curSpan*0.01), Math.max(gSpan, matrixSpan)*25), lookAt(eye, target, [0, 0, 1]));
+  gl.uniformMatrix4fv(uMVP, false, mvp);
+  gl.uniform3fv(uEye, eye);
+
+  if (pickMode) {{
+    gl.disable(gl.BLEND);
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    for (const p of PARTS) {{
+      if (hiddenIds.has(p.id)) continue;
+      if (soloId && p.id !== soloId) continue;
+      const code = p._idx + 1;
+      const rgba = [(code & 255) / 255, ((code >> 8) & 255) / 255, 0.0, 1.0];
+      drawMesh(p.vBuf, p.nBuf, p.vCount, getPartShift(p), rgba, true);
+    }}
+    return;
+  }}
+
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
-  const curSpan = matrixMode ? matrixSpan : gSpan;
-  const eye = [
-    gCenter[0] + dist * Math.cos(pitch) * Math.cos(yaw),
-    gCenter[1] + dist * Math.cos(pitch) * Math.sin(yaw),
-    gCenter[2] + dist * Math.sin(pitch)
-  ];
-  const mvp = mul4(perspective(0.68, cw/ch, curSpan*0.02, curSpan*20), lookAt(eye, gCenter, [0, 0, 1]));
-  gl.uniformMatrix4fv(uMVP, false, mvp);
-
-  drawMesh(gridBuf, null, gridCount, [0,0,0], [0.55, 0.53, 0.48, 0.35], true);
+  if (!soloId) {{
+    drawMesh(gridBuf, null, gridCount, [0,0,0], [0.52, 0.50, 0.45, 0.32], true);
+  }}
 
   const curStepObj = (activeStepIdx >= 0 && STEPS[activeStepIdx]) ? STEPS[activeStepIdx] : null;
   const curStepNum = curStepObj ? (curStepObj.step ?? (activeStepIdx + 1)) : null;
 
   const transparent = [];
+  gl.enable(gl.POLYGON_OFFSET_FILL);
+  gl.polygonOffset(1.0, 1.0);
+
   for (const p of PARTS) {{
-    const shift = matrixMode ? p.matrixShift : [
-      p.offset[0] + (p.center[0] - gCenter[0]) * explode * 0.7,
-      p.offset[1] + (p.center[1] - gCenter[1]) * explode * 0.7,
-      p.offset[2] + (p.center[2] - gCenter[2]) * explode * 0.7
-    ];
+    if (hiddenIds.has(p.id)) continue;
+    if (soloId && p.id !== soloId) continue;
+    const shift = getPartShift(p);
     let alpha = 1.0;
-    if (curStepNum !== null && !matrixMode) {{
+    const isSel = selectedId && p.id === selectedId;
+
+    if (soloId === p.id) {{
+      alpha = 1.0;
+    }} else if (curStepNum !== null && !matrixMode) {{
       const pStep = p.step || 1;
       if (pStep > curStepNum) alpha = 0.05;
-      else if (pStep < curStepNum) alpha = selectedId ? (p.id === selectedId ? 1.0 : 0.16) : 0.65;
-      else alpha = (selectedId && p.id !== selectedId) ? 0.20 : 1.0;
+      else if (pStep < curStepNum) alpha = selectedId ? (isSel ? 1.0 : 0.16) : 0.65;
+      else alpha = (selectedId && !isSel) ? 0.20 : 1.0;
     }} else {{
-      const isSel = selectedId && p.id === selectedId;
       const isDim = (selectedId && !isSel) || (ghost && !isSel);
       if (isDim) alpha = 0.14;
     }}
 
     if (alpha < 0.99) {{
-      transparent.push([p.vBuf, p.nBuf, p.vCount, shift, [p.rgb[0], p.rgb[1], p.rgb[2], alpha]]);
+      transparent.push([p, shift, alpha]);
     }} else {{
-      drawMesh(p.vBuf, p.nBuf, p.vCount, shift, [p.rgb[0], p.rgb[1], p.rgb[2], 1.0], false);
+      drawMesh(p.vBuf, p.nBuf, p.vCount, shift, [p.rgb[0], p.rgb[1], p.rgb[2], 1.0], false, isSel ? 1.0 : 0.0);
+      if (showEdges && p.eCount) {{
+        drawMesh(p.eBuf, null, p.eCount, shift, isSel ? [0.06, 0.46, 0.43, 0.62] : [0.09, 0.09, 0.11, 0.34], true);
+      }}
     }}
   }}
+  gl.disable(gl.POLYGON_OFFSET_FILL);
 
   gl.depthMask(false);
-  for (const t of transparent) drawMesh(t[0], t[1], t[2], t[3], t[4], false);
-  if (showCtx && !matrixMode) {{
+  for (const [p, shift, alpha] of transparent) {{
+    drawMesh(p.vBuf, p.nBuf, p.vCount, shift, [p.rgb[0], p.rgb[1], p.rgb[2], alpha], false, 0.0);
+    if (showEdges && alpha >= 0.45 && p.eCount) {{
+      drawMesh(p.eBuf, null, p.eCount, shift, [0.09, 0.09, 0.11, alpha * 0.28], true);
+    }}
+  }}
+  if (showCtx && !matrixMode && !soloId) {{
     for (const v of CTX_VOLS) {{
       drawMesh(v.vBuf, v.nBuf, v.vCount, [0,0,0], [v.rgb[0], v.rgb[1], v.rgb[2], v.alpha], false);
       drawMesh(v.eBuf, null, v.eCount, [0,0,0], [v.rgb[0]*0.55, v.rgb[1]*0.55, v.rgb[2]*0.55, 0.55], true);
@@ -754,16 +998,84 @@ function render3D() {{
   }}
   gl.depthMask(true);
 
-  const modeTag = matrixMode ? '矩阵平铺' : (curStepNum !== null ? `第 ${{curStepNum}}/${{STEPS.length}} 步` : '整机装配');
-  document.getElementById('hudInfo').textContent = `${{modeTag}} · ${{PARTS.length}} 件 STL · 包络 ${{(gMax[0]-gMin[0]).toFixed(0)}}×${{(gMax[1]-gMin[1]).toFixed(0)}}×${{(gMax[2]-gMin[2]).toFixed(0)}} mm`;
+  drawGizmo();
+
+  let modeTag = matrixMode ? '矩阵平铺' : (curStepNum !== null ? `第 ${{curStepNum}}/${{STEPS.length}} 步` : '整机装配');
+  let dimStr = `包络 ${{(gMax[0]-gMin[0]).toFixed(0)}}×${{(gMax[1]-gMin[1]).toFixed(0)}}×${{(gMax[2]-gMin[2]).toFixed(0)}} mm · 网格 ${{gridStepMm}} mm`;
+  if (soloId) {{
+    const sp = PARTS.find(x => x.id === soloId);
+    if (sp) {{
+      modeTag = `独显检视 · ${{sp.name}}`;
+      dimStr = `${{sp.size[0].toFixed(1)}}×${{sp.size[1].toFixed(1)}}×${{sp.size[2].toFixed(1)}} mm · ${{sp.n_tris}} tris`;
+    }}
+  }}
+  document.getElementById('hudInfo').textContent = `${{modeTag}} · ${{dimStr}}`;
 }}
 
-// Build categorized part & hardware catalog with dynamic step status pills
+function pickPartAt(clientX, clientY) {{
+  if (!gl) return null;
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const px = Math.floor((clientX - rect.left) * dpr);
+  const py = Math.floor((rect.height - (clientY - rect.top)) * dpr);
+  if (px < 0 || py < 0 || px >= canvas.width || py >= canvas.height) return null;
+  render3D(true);
+  const pixel = new Uint8Array(4);
+  gl.readPixels(px, py, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+  render3D(false);
+  const code = pixel[0] + (pixel[1] << 8);
+  return (code >= 1 && code <= PARTS.length) ? PARTS[code - 1] : null;
+}}
+
+// Single-part inspection & camera actions
+function updateInspector() {{
+  const bar = document.getElementById('partInspector');
+  const p = PARTS.find(x => x.id === (soloId || selectedId));
+  if (!p) {{
+    bar.classList.remove('show');
+    return;
+  }}
+  bar.classList.add('show');
+  document.getElementById('piSwatch').style.background = p.color;
+  document.getElementById('piName').textContent = p.name;
+  document.getElementById('piDims').textContent = `${{p.size[0].toFixed(1)}} × ${{p.size[1].toFixed(1)}} × ${{p.size[2].toFixed(1)}} mm · ${{p.n_tris}} tris`;
+  const btnSolo = document.getElementById('btnPiSolo');
+  btnSolo.classList.toggle('on', soloId === p.id);
+  btnSolo.textContent = (soloId === p.id) ? '退出独显' : '仅看此件';
+  document.getElementById('btnPiDl').href = p.href;
+}}
+
+function focusPart(id, isolate = false) {{
+  const p = PARTS.find(x => x.id === id);
+  if (!p) return;
+  hiddenIds.delete(id);
+  selectedId = id;
+  if (isolate) soloId = id;
+  const ctr = getPartWorldCenter(p);
+  animateCamTo(ctr, Math.max(18, p.span * 1.75), null, null);
+  updateInspector();
+  renderPartList();
+  renderStepPanel();
+}}
+
+function exitSoloAndReset(resetAngles = false) {{
+  soloId = null;
+  selectedId = null;
+  const baseSpan = matrixMode ? matrixSpan : gSpan;
+  animateCamTo([...gCenter], baseSpan * 1.42, resetAngles ? 0.72 : null, resetAngles ? 0.45 : null);
+  updateInspector();
+  renderPartList();
+  renderStepPanel();
+}}
+
+// Build categorized part & hardware catalog with eye & solo-focus buttons
 const CAT_LABELS = {{ printed: '3D 打印与结构件', electronics: '外购电子与模组', fasteners: '标准五金紧固件' }};
 const partList = document.getElementById('partList');
 
 function renderPartList() {{
   partList.innerHTML = '';
+  const btnShowAll = document.getElementById('btnShowAll');
+  if (btnShowAll) btnShowAll.style.display = hiddenIds.size ? 'inline-block' : 'none';
   const curStepNum = (activeStepIdx >= 0 && STEPS[activeStepIdx]) ? (STEPS[activeStepIdx].step ?? (activeStepIdx + 1)) : null;
   const groups = {{ printed: [], electronics: [], fasteners: [] }};
   PARTS.forEach(p => {{ (groups[p.category] || groups.printed).push({{ ...p, _isStl: true }}); }});
@@ -777,8 +1089,11 @@ function renderPartList() {{
     partList.appendChild(hdr);
 
     items.forEach(item => {{
+      const isHidden = item._isStl && hiddenIds.has(item.id);
+      const isSolo = item._isStl && soloId === item.id;
+      const isActive = item._isStl && selectedId === item.id;
       const el = document.createElement('div');
-      el.className = 'part-item' + (item._isStl ? '' : ' hw-static') + (selectedId && item.id === selectedId ? ' active' : '');
+      el.className = 'part-item' + (item._isStl ? '' : ' hw-static') + (isSolo ? ' solo' : (isActive ? ' active' : '')) + (isHidden ? ' hidden-part' : '');
       let pillHtml = '';
       if (curStepNum !== null && item.step) {{
         if (item.step < curStepNum) pillHtml = '<span class="st-pill done">已装</span>';
@@ -788,14 +1103,44 @@ function renderPartList() {{
         pillHtml = `<span class="st-pill">第${{item.step}}步</span>`;
       }}
       const sw = item.color ? `<i class="swatch" style="background:${{item.color}}"></i>` : '';
-      const meta = item._isStl ? `${{item.process}} · ${{item.n_tris}} tris${{item.note ? ' · ' + item.note : ''}}` : `${{item.spec || ''}}`;
-      el.innerHTML = `<div class="part-head"><span>${{sw}}${{item.name}}</span><span style="display:flex;align-items:center;gap:5px;">${{pillHtml}}<span style="font-size:11px;color:#71717A;">×${{item.qty || 1}}</span></span></div><div class="part-meta">${{meta}}</div>`;
+      const dims = item._isStl ? `${{item.size[0].toFixed(0)}}×${{item.size[1].toFixed(0)}}×${{item.size[2].toFixed(0)}}mm` : '';
+      const meta = item._isStl ? `${{dims}} · ${{item.process}}${{item.note ? ' · ' + item.note : ''}}` : `${{item.spec || ''}}`;
+      const tools = item._isStl
+        ? `<button type="button" class="pt-btn${{isSolo ? ' on' : ''}}" data-act="solo" title="独显并聚焦此零件">🎯</button><button type="button" class="pt-btn" data-act="eye" title="${{isHidden ? '显示' : '隐藏'}}">${{isHidden ? '🚫' : '👁'}}</button>`
+        : '';
+      el.innerHTML = `<div class="part-head"><span>${{sw}}${{item.name}}</span><span class="part-tools">${{pillHtml}}<span style="font-size:11px;color:#71717A;">×${{item.qty || 1}}</span>${{tools}}</span></div><div class="part-meta">${{meta}}</div>`;
+
       if (item._isStl) {{
-        el.onclick = () => {{
-          selectedId = (selectedId === item.id) ? null : item.id;
-          renderPartList();
-          renderStepPanel();
-          render3D();
+        el.onclick = (ev) => {{
+          const actBtn = ev.target.closest('[data-act]');
+          if (actBtn) {{
+            ev.stopPropagation();
+            const act = actBtn.dataset.act;
+            if (act === 'solo') {{
+              if (soloId === item.id) exitSoloAndReset(false);
+              else focusPart(item.id, true);
+            }} else if (act === 'eye') {{
+              if (hiddenIds.has(item.id)) hiddenIds.delete(item.id);
+              else {{
+                hiddenIds.add(item.id);
+                if (soloId === item.id) soloId = null;
+                if (selectedId === item.id) selectedId = null;
+              }}
+              updateInspector(); renderPartList(); render3D();
+            }}
+            return;
+          }}
+          if (selectedId === item.id && !soloId) {{
+            selectedId = null;
+            updateInspector(); renderPartList(); renderStepPanel(); render3D();
+          }} else {{
+            if (soloId && soloId !== item.id) soloId = item.id;
+            focusPart(item.id, Boolean(soloId));
+          }}
+        }};
+        el.ondblclick = () => {{
+          if (soloId === item.id) exitSoloAndReset(false);
+          else focusPart(item.id, true);
         }};
       }}
       partList.appendChild(el);
@@ -806,16 +1151,17 @@ function renderPartList() {{
 // Step-by-step Assembly Guide controller
 function setStep(idx) {{
   activeStepIdx = idx;
+  soloId = null;
   if (idx >= 0 && matrixMode) {{
     matrixMode = false;
     document.getElementById('btnMatrix').classList.remove('on');
     document.getElementById('btnMatrix').textContent = '零件矩阵：关';
-    dist = gSpan * 1.45;
   }}
   selectedId = null;
+  animateCamTo([...gCenter], gSpan * 1.42, null, null);
+  updateInspector();
   renderPartList();
   renderStepPanel();
-  render3D();
 }}
 
 function renderStepPanel() {{
@@ -837,7 +1183,7 @@ function renderStepPanel() {{
   chips.innerHTML = '';
   if (activeStepIdx < 0) {{
     head.textContent = `整机装配总览（共 ${{STEPS.length}} 步）`;
-    desc.textContent = '点击上方步骤号或「下一步」开始逐层拆解装配；也可点击右上角「零件矩阵」一键平铺清点全部零件。';
+    desc.textContent = '点击上方步骤号或「下一步」开始逐层拆解装配；单击或双击任意零件即可近距离聚焦独显。';
   }} else {{
     const st = STEPS[activeStepIdx];
     const sNum = st.step ?? (activeStepIdx + 1);
@@ -849,7 +1195,8 @@ function renderStepPanel() {{
       c.type = 'button';
       c.className = 'step-chip' + (selectedId === p.id ? ' active' : '');
       c.innerHTML = `<i class="swatch" style="background:${{p.color}};width:9px;height:9px;"></i>${{p.name}} ×${{p.qty}}`;
-      c.onclick = () => {{ selectedId = (selectedId === p.id) ? null : p.id; renderPartList(); renderStepPanel(); render3D(); }};
+      c.onclick = () => {{ focusPart(p.id, false); }};
+      c.ondblclick = () => {{ focusPart(p.id, true); }};
       chips.appendChild(c);
     }});
   }}
@@ -873,48 +1220,152 @@ if (STEPS.length) {{
   }};
 }}
 
-// Orbit, camera & matrix controls
-let drag = false, lx = 0, ly = 0;
-canvas.addEventListener('mousedown', e => {{ drag = true; lx = e.clientX; ly = e.clientY; }});
-window.addEventListener('mouseup', () => drag = false);
+// Orbit, Pan, Zoom & 3D Canvas Click-to-Pick
+let dragMode = null; // 'orbit' | 'pan'
+let downX = 0, downY = 0, lx = 0, ly = 0, movedDist = 0;
+
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('mousedown', e => {{
+  if (animFrame) {{ cancelAnimationFrame(animFrame); animFrame = null; }}
+  dragMode = (e.button === 2 || e.button === 1 || e.shiftKey) ? 'pan' : 'orbit';
+  downX = lx = e.clientX; downY = ly = e.clientY; movedDist = 0;
+}});
+window.addEventListener('mouseup', e => {{
+  if (dragMode && movedDist < 4 && e.target === canvas && e.button === 0) {{
+    const picked = pickPartAt(e.clientX, e.clientY);
+    if (picked) {{
+      if (selectedId === picked.id && !soloId) {{
+        selectedId = null;
+        updateInspector(); renderPartList(); renderStepPanel(); render3D();
+      }} else {{
+        focusPart(picked.id, Boolean(soloId));
+      }}
+    }} else if (!soloId && selectedId) {{
+      selectedId = null;
+      updateInspector(); renderPartList(); renderStepPanel(); render3D();
+    }}
+  }}
+  dragMode = null;
+}});
+canvas.addEventListener('dblclick', e => {{
+  const picked = pickPartAt(e.clientX, e.clientY);
+  if (picked) {{
+    if (soloId === picked.id) exitSoloAndReset(false);
+    else focusPart(picked.id, true);
+  }} else {{
+    exitSoloAndReset(true);
+  }}
+}});
 window.addEventListener('mousemove', e => {{
-  if (!drag) return;
-  yaw -= (e.clientX - lx) * 0.01;
-  pitch = Math.max(-1.45, Math.min(1.45, pitch + (e.clientY - ly) * 0.01));
+  if (!dragMode) return;
+  const dx = e.clientX - lx, dy = e.clientY - ly;
+  movedDist += Math.hypot(dx, dy);
+  if (dragMode === 'orbit') {{
+    yaw -= dx * 0.01;
+    pitch = Math.max(-1.48, Math.min(1.48, pitch + dy * 0.01));
+  }} else if (dragMode === 'pan') {{
+    const panScale = dist * 0.0014;
+    const rx = -Math.sin(yaw), ry = Math.cos(yaw), rz = 0;
+    const ux = -Math.sin(pitch) * Math.cos(yaw), uy = -Math.sin(pitch) * Math.sin(yaw), uz = Math.cos(pitch);
+    target[0] += (-dx * rx + dy * ux) * panScale;
+    target[1] += (-dx * ry + dy * uy) * panScale;
+    target[2] += (-dx * rz + dy * uz) * panScale;
+  }}
   lx = e.clientX; ly = e.clientY;
   render3D();
 }});
 canvas.addEventListener('wheel', e => {{
   e.preventDefault();
-  const s = matrixMode ? matrixSpan : gSpan;
-  dist = Math.max(s*0.4, Math.min(s*4.5, dist * (e.deltaY > 0 ? 1.08 : 0.92)));
+  if (animFrame) {{ cancelAnimationFrame(animFrame); animFrame = null; }}
+  const s = getActiveSpan();
+  const maxS = Math.max(gSpan, matrixSpan);
+  dist = Math.max(s * 0.25, Math.min(maxS * 4.8, dist * (e.deltaY > 0 ? 1.08 : 0.92)));
   render3D();
 }}, {{ passive: false }});
 
+// Inspector bar & HUD controls
+document.getElementById('btnPiFocus').onclick = () => {{
+  const id = soloId || selectedId;
+  if (id) focusPart(id, Boolean(soloId));
+}};
+document.getElementById('btnPiSolo').onclick = () => {{
+  const id = soloId || selectedId;
+  if (!id) return;
+  if (soloId === id) exitSoloAndReset(false);
+  else focusPart(id, true);
+}};
+document.getElementById('btnPiHide').onclick = () => {{
+  const id = soloId || selectedId;
+  if (!id) return;
+  hiddenIds.add(id);
+  if (soloId === id) soloId = null;
+  selectedId = null;
+  updateInspector(); renderPartList(); render3D();
+}};
+document.getElementById('btnPiClose').onclick = () => exitSoloAndReset(false);
+document.getElementById('btnShowAll').onclick = () => {{
+  hiddenIds.clear();
+  renderPartList(); render3D();
+}};
+document.getElementById('btnResetCam').onclick = () => exitSoloAndReset(true);
+if (gizmoCanvas) gizmoCanvas.onclick = () => exitSoloAndReset(true);
+
 document.getElementById('explodeRange').oninput = e => {{ explode = e.target.value / 100; render3D(); }};
+document.getElementById('btnEdges').onclick = e => {{ showEdges = !showEdges; e.target.classList.toggle('on', showEdges); render3D(); }};
 document.getElementById('btnGhost').onclick = e => {{ ghost = !ghost; e.target.classList.toggle('on', ghost); render3D(); }};
 const btnCtx = document.getElementById('btnContext');
 if (btnCtx) btnCtx.onclick = e => {{ showCtx = !showCtx; e.target.classList.toggle('on', showCtx); render3D(); }};
 
 document.getElementById('btnMatrix').onclick = e => {{
   stopPlay();
+  soloId = null;
   matrixMode = !matrixMode;
   e.target.classList.toggle('on', matrixMode);
   e.target.textContent = matrixMode ? '零件矩阵：开' : '零件矩阵：关';
-  if (matrixMode) {{ yaw = 0.78; pitch = 0.88; dist = matrixSpan * 1.45; }}
-  else {{ yaw = 0.72; pitch = 0.45; dist = gSpan * 1.45; }}
-  render3D();
+  updateInspector(); renderPartList();
+  if (matrixMode) animateCamTo([...gCenter], matrixSpan * 1.42, 0.78, 0.88);
+  else animateCamTo([...gCenter], gSpan * 1.42, 0.72, 0.45);
 }};
 
-const presets = {{ iso: [0.72, 0.45], front: [-1.57, 0.05], side: [0.0, 0.05], top: [0.0, 1.44] }};
+const presets = {{ iso: [0.72, 0.45], front: [-1.57, 0.05], side: [0.0, 0.05], top: [0.0, 1.46] }};
 document.querySelectorAll('[data-cam]').forEach(b => {{
   b.onclick = () => {{
-    [yaw, pitch] = presets[b.dataset.cam];
-    dist = (matrixMode ? matrixSpan : gSpan) * 1.45;
-    render3D();
+    const [ny, np] = presets[b.dataset.cam];
+    const p = soloId ? PARTS.find(x => x.id === soloId) : null;
+    const ctr = p ? getPartWorldCenter(p) : [...gCenter];
+    const d = p ? Math.max(18, p.span * 1.75) : (matrixMode ? matrixSpan : gSpan) * 1.42;
+    animateCamTo(ctr, d, ny, np);
   }};
 }});
-window.addEventListener('resize', render3D);
+
+// Keyboard shortcuts (F=Focus, I=Isolate, H=Hide, E=Edges, R/Esc=Reset)
+window.addEventListener('keydown', e => {{
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === 'f') {{
+    const id = soloId || selectedId;
+    if (id) focusPart(id, Boolean(soloId));
+    else exitSoloAndReset(false);
+  }} else if (k === 'i' && (soloId || selectedId)) {{
+    const id = soloId || selectedId;
+    if (soloId === id) exitSoloAndReset(false);
+    else focusPart(id, true);
+  }} else if (k === 'h' && (soloId || selectedId)) {{
+    const id = soloId || selectedId;
+    hiddenIds.add(id);
+    if (soloId === id) soloId = null;
+    selectedId = null;
+    updateInspector(); renderPartList(); render3D();
+  }} else if (k === 'e') {{
+    showEdges = !showEdges;
+    document.getElementById('btnEdges').classList.toggle('on', showEdges);
+    render3D();
+  }} else if (k === 'r' || e.key === 'Escape') {{
+    exitSoloAndReset(k === 'r');
+  }}
+}});
+
+window.addEventListener('resize', () => render3D());
 
 // PCB view tabs
 document.querySelectorAll('.tab-btn').forEach(btn => {{
@@ -957,7 +1408,7 @@ def main() -> int:
         print("Usage: python3 tools/fab_cockpit/build_cockpit.py <guide/cockpit-manifest.json>", file=sys.stderr)
         return 2
     out = compile_cockpit(Path(sys.argv[1]))
-    print(f"[FAB-COCKPIT] Compiled standardized WebGL v1.2 offline cockpit: {out} ({out.stat().st_size:,d} bytes)")
+    print(f"[FAB-COCKPIT] Compiled standardized WebGL v1.3 CAD cockpit: {out} ({out.stat().st_size:,d} bytes)")
     return 0
 
 
