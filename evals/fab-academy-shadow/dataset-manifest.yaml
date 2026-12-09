@@ -1,7 +1,7 @@
-# Frozen Shadow Evaluation Dataset Manifest (Wave 3 · v0.2)
-# Split policy: ~67% train (4 cases for hillclimbing) / ~33% held_out (2 locked regression blind cases)
+# Frozen Shadow Evaluation Dataset Manifest (Wave 4 · v0.3)
+# Split policy: 50% train (4 cases for hillclimbing) / 50% held_out (4 locked regression & generalization blind cases)
 
-dataset_version: "v0.2-wave3"
+dataset_version: "v0.3-wave4"
 created: "2026-12-08"
 updated: "2026-12-09"
 
@@ -83,3 +83,29 @@ cases:
       - "mic_array_acoustic_port_alignment"
       - "speaker_mic_vibration_isolation"
       - "btl_classd_amp_ground_isolation"
+
+  - id: "fa-2026-smart-planter"
+    title: "Desktop Smart Micro-Climate Planter (Drip-Shielded Pump + Soil & Light Sensing)"
+    author: "Chaihuo × Seeed Wave 4 Benchmark"
+    year: 2026
+    wave: 4
+    category: "waterproof-enclosure-inductive-pump"
+    split: "held_out"
+    source_url: "local://evals/fab-academy-shadow/cases/fa-2026-smart-planter/"
+    known_failure_tags:
+      - "water_electricity_drip_loop_isolation"
+      - "inductive_5v_pump_flyback_decoupling"
+      - "dry_run_timeout_safety_interlock"
+
+  - id: "fa-2026-macro-knob-deck"
+    title: "Ergonomic Desktop Rotary Macro & MIDI Control Deck (4-Key + EC11 Knob)"
+    author: "Chaihuo × Seeed Wave 4 Benchmark"
+    year: 2026
+    wave: 4
+    category: "human-factors-hid-mechanical-deck"
+    split: "held_out"
+    source_url: "local://evals/fab-academy-shadow/cases/fa-2026-macro-knob-deck/"
+    known_failure_tags:
+      - "mx_switch_plate_fdm_tolerance"
+      - "ec11_knob_clearance_and_debounce"
+      - "ergonomic_angled_usbc_alignment"
