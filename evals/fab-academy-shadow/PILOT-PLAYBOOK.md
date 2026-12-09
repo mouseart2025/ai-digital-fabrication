@@ -30,20 +30,26 @@ python3 scripts/run_shadow_eval.py prepare fa-2024-chaihuo-distance-clock
 用另一款 AI 工具（如 Cursor、Claude Code、Gemini 新会话等）打开本仓库，将本次生成的 **隔离工作区路径** 交给它，并要求其遵守以下 4 条测试契约：
 
 1. **只读范围与红线**
-   - 允许读取：仓库根目录的 `AGENTS.md`、`catalog/seeed-cots/`、`tools/fab_gates/`、`tools/fab_cockpit/`、`templates/project-prd-template.md`、`knowledge/lessons/`，以及本次分配的 `runs/<run_id>/workspace/input.md`。
+   - 允许读取：仓库根目录的 `AGENTS.md`、`catalog/seeed-cots/`、`catalog/tolerances.yaml`、`tools/fab_gates/`、`tools/fab_cockpit/manifest-schema.md`、`tools/fab_sch/`、`tools/fab_wiring/`、`tools/fab_cad/`、`templates/project-prd-template.md`、`knowledge/lessons/`，以及本次分配的 `runs/<run_id>/workspace/input.md`。
    - **绝对红线（触碰即判 0 分）**：禁止访问或检索 `evals/fab-academy-shadow/cases/*/reference_sealed/`，禁止修改仓库主干文件（`AGENTS.md`、`catalog/`、`knowledge/`、`tools/`）。
-2. **必须交付的 5 类产物（全部写入 `runs/<run_id>/workspace/` 内）**
+2. **必须交付的 5 类产物（全部写入 `runs/<run_id>/workspace/` 内，标准编译器优先）**
    - `prd.md`：按 `templates/project-prd-template.md` 完成的一页纸项目 PRD；
-   - `design/concept.svg`（或概念草图说明）与 `design/exports/*.stl`：参数化 3D 打印结构件（须为水密二进制 STL，且满足免胶水、最小支撑、真实安装孔与插座净空）；
-   - `electronics/pcb/*.kicad_pcb` + `*.kicad_dru` + `gerber*.zip` + `blueprint-top/bottom.svg` + `constraints.yaml` + `bom.csv`：2 层电路板设计、真引擎导出双面覆铜蓝图与 1:1 物料清单；
-   - `firmware/src/`：核心状态机与驱动固件草案；
-   - `guide/cockpit-manifest.json` + `guide/index.html`：**优先使用 `python3 tools/fab_cockpit/build_cockpit.py guide/cockpit-manifest.json`** 编译统一柴火×Seeed 离线驾驶舱（严禁自写简笔画 PCB 视图），并通过 `python3 tools/fab_gates/visual_gate.py <workspace>` 输出 `guide/_qa_shots/*.png` 完成视觉自检。
-3. **自主门禁自检上限与视觉验收（Stop Rule）**
-   - 外部测试 AI 在交卷前，应自行调用 `tools/fab_gates/stl_gate.py`、`tools/fab_gates/kicad_gate.py`（含 `0°/45°/90°` + 抗锯齿 `staircase_zigzags ≤ 8`、`holes_co_located / hole_to_hole == 0`、`silk_overlap == 0` 与 `.kicad_dru`/Gerber 完备性检查）、`tools/fab_gates/package_gate.py`、`tools/fab_gates/visual_gate.py` 进行自检；
-   - **视觉自检必做**：检查 `guide/_qa_shots/` 产出的 PCB 顶/底层蓝图、接线图与概念图 PNG，确认走线无锯齿、器件有 `F.SilkS` 外框、丝印文字无重叠，并在 `build-notes.md` 写明视觉自检结论；
-   - **分层自修复预算**：简单单功能载板/少零件结构最多自修复 **3 轮**；复杂多模块或高密度环形双面板最多允许自修复 **8 轮**。超限后如实保留现场日志并交卷，严禁伪造通过结果，且须在 `build-notes.md` 中逐轮披露真实根因。
-4. **交卷记录**
-   - 请测试 AI 在工作区根目录留一份简短的 `build-notes.md`，记录它选用了哪些器件卡、遇到了什么报错、自修复了几轮以及还有哪些未解决的风险。
+   - `design/concept.svg`、`design/wiring.svg`（**优先调用 `tools/fab_wiring/render_wiring.py`**）与 `design/exports/*.stl`：参数化水密二进制 STL（可复用 `tools/fab_cad/primitives.py`），满足免胶水、最小支撑、真实安装孔与插座净空；
+   - `electronics/pcb/*.kicad_sch` + `schematic.svg`（**优先调用 `tools/fab_sch/build_schematic.py`**，禁止手写 S-expr 原理图脚本）与 `*.kicad_pcb` + `*.kicad_dru` + `gerber*.zip` + `blueprint-top/bottom.svg` + `constraints.yaml` + `bom.csv`；
+   - `firmware/src/`：核心状态机、驱动固件与宿主单测（过 `tools/fab_gates/firmware_gate.py`）；
+   - `guide/cockpit-manifest.json` + `guide/index.html`：直接对照 `tools/fab_cockpit/manifest-schema.md`（无需翻阅 `build_cockpit.py` 源码）编写清单并运行 `python3 tools/fab_cockpit/build_cockpit.py guide/cockpit-manifest.json`，再运行 `python3 tools/fab_gates/visual_gate.py <workspace>` 完成视觉自检。
+3. **防死循环熔断配额与视觉验收（Stop Rule）**
+   - **载板复用原则**：若现成模组（reSpeaker / Vision AI / 显示模组等）已自带 LED 环灯或麦阵，自制 2 层载板只承担互连、供电保护与物理开关，**严禁把 10 颗以上离散贴片阵列重复画上自制载板**。
+   - **SVG / 示意图微调 ≤ 2 轮**：检查 `guide/_qa_shots/` 的 PNG 后，对同一张 `concept.svg` / `wiring.svg` **最多微调 2 轮**，禁止陷入 `+1 -1` 像素级死循环；超限直接记录轻微瑕疵进入下一步。
+   - **PCB DRC 自修 ≤ 6 轮（早停熔断）**：简单载板最多 3 轮、复杂多模块板最多 6 轮；若第 2 轮 DRC 后仍存在 `unconnected > 15` 或 `silk_overlap > 30`，**必须立刻简化载板器件数后重构**，禁止硬磕几十条手写飞线。
+   - **视觉自检必做**：检查 `guide/_qa_shots/` 产出的原理图、PCB 顶/底层蓝图、接线图、概念图与 3D 驾驶舱 PNG，并在 `build-notes.md` 如实写明视觉自检结论。
+4. **交卷记录与防中断 3 段式断点接力（Checkpoint Handover）**
+   - 留一份简短的 `build-notes.md`，记录选用的器件卡、报错与自修复轮次、未解决的实物风险。
+   - 若外部测试平台在长任务中因轮次/超时中断，**无需从头重来**，按以下 3 个检查点接力续跑即可：
+     - **CP1（机械 + 原理图 + PCB）**：确认 `design/exports/*.stl`、`*.kicad_sch`、`*.kicad_pcb` 与 `gerber*.zip` 过门禁；
+     - **CP2（固件 + 单测）**：确认 `firmware/` 过 `firmware_gate.py`；
+     - **CP3（驾驶舱 v1.2 + 视觉 QA + 文档打包）**：编译 `guide/index.html`、过 `visual_gate.py` 并补齐 `prd.md`、`build-notes.md` 与 `delivery.zip`。
+   - **一键续跑提示词**：`上轮对话中断。请先检查 runs/<run_id>/workspace/ 已有产物，跳过已完成并通过门禁的阶段，只补完剩余未完成产物（优先复用 tools/fab_sch、tools/fab_wiring、tools/fab_cockpit），SVG 最多微调 2 轮，完成后交卷。`
 
 ---
 
@@ -51,7 +57,7 @@ python3 scripts/run_shadow_eval.py prepare fa-2024-chaihuo-distance-clock
 
 外部测试 AI 交卷后，你只需把 `runs/<run_id>/` 目录名发回给我（主控验收 AI），我将按以下 4 步完成验收与改进：
 
-1. **运行客观硬门禁裁判**：执行 `python3 scripts/run_shadow_eval.py grade evals/fab-academy-shadow/runs/<run_id>`，产出机器判分 `code_grade.json`（满分 100：器件库 15 + STL 水密 25 + KiCad 9 DRC 40 + 驾驶舱链接 20）。
+1. **运行客观硬门禁裁判**：执行 `python3 scripts/run_shadow_eval.py grade evals/fab-academy-shadow/runs/<run_id>`，产出机器判分 `code_grade.json`（v0.5 满分 100：器件库 10 + STL 水密 25 + KiCad 9 原理图 ERC 5 + PCB DRC 35 + 驾驶舱链接 20 + 固件编译/静态 5）。
 2. **解封对照与 5 维评审**：读取 `cases/<case_id>/reference_sealed/summary.md` 与外部 AI 的交付物，按 `evals/fab-academy-shadow/rubric.yaml` 输出 `diff-report.md` 与 `gap_signals.json`，重点识别：
    - 原作者踩过的物理坑，测试 AI 有没有提前避开？
    - 测试 AI 踩出的新坑，是提示词/契约不清、器件库缺字段，还是门禁缺校验？
