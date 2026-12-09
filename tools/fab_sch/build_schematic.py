@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 import uuid
 from pathlib import Path
 from typing import Any
@@ -137,7 +138,10 @@ def generate_kicad_sch(manifest: dict[str, Any]) -> str:
         right_pins = comp.get("right_pins", [])
         if not left_pins and not right_pins and comp.get("pins"):
             right_pins = comp["pins"]
-        body_w = float(comp.get("width", 20.32 if (left_pins and right_pins) else 15.24))
+        max_l = max((len(str(p.get("name", p["num"]))) for p in left_pins), default=0)
+        max_r = max((len(str(p.get("name", p["num"]))) for p in right_pins), default=0)
+        min_w = (max_l + max_r) * 1.35 + (6.35 if (left_pins and right_pins) else 5.08)
+        body_w = max(float(comp.get("width", 20.32 if (left_pins and right_pins) else 15.24)), min_w)
 
         sym_name = f"SYM_{ref}"
         lib_sexp, pin_eps = _build_lib_symbol(sym_name, left_pins, right_pins, body_w)
@@ -195,12 +199,28 @@ def generate_kicad_sch(manifest: dict[str, Any]) -> str:
                     f'    (effects (font (size 1.27 1.27)) (justify {just} bottom)) (uuid "{_u()}"))'
                 )
 
-    for i, note in enumerate(manifest.get("notes", [])):
-        ny = 175.26 + i * 5.08
+    # Wrap notes cleanly inside A4 left-of-title-block safe box (x=17.78..160mm)
+    wrapped_notes: list[str] = []
+    for note in manifest.get("notes", []):
+        lines = textwrap.wrap(str(note), width=76, subsequent_indent="   ")
+        wrapped_notes.extend(lines or [""])
+    start_y = max(154.94, 193.04 - len(wrapped_notes) * 3.81)
+    for i, line in enumerate(wrapped_notes):
+        ny = start_y + i * 3.81
         note_blocks.append(
-            f'  (text "{_esc(str(note))}" (exclude_from_sim no) (at 20.32 {ny:.2f} 0)\n'
-            f'    (effects (font (size 1.4 1.4)) (justify left)) (uuid "{_u()}"))'
+            f'  (text "{_esc(line)}" (exclude_from_sim no) (at 17.78 {ny:.2f} 0)\n'
+            f'    (effects (font (size 1.25 1.25)) (justify left)) (uuid "{_u()}"))'
         )
+
+    # Keep KiCad A4 title block title strictly within <= 38 chars so it never overflows border
+    tb_title = title.strip()
+    tb_comment1 = manifest.get("subtitle", "").strip()
+    if len(tb_title) > 38:
+        parts_t = textwrap.wrap(tb_title, width=38)
+        tb_title = parts_t[0]
+        if not tb_comment1 and len(parts_t) > 1:
+            tb_comment1 = " ".join(parts_t[1:])[:56]
+    comment_line = f'    (comment 1 "{_esc(tb_comment1[:56])}")\n' if tb_comment1 else ""
 
     sch_uuid = _u()
     return (
@@ -208,10 +228,11 @@ def generate_kicad_sch(manifest: dict[str, Any]) -> str:
         f'  (uuid "{sch_uuid}")\n'
         f'  (paper "{_esc(paper)}")\n'
         f'  (title_block\n'
-        f'    (title "{_esc(title)}")\n'
+        f'    (title "{_esc(tb_title)}")\n'
         f'    (date "{_esc(date)}")\n'
         f'    (rev "{_esc(rev)}")\n'
         f'    (company "{_esc(company)}")\n'
+        f'{comment_line}'
         f'  )\n'
         f'  (lib_symbols\n'
         + "\n".join(lib_blocks)
