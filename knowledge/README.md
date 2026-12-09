@@ -175,7 +175,7 @@ inbox → triaged → queued → testing → validated → distilled
   - [REVIEW-0002｜Project 01 机械 DFMA 迭代复盘](reviews/REVIEW-0002-project01-mechanical-dfma-iteration.md)
   - [REVIEW-0003｜Project 01 视觉复审到自动化门禁闭环（v0.8.2 → v0.9.1）](reviews/REVIEW-0003-project01-v082-to-v091-visual-audit-to-automated-gates.md)
   - [REVIEW-0004｜Wave 3 & Wave 4 盲测总复盘（pilot-04 ~ pilot-08 连续满分与底座泛化验证）](reviews/REVIEW-0004-wave3-wave4-blind-evals-pilot04-to-pilot08.md)
-- **最新实证经验卡（`lessons/LSN-0001` ~ `LSN-0023`，共 23 张）**：
+- **最新实证经验卡（`lessons/LSN-0001` ~ `LSN-0024`，共 24 张）**：
   - `LSN-0001 ~ LSN-0015`：双界面交付、Code-CAD、齿轮/DFMA、圆形 PCB、限位/光学窗、线束、真实 STL 网格碰撞门禁
   - `LSN-0016 ~ LSN-0020`：[2 层 PCB 覆铜与 KiCad 9 `ZONE_FILLER` 防护](lessons/LSN-0016-2layer-pcb-grounding-pour-and-dru-rules.md)、[驾驶舱交付 QA](lessons/LSN-0017-cockpit-delivery-qa-and-manufacturing-standards.md)、[外购模块实测与 CAD 管线](lessons/LSN-0018-cots-module-dimension-and-cad-acquisition-pipeline.md)、[圆形 PCB 与圆屏避坑](lessons/LSN-0019-circular-pcb-and-round-display-pitfalls.md)、[混合工艺参考壳与零方孔原语](lessons/LSN-0020-hybrid-laser-fdm-and-parametric-primitives.md)
-  - `LSN-0021 ~ LSN-0023`（Wave 3–4 新增）：[射频透波、光学视场与声学隔离外壳红线](lessons/LSN-0021-rf-optical-acoustic-enclosure-redlines.md)、[水电干湿分舱、感性负载保护与人机公差](lessons/LSN-0022-wet-dry-isolation-inductive-load-and-hid-tolerances.md)、[高面数 STL 渲染禁止隔面抽稀与 MkDocs 双语链接](lessons/LSN-0023-high-poly-stl-webgl-cockpit-and-mkdocs-i18n-pitfalls.md)
+  - `LSN-0021 ~ LSN-0024`（Wave 3–5 & v0.6 新增）：[射频透波、光学视场与声学隔离外壳红线](lessons/LSN-0021-rf-optical-acoustic-enclosure-redlines.md)、[水电干湿分舱、感性负载保护与人机公差](lessons/LSN-0022-wet-dry-isolation-inductive-load-and-hid-tolerances.md)、[高面数 STL 渲染禁止隔面抽稀与 MkDocs 双语链接](lessons/LSN-0023-high-poly-stl-webgl-cockpit-and-mkdocs-i18n-pitfalls.md)、[v0.6 严格 DFM、C++ SIL 实测、STEP 双轨与 E3 闭环](lessons/LSN-0024-v06-dfm-sil-step-and-e3-physical-loop.md)

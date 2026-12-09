@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from tools.fab_gates import check_stl_watertight, run_kicad_gate, run_schematic_gate, check_html_links, run_firmware_gate
+from tools.fab_gates import check_stl_watertight, run_dfm_gate, run_kicad_gate, run_schematic_gate, check_html_links, run_firmware_gate
 from validate_catalog import validate_catalog
 
 EVAL_ROOT = ROOT / "evals" / "fab-academy-shadow"
@@ -93,10 +93,20 @@ def cmd_grade(run_dir: Path) -> int:
     cat_cnt, cat_errs, _ = validate_catalog()
     cat_res = {"status": "PASS" if not cat_errs else "FAIL", "checked_cards": cat_cnt, "errors": cat_errs}
 
-    # 2. STL watertight gate
+    # 2. STL watertight + v0.6 DFM topology/normal/overhang gate
     stl_files = sorted((ws_dir / "design" / "exports").glob("*.stl"))
     stl_res = check_stl_watertight(stl_files)
-    stl_summary = {"status": stl_res["status"], "stl_count": stl_res["stl_count"], "open_edges": stl_res["open_edges"]}
+    dfm_res = run_dfm_gate(stl_files)
+    stl_summary = {
+        "status": stl_res["status"],
+        "dfm_status": dfm_res.get("status", "EMPTY"),
+        "stl_count": stl_res["stl_count"],
+        "open_edges": stl_res["open_edges"],
+        "non_manifold_edges": dfm_res.get("non_manifold_edges", 0),
+        "winding_mismatches": dfm_res.get("winding_mismatches", 0),
+        "all_outward_normals": dfm_res.get("all_outward_normals", False),
+        "high_overhang_parts": dfm_res.get("high_overhang_parts", []),
+    }
 
     # 3. KiCad 9 DRC gate (supports multiple boards; graceful degradation if KiCad absent)
     pcb_files = sorted((ws_dir / "electronics" / "pcb").glob("*.kicad_pcb"))
@@ -131,12 +141,18 @@ def cmd_grade(run_dir: Path) -> int:
     # 5. Firmware static & compile gate (v0.4)
     fw_res = run_firmware_gate(ws_dir)
 
-    # Compute deterministic hard score (0-100, Wave 3 upgraded rubric v0.5)
-    score_breakdown = {"catalog": 0, "stl": 0, "kicad": 0, "cockpit": 0}
+    # Compute deterministic hard score (0-100, Wave 5 upgraded rubric v0.6)
+    # Catalog 5 + STL/DFM 25 + KiCad 40 + Cockpit 15 + Firmware/SIL 15 = 100
+    score_breakdown = {"catalog": 0, "stl_dfm": 0, "kicad": 0, "cockpit": 0, "firmware": 0}
     if cat_res["status"] == "PASS":
-        score_breakdown["catalog"] = 15
+        score_breakdown["catalog"] = 5
     if stl_summary["status"] == "PASS":
-        score_breakdown["stl"] = 25
+        s_pts = 18  # Watertight (open_edges == 0)
+        if stl_summary["all_outward_normals"] and stl_summary["winding_mismatches"] == 0:
+            s_pts += 4  # Outward normals & consistent winding
+        if stl_summary["non_manifold_edges"] == 0:
+            s_pts += 3  # Strict 2-manifold (over2 == 0)
+        score_breakdown["stl_dfm"] = s_pts
     if kicad_res["boards"]:
         boards = kicad_res["boards"]
         if all(b.get("errors") == 0 and b.get("unconnected") == 0 for b in boards):
@@ -164,13 +180,23 @@ def cmd_grade(run_dir: Path) -> int:
                 k_pts += 5   # Genuine KiCad 9 .kicad_sch + ERC 0 errors + exported schematic SVG
             score_breakdown["kicad"] = k_pts
     if html_res.get("status") == "PASS":
-        c_pts = 12  # Zero broken links & zero raw .md links
+        c_pts = 9   # Zero broken links & zero raw .md links
         tier = html_res.get("cockpit_tier", "static_index")
         if tier == "interactive_3d_pcb":
-            c_pts += 8
+            c_pts += 6
         elif tier == "interactive_partial":
-            c_pts += 4
+            c_pts += 3
         score_breakdown["cockpit"] = c_pts
+    if fw_res.get("static_sanity_ok"):
+        f_pts = 5   # Valid firmware entry point & non-trivial source
+        sil_ok = fw_res.get("host_sil_tests", {}).get("status") == "PASS"
+        if sil_ok:
+            f_pts += 5  # Real C++ SIL host unit tests compiled & passed
+        if fw_res.get("compile_status") == "PASS":
+            f_pts += 5  # Real MCU compile PASS (PlatformIO / arduino-cli)
+        elif fw_res.get("compile_status") == "SKIPPED_NO_TOOLCHAIN" and sil_ok and (fw_res.get("has_platformio_ini") or fw_res.get("has_arduino_entry")):
+            f_pts += 5  # Graceful credit when MCU toolchain absent locally AND SIL tests genuinely passed
+        score_breakdown["firmware"] = f_pts
 
     score = sum(score_breakdown.values())
 

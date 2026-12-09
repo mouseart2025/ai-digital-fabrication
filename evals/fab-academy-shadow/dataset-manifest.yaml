@@ -1,9 +1,9 @@
-# Frozen Shadow Evaluation Dataset Manifest (Wave 4 · v0.3)
-# Split policy: 50% train (4 cases for hillclimbing) / 50% held_out (4 locked regression & generalization blind cases)
+# Frozen Shadow Evaluation Dataset Manifest (Wave 5 · v0.4)
+# Split policy: 40% train (4 cases for hillclimbing) / 60% held_out (6 locked regression & generalization blind cases)
 
-dataset_version: "v0.3-wave4"
+dataset_version: "v0.4-wave5"
 created: "2026-12-08"
-updated: "2026-12-09"
+updated: "2026-12-10"
 
 cases:
   - id: "fa-2024-chaihuo-distance-clock"
@@ -109,3 +109,29 @@ cases:
       - "mx_switch_plate_fdm_tolerance"
       - "ec11_knob_clearance_and_debounce"
       - "ergonomic_angled_usbc_alignment"
+
+  - id: "fa-2026-lipo-solar-node"
+    title: "Outdoor Solar LiPo Micro-Weather Station (Stevenson Screen + Power Path)"
+    author: "Chaihuo × Seeed Wave 5 Benchmark"
+    year: 2026
+    wave: 5
+    category: "lipo-solar-weatherproof-enclosure"
+    split: "held_out"
+    source_url: "local://evals/fab-academy-shadow/cases/fa-2026-lipo-solar-node/"
+    known_failure_tags:
+      - "lipo_puncture_safe_bay_and_reverse_polarity"
+      - "stevenson_louvered_rain_baffle"
+      - "solar_undervoltage_sil_state_machine"
+
+  - id: "fa-2026-geared-desk-lamp"
+    title: "Geared Motorized Articulated Desk Lamp (Worm + Spur Gear + Hall Homing)"
+    author: "Chaihuo × Seeed Wave 5 Benchmark"
+    year: 2026
+    wave: 5
+    category: "precision-gear-train-homing-mechatronics"
+    split: "held_out"
+    source_url: "local://evals/fab-academy-shadow/cases/fa-2026-geared-desk-lamp/"
+    known_failure_tags:
+      - "spur_gear_center_distance_backlash"
+      - "hall_homing_before_hard_stop"
+      - "moving_joint_cable_routing_and_pwm_thermal"

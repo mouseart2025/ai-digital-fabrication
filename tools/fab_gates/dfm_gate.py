@@ -1,0 +1,329 @@
+#!/usr/bin/env python3
+"""Zero-dependency 3D DFM & Multi-View Visual QA Gate (ARCH v0.6).
+
+Extends basic STL watertightness with engineering DFM checks:
+  1. Strict manifoldness: open_edges == 0 AND non_manifold_edges (over2) == 0
+  2. Normal orientation: winding_mismatches == 0 AND signed_volume_mm3 > 0
+  3. Degenerate triangle audit (area < 1e-6 mm^2)
+  4. FDM overhang risk ratio (>45 deg downward faces above build plate)
+  5. Optional 2x2 multi-view Z-buffer PNG contact sheet (Iso / Front / Side / Top)
+
+Usage:
+    python3 tools/fab_gates/dfm_gate.py <stl_dir_or_file> [--render <out.png>]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import struct
+import sys
+import zlib
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+
+def _qpt(pt: tuple[float, float, float], ndigits: int = 4) -> tuple[int, int, int]:
+    s = 10 ** ndigits
+    return (round(pt[0] * s), round(pt[1] * s), round(pt[2] * s))
+
+
+def analyze_stl_dfm(stl_path: Path) -> dict[str, Any]:
+    """Run full topology, normal, volume, and FDM overhang DFM analysis on a binary STL."""
+    data = stl_path.read_bytes()
+    if len(data) < 84:
+        raise ValueError(f"{stl_path.name}: file too small ({len(data)} bytes)")
+    n_tris = struct.unpack_from("<I", data, 80)[0]
+    if len(data) != 84 + n_tris * 50:
+        raise ValueError(f"{stl_path.name}: invalid binary STL length")
+
+    edge_counts: Counter[tuple[tuple[int, int, int], tuple[int, int, int]]] = Counter()
+    dir_edges: Counter[tuple[tuple[int, int, int], tuple[int, int, int]]] = Counter()
+    signed_vol = 0.0
+    degen = 0
+    min_x = min_y = min_z = float("inf")
+    max_x = max_y = max_z = float("-inf")
+    tri_records: list[tuple[float, float, float]] = []  # (area, nz, tri_min_z)
+
+    off = 84
+    for _ in range(n_tris):
+        vals = struct.unpack_from("<12fH", data, off)
+        off += 50
+        v0 = (vals[3], vals[4], vals[5])
+        v1 = (vals[6], vals[7], vals[8])
+        v2 = (vals[9], vals[10], vals[11])
+        for vx, vy, vz in (v0, v1, v2):
+            if vx < min_x: min_x = vx
+            if vy < min_y: min_y = vy
+            if vz < min_z: min_z = vz
+            if vx > max_x: max_x = vx
+            if vy > max_y: max_y = vy
+            if vz > max_z: max_z = vz
+
+        signed_vol += (
+            v0[0] * (v1[1] * v2[2] - v1[2] * v2[1])
+            + v0[1] * (v1[2] * v2[0] - v1[0] * v2[2])
+            + v0[2] * (v1[0] * v2[1] - v1[1] * v2[0])
+        ) / 6.0
+
+        ux, uy, uz = v1[0] - v0[0], v1[1] - v0[1], v1[2] - v0[2]
+        vx, vy, vz = v2[0] - v0[0], v2[1] - v0[1], v2[2] - v0[2]
+        cx, cy, cz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+        clen = math.sqrt(cx * cx + cy * cy + cz * cz)
+        area = 0.5 * clen
+        if area < 1e-6:
+            degen += 1
+        else:
+            nz = cz / clen
+            tri_records.append((area, nz, min(v0[2], v1[2], v2[2])))
+
+        q0, q1, q2 = _qpt(v0), _qpt(v1), _qpt(v2)
+        for a, b in ((q0, q1), (q1, q2), (q2, q0)):
+            key = (a, b) if a <= b else (b, a)
+            edge_counts[key] += 1
+            dir_edges[(a, b)] += 1
+
+    open_edges = sum(1 for c in edge_counts.values() if c == 1)
+    non_manifold_edges = sum(1 for c in edge_counts.values() if c > 2)
+    winding_mismatches = sum(1 for (a, b), c in dir_edges.items() if dir_edges.get((b, a), 0) != c)
+
+    # FDM >45 deg overhang area ratio (excluding build-plate contact faces within 0.5 mm of min_z)
+    non_bed_area = 0.0
+    overhang_area = 0.0
+    cos45 = 0.70710678
+    for area, nz, tmin_z in tri_records:
+        if tmin_z <= min_z + 0.5 and nz < -0.95:
+            continue
+        non_bed_area += area
+        if nz < -cos45:
+            overhang_area += area
+    overhang_pct = round(100.0 * overhang_area / non_bed_area, 1) if non_bed_area > 0 else 0.0
+
+    return {
+        "file": stl_path.name,
+        "triangles": n_tris,
+        "open_edges": open_edges,
+        "non_manifold_edges": non_manifold_edges,
+        "winding_mismatches": winding_mismatches,
+        "signed_volume_mm3": round(signed_vol, 2),
+        "outward_normals": signed_vol > 0 and winding_mismatches == 0,
+        "degenerate_tris": degen,
+        "overhang_gt45_pct": overhang_pct,
+        "bbox_min_mm": [round(min_x, 2), round(min_y, 2), round(min_z, 2)],
+        "bbox_max_mm": [round(max_x, 2), round(max_y, 2), round(max_z, 2)],
+        "size_mm": [round(max_x - min_x, 2), round(max_y - min_y, 2), round(max_z - min_z, 2)],
+    }
+
+
+def _write_png(path: Path, w: int, h: int, buf: bytearray) -> None:
+    def chunk(tag: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+    raw_rows = bytearray()
+    stride = w * 3
+    for y in range(h):
+        raw_rows.append(0)
+        raw_rows.extend(buf[y * stride : (y + 1) * stride])
+    ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
+    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw_rows), 6)) + chunk(b"IEND", b"")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(png)
+
+
+def render_multiview_png(stl_paths: list[Path], out_png: Path, width: int = 800, height: int = 450) -> Path:
+    """Render a zero-dependency 2x2 Z-buffer contact sheet (Iso, Front, Side, Top) of all STLs."""
+    palette = [
+        (224, 122, 34), (42, 157, 143), (59, 130, 246), (217, 119, 6),
+        (99, 102, 241), (8, 145, 178), (220, 38, 38), (22, 163, 74),
+    ]
+    tris = []
+    minx = miny = minz = 1e9
+    maxx = maxy = maxz = -1e9
+    for idx, p in enumerate(sorted(stl_paths)):
+        raw = p.read_bytes()
+        n_tris = struct.unpack("<I", raw[80:84])[0]
+        cr, cg, cb = palette[idx % len(palette)]
+        for i in range(n_tris):
+            off = 84 + i * 50
+            x0, y0, z0, x1, y1, z1, x2, y2, z2 = struct.unpack_from("<9f", raw, off + 12)
+            ux, uy, uz = x1 - x0, y1 - y0, z1 - z0
+            vx, vy, vz = x2 - x0, y2 - y0, z2 - z0
+            nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+            nl = math.sqrt(nx * nx + ny * ny + nz * nz)
+            if nl < 1e-8:
+                continue
+            nx /= nl; ny /= nl; nz /= nl
+            tris.append((x0, y0, z0, x1, y1, z1, x2, y2, z2, nx, ny, nz, cr, cg, cb))
+            for x, y, z in ((x0, y0, z0), (x1, y1, z1), (x2, y2, z2)):
+                if x < minx: minx = x
+                if x > maxx: maxx = x
+                if y < miny: miny = y
+                if y > maxy: maxy = y
+                if z < minz: minz = z
+                if z > maxz: maxz = z
+
+    cx, cy, cz = (minx + maxx) / 2.0, (miny + maxy) / 2.0, (minz + maxz) / 2.0
+    span = max(10.0, math.sqrt((maxx - minx) ** 2 + (maxy - miny) ** 2 + (maxz - minz) ** 2))
+    rgb = bytearray(width * height * 3)
+    for y in range(height):
+        row = y * width * 3
+        for x in range(width):
+            o = row + x * 3
+            rgb[o] = 244; rgb[o + 1] = 240; rgb[o + 2] = 232
+
+    # Draw 2x2 viewports: (yaw, pitch, vx0, vy0)
+    vw, vh = width // 2, height // 2
+    views = [
+        (-0.78, 0.48, 0, 0),      # Iso
+        (-1.57, 0.05, vw, 0),     # Front
+        (0.0, 0.05, 0, vh),       # Side
+        (0.0, 1.44, vw, vh),      # Top
+    ]
+    l1x, l1y, l1z = 0.55, -0.45, 0.72
+    l1l = math.sqrt(l1x * l1x + l1y * l1y + l1z * l1z)
+    l1x /= l1l; l1y /= l1l; l1z /= l1l
+    l2x, l2y, l2z = -0.60, 0.55, 0.35
+    l2l = math.sqrt(l2x * l2x + l2y * l2y + l2z * l2z)
+    l2x /= l2l; l2y /= l2l; l2z /= l2l
+
+    fov_f = vh / (2.0 * math.tan(0.62 / 2.0))
+    dist = span * 1.55
+
+    for yaw, pitch, ox0, oy0 in views:
+        ex = math.cos(pitch) * math.cos(yaw) * dist
+        ey = math.cos(pitch) * math.sin(yaw) * dist
+        ez = math.sin(pitch) * dist
+        el = math.sqrt(ex * ex + ey * ey + ez * ez)
+        fx, fy, fz = -ex / el, -ey / el, -ez / el
+        rx, ry = fy, -fx
+        rl = math.sqrt(rx * rx + ry * ry) or 1.0
+        rx /= rl; ry /= rl
+        ux, uy, uz = ry * fz, -rx * fz, rx * fy - ry * fx
+
+        zbuf = [1e9] * (vw * vh)
+        for (x0, y0, z0, x1, y1, z1, x2, y2, z2, nx, ny, nz, cr, cg, cb) in tris:
+            dx0, dy0, dz0 = x0 - cx - ex, y0 - cy - ey, z0 - cz - ez
+            zc0 = dx0 * fx + dy0 * fy + dz0 * fz
+            dx1, dy1, dz1 = x1 - cx - ex, y1 - cy - ey, z1 - cz - ez
+            zc1 = dx1 * fx + dy1 * fy + dz1 * fz
+            dx2, dy2, dz2 = x2 - cx - ex, y2 - cy - ey, z2 - cz - ez
+            zc2 = dx2 * fx + dy2 * fy + dz2 * fz
+            if zc0 <= 1.0 or zc1 <= 1.0 or zc2 <= 1.0:
+                continue
+            sx0 = vw * 0.5 + (dx0 * rx + dy0 * ry) / zc0 * fov_f
+            sy0 = vh * 0.52 - (dx0 * ux + dy0 * uy + dz0 * uz) / zc0 * fov_f
+            sx1 = vw * 0.5 + (dx1 * rx + dy1 * ry) / zc1 * fov_f
+            sy1 = vh * 0.52 - (dx1 * ux + dy1 * uy + dz1 * uz) / zc1 * fov_f
+            sx2 = vw * 0.5 + (dx2 * rx + dy2 * ry) / zc2 * fov_f
+            sy2 = vh * 0.52 - (dx2 * ux + dy2 * uy + dz2 * uz) / zc2 * fov_f
+
+            bx0 = max(0, int(min(sx0, sx1, sx2)))
+            bx1 = min(vw - 1, int(max(sx0, sx1, sx2)) + 1)
+            by0 = max(0, int(min(sy0, sy1, sy2)))
+            by1 = min(vh - 1, int(max(sy0, sy1, sy2)) + 1)
+            if bx0 > bx1 or by0 > by1:
+                continue
+            denom = (sy1 - sy2) * (sx0 - sx2) + (sx2 - sx1) * (sy0 - sy2)
+            if abs(denom) < 1e-6:
+                continue
+            inv_d = 1.0 / denom
+            d1 = abs(nx * l1x + ny * l1y + nz * l1z) * 0.56
+            d2 = abs(nx * l2x + ny * l2y + nz * l2z) * 0.24
+            hemi = 0.32 + 0.12 * (nz * 0.5 + 0.5)
+            lit = min(1.15, hemi + d1 + d2)
+            pr = min(255, int(cr * lit))
+            pg = min(255, int(cg * lit))
+            pb = min(255, int(cb * lit))
+
+            for py in range(by0, by1 + 1):
+                pyc = py + 0.5
+                zrow = py * vw
+                grow = (oy0 + py) * width * 3
+                for px in range(bx0, bx1 + 1):
+                    pxc = px + 0.5
+                    w0 = ((sy1 - sy2) * (pxc - sx2) + (sx2 - sx1) * (pyc - sy2)) * inv_d
+                    if w0 < -1e-4:
+                        continue
+                    w1 = ((sy2 - sy0) * (pxc - sx2) + (sx0 - sx2) * (pyc - sy2)) * inv_d
+                    if w1 < -1e-4:
+                        continue
+                    w2 = 1.0 - w0 - w1
+                    if w2 < -1e-4:
+                        continue
+                    z = w0 * zc0 + w1 * zc1 + w2 * zc2
+                    zi = zrow + px
+                    if z < zbuf[zi]:
+                        zbuf[zi] = z
+                        o = grow + (ox0 + px) * 3
+                        rgb[o] = pr; rgb[o + 1] = pg; rgb[o + 2] = pb
+
+    # Thin divider lines between the 4 viewports
+    for x in range(width):
+        o = (vh * width + x) * 3
+        rgb[o] = 190; rgb[o + 1] = 185; rgb[o + 2] = 175
+    for y in range(height):
+        o = (y * width + vw) * 3
+        rgb[o] = 190; rgb[o + 1] = 185; rgb[o + 2] = 175
+
+    _write_png(out_png, width, height, rgb)
+    return out_png
+
+
+def run_dfm_gate(stl_paths: list[Path], render_png_path: Path | None = None) -> dict[str, Any]:
+    """Run full v0.6 DFM topology/normal/overhang audit across STL files."""
+    if not stl_paths:
+        return {"status": "EMPTY", "stl_count": 0, "files": []}
+
+    files = [analyze_stl_dfm(p) for p in sorted(stl_paths)]
+    total_open = sum(f["open_edges"] for f in files)
+    total_over2 = sum(f["non_manifold_edges"] for f in files)
+    total_wind = sum(f["winding_mismatches"] for f in files)
+    bad_normals = [f["file"] for f in files if not f["outward_normals"]]
+    high_overhang = [f["file"] for f in files if f["overhang_gt45_pct"] > 25.0]
+
+    if total_open > 0 or bad_normals:
+        status = "FAIL"
+    elif total_over2 > 0:
+        status = "WARN_NON_MANIFOLD"
+    else:
+        status = "PASS"
+
+    out: dict[str, Any] = {
+        "status": status,
+        "stl_count": len(files),
+        "open_edges": total_open,
+        "non_manifold_edges": total_over2,
+        "winding_mismatches": total_wind,
+        "all_outward_normals": len(bad_normals) == 0,
+        "high_overhang_parts": high_overhang,
+        "files": files,
+    }
+    if render_png_path is not None:
+        render_multiview_png(stl_paths, render_png_path)
+        out["multiview_png"] = str(render_png_path)
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Zero-dependency 3D DFM & Multi-View QA Gate (v0.6)")
+    ap.add_argument("targets", nargs="+", help="STL file(s) or directory containing *.stl")
+    ap.add_argument("--render", default=None, help="Optional output PNG path for 2x2 multi-view contact sheet")
+    args = ap.parse_args()
+
+    stls: list[Path] = []
+    for t in args.targets:
+        p = Path(t)
+        if p.is_dir():
+            stls.extend(sorted(p.glob("*.stl")))
+        elif p.is_file():
+            stls.append(p)
+    res = run_dfm_gate(stls, Path(args.render) if args.render else None)
+    summary = {k: v for k, v in res.items() if k != "files"}
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    return 0 if res["status"] in ("PASS", "WARN_NON_MANIFOLD") else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
