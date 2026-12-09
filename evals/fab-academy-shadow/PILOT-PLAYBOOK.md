@@ -41,7 +41,7 @@ python3 scripts/run_shadow_eval.py prepare fa-2024-chaihuo-distance-clock
 3. **防死循环熔断配额与视觉验收（Stop Rule）**
    - **载板复用原则**：若现成模组（reSpeaker / Vision AI / 显示模组等）已自带 LED 环灯或麦阵，自制 2 层载板只承担互连、供电保护与物理开关，**严禁把 10 颗以上离散贴片阵列重复画上自制载板**。
    - **SVG / 示意图微调 ≤ 2 轮**：检查 `guide/_qa_shots/` 的 PNG 后，对同一张 `concept.svg` / `wiring.svg` **最多微调 2 轮**，禁止陷入 `+1 -1` 像素级死循环；超限直接记录轻微瑕疵进入下一步。
-   - **PCB DRC 自修 ≤ 6 轮（早停熔断）**：简单载板最多 3 轮、复杂多模块板最多 6 轮；若第 2 轮 DRC 后仍存在 `unconnected > 15` 或 `silk_overlap > 30`，**必须立刻简化载板器件数后重构**，禁止硬磕几十条手写飞线。
+   - **PCB DRC 自修 ≤ 6 轮（早停熔断）与 KiCad 9 `ZONE_FILLER` 避坑**：简单载板最多 3 轮、复杂多模块板最多 6 轮；若第 2 轮 DRC 后仍存在 `unconnected > 15` 或 `silk_overlap > 30`，**必须立刻简化载板器件数后重构**，禁止硬磕几十条手写飞线；**严禁对内存中新建的 `pcbnew.BOARD()` 直接调用 `pcbnew.ZONE_FILLER(board).Fill(...)`**（KiCad 9.0.6 会触发 `SIGSEGV` 段错误），须先 `SaveBoard()` 再 `LoadBoard()` 后铺铜，或直接交由 `tools/fab_gates/kicad_gate.py` 自动铺铜。
    - **视觉自检必做**：检查 `guide/_qa_shots/` 产出的原理图、PCB 顶/底层蓝图、接线图、概念图与 3D 驾驶舱 PNG，并在 `build-notes.md` 如实写明视觉自检结论。
 4. **交卷记录与防中断 3 段式断点接力（Checkpoint Handover）**
    - 留一份简短的 `build-notes.md`，记录选用的器件卡、报错与自修复轮次、未解决的实物风险。
