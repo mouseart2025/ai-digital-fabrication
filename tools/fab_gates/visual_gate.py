@@ -170,8 +170,11 @@ def run_visual_gate(workspace_dir: Path) -> dict[str, Any]:
         out_png = qa_dir / "05-cockpit-3d.png"
         subprocess.run(
             [
-                chrome, "--headless=new", "--disable-gpu", "--window-size=1440,1080",
-                "--virtual-time-budget=4000", f"--screenshot={out_png}", html_path.as_uri(),
+                chrome, "--headless=new",
+                "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+                "--enable-webgl", "--ignore-gpu-blocklist",
+                "--window-size=1440,1080", "--virtual-time-budget=4000",
+                f"--screenshot={out_png}", html_path.as_uri(),
             ],
             capture_output=True,
         )
