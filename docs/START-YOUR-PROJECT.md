@@ -1,8 +1,6 @@
 # 3 分钟上手指南｜用本仓库开始你的科创项目
 
-<p align="left">
-  <strong>简体中文</strong> ｜ <a href="START-YOUR-PROJECT.en.md">English</a>
-</p>
+**简体中文** ｜ [English](START-YOUR-PROJECT.en.md)
 
 本仓库是一套遵循 Fab Academy 工程流程的开源数字制造底座，内置实测器件库（`catalog/seeed-cots/`）、一页纸 PRD 模板（`templates/project-prd-template.md`）、新项目脚手架（`scripts/init_project.py`）与自动化门禁体系。
 

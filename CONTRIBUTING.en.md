@@ -1,8 +1,6 @@
 # Co-Creation Guide for Maker Educators & Open-Source Contributors
 
-<p align="left">
-  <a href="CONTRIBUTING.md">简体中文</a> ｜ <strong>English</strong>
-</p>
+[简体中文](CONTRIBUTING.md) ｜ **English**
 
 > **No Python or Git CLI expertise required.** Spend 15 minutes filling out a structured form (or collaborating with your favorite AI assistant) to turn your real caliper measurements, classroom project briefs, and hard-won lab lessons into open engineering memory shared by makers and AI Agents worldwide.
 

@@ -1,8 +1,6 @@
 # 邀请创客教师与开源伙伴一起共创
 
-<p align="left">
-  <strong>简体中文</strong> ｜ <a href="CONTRIBUTING.en.md">English</a>
-</p>
+**简体中文** ｜ [English](CONTRIBUTING.en.md)
 
 > **AI Digital Fabrication（AI 数字制造）** · 柴火创客空间 × Seeed Studio 开源共创计划  
 > 我们正在搭建一套面向 Fab Lab、创客教室与开源硬件实践的下一代工程底座，诚挚邀请一线创客教师成为早期共创者。

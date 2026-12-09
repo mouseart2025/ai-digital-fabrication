@@ -1,8 +1,6 @@
 # 3-Minute Quick Start｜Build Your Hardware Project with This Repository
 
-<p align="left">
-  <a href="START-YOUR-PROJECT.md">简体中文</a> ｜ <strong>English</strong>
-</p>
+[简体中文](START-YOUR-PROJECT.md) ｜ **English**
 
 This repository is an open-source digital fabrication foundation built on the Fab Academy workflow. It bundles a measured COTS hardware catalog (`catalog/seeed-cots/`), a 1-page PRD template (`templates/project-prd-template.md`), a project scaffolder (`scripts/init_project.py`), and automated real-engine verification gates (`tools/fab_gates/`).
 

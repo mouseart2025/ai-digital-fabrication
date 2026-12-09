@@ -326,20 +326,62 @@
         <div>
           <a class="card-thumb cockpit-link" data-base="voice-hub/index.html" href="voice-hub/index.html"><img src="thumbs/thumb-voice-hub.png" alt="Desktop AI Voice Hub" loading="lazy" /></a>
           <div class="tag-row">
-            <span class="tag ok" data-en="AI Blind Eval 100/100 (v0.4)">AI 盲测 100/100 (v0.4)</span>
-            <span class="tag v12" data-en="v1.2 Schematic + Step Assembly">v1.2 含原理图 + 分步装配</span>
+            <span class="tag ok" data-en="AI Blind Eval 100/100 (v0.5 Held-Out)">AI 盲测 100/100 (v0.5 保留集)</span>
+            <span class="tag v12" data-en="Full-Res 3D + Schematic">全精度 3D + 原理图</span>
           </div>
           <h3 data-en="Desktop AI Voice Hub (FA-VOICE-HUB)">桌面智能语音交互终端 FA-VOICE-HUB</h3>
           <p data-en="Ø150 acoustic puck enclosure: XIAO ESP32-S3 + reSpeaker XVF3800 4-mic array + MAX98357A 3W amp + physical DPDT hardware mute circuit.">Ø150 扁圆声学盒体：XIAO ESP32-S3 + reSpeaker XVF3800 四麦阵列 + MAX98357A 3W 功放 + 物理 DPDT 一键硬静音链路。</p>
           <ul class="metrics">
-            <li data-en="&lt;strong&gt;Mechanics&lt;/strong&gt;: 8 true-arc watertight STLs, 4×M3 glue-free quick disassembly"><strong>结构</strong>：8 件真圆弧水密 STL，4×M3 贯通免胶水快拆</li>
-            <li data-en="&lt;strong&gt;Electronics&lt;/strong&gt;: Ø120 circular 2L copper-pour PCB + KiCad 9 ERC 0"><strong>电子</strong>：Ø120 圆形双面覆铜 PCB + KiCad 9 原生原理图 ERC 0 错</li>
-            <li data-en="&lt;strong&gt;Interactive&lt;/strong&gt;: 5-step assembly guide + Parts Matrix + 5 reference board volumes"><strong>交互</strong>：5 步装配引导 + 一键零件矩阵 + 5 个参考板卡包络</li>
+            <li data-en="&lt;strong&gt;Mechanics&lt;/strong&gt;: 5 watertight STLs, 4×M3 glue-free quick disassembly"><strong>结构</strong>：5 件水密 STL，4×M3 贯通免胶水快拆</li>
+            <li data-en="&lt;strong&gt;Electronics&lt;/strong&gt;: 2L copper-pour PCB DRC 0/0 (0 zigzags) + KiCad 9 ERC 0"><strong>电子</strong>：双面覆铜 PCB DRC 0 错 0 警告 0 锯齿 + KiCad 9 原理图 ERC 0</li>
+            <li data-en="&lt;strong&gt;Interactive&lt;/strong&gt;: Step-by-step assembly + Parts Matrix + reference board volumes"><strong>交互</strong>：分步装配引导 + 一键零件矩阵 + 参考板卡包络</li>
           </ul>
         </div>
         <div class="card-foot">
           <a class="open-link cockpit-link" data-base="voice-hub/index.html" data-en="Open 3D Cockpit →" href="voice-hub/index.html">打开 3D 驾驶舱 →</a>
-          <span class="meta-note">pilot-06 · DeepSeek V4.1 Flash</span>
+          <span class="meta-note" data-en="pilot-06 · v0.5 Held-Out 100/100">pilot-06 · v0.5 保留集满分</span>
+        </div>
+      </article>
+
+      <article class="card featured">
+        <div>
+          <a class="card-thumb cockpit-link" data-base="smart-planter/index.html" href="smart-planter/index.html"><img src="thumbs/thumb-smart-planter.png" alt="Desktop Smart Micro-Climate Planter" loading="lazy" /></a>
+          <div class="tag-row">
+            <span class="tag ok" data-en="AI Blind Eval 100/100 (Wave 4 Held-Out)">AI 盲测 100/100 (Wave 4 保留集)</span>
+            <span class="tag v12" data-en="Water-Electric Isolation">水电隔舱 + 感性泵保护</span>
+          </div>
+          <h3 data-en="Desktop Smart Micro-Climate Planter">桌面智能微气候浇花器</h3>
+          <p data-en="Dry/wet partitioned desktop planter with ≥6 mm overflow weir, drip-loop mast, pull-out water drawer, 5V inductive pump protection, and dry-run timeout interlock.">干湿分舱桌面浇花器：≥6 mm 防溢围堰 + 滴水弯立管 + 抽屉式水箱 + 5V 感性水泵续流保护与防干烧硬超时联锁。</p>
+          <ul class="metrics">
+            <li data-en="&lt;strong&gt;Mechanics&lt;/strong&gt;: 8 watertight STLs (25k full-res tris), 4×M3 dry-tower separation"><strong>结构</strong>：8 件水密 STL（2.5 万面全精度渲染），4×M3 干湿舱快拆</li>
+            <li data-en="&lt;strong&gt;Electronics&lt;/strong&gt;: KiCad 9 ERC 0 + 2L PCB DRC 0/0 (0 zigzags) + flyback &amp; decoupling"><strong>电子</strong>：KiCad 9 原理图 ERC 0 + 双面覆铜 PCB DRC 0/0 + 续流退耦</li>
+            <li data-en="&lt;strong&gt;Safety&lt;/strong&gt;: Soil &amp; light sensing + ≤8 s pump hard timeout + host unit tests"><strong>安全</strong>：土壤湿度与光照联动 + ≤8 s 浇水硬超时 + 宿主机单测</li>
+          </ul>
+        </div>
+        <div class="card-foot">
+          <a class="open-link cockpit-link" data-base="smart-planter/index.html" data-en="Open 3D Cockpit →" href="smart-planter/index.html">打开 3D 驾驶舱 →</a>
+          <span class="meta-note" data-en="pilot-07 · Wave 4 Held-Out 100/100">pilot-07 · Wave 4 盲测满分</span>
+        </div>
+      </article>
+
+      <article class="card featured">
+        <div>
+          <a class="card-thumb cockpit-link" data-base="macro-knob-deck/index.html" href="macro-knob-deck/index.html"><img src="thumbs/thumb-macro-knob-deck.png" alt="Ergonomic Desktop Macro &amp; MIDI Knob Deck" loading="lazy" /></a>
+          <div class="tag-row">
+            <span class="tag ok" data-en="AI Blind Eval 100/100 (Wave 4 Held-Out)">AI 盲测 100/100 (Wave 4 保留集)</span>
+            <span class="tag v12" data-en="12° Ergonomic + 4×MX + EC11">12° 倾角 + 4×MX 轴 + EC11 旋钮</span>
+          </div>
+          <h3 data-en="Ergonomic Desktop Macro &amp; MIDI Knob Deck">桌面人体工学旋钮快捷键/MIDI 控制台</h3>
+          <p data-en="12° ergonomic desktop controller with 4×MX switch plate (14.2 mm FDM tolerance, 1U pitch), knurled EC11 encoder, 4 light pipes, and 3-layer USB HID/MIDI firmware.">12° 人体工学斜角机身：4×MX 机械轴定位板（14.2 mm 公差 / 1U 键距）、滚花 EC11 编码器、4 路导光柱与 3 层 USB HID/MIDI 固件。</p>
+          <ul class="metrics">
+            <li data-en="&lt;strong&gt;Mechanics&lt;/strong&gt;: 8 watertight STLs, 12° angled shell, rear USB-C flush alignment"><strong>结构</strong>：8 件水密 STL，12° 人体工学倾角，后壁 USB-C 精准沉孔</li>
+            <li data-en="&lt;strong&gt;Electronics&lt;/strong&gt;: KiCad 9 ERC 0 + 2L PCB DRC 0/0 (0 zigzags) + 4×WS2812B"><strong>电子</strong>：KiCad 9 原理图 ERC 0 + 双面覆铜 PCB DRC 0/0 + 4 颗模式灯</li>
+            <li data-en="&lt;strong&gt;Firmware&lt;/strong&gt;: 3-layer HID/MIDI state machine + EC11 debounce + 32 host checks"><strong>固件</strong>：3 层 HID/MIDI 映射 + EC11 正交消抖 + 32 项宿主机校验</li>
+          </ul>
+        </div>
+        <div class="card-foot">
+          <a class="open-link cockpit-link" data-base="macro-knob-deck/index.html" data-en="Open 3D Cockpit →" href="macro-knob-deck/index.html">打开 3D 驾驶舱 →</a>
+          <span class="meta-note" data-en="pilot-08 · Wave 4 Held-Out 100/100">pilot-08 · Wave 4 盲测满分</span>
         </div>
       </article>
 

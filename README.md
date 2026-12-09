@@ -1,8 +1,6 @@
 # AI Digital Fabrication｜AI 数字制造开源底座
 
-<p align="left">
-  <strong>简体中文</strong> ｜ <a href="README.en.md">English</a>
-</p>
+**简体中文** ｜ [English](README.en.md)
 
 > **柴火创客空间 × Seeed Studio 开源共创计划（v0.5）**  
 > 让人类创客、一线教师与 AI Agent 协同做出**能 3D 打印、能 PCB 打样、能烧录运行、还能在浏览器 360° 拆解装配**的真实硬件。
@@ -31,18 +29,20 @@
 
 ---
 
-## 2. 先看成果：5 个可直接在线体验的 3D 工程驾驶舱
+## 2. 先看成果：7 个可直接在线体验的 3D 工程驾驶舱
 
 不需要安装任何软件，点击下方链接即可在桌面浏览器中 **360° 旋转模型、一键拆解零件矩阵、切换分步装配引导、查看 KiCad 9 原理图与 PCB 蓝图**：
 
-- 👉 **[打开 AI 数字制造成果陈列馆（全部 5 个项目总览）](https://mouseart2025.github.io/ai-digital-fabrication/showcase/)**（本地克隆后也可双击 `showcase/index.html` 离线打开）
+- 👉 **[打开 AI 数字制造成果陈列馆（全部 7 个项目总览）](https://mouseart2025.github.io/ai-digital-fabrication/showcase/)**（本地克隆后也可双击 `showcase/index.html` 离线打开）
 
 | 精选项目 | 生成方式 | 核心硬件与工艺 | 真引擎硬门禁实测 | 在线体验 |
 |---|---|---|---|---|
 | **机械含羞草桌面小灯** | 人机协作标杆（Project 01） | Ø78mm 圆形 2L PCB · 1218-N20 蜗轮自锁 · ISO-53 齿轮 · 木片/折纸双变体 | 9×STL 水密 · PCB 9/9 DRC PASS · 12 步装配动画 | [打开 3D 驾驶舱](https://mouseart2025.github.io/ai-digital-fabrication/projects/01-fab-genome/guide/) |
 | **毫米波墨水屏状态看板** | AI 盲测 **v0.5 首个满分**（pilot-04） | XIAO ESP32-S3 · 24GHz 毫米波雷达 · 2.9" 电子纸 · 1.7mm 透波窗 · P-MOS 门控 | 3×STL 水密 · KiCad 9 原理图 ERC 0 & PCB DRC 0/0 · PlatformIO 真机编译 PASS | [打开 3D 驾驶舱](https://mouseart2025.github.io/ai-digital-fabrication/showcase/epaper-mmwave-sign/) |
 | **端侧 AI 视觉双轴追踪云台** | AI 盲测精选（pilot-05） | XIAO ESP32-S3 · Grove Vision AI V2 · 双 ES08A · 62° 视场扩口 | 9×STL 水密 & 双轴扫掠 0 干涉 · KiCad 9 原理图 ERC 0 & PCB DRC 0/0 · 真机编译 PASS | [打开 3D 驾驶舱](https://mouseart2025.github.io/ai-digital-fabrication/showcase/vision-ai-gimbal/) |
-| **桌面智能语音交互终端** | AI 盲测精选（pilot-06） | Ø150 扁圆声学盒 · reSpeaker XVF3800 · MAX98357A · 物理 DPDT 硬静音 | 8×真圆弧 STL 水密 · Ø120 双面覆铜 PCB DRC 0 错 · KiCad 9 原理图 ERC 0 错 | [打开 3D 驾驶舱](https://mouseart2025.github.io/ai-digital-fabrication/showcase/voice-hub/) |
+| **桌面智能语音交互终端** | AI 盲测 **v0.5 保留集满分**（pilot-06） | Ø150 扁圆声学盒 · reSpeaker XVF3800 · MAX98357A · 物理 DPDT 硬静音 | 5×STL 水密 · 双面覆铜 PCB DRC 0/0（0 锯齿）· KiCad 9 原理图 ERC 0 | [打开 3D 驾驶舱](https://mouseart2025.github.io/ai-digital-fabrication/showcase/voice-hub/) |
+| **桌面智能微气候浇花器** | AI 盲测 **Wave 4 保留集满分**（pilot-07） | XIAO ESP32-S3 · 干湿分舱 ≥6mm 围堰 + 滴水弯 · 5V 水泵续流保护 · 抽屉水箱 | 8×STL 水密 · KiCad 9 原理图 ERC 0 & PCB DRC 0/0（0 锯齿）· 防干烧单测 | [打开 3D 驾驶舱](https://mouseart2025.github.io/ai-digital-fabrication/showcase/smart-planter/) |
+| **桌面旋钮快捷键/MIDI 控制台** | AI 盲测 **Wave 4 保留集满分**（pilot-08） | XIAO ESP32-S3 · 12° 倾角机身 · 4×MX 机械轴定位板 · EC11 滚花旋钮 · 4 路导光柱 | 8×STL 水密 · KiCad 9 原理图 ERC 0 & PCB DRC 0/0（0 锯齿）· 32 项单测 | [打开 3D 驾驶舱](https://mouseart2025.github.io/ai-digital-fabrication/showcase/macro-knob-deck/) |
 | **混合工艺智能分类垃圾桶** | AI 盲测精选（pilot-03） | 3mm 桦木板激光切割壳体 + 3D 打印舵机连杆 + XIAO 主控 PCB | 激光/3D 混合结构 · KiCad 9 DRC 0 错 · 适合 1 天工作坊复现 | [打开 3D 驾驶舱](https://mouseart2025.github.io/ai-digital-fabrication/showcase/smart-bin/) |
 
 ---
@@ -126,7 +126,7 @@ AI 时代最稀缺的不是“更会聊天的模型”，而是**一线教师用
 .
 ├── AGENTS.md             # 面向 AI Agent 的统一工程契约与安全红线（AI 入口）
 ├── CONTRIBUTING.md       # 创客教师与开源伙伴共创指南（含零代码与通用 AI 参与法）
-├── showcase/             # 精选离线/在线交互式 3D 驾驶舱成果陈列馆（5 个项目）
+├── showcase/             # 精选离线/在线交互式 3D 驾驶舱成果陈列馆（7 个项目）
 ├── catalog/              # 18 张实测 Seeed COTS 器件 YAML 卡 + 实验室公差表
 ├── tools/                # 确定性工具链（fab_gates / fab_cockpit v1.2 / fab_sch / fab_cad / fab_wiring）
 ├── evals/                # Fab Academy 影子盲测题库与自动评分裁判脚本

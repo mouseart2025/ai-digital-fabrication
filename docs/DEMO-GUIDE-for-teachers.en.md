@@ -1,8 +1,6 @@
 # 15-Minute Live Demo Script for Maker Educators
 
-<p align="left">
-  <a href="DEMO-GUIDE-for-teachers.md">简体中文</a> ｜ <strong>English</strong>
-</p>
+[简体中文](DEMO-GUIDE-for-teachers.md) ｜ **English**
 
 This script is designed for live demos and co-creation recruitment with maker educators, Fab Lab instructors, and open-education partners. **Everything works 100% offline**—no venue Wi-Fi required.
 

@@ -1,8 +1,6 @@
 # AI Digital Fabrication
 
-<p align="left">
-  <a href="README.md">简体中文</a> ｜ <strong>English</strong>
-</p>
+[简体中文](README.md) ｜ **English**
 
 > **Chaihuo Makerspace × Seeed Studio Open Co-Creation Initiative (v0.5)**  
 > An open-source engineering foundation that lets human makers, educators, and AI Agents build **real, printable, manufacturable, and inspectable hardware** together—from a single idea to 3D-printable STLs, KiCad 9 schematics & 2-layer PCBs, compiled firmware, and an interactive offline 3D cockpit.
@@ -31,18 +29,20 @@ If you have ever asked a general-purpose AI to design a piece of hardware, you p
 
 ---
 
-## 2. Live Showcase: 5 Interactive 3D Engineering Cockpits
+## 2. Live Showcase: 7 Interactive 3D Engineering Cockpits
 
 No installation required. Click any link below to **orbit the 3D assembly, toggle the Parts Matrix, step through assembly instructions, and inspect native KiCad 9 schematics & PCB layers** right in your browser:
 
-- 👉 **[Open the AI Digital Fabrication Showcase Gallery (All 5 Projects)](https://mouseart2025.github.io/ai-digital-fabrication/showcase/?lang=en)** *(or open `showcase/index.html` locally offline)*
+- 👉 **[Open the AI Digital Fabrication Showcase Gallery (All 7 Projects)](https://mouseart2025.github.io/ai-digital-fabrication/showcase/?lang=en)** *(or open `showcase/index.html` locally offline)*
 
 | Featured Project | Mode | Core Hardware & Process | Verified Hard-Gate Results | Live 3D Cockpit |
 |---|---|---|---|---|
 | **Mechanical Mimosa Desk Lamp** | Human + AI Benchmark (Project 01) | Ø78 mm circular 2L PCB · 1218-N20 worm gear · ISO-53 gears · Wood/Origami dual variants | 9× watertight STLs · 9/9 PCB DRC PASS · 12-step animated assembly | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/projects/01-fab-genome/guide/?lang=en) |
 | **mmWave E-Paper Status Sign** | AI Blind Eval **First v0.5 100/100** (pilot-04) | XIAO ESP32-S3 · 24 GHz mmWave Radar · 2.9" E-Paper · 1.7 mm RF window · P-MOS power gate | 3× watertight STLs · KiCad 9 ERC 0 & DRC 0/0 · PlatformIO ESP32-S3 compile PASS | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/showcase/epaper-mmwave-sign/?lang=en) |
 | **Edge AI Dual-Axis Vision Gimbal** | AI Blind Eval Pick (pilot-05) | XIAO ESP32-S3 · Grove Vision AI V2 · Dual ES08A servos · 62° FOV shroud | 9× watertight STLs · 0 swept collision · KiCad 9 ERC 0 & DRC 0/0 · MCU compile PASS | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/showcase/vision-ai-gimbal/?lang=en) |
-| **Desktop AI Voice Hub** | AI Blind Eval Pick (pilot-06) | Ø150 acoustic enclosure · reSpeaker XVF3800 · MAX98357A · Hardware DPDT mute | 8× true-arc watertight STLs · Ø120 2L PCB DRC 0 · KiCad 9 schematic ERC 0 | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/showcase/voice-hub/?lang=en) |
+| **Desktop AI Voice Hub** | AI Blind Eval **v0.5 Held-Out 100/100** (pilot-06) | Ø150 acoustic enclosure · reSpeaker XVF3800 · MAX98357A · Hardware DPDT mute | 5× watertight STLs · 2L PCB DRC 0/0 (0 zigzags) · KiCad 9 schematic ERC 0 | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/showcase/voice-hub/?lang=en) |
+| **Desktop Smart Micro-Climate Planter** | AI Blind Eval **Wave 4 Held-Out 100/100** (pilot-07) | XIAO ESP32-S3 · Dry/wet ≥6 mm weir + drip loop · 5V inductive pump protection · Pull-out drawer | 8× watertight STLs · KiCad 9 ERC 0 & 2L PCB DRC 0/0 (0 zigzags) · Dry-run safety tests | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/showcase/smart-planter/?lang=en) |
+| **Ergonomic Macro & MIDI Knob Deck** | AI Blind Eval **Wave 4 Held-Out 100/100** (pilot-08) | XIAO ESP32-S3 · 12° angled shell · 4×MX switch plate · Knurled EC11 encoder · 4 light pipes | 8× watertight STLs · KiCad 9 ERC 0 & 2L PCB DRC 0/0 (0 zigzags) · 32 host checks | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/showcase/macro-knob-deck/?lang=en) |
 | **Hybrid-Process Smart Bin** | AI Blind Eval Pick (pilot-03) | 3 mm birch plywood laser-cut body + 3D-printed linkage + XIAO carrier PCB | Laser + FDM hybrid assembly · KiCad 9 DRC 0 · 1-day workshop ready | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/showcase/smart-bin/?lang=en) |
 
 ---
@@ -133,7 +133,7 @@ You can contribute in **15 minutes with zero coding** via GitHub Issues (see [`C
 .
 ├── AGENTS.md             # Unified AI Agent engineering contract & safety redlines
 ├── CONTRIBUTING.md       # Educator & community co-creation guide
-├── showcase/             # Offline/online interactive 3D cockpit gallery (5 projects)
+├── showcase/             # Offline/online interactive 3D cockpit gallery (7 projects)
 ├── catalog/              # 18 measured Seeed COTS YAML cards + lab tolerance tables
 ├── tools/                # Deterministic toolchain (fab_gates / fab_cockpit v1.2 / fab_sch / fab_cad / fab_wiring)
 ├── evals/                # Fab Academy shadow evaluation suite & automated grading harness

@@ -30,8 +30,12 @@ from pathlib import Path
 from typing import Any
 
 
-def _load_binary_stl_webgl(stl_path: Path, max_tris: int = 8000) -> dict[str, Any]:
-    """Read binary STL into compact base64 Float32Array (positions + flat face normals) for WebGL."""
+def _load_binary_stl_webgl(stl_path: Path) -> dict[str, Any]:
+    """Read 100% of binary STL triangles into compact base64 Float32Array positions for WebGL.
+
+    Flat face normals are computed in JS on load (cutting embedded HTML size by ~50% while
+    guaranteeing zero stride-dropped triangles / Swiss-cheese holes on high-poly parts).
+    """
     raw = stl_path.read_bytes()
     if len(raw) < 84:
         raise ValueError(f"Invalid binary STL: {stl_path}")
@@ -39,14 +43,12 @@ def _load_binary_stl_webgl(stl_path: Path, max_tris: int = 8000) -> dict[str, An
     if len(raw) != 84 + n_tris * 50:
         raise ValueError(f"Non-binary or corrupt STL ({len(raw)} B vs {n_tris} tris): {stl_path}")
 
-    step = max(1, (n_tris + max_tris - 1) // max_tris)
     pos_buf = bytearray()
-    nrm_buf = bytearray()
     min_x = min_y = min_z = 1e9
     max_x = max_y = max_z = -1e9
-    sampled = 0
+    valid_tris = 0
 
-    for i in range(0, n_tris, step):
+    for i in range(n_tris):
         off = 84 + i * 50
         v = struct.unpack("<9f", raw[off + 12 : off + 48])
         x0, y0, z0, x1, y1, z1, x2, y2, z2 = v
@@ -55,14 +57,11 @@ def _load_binary_stl_webgl(stl_path: Path, max_tris: int = 8000) -> dict[str, An
         nx = uy * vz - uz * vy
         ny = uz * vx - ux * vz
         nz = ux * vy - uy * vx
-        nl = math.sqrt(nx * nx + ny * ny + nz * nz)
-        if nl < 1e-9:
+        if nx * nx + ny * ny + nz * nz < 1e-18:
             continue
-        nx /= nl; ny /= nl; nz /= nl
 
-        pos_buf.extend(struct.pack("<9f", x0, y0, z0, x1, y1, z1, x2, y2, z2))
-        nrm_buf.extend(struct.pack("<9f", nx, ny, nz, nx, ny, nz, nx, ny, nz))
-        sampled += 1
+        pos_buf.extend(raw[off + 12 : off + 48])
+        valid_tris += 1
 
         for x, y, z in ((x0, y0, z0), (x1, y1, z1), (x2, y2, z2)):
             if x < min_x: min_x = x
@@ -74,10 +73,9 @@ def _load_binary_stl_webgl(stl_path: Path, max_tris: int = 8000) -> dict[str, An
 
     return {
         "n_tris": n_tris,
-        "sampled_tris": sampled,
+        "sampled_tris": valid_tris,
         "bbox": [round(min_x, 2), round(max_x, 2), round(min_y, 2), round(max_y, 2), round(min_z, 2), round(max_z, 2)],
         "pos_b64": base64.b64encode(bytes(pos_buf)).decode("ascii"),
-        "nrm_b64": base64.b64encode(bytes(nrm_buf)).decode("ascii"),
     }
 
 
@@ -167,7 +165,6 @@ def compile_cockpit(manifest_path: Path) -> Path:
             "n_tris": mesh["n_tris"],
             "sampled_tris": mesh["sampled_tris"],
             "pos_b64": mesh["pos_b64"],
-            "nrm_b64": mesh["nrm_b64"],
         })
 
     # Load genuine KiCad SVG blueprints + optional schematic SVG
@@ -488,6 +485,18 @@ function b64ToF32(b64) {{
   for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
   return new Float32Array(u8.buffer);
 }}
+function computeFlatNormals(pos) {{
+  const nrm = new Float32Array(pos.length);
+  for (let i = 0; i < pos.length; i += 9) {{
+    const ux = pos[i+3]-pos[i], uy = pos[i+4]-pos[i+1], uz = pos[i+5]-pos[i+2];
+    const vx = pos[i+6]-pos[i], vy = pos[i+7]-pos[i+1], vz = pos[i+8]-pos[i+2];
+    let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+    const nl = Math.hypot(nx, ny, nz) || 1;
+    nx /= nl; ny /= nl; nz /= nl;
+    nrm[i]=nrm[i+3]=nrm[i+6]=nx; nrm[i+1]=nrm[i+4]=nrm[i+7]=ny; nrm[i+2]=nrm[i+5]=nrm[i+8]=nz;
+  }}
+  return nrm;
+}}
 function hexRgb(hex) {{
   const c = (hex || '#888888').replace('#','');
   return [(parseInt(c.slice(0,2),16)||136)/255, (parseInt(c.slice(2,4),16)||136)/255, (parseInt(c.slice(4,6),16)||136)/255];
@@ -614,7 +623,8 @@ if (gl) {{
   uUnlit = gl.getUniformLocation(prog, 'uUnlit');
 
   PARTS.forEach(p => {{
-    const pos = b64ToF32(p.pos_b64), nrm = b64ToF32(p.nrm_b64);
+    const pos = b64ToF32(p.pos_b64);
+    const nrm = p.nrm_b64 ? b64ToF32(p.nrm_b64) : computeFlatNormals(pos);
     p.vBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, p.vBuf); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
     p.nBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, p.nBuf); gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.STATIC_DRAW);
     p.vCount = p.sampled_tris * 3;
