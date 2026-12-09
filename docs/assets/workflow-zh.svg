@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380">
+  <rect fill="#FBF8F1" width="1200" height="380" />
+  <rect x="27" y="25" width="1156" height="340" rx="16" fill="#1F2937" />
+  <rect x="22" y="20" width="1156" height="340" rx="16" fill="#FFFFFF" stroke="#1F2937" stroke-width="2.5" />
+
+  <text x="48" y="58" font-family="sans-serif" font-size="22" font-weight="700" fill="#1F2937">人类创客、一线教师与 AI Agent 如何协同做出真实硬件？</text>
+  <text x="48" y="82" font-family="sans-serif" font-size="13.5" font-weight="400" fill="#57534E">从一句话想法，到可 3D 打印、可 PCB 打板、可烧录运行、还能浏览器 360° 拆解的真实交付包</text>
+
+  <!-- Step 1 -->
+  <rect x="48" y="102" width="248" height="186" rx="12" fill="#FBF8F1" stroke="#1F2937" stroke-width="1.8" />
+  <rect x="62" y="116" width="148" height="22" rx="11" fill="#FEF3C7" />
+  <text x="72" y="131" font-family="sans-serif" font-size="11" font-weight="700" fill="#B45309">STAGE 0–1 · 人类拍板把关</text>
+  <text x="62" y="162" font-family="sans-serif" font-size="15.5" font-weight="700" fill="#1F2937">1. 对齐需求与概念草图</text>
+  <text x="62" y="188" font-family="sans-serif" font-size="12.5" fill="#44403C">• 先写 1 页 prd.md（Gate 0）</text>
+  <text x="62" y="210" font-family="sans-serif" font-size="12.5" fill="#44403C">• 再画多视角外观与系统框图</text>
+  <text x="62" y="232" font-family="sans-serif" font-size="12.5" fill="#44403C">• 等人类确认选型（Gate 1）</text>
+  <text x="62" y="254" font-family="sans-serif" font-size="12.5" fill="#44403C">• 严禁跳过沟通直接写代码</text>
+
+  <text x="303" y="202" font-family="sans-serif" font-size="24" font-weight="900" fill="#0F766E">→</text>
+
+  <!-- Step 2 -->
+  <rect x="330" y="102" width="248" height="186" rx="12" fill="#FBF8F1" stroke="#1F2937" stroke-width="1.8" />
+  <rect x="344" y="116" width="148" height="22" rx="11" fill="#E0F2FE" />
+  <text x="354" y="131" font-family="sans-serif" font-size="11" font-weight="700" fill="#0369A1">STAGE 2 · 实测尺寸防瞎猜</text>
+  <text x="344" y="162" font-family="sans-serif" font-size="15.5" font-weight="700" fill="#1F2937">2. 查实测器件库与公差</text>
+  <text x="344" y="188" font-family="sans-serif" font-size="12.5" fill="#44403C">• 查 18 张 Seeed 实测 YAML 卡</text>
+  <text x="344" y="210" font-family="sans-serif" font-size="12.5" fill="#44403C">• 锁定孔距、净空与接线方向</text>
+  <text x="344" y="232" font-family="sans-serif" font-size="12.5" fill="#44403C">• 读取实验室 3D/激光公差表</text>
+  <text x="344" y="254" font-family="sans-serif" font-size="12.5" fill="#44403C">• 缺件先查官网手册再入库</text>
+
+  <text x="585" y="202" font-family="sans-serif" font-size="24" font-weight="900" fill="#0F766E">→</text>
+
+  <!-- Step 3 -->
+  <rect x="612" y="102" width="248" height="186" rx="12" fill="#FBF8F1" stroke="#1F2937" stroke-width="1.8" />
+  <rect x="626" y="116" width="148" height="22" rx="11" fill="#DCFCE7" />
+  <text x="636" y="131" font-family="sans-serif" font-size="11" font-weight="700" fill="#15803D">STAGE 3–4 · 真引擎硬门禁</text>
+  <text x="626" y="162" font-family="sans-serif" font-size="15.5" font-weight="700" fill="#1F2937">3. 同源生成与自动质检</text>
+  <text x="626" y="188" font-family="sans-serif" font-size="12.5" fill="#44403C">• STL 水密与全行程 0 干涉</text>
+  <text x="626" y="210" font-family="sans-serif" font-size="12.5" fill="#44403C">• KiCad 9 原理图 ERC 0 错</text>
+  <text x="626" y="232" font-family="sans-serif" font-size="12.5" fill="#44403C">• 双面覆铜 PCB DRC 0 错</text>
+  <text x="626" y="254" font-family="sans-serif" font-size="12.5" fill="#44403C">• ESP32 真机编译 + 视觉自检</text>
+
+  <text x="867" y="202" font-family="sans-serif" font-size="24" font-weight="900" fill="#0F766E">→</text>
+
+  <!-- Step 4 -->
+  <rect x="894" y="102" width="256" height="186" rx="12" fill="#FBF8F1" stroke="#1F2937" stroke-width="1.8" />
+  <rect x="908" y="116" width="148" height="22" rx="11" fill="#F3E8FF" />
+  <text x="918" y="131" font-family="sans-serif" font-size="11" font-weight="700" fill="#7E22CE">STAGE 5 · 离线交互交付</text>
+  <text x="908" y="162" font-family="sans-serif" font-size="15.5" font-weight="700" fill="#1F2937">4. 3D 驾驶舱与制造包</text>
+  <text x="908" y="188" font-family="sans-serif" font-size="12.5" fill="#44403C">• 零 CDN 单文件离线 HTML</text>
+  <text x="908" y="210" font-family="sans-serif" font-size="12.5" fill="#44403C">• WebGL 360° 旋转与零件矩阵</text>
+  <text x="908" y="232" font-family="sans-serif" font-size="12.5" fill="#44403C">• 分步装配引导与 KiCad 蓝图</text>
+  <text x="908" y="254" font-family="sans-serif" font-size="12.5" fill="#44403C">• 一键下载 STL/Gerber/固件</text>
+
+  <!-- Footer Co-creation bar -->
+  <rect x="48" y="302" width="1102" height="40" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5" stroke-dasharray="6 4" />
+  <text x="599" y="327" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#0F766E">共创飞轮：创客教师补充实测器件卡、课堂题目与避坑经验（knowledge/lessons/）→ 全网 AI Agent 永久进化</text>
+</svg>

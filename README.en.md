@@ -13,6 +13,8 @@
 
 If you have ever asked a general-purpose AI to design a piece of hardware, you probably ran into the same walls: guessed dimensions that never fit real modules, unprintable floating geometry, hand-wavy block diagrams instead of real schematics, and PCBs you would never dare send to a fab house.
 
+![Human + Educator + AI Agent Co-Creation Workflow](docs/assets/workflow-en.svg)
+
 **`ai-digital-fabrication` gives AI Agents a real-world engineering backbone**—built on the [Fab Academy](https://fabacademy.org/2026/schedule.html) methodology and field-tested at Chaihuo Makerspace:
 
 1. **Human-in-the-Loop Engineering Contract (`AGENTS.md`)**: Forces AI Agents to align requirements (Gate 0) and get concept sketches approved (Gate 1) *before* writing CAD or PCB code.
@@ -44,6 +46,15 @@ No installation required. Click any link below to **orbit the 3D assembly, toggl
 | **Hybrid-Process Smart Bin** | AI Blind Eval Pick (pilot-03) | 3 mm birch plywood laser-cut body + 3D-printed linkage + XIAO carrier PCB | Laser + FDM hybrid assembly · KiCad 9 DRC 0 · 1-day workshop ready | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/showcase/smart-bin/?lang=en) |
 
 ---
+
+
+![Live Interactive 3D Engineering Cockpit: Edge AI Dual-Axis Vision Gimbal (WebGL 3D + Parts Catalog + Step-by-Step Assembly)](docs/assets/cockpit-pilot05.png)
+
+> **Real End-to-End Outputs (`pilot-04` mmWave E-Paper Sign · First v0.5 100/100)**: Generated from a 1-page brief—concept sketch, KiCad 9 2-layer copper-pour PCB, and engineering wiring harness:
+>
+> | Concept Sketch & Enclosure Redlines | KiCad 9 2-Layer PCB (0 DRC Errors) | Engineering Wiring Harness |
+> |---|---|---|
+> | ![Concept Sketch](docs/assets/concept-pilot04.png) | ![KiCad 9 2L PCB](docs/assets/pcb-fcu-pilot04.png) | ![Engineering Wiring](docs/assets/wiring-pilot04.png) |
 
 ## 3. How to Use This Repository
 
