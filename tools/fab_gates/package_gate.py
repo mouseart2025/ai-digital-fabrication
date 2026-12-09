@@ -31,7 +31,8 @@ def check_html_links(html_path: Path) -> dict[str, Any]:
             broken.append(rel)
 
     has_3d = bool(re.search(r"THREE\.|WebGL|<canvas\b", html, re.IGNORECASE))
-    has_pcb = bool(re.search(r"board-view|F\.Cu|B\.Cu|pcbCanvas|pcb-svg|routing\.svg", html, re.IGNORECASE))
+    has_pcb = bool(re.search(r"board-view|F\.Cu|B\.Cu|pcbCanvas|pcb-svg|routing\.svg|blueprint-top|blueprint-fcu", html, re.IGNORECASE))
+    uses_std_builder = "fab-cockpit-builder:" in html
     if has_3d and has_pcb:
         tier = "interactive_3d_pcb"
     elif has_3d or has_pcb:
@@ -45,6 +46,7 @@ def check_html_links(html_path: Path) -> dict[str, Any]:
         "broken_links": broken,
         "raw_md_links": raw_md,
         "size_bytes": html_path.stat().st_size,
+        "uses_standard_cockpit_builder": uses_std_builder,
         "has_3d_viewer": has_3d,
         "has_pcb_viewer": has_pcb,
         "cockpit_tier": tier,

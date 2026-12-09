@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+"""Visual QA Gate & Automatic 4-Shot Engineering Renderer (Zero-Dependency).
+
+Renders key engineering visuals (KiCad F.Cu / B.Cu blueprints, wiring diagram,
+concept sketch, and optional headless-Chrome cockpit screenshot) to PNGs under
+`guide/_qa_shots/`, validates non-blank pixel variance with a pure-Python PNG
+decoder, and checks `guide/index.html` for native KiCad SVG embedding & 3D STL
+rendering.
+
+Usage:
+    python3 tools/fab_gates/visual_gate.py <workspace_dir>
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import zlib
+from pathlib import Path
+from typing import Any
+
+
+def _find_chrome() -> str | None:
+    for name in ("google-chrome", "chromium", "chromium-browser"):
+        found = shutil.which(name)
+        if found:
+            return found
+    for app in (
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "/Applications/Chromium.app/Contents/MacOS/Chromium",
+        "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+    ):
+        if os.path.isfile(app) and os.access(app, os.X_OK):
+            return app
+    return None
+
+
+def _render_svg_to_png(svg_path: Path, out_png: Path, size: int = 1400) -> str:
+    """Render an SVG to PNG using rsvg-convert (preferred) or macOS qlmanage."""
+    rsvg = shutil.which("rsvg-convert")
+    if rsvg:
+        res = subprocess.run([rsvg, "-w", str(size), "-o", str(out_png), str(svg_path)], capture_output=True)
+        if res.returncode == 0 and out_png.exists():
+            return "rsvg-convert"
+
+    ql = shutil.which("qlmanage")
+    if ql:
+        with tempfile.TemporaryDirectory(prefix="fab_ql_") as td:
+            res = subprocess.run([ql, "-t", "-s", str(size), "-o", td, str(svg_path)], capture_output=True)
+            cand = Path(td) / f"{svg_path.name}.png"
+            if res.returncode == 0 and cand.exists():
+                shutil.copyfile(cand, out_png)
+                return "qlmanage"
+
+    return "unavailable"
+
+
+def _analyze_png_nonblank(png_path: Path) -> dict[str, Any]:
+    """Pure-Python PNG header + sampled pixel variance check (zero PIL dependency)."""
+    data = png_path.read_bytes()
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return {"valid_png": False, "non_blank": False, "error": "Invalid PNG signature"}
+
+    width = height = bit_depth = color_type = 0
+    idat_chunks: list[bytes] = []
+    pos = 8
+    while pos + 8 <= len(data):
+        length = struct.unpack(">I", data[pos : pos + 4])[0]
+        ctype = data[pos + 4 : pos + 8]
+        cdata = data[pos + 8 : pos + 8 + length]
+        pos += 12 + length
+        if ctype == b"IHDR":
+            width, height, bit_depth, color_type = struct.unpack(">IIBB", cdata[:10])
+        elif ctype == b"IDAT":
+            idat_chunks.append(cdata)
+        elif ctype == b"IEND":
+            break
+
+    if width < 100 or height < 100 or bit_depth != 8:
+        return {"valid_png": True, "width": width, "height": height, "non_blank": False, "std_dev": 0.0}
+
+    bpp = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(color_type, 0)
+    if bpp == 0:
+        return {"valid_png": True, "width": width, "height": height, "non_blank": True, "std_dev": -1.0}
+
+    try:
+        raw = zlib.decompress(b"".join(idat_chunks))
+    except Exception as exc:
+        return {"valid_png": False, "non_blank": False, "error": str(exc)}
+
+    stride = width * bpp
+    # Sample raw bytes across scanlines to detect solid-white / solid-black images quickly
+    samples: list[int] = []
+    step_y = max(1, height // 40)
+    step_x = max(1, stride // 60)
+    for y in range(0, height, step_y):
+        row_start = y * (stride + 1) + 1
+        if row_start + stride > len(raw):
+            break
+        for x in range(0, stride, step_x):
+            samples.append(raw[row_start + x])
+
+    if not samples:
+        return {"valid_png": True, "width": width, "height": height, "non_blank": False, "std_dev": 0.0}
+
+    mean = sum(samples) / len(samples)
+    var = sum((s - mean) ** 2 for s in samples) / len(samples)
+    std = round(math.sqrt(var), 2)
+    return {
+        "valid_png": True,
+        "width": width,
+        "height": height,
+        "non_blank": std > 3.0,
+        "std_dev": std,
+    }
+
+
+def _find_first(ws: Path, patterns: list[str]) -> Path | None:
+    for pat in patterns:
+        hits = sorted(ws.glob(pat))
+        if hits:
+            return hits[0]
+    return None
+
+
+def run_visual_gate(workspace_dir: Path) -> dict[str, Any]:
+    """Render visual QA PNGs and inspect cockpit visual structural integrity."""
+    ws = workspace_dir.resolve()
+    qa_dir = ws / "guide" / "_qa_shots"
+    qa_dir.mkdir(parents=True, exist_ok=True)
+
+    targets = [
+        ("pcb_fcu", "01-pcb-fcu.png", ["electronics/pcb/*top*.svg", "electronics/pcb/*fcu*.svg", "electronics/pcb/*routing*.svg"]),
+        ("pcb_bcu", "02-pcb-bcu.png", ["electronics/pcb/*bottom*.svg", "electronics/pcb/*bcu*.svg"]),
+        ("wiring", "03-wiring.png", ["schematic/*wiring*.svg", "design/*wiring*.svg"]),
+        ("concept", "04-concept.png", ["design/*concept*.svg"]),
+    ]
+
+    shots: dict[str, Any] = {}
+    for key, out_name, pats in targets:
+        src = _find_first(ws, pats)
+        if not src:
+            shots[key] = {"status": "MISSING_SOURCE"}
+            continue
+        out_png = qa_dir / out_name
+        backend = _render_svg_to_png(src, out_png)
+        if backend == "unavailable":
+            shots[key] = {"status": "SKIPPED_NO_RENDERER", "source": str(src.relative_to(ws))}
+        else:
+            info = _analyze_png_nonblank(out_png)
+            shots[key] = {
+                "status": "PASS" if info.get("non_blank") else "FAIL_BLANK",
+                "backend": backend,
+                "source": str(src.relative_to(ws)),
+                "png": str(out_png.relative_to(ws)),
+                **info,
+            }
+
+    # Optional headless Chrome screenshot of guide/index.html
+    html_path = ws / "guide" / "index.html"
+    chrome = _find_chrome()
+    if html_path.exists() and chrome:
+        out_png = qa_dir / "05-cockpit-3d.png"
+        subprocess.run(
+            [
+                chrome, "--headless=new", "--disable-gpu", "--window-size=1440,1080",
+                "--virtual-time-budget=4000", f"--screenshot={out_png}", html_path.as_uri(),
+            ],
+            capture_output=True,
+        )
+        if out_png.exists():
+            info = _analyze_png_nonblank(out_png)
+            shots["cockpit_3d"] = {
+                "status": "PASS" if info.get("non_blank") else "FAIL_BLANK",
+                "backend": "chrome-headless",
+                "png": str(out_png.relative_to(ws)),
+                **info,
+            }
+        else:
+            shots["cockpit_3d"] = {"status": "FAIL_RENDER"}
+    else:
+        shots["cockpit_3d"] = {"status": "SKIPPED_NO_BROWSER"}
+
+    # Structural cockpit visual quality audit
+    html_audit: dict[str, Any] = {"exists": html_path.exists()}
+    if html_path.exists():
+        htxt = html_path.read_text(encoding="utf-8", errors="ignore")
+        html_audit.update({
+            "uses_standard_cockpit_builder": "fab-cockpit-builder:" in htxt,
+            "has_embedded_svg": "<svg" in htxt,
+            "has_3d_canvas": bool(re.search(r"<canvas\b|THREE\.|WebGL", htxt, re.IGNORECASE)),
+            "has_kicad_svg_pcb": bool(re.search(r"F\.Cu|B\.Cu|kicad|KiCad", htxt)),
+            "has_nan_svg_bug": bool(re.search(r'\b(?:x|y|width|height|d)="[^"]*NaN', htxt)),
+        })
+
+    # Overall status:
+    # - FAIL if any rendered PNG is blank/broken, pcb_fcu SVG is missing, or NaN SVG bug exists
+    # - PASS if pcb_fcu rendered cleanly and non-blank
+    # - SKIPPED_NO_RENDERER if source SVGs exist & pass static audit, but local rasterizer is unavailable
+    failed = [k for k, v in shots.items() if str(v.get("status", "")).startswith("FAIL")]
+    pcb_status = shots.get("pcb_fcu", {}).get("status")
+    if failed or pcb_status == "MISSING_SOURCE" or html_audit.get("has_nan_svg_bug"):
+        overall = "FAIL"
+    elif pcb_status == "PASS":
+        overall = "PASS"
+    else:
+        overall = "SKIPPED_NO_RENDERER"
+
+    report = {
+        "status": overall,
+        "shots": shots,
+        "cockpit_audit": html_audit,
+        "install_hint": "Install librsvg (`brew install librsvg`) or Google Chrome to enable automated PNG rasterization in headless environments.",
+        "visual_self_check_required": [
+            "1. 检查 01-pcb-fcu.png / 02-pcb-bcu.png：走线无锯齿阶梯、无丝印重叠糊块、器件有 F.SilkS 实体外框、覆铜完整。",
+            "2. 检查 03-wiring.png & 04-concept.png：标注文字无越界、无压器件盒、引脚号清晰。",
+            "3. 检查驾驶舱 3D 视口：零件装配完整可见、无黑屏/白屏、默认中文排版一致。",
+        ],
+    }
+    (qa_dir / "visual_qa_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return report
+
+
+def main() -> int:
+    if len(sys.argv) < 2:
+        print("Usage: python3 tools/fab_gates/visual_gate.py <workspace_dir>", file=sys.stderr)
+        return 2
+    rep = run_visual_gate(Path(sys.argv[1]))
+    print(json.dumps(rep, ensure_ascii=False, indent=2))
+    return 0 if rep["status"] in ("PASS", "SKIPPED_NO_RENDERER") else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

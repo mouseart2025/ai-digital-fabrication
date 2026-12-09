@@ -17,7 +17,7 @@
    - 锁定 `constraints.yaml` 与 `genome.json` 作为机械与电子的单一真相源。
 4. **Stage 3｜机电软同源生成**：用零依赖 Python 脚本单源产出水密 STL / 激光 SVG、2 层 KiCad PCB（`.kicad_pcb` + `.kicad_dru`）、嵌入式固件与 1:1 BOM CSV。
 5. **Stage 4｜真引擎硬门禁自检**：必须通过 STL 水密/全行程防穿模/安装螺孔射线通畅校验，以及 KiCad 9 CLI 原生 `ZONE_FILLER` 铺铜 + `0 errors / 0 unconnected` DRC + 双面覆铜蓝图导出（若用户本机未装 KiCad，需如实说明并提供安装与运行指引，不得伪造 DRC 通过）。
-6. **Stage 5｜交互驾驶舱与制造闭环**：交付交互式 `guide/index.html`（含 3D 视口、原理图/双面蓝图、页内手册、G1–G5 验收单）与 6 目录制造 ZIP；鼓励用户按阶段拍照记录制造过程并回写实测公差。
+6. **Stage 5｜统一驾驶舱编译与 4 图视觉检视闭环**：**不再从零手写前端 HTML/3D/PCB 渲染器**——按 [tools/fab_cockpit/manifest-schema.md](tools/fab_cockpit/manifest-schema.md) 产出 `guide/cockpit-manifest.json`（强制内联 `kicad-cli pcb export svg` 导出的真实双面覆铜蓝图，严禁手画简笔画 PCB），运行 `python3 tools/fab_cockpit/build_cockpit.py guide/cockpit-manifest.json` 编译统一柴火×Seeed 离线驾驶舱；随后运行 `python3 tools/fab_gates/visual_gate.py <project_or_workspace>` 生成 `guide/_qa_shots/*.png` 四张体检图并完成视觉自检，最后打包 6 目录制造 ZIP。
 
 ## 1. 启动阅读顺序
 

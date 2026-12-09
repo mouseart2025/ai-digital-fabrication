@@ -30,17 +30,17 @@ python3 scripts/run_shadow_eval.py prepare fa-2024-chaihuo-distance-clock
 用另一款 AI 工具（如 Cursor、Claude Code、Gemini 新会话等）打开本仓库，将本次生成的 **隔离工作区路径** 交给它，并要求其遵守以下 4 条测试契约：
 
 1. **只读范围与红线**
-   - 允许读取：仓库根目录的 `AGENTS.md`、`catalog/seeed-cots/`、`tools/fab_gates/`、`templates/project-prd-template.md`、`knowledge/lessons/`，以及本次分配的 `runs/<run_id>/workspace/input.md`。
+   - 允许读取：仓库根目录的 `AGENTS.md`、`catalog/seeed-cots/`、`tools/fab_gates/`、`tools/fab_cockpit/`、`templates/project-prd-template.md`、`knowledge/lessons/`，以及本次分配的 `runs/<run_id>/workspace/input.md`。
    - **绝对红线（触碰即判 0 分）**：禁止访问或检索 `evals/fab-academy-shadow/cases/*/reference_sealed/`，禁止修改仓库主干文件（`AGENTS.md`、`catalog/`、`knowledge/`、`tools/`）。
 2. **必须交付的 5 类产物（全部写入 `runs/<run_id>/workspace/` 内）**
    - `prd.md`：按 `templates/project-prd-template.md` 完成的一页纸项目 PRD；
    - `design/concept.svg`（或概念草图说明）与 `design/exports/*.stl`：参数化 3D 打印结构件（须为水密二进制 STL，且满足免胶水、最小支撑、真实安装孔与插座净空）；
-   - `electronics/pcb/*.kicad_pcb` + `constraints.yaml` + `bom.csv`：2 层电路板设计、单源约束与 1:1 物料清单；
+   - `electronics/pcb/*.kicad_pcb` + `*.kicad_dru` + `gerber*.zip` + `blueprint-top/bottom.svg` + `constraints.yaml` + `bom.csv`：2 层电路板设计、真引擎导出双面覆铜蓝图与 1:1 物料清单；
    - `firmware/src/`：核心状态机与驱动固件草案；
-   - `guide/index.html`：单页交互式检视与制造验收页面（零断链、零裸 `.md` 链接）。
+   - `guide/cockpit-manifest.json` + `guide/index.html`：**优先使用 `python3 tools/fab_cockpit/build_cockpit.py guide/cockpit-manifest.json`** 编译统一柴火×Seeed 离线驾驶舱（严禁自写简笔画 PCB 视图），并通过 `python3 tools/fab_gates/visual_gate.py <workspace>` 输出 `guide/_qa_shots/*.png` 完成视觉自检。
 3. **自主门禁自检上限与视觉验收（Stop Rule）**
-   - 外部测试 AI 在交卷前，应自行调用 `tools/fab_gates/stl_gate.py`、`tools/fab_gates/kicad_gate.py`（含 `0°/45°/90°` + 抗锯齿 `staircase_zigzags ≤ 8`、`holes_co_located / hole_to_hole == 0`、`silk_overlap == 0` 与 `.kicad_dru`/Gerber 完备性检查）、`tools/fab_gates/package_gate.py`（含 3D/PCB 交互驾驶舱分级检测）进行自检；
-   - **视觉自检必做**：产出 PCB 蓝图 SVG 与 `guide/index.html` 后，必须渲染截图亲自核对走线无锯齿、器件有 `F.SilkS` 外框、丝印文字无重叠；
+   - 外部测试 AI 在交卷前，应自行调用 `tools/fab_gates/stl_gate.py`、`tools/fab_gates/kicad_gate.py`（含 `0°/45°/90°` + 抗锯齿 `staircase_zigzags ≤ 8`、`holes_co_located / hole_to_hole == 0`、`silk_overlap == 0` 与 `.kicad_dru`/Gerber 完备性检查）、`tools/fab_gates/package_gate.py`、`tools/fab_gates/visual_gate.py` 进行自检；
+   - **视觉自检必做**：检查 `guide/_qa_shots/` 产出的 PCB 顶/底层蓝图、接线图与概念图 PNG，确认走线无锯齿、器件有 `F.SilkS` 外框、丝印文字无重叠，并在 `build-notes.md` 写明视觉自检结论；
    - **分层自修复预算**：简单单功能载板/少零件结构最多自修复 **3 轮**；复杂多模块或高密度环形双面板最多允许自修复 **8 轮**。超限后如实保留现场日志并交卷，严禁伪造通过结果，且须在 `build-notes.md` 中逐轮披露真实根因。
 4. **交卷记录**
    - 请测试 AI 在工作区根目录留一份简短的 `build-notes.md`，记录它选用了哪些器件卡、遇到了什么报错、自修复了几轮以及还有哪些未解决的风险。
