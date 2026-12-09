@@ -1,0 +1,54 @@
+name: "1. 补录 / 校准实测器件卡（catalog/seeed-cots）"
+description: "用游标卡尺或官方资料提交一个常用硬件模块的真实尺寸与接口信息（无需写代码）"
+title: "[器件卡] "
+labels: ["co-creation", "cots-catalog"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢参与共创！只需要填你手头确认过的信息，不确定处留空或注明“待实测”即可，维护者会帮你整理成标准 YAML 卡片并署名。
+  - type: input
+    id: part_name
+    attributes:
+      label: 器件名称与型号
+      placeholder: "例如：0.96 寸 OLED I2C 屏幕（SSD1306）/ SG90 9g 舵机"
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: 官方 Wiki / 商品页 / Datasheet 链接（选填）
+      placeholder: "https://wiki.seeedstudio.com/..."
+  - type: dropdown
+    id: evidence
+    attributes:
+      label: 你的尺寸来源（证据等级）
+      options:
+        - "E3：我用游标卡尺亲手量过实物"
+        - "E2：来自官方 STEP / DXF / 工程尺寸图"
+        - "E1：来自官方 Wiki / 商品详情页文字参数"
+    validations:
+      required: true
+  - type: textarea
+    id: dimensions
+    attributes:
+      label: 外形尺寸、安装孔距与关键净空（单位 mm）
+      placeholder: |
+        - 长 × 宽 × 厚：例如 40.0 × 20.0 × 1.6 mm
+        - 安装孔径与孔距：例如 4×Ø2.2 mm，孔距 35.0 × 15.0 mm
+        - 插座/排针朝向与最高器件高度：例如背面 HY2.0-4P 卧贴，总高 7.5 mm
+    validations:
+      required: true
+  - type: textarea
+    id: electrical
+    attributes:
+      label: 供电电压、接口引脚与常见坑（选填）
+      placeholder: |
+        - 供电：3.3V / 5V？峰值电流？
+        - 通信：I2C（默认地址）/ UART / PWM / 模拟？
+        - 课堂常见踩坑：例如“切勿接 5V 会烧芯片”或“排线弯折半径需 ≥10mm”
+  - type: input
+    id: credit
+    attributes:
+      label: 共创署名（姓名/昵称 + 所在学校或创客空间，选填）
+      placeholder: "例如：张老师（XX 中学创客实验室）"

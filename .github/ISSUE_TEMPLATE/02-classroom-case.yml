@@ -1,0 +1,50 @@
+name: "2. 投稿创客课堂 / 竞赛项目题（evals 题库）"
+description: "分享一道你带过的真实创客教学项目题，让 AI Agent 挑战并一起打磨教学范例"
+title: "[课堂题目] "
+labels: ["co-creation", "classroom-case"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        把你的真实课堂项目变成开源数字制造测试题！审核入库后会用多个 AI 模型跑通盲测，并把优秀的可交互 3D 驾驶舱反哺给一线教学使用。
+  - type: input
+    id: case_title
+    attributes:
+      label: 项目题目名称
+      placeholder: "例如：教室分贝提醒灯 / 智能植物补光花盆 / 桌面番茄钟翻转计时器"
+    validations:
+      required: true
+  - type: dropdown
+    id: audience
+    attributes:
+      label: 适用教学阶段
+      options:
+        - "小学高年级 / 初中创客课"
+        - "高中通用技术 / 科创竞赛"
+        - "高校工程实训 / Fab Academy"
+        - "创客空间周末工作坊"
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 使用场景与核心交互需求
+      placeholder: |
+        学生要解决什么真实问题？触发方式与反馈动作是什么？（建议 3~5 个清晰状态）
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: 希望使用的主控/器件、加工设备与安全红线
+      placeholder: |
+        - 主控与模块：例如 XIAO ESP32-C3 + 超声波 + 舵机
+        - 实验室设备：例如 3D 打印（FDM）+ 3mm 激光切割木板
+        - 教学约束：例如免胶水装配、USB-C 5V 供电、打印时间 ≤4 小时
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: 共创署名（姓名/昵称 + 所在学校或创客空间，选填）
+      placeholder: "例如：李老师（XX 创客教育中心）"

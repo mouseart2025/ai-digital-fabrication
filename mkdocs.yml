@@ -48,6 +48,11 @@ markdown_extensions:
 nav:
   - 首页: README.md
   - 3D 交互驾驶舱: https://mouseart2025.github.io/ai-digital-fabrication/projects/01-fab-genome/guide/
+  - 上手与共创:
+      - 创客教师共创指南: CONTRIBUTING.md
+      - 3 分钟上手指南: docs/START-YOUR-PROJECT.md
+      - 15 分钟现场演示节奏卡: docs/DEMO-GUIDE-for-teachers.md
+      - 自进化硬件 Agent 架构 (ARCH v0.3): docs/ARCH-v0.3-self-evolving-fab-agent.md
   - 实战日志 (Build Log):
       - Log 00｜创意与先例（机械含羞草）: projects/01-fab-genome/log/log-00-ideation-and-precedents.md
       - Log 01｜仓库治理与公开站上线: projects/01-fab-genome/log/log-01-git-and-public-site.md
@@ -81,6 +86,8 @@ nav:
       - LSN-0016｜2 层 PCB 双面网状地覆铜与 .kicad_dru 规则闭环: knowledge/lessons/LSN-0016-2layer-pcb-grounding-pour-and-dru-rules.md
       - LSN-0017｜交付文档与驾驶舱质量标准（CQS-1~8）: knowledge/lessons/LSN-0017-cockpit-delivery-qa-and-manufacturing-standards.md
       - LSN-0018｜外购模块结构尺寸与 CAD 获取管线: knowledge/lessons/LSN-0018-cots-module-dimension-and-cad-acquisition-pipeline.md
+      - LSN-0019｜圆形 PCB 与圆形屏装配避坑: knowledge/lessons/LSN-0019-circular-pcb-and-round-display-pitfalls.md
+      - LSN-0020｜激光+3D 混合工艺与参数化基元: knowledge/lessons/LSN-0020-hybrid-laser-fdm-and-parametric-primitives.md
       - Fab Academy 研读与知识蒸馏管线: knowledge/harvest/README.md
   - 前沿研究:
       - RES-0001｜build123d & MCP: research/RES-0001-build123d-and-mcp.md

@@ -1,0 +1,38 @@
+name: "3. 实物打样验收反馈 / 沉淀防踩坑经验（LSN）"
+description: "反馈打印/打板实测结果、实验室公差数据，或分享一条值得让 AI 永久避坑的课堂工程经验"
+title: "[经验/验收] "
+labels: ["co-creation", "lesson-or-qa"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        每一次真实打印偏紧、接线翻车或公差校准，都能直接升级成全网 AI Agent 共同遵守的硬规则。欢迎直接贴照片！
+  - type: dropdown
+    id: feedback_type
+    attributes:
+      label: 反馈类型
+      options:
+        - "实物打样/打印验收反馈（针对已有示例项目）"
+        - "实验室设备实测公差（3D 打印 / 激光切割 / PCB 雕刻）"
+        - "课堂高频踩坑经验（建议沉淀为 LSN 经验卡）"
+    validations:
+      required: true
+  - type: input
+    id: related_project
+    attributes:
+      label: 关联项目或设备型号（选填）
+      placeholder: "例如：机械含羞草 / pilot-05 视觉云台 / Bambu Lab A1 + PLA"
+  - type: textarea
+    id: detail
+    attributes:
+      label: 现象描述、实测数据或踩坑复盘
+      placeholder: |
+        - 遇到了什么具体问题？（欢迎直接拖拽上传实物照片）
+        - 你的实测数值或解决方式是什么？（例如“M3 热熔孔 4.2mm 在 PLA 上偏松，4.0mm 刚好”）
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: 共创署名（姓名/昵称 + 所在学校或创客空间，选填）
+      placeholder: "例如：王老师（XX 实验室）"
