@@ -29,6 +29,7 @@ electrical:
   notes: "须配 1.0A PPTC + 470uF 储能电容；桌面静音场景到位后调用 detach() 断脉实现 0 dB 待机。"
 kicad_footprint:
   name: "Mimosa:HY2.0-4P-2.00mm"
+  standard_fallback: "Connector_JST:JST_PH_B3B-PH-K_1x03_P2.00mm_Vertical (or 1x03 2.54mm header)"
   pitch_mm: 2.0
   drill_mm: 0.8
   pad_mm: 1.35

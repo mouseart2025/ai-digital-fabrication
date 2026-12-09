@@ -33,4 +33,5 @@ electrical:
 
 kicad_footprint:
   name: "Mimosa:HY2.0-4P-2.00mm (or XIAO 2x7 stack)"
+  standard_fallback: "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical (or 2x PinHeader_1x07_P2.54mm)"
   pitch_mm: 2.0

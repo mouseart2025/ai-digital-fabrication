@@ -117,16 +117,33 @@ def cmd_grade(run_dir: Path) -> int:
     guide_html = ws_dir / "guide" / "index.html"
     html_res = check_html_links(guide_html) if guide_html.exists() else {"status": "EMPTY"}
 
-    # Compute deterministic hard score (0-100)
-    score = 0
+    # Compute deterministic hard score (0-100, Wave 1 upgraded rubric v0.2)
+    score_breakdown = {"catalog": 0, "stl": 0, "kicad": 0, "cockpit": 0}
     if cat_res["status"] == "PASS":
-        score += 15
+        score_breakdown["catalog"] = 15
     if stl_summary["status"] == "PASS":
-        score += 25
-    if kicad_res["status"] == "PASS":
-        score += 40
-    if html_res["status"] == "PASS":
-        score += 20
+        score_breakdown["stl"] = 25
+    if kicad_res["boards"]:
+        boards = kicad_res["boards"]
+        if all(b.get("drc_passed") for b in boards):
+            k_pts = 20  # Native KiCad DRC 0 errors + 0 unconnected
+            if all(b.get("trace_angles", {}).get("status") == "PASS" for b in boards):
+                k_pts += 10  # LSN-0016 0°/45°/90° (or native arc) trace angle gate
+            if all(b.get("manufacturing", {}).get("has_dru") for b in boards):
+                k_pts += 5   # Custom .kicad_dru rules file present
+            if all(b.get("manufacturing", {}).get("has_gerbers") for b in boards):
+                k_pts += 5   # Gerber manufacturing bundle present
+            score_breakdown["kicad"] = k_pts
+    if html_res.get("status") == "PASS":
+        c_pts = 12  # Zero broken links & zero raw .md links
+        tier = html_res.get("cockpit_tier", "static_index")
+        if tier == "interactive_3d_pcb":
+            c_pts += 8
+        elif tier == "interactive_partial":
+            c_pts += 4
+        score_breakdown["cockpit"] = c_pts
+
+    score = sum(score_breakdown.values())
 
     grade = {
         "case_id": meta.get("case_id", "unknown"),
@@ -140,6 +157,7 @@ def cmd_grade(run_dir: Path) -> int:
             "kicad_drc": kicad_res,
             "cockpit_links": html_res,
         },
+        "score_breakdown": score_breakdown,
         "hard_score": score,
     }
     out_path = run_dir / "code_grade.json"

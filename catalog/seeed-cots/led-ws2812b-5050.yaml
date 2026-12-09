@@ -27,6 +27,7 @@ electrical:
   notes: "J_LED 10mm 内必须就近放 100uF 去耦电容（C3）；3.3V MCU 驱动时用 D2 降压至 ~4.4V 保证 VIH 裕量。"
 kicad_footprint:
   name: "Mimosa:JST-PH-3P-2.00mm"
+  standard_fallback: "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm + Connector_JST:JST_PH_B3B-PH-K_1x03_P2.00mm_Vertical"
   pitch_mm: 2.0
   drill_mm: 0.8
   pad_mm: 1.4

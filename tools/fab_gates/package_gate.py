@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reusable Cockpit Link Auditor & 6-Folder Manufacturing ZIP Packager (ARCH v0.3)."""
+"""Reusable Cockpit Link, Interactivity Tier & 6-Folder Manufacturing ZIP Gate (ARCH v0.3)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from typing import Any
 
 
 def check_html_links(html_path: Path) -> dict[str, Any]:
-    """Verify all relative `href`/`src` links in an HTML cockpit resolve to real files."""
+    """Verify relative links and classify cockpit interactivity tier."""
     if not html_path.exists():
         return {"status": "FAIL", "error": f"Missing HTML file: {html_path}"}
     html = html_path.read_text(encoding="utf-8")
@@ -29,11 +29,25 @@ def check_html_links(html_path: Path) -> dict[str, Any]:
         tgt = (html_path.parent / rel).resolve()
         if not tgt.exists():
             broken.append(rel)
+
+    has_3d = bool(re.search(r"THREE\.|WebGL|<canvas\b", html, re.IGNORECASE))
+    has_pcb = bool(re.search(r"board-view|F\.Cu|B\.Cu|pcbCanvas|pcb-svg|routing\.svg", html, re.IGNORECASE))
+    if has_3d and has_pcb:
+        tier = "interactive_3d_pcb"
+    elif has_3d or has_pcb:
+        tier = "interactive_partial"
+    else:
+        tier = "static_index"
+
     return {
         "status": "PASS" if (not broken and not raw_md) else "FAIL",
         "checked_links": total,
         "broken_links": broken,
         "raw_md_links": raw_md,
+        "size_bytes": html_path.stat().st_size,
+        "has_3d_viewer": has_3d,
+        "has_pcb_viewer": has_pcb,
+        "cockpit_tier": tier,
     }
 
 

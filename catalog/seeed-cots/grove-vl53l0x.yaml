@@ -31,6 +31,7 @@ electrical:
   recommended_trace_width_mm: 0.25
 kicad_footprint:
   name: "Mimosa:HY2.0-4P-2.00mm"
+  standard_fallback: "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical (or HY2.0-4P 2.00mm)"
   pitch_mm: 2.0
   drill_mm: 0.8
   pad_mm: 1.35

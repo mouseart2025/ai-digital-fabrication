@@ -28,6 +28,7 @@ electrical:
   notes: "VM 引脚 12mm 内必须就近放置 470uF 电解储能电容（C1）；待机拉低 nSLEEP 降至 1.6uA。"
 kicad_footprint:
   name: "Mimosa:DRV8833-2x6-2.54mm"
+  standard_fallback: "2x Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical (row_pitch=10.16mm)"
   pitch_mm: 2.54
   row_spacing_mm: 10.16
   drill_mm: 0.9
