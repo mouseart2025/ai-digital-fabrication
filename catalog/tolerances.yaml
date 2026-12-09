@@ -1,0 +1,66 @@
+# Chaihuo Makerspace × Seeed Studio — Machine-Readable Process Tolerances
+# Single Source of Truth for Python CAD, Laser SVG, and KiCad PCB generators.
+# Evidence levels: E2 (calibrated across Wave 1-2 digital benchmarks) / E3 (physical Bambu A1 + JLCPCB verified)
+
+schema_version: "1.0"
+updated: "2026-12-09"
+lab: "Chaihuo Makerspace (Shenzhen)"
+
+fdm_3d_printing:
+  printer: "Bambu Lab A1 (0.4mm nozzle, 0.20mm layer height, PLA/PETG)"
+  min_wall_mm: 1.6
+  recommended_wall_mm: 2.0
+  max_overhang_no_support_deg: 45
+  clearance_fit_mm:
+    slip_fit: 0.25          # sliding / easy assembly without tools
+    snug_fit: 0.15          # light press / locating pin
+    loose_cable_slot: 0.50  # wire harness & connector pass-through
+  fastener_holes_mm:
+    M2:   { through_hole: 2.4, self_tap: 1.75, heatset_od: 3.2, heatset_bore: 3.0, head_cbore_d: 4.4, head_cbore_h: 2.2 }
+    M2_5: { through_hole: 2.9, self_tap: 2.20, heatset_od: 3.8, heatset_bore: 3.5, head_cbore_d: 5.2, head_cbore_h: 2.7 }
+    M3:   { through_hole: 3.4, self_tap: 2.70, heatset_od: 4.6, heatset_bore: 4.2, head_cbore_d: 6.2, head_cbore_h: 3.2 }
+  shaft_bores_mm:
+    D3_steel_axle: { free_rotate: 3.35, press_fit: 3.05 }
+    D4_steel_axle: { free_rotate: 4.35, press_fit: 4.05 }
+
+laser_cutting:
+  materials:
+    birch_plywood_3mm:
+      nominal_thickness_mm: 3.0
+      thickness_range_mm: [2.85, 3.15]
+      kerf_mm: 0.15
+      finger_joint_fit_compensation_mm: 0.08
+    cast_acrylic_3mm:
+      nominal_thickness_mm: 3.0
+      thickness_range_mm: [2.80, 3.20]
+      kerf_mm: 0.12
+      note: "Smoked acrylic is semi-transparent — NEVER use as an optical/ToF light baffle."
+
+pcb_jlcpcb_2layer:
+  thickness_mm: 1.6
+  copper_oz: 1.0
+  min_trace_width_mm: 0.20
+  recommended_signal_trace_mm: 0.25
+  recommended_power_trace_mm: 0.80
+  min_clearance_mm: 0.20
+  copper_to_edge_mm: 0.80
+  min_via_drill_mm: 0.30
+  recommended_via_mm: { drill: 0.40, pad: 0.80 }
+  silk_to_pad_min_mm: 0.15
+  rules:
+    - "0/45/90 deg trace segments (native KiCad arc allowed for circular boards)"
+    - "staircase_zigzags <= 8, drill_hazards == 0, silk_overlaps == 0, silk_over_copper == 0"
+    - "At least 1 filled GND/power copper pour zone (zone_count >= 1)"
+
+rf_and_optical_redlines:
+  mmwave_24ghz:
+    radome_material: "non-metallic PLA/PETG/ABS/acrylic only (zero metal screws or copper pour in front)"
+    radome_wall_mm: [1.5, 2.5]
+    antenna_to_radome_gap_mm: [2.0, 6.0]
+  tof_vl53l0x:
+    window_max_wall_mm: 1.5
+    rear_grove_clearance_mm: 15.0
+    note: "Avoid deep narrow tunnels that cause IR crosstalk; add internal light baffle."
+  epaper_fpc:
+    min_bend_radius_mm: 2.0
+    note: "Clamp outer bezel frame only; never press active glass edge."

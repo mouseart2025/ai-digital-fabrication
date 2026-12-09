@@ -1,0 +1,35 @@
+id: hall-sensor-ss49e-to92
+name: "SS49E Linear Hall-Effect Magnetic Position Sensor (TO-92)"
+sku: "SS49E-TO92"
+source_url: "https://www.diodes.com/assets/Datasheets/AH49E.pdf"
+verified_date: "2026-12-09"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  length: 4.1
+  width: 3.1
+  thickness_pcb: 1.5
+  max_height_with_components: 14.5
+mounting_holes:
+  pitch_mm: 1.27
+  diameter_mm: 0.7
+  recommended_screw: "none (TO-92 3-pin through-hole, 1.27mm pitch)"
+  notes: "印字平面为感应正面（S 极靠近输出升高，N 极靠近输出降低）；回零磁铁气隙建议控制在 1.5-3.5mm。"
+connector_keepout:
+  type: "TO-92 3-Pin Thru-Hole"
+  orientation: "vertical_thru_hole"
+  clearance_mm: 3.0
+  notes: "印字面朝自己、引脚朝下，从左到右：Pin1=VCC(3.3V/5V), Pin2=GND, Pin3=VOUT（静态中点约 VCC/2）。"
+electrical:
+  voltage_v: "2.7V - 6.5V (3.3V typ for ESP32 ADC)"
+  peak_current_ma: 6
+  sleep_current_ua: 4000
+  interface: "Analog ADC (0.8V - 2.5V @ 3.3V supply)"
+  recommended_trace_width_mm: 0.25
+  notes: "接 XIAO ESP32-S3 时优先用 3.3V 供电以防 ADC 过压；靠近引脚放 100nF 滤波电容，磁铁需用 N52 Ø5x2mm 实测触发阈值。"
+kicad_footprint:
+  name: "Package_TO_SOT_THT:TO-92_Inline"
+  standard_fallback: "Package_TO_SOT_THT:TO-92_Inline"
+  pitch_mm: 1.27
+  row_spacing_mm: 0.0
+  drill_mm: 0.7
+  pad_mm: 1.2

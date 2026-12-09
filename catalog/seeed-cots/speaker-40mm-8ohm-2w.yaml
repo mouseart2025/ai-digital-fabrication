@@ -1,0 +1,35 @@
+id: speaker-40mm-8ohm-2w
+name: "40mm Round Internal Magnet Speaker (8 Ohm 2W, Ultra-Thin 5.5mm)"
+sku: "SPK-40MM-8R-2W"
+source_url: "https://wiki.seeedstudio.com/Grove-Speaker/"
+verified_date: "2026-12-09"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  length: 40.0
+  width: 40.0
+  thickness_pcb: 5.5
+  max_height_with_components: 5.5
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "3D printed clamp ring (4x M2.5/M3 around OD=40.4mm seat)"
+  notes: "无自带安装耳；推荐做 Ø40.4mm 沉台 + 顶部压环（内孔 Ø34mm 露出振膜）压紧，禁止用热熔胶直粘振膜。"
+connector_keepout:
+  type: "2-pin JST-PH 2.0mm or 22AWG Flying Leads"
+  orientation: "rear_radial"
+  clearance_mm: 6.0
+  notes: "背部磁钢中心凸起 Ø18mm，出线焊盘位于一侧边缘，壳体沉台须留 6mm 宽出线缺口。"
+electrical:
+  voltage_v: "BTL Audio AC (driven by MAX98357A or LM386)"
+  peak_current_ma: 500
+  sleep_current_ua: 0.0
+  interface: "2-wire SPK+ / SPK- (BTL differential when paired with MAX98357A)"
+  recommended_trace_width_mm: 0.80
+  notes: "8Ω 2W 扬声器需独立后腔密封以防声短路；与麦克风共机时须做隔板减振防啸叫。"
+kicad_footprint:
+  name: "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"
+  standard_fallback: "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+  pitch_mm: 2.00
+  row_spacing_mm: 0.0
+  drill_mm: 0.8
+  pad_mm: 1.5
