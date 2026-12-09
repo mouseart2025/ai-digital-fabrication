@@ -2,8 +2,10 @@
 """Standardized Offline Hardware Cockpit Compiler (Chaihuo Makerspace x Seeed Studio).
 
 Compiles a declarative `guide/cockpit-manifest.json` + genuine engineering assets
-(binary STLs, KiCad-exported F.Cu/B.Cu SVGs, wiring SVG, concept SVG, BOM CSV)
-into a unified, 100% offline, zero-CDN `guide/index.html`.
+(binary STLs, optional translucent context volumes for laser panels/PCB/COTS,
+KiCad-exported F.Cu/B.Cu SVGs, wiring SVG, concept SVG, BOM CSV) into a unified,
+100% offline, zero-CDN `guide/index.html` powered by a native WebGL 1.0 hardware
+Z-buffer CAD viewport (studio lighting, floor grid, camera presets, Ghost & Glow).
 
 Usage:
     python3 tools/fab_cockpit/build_cockpit.py <workspace>/guide/cockpit-manifest.json
@@ -11,17 +13,19 @@ Usage:
 
 from __future__ import annotations
 
+import base64
 import csv
 import html
 import json
+import math
 import struct
 import sys
 from pathlib import Path
 from typing import Any
 
 
-def _load_binary_stl_compact(stl_path: Path, max_tris: int = 3500) -> dict[str, Any]:
-    """Read binary STL and return compact rounded flat triangle coordinates for zero-CDN 3D viewer."""
+def _load_binary_stl_webgl(stl_path: Path, max_tris: int = 8000) -> dict[str, Any]:
+    """Read binary STL into compact base64 Float32Array (positions + flat face normals) for WebGL."""
     raw = stl_path.read_bytes()
     if len(raw) < 84:
         raise ValueError(f"Invalid binary STL: {stl_path}")
@@ -30,17 +34,32 @@ def _load_binary_stl_compact(stl_path: Path, max_tris: int = 3500) -> dict[str, 
         raise ValueError(f"Non-binary or corrupt STL ({len(raw)} B vs {n_tris} tris): {stl_path}")
 
     step = max(1, (n_tris + max_tris - 1) // max_tris)
-    tris: list[list[float]] = []
+    pos_buf = bytearray()
+    nrm_buf = bytearray()
     min_x = min_y = min_z = 1e9
     max_x = max_y = max_z = -1e9
+    sampled = 0
 
     for i in range(0, n_tris, step):
         off = 84 + i * 50
         v = struct.unpack("<9f", raw[off + 12 : off + 48])
-        coords = [round(x, 2) for x in v]
-        tris.append(coords)
-        for k in (0, 3, 6):
-            x, y, z = coords[k], coords[k + 1], coords[k + 2]
+        x0, y0, z0, x1, y1, z1, x2, y2, z2 = v
+        # Recompute exact geometric face normal from triangle vertices (never trust STL header normal)
+        ux, uy, uz = x1 - x0, y1 - y0, z1 - z0
+        vx, vy, vz = x2 - x0, y2 - y0, z2 - z0
+        nx = uy * vz - uz * vy
+        ny = uz * vx - ux * vz
+        nz = ux * vy - uy * vx
+        nl = math.sqrt(nx * nx + ny * ny + nz * nz)
+        if nl < 1e-9:
+            continue
+        nx /= nl; ny /= nl; nz /= nl
+
+        pos_buf.extend(struct.pack("<9f", x0, y0, z0, x1, y1, z1, x2, y2, z2))
+        nrm_buf.extend(struct.pack("<9f", nx, ny, nz, nx, ny, nz, nx, ny, nz))
+        sampled += 1
+
+        for x, y, z in ((x0, y0, z0), (x1, y1, z1), (x2, y2, z2)):
             if x < min_x: min_x = x
             if x > max_x: max_x = x
             if y < min_y: min_y = y
@@ -50,9 +69,10 @@ def _load_binary_stl_compact(stl_path: Path, max_tris: int = 3500) -> dict[str, 
 
     return {
         "n_tris": n_tris,
-        "sampled_tris": len(tris),
+        "sampled_tris": sampled,
         "bbox": [round(min_x, 2), round(max_x, 2), round(min_y, 2), round(max_y, 2), round(min_z, 2), round(max_z, 2)],
-        "tris": tris,
+        "pos_b64": base64.b64encode(bytes(pos_buf)).decode("ascii"),
+        "nrm_b64": base64.b64encode(bytes(nrm_buf)).decode("ascii"),
     }
 
 
@@ -60,7 +80,6 @@ def _read_svg_clean(path: Path) -> str:
     if not path.exists():
         return ""
     txt = path.read_text(encoding="utf-8", errors="ignore").strip()
-    # Strip XML declaration if present for clean inline HTML5 embedding
     if txt.startswith("<?xml"):
         end = txt.find("?>")
         if end != -1:
@@ -95,6 +114,7 @@ def compile_cockpit(manifest_path: Path) -> Path:
     msum = m.get("maker_summary", {})
     pins = m.get("pins", [])
     checklist = m.get("checklist", [])
+    context_volumes = m.get("context_volumes", [])
 
     # Optional assembly transforms
     asm_map: dict[str, list[float]] = {}
@@ -114,15 +134,15 @@ def compile_cockpit(manifest_path: Path) -> Path:
             except Exception:
                 pass
 
-    # Load all STL meshes
+    # Load all STL meshes into WebGL Float32 buffers
     parts_payload = []
-    palette = ["#F59E0B", "#059669", "#2563EB", "#DC2626", "#7C3AED", "#0891B2", "#EA580C", "#4F46E5"]
+    palette = ["#E07A22", "#2A9D8F", "#3B82F6", "#D97706", "#6366F1", "#0891B2", "#DC2626", "#16A34A"]
     for idx, p in enumerate(m.get("parts", [])):
         rel = p["stl"]
         stl_p = (guide_dir / rel).resolve()
         if not stl_p.exists():
             raise FileNotFoundError(f"Missing STL declared in manifest: {rel}")
-        mesh = _load_binary_stl_compact(stl_p)
+        mesh = _load_binary_stl_webgl(stl_p)
         pos = p.get("offset") or asm_map.get(stl_p.name) or [0.0, 0.0, 0.0]
         parts_payload.append({
             "id": f"part-{idx}",
@@ -136,7 +156,9 @@ def compile_cockpit(manifest_path: Path) -> Path:
             "offset": pos,
             "bbox": mesh["bbox"],
             "n_tris": mesh["n_tris"],
-            "tris": mesh["tris"],
+            "sampled_tris": mesh["sampled_tris"],
+            "pos_b64": mesh["pos_b64"],
+            "nrm_b64": mesh["nrm_b64"],
         })
 
     # Load genuine KiCad SVG blueprints (MANDATORY: no hand-drawn JSON stick figures)
@@ -150,7 +172,7 @@ def compile_cockpit(manifest_path: Path) -> Path:
     concept_svg = _read_svg_clean((guide_dir / m["concept_svg"]).resolve()) if m.get("concept_svg") else ""
     bom_hdr, bom_rows = _read_bom_rows((guide_dir / m["bom_csv"]).resolve()) if m.get("bom_csv") else ([], [])
 
-    # Safe downloads (filter out raw .md links per package_gate; inline markdown docs if listed)
+    # Safe downloads (inline markdown docs instead of raw .md href)
     safe_downloads = []
     inline_docs = []
     for d in m.get("downloads", []):
@@ -168,7 +190,6 @@ def compile_cockpit(manifest_path: Path) -> Path:
         else:
             safe_downloads.append({"label": d.get("label", tgt.name), "href": href, "kind": d.get("kind", "file")})
 
-    # Add PCB & STL downloads automatically if present and not duplicated
     seen_hrefs = {d["href"] for d in safe_downloads}
     for k, lbl in (("kicad_pcb", "KiCad PCB 源文件"), ("kicad_dru", "KiCad DRU 规则"), ("gerber_zip", "Gerber 制造包 ZIP"), ("fcu_svg", "F.Cu 顶层蓝图 SVG"), ("bcu_svg", "B.Cu 底层蓝图 SVG")):
         h = pcb.get(k)
@@ -183,7 +204,6 @@ def compile_cockpit(manifest_path: Path) -> Path:
             safe_downloads.append({"label": f"STL · {p['name']} ({p['file']})", "href": p["href"], "kind": "stl"})
             seen_hrefs.add(p["href"])
 
-    # HTML fragments
     badge_html = "".join(
         f'<span class="badge badge-{html.escape(b.get("tone","ok"))}">{html.escape(b.get("label",""))}</span>'
         for b in badges
@@ -215,10 +235,11 @@ def compile_cockpit(manifest_path: Path) -> Path:
     )
 
     parts_json = json.dumps(parts_payload, ensure_ascii=False)
+    ctx_json = json.dumps(context_volumes, ensure_ascii=False)
     storage_key = f"fab_cockpit_chk_{case_id or title}"
 
     page = f"""<!DOCTYPE html>
-<!-- fab-cockpit-builder:v1.0 -->
+<!-- fab-cockpit-builder:v1.1-webgl -->
 <html lang="{html.escape(m.get('language', 'zh-CN'))}">
 <head>
 <meta charset="utf-8">
@@ -228,13 +249,12 @@ def compile_cockpit(manifest_path: Path) -> Path:
 :root {{
   --bg: #FBF8F1; --card: #FFFFFF; --ink: #18181B; --muted: #52525B;
   --line: #E4E4E7; --accent: #D97706; --accent-soft: #FEF3C7;
-  --green: #059669; --green-soft: #D1FAE5; --blue: #2563EB;
+  --green: #059669; --green-soft: #D1FAE5;
 }}
 * {{ box-sizing: border-box; }}
 body {{ margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }}
-.wrap {{ max-width: 1220px; margin: 0 auto; padding: 24px 20px 64px; }}
+.wrap {{ max-width: 1240px; margin: 0 auto; padding: 24px 20px 64px; }}
 .hero {{ background: var(--card); border: 1.5px solid var(--ink); border-radius: 16px; padding: 24px 28px; box-shadow: 4px 4px 0 var(--ink); margin-bottom: 24px; }}
-.hero-top {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }}
 .kicker {{ font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); text-transform: uppercase; }}
 h1 {{ margin: 4px 0 8px; font-size: 28px; line-height: 1.2; }}
 .sub {{ margin: 0 0 14px; color: var(--muted); font-size: 15px; }}
@@ -250,15 +270,18 @@ h1 {{ margin: 4px 0 8px; font-size: 28px; line-height: 1.2; }}
 .sec-h {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }}
 .sec-title {{ font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 10px; margin: 0; }}
 .sec-num {{ background: var(--accent-soft); color: #92400E; border: 1px solid var(--ink); border-radius: 8px; padding: 2px 8px; font-size: 12px; }}
-.viewport-grid {{ display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 16px; }}
+.viewport-grid {{ display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; }}
 @media (max-width: 900px) {{ .viewport-grid {{ grid-template-columns: 1fr; }} }}
-.canvas-box {{ position: relative; background: #111827; border-radius: 12px; overflow: hidden; border: 1px solid var(--ink); min-height: 440px; }}
-#cad3d {{ width: 100%; height: 440px; display: block; cursor: grab; }}
+.canvas-box {{ position: relative; background: linear-gradient(180deg, #F5F2EB 0%, #E7E2D6 100%); border-radius: 12px; overflow: hidden; border: 1.5px solid var(--ink); min-height: 480px; }}
+#cad3d {{ width: 100%; height: 480px; display: block; cursor: grab; }}
 #cad3d:active {{ cursor: grabbing; }}
-.hud {{ position: absolute; left: 12px; bottom: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: rgba(24,24,27,0.82); color: #F4F4F5; padding: 8px 12px; border-radius: 10px; font-size: 12px; }}
+.cam-bar {{ position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; flex-wrap: wrap; }}
+.cam-bar button {{ background: rgba(255,255,255,0.92); color: var(--ink); border: 1px solid #A1A1AA; border-radius: 7px; padding: 4px 10px; cursor: pointer; font-size: 12px; font-weight: 600; }}
+.cam-bar button:hover {{ background: var(--accent-soft); border-color: var(--ink); }}
+.hud {{ position: absolute; left: 12px; bottom: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: rgba(24,24,27,0.88); color: #F4F4F5; padding: 8px 12px; border-radius: 10px; font-size: 12px; }}
 .hud button {{ background: #27272A; color: #FAFAFA; border: 1px solid #52525B; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 12px; }}
 .hud button.on {{ background: var(--accent); color: #18181B; border-color: var(--accent); font-weight: 700; }}
-.part-list {{ display: flex; flex-direction: column; gap: 8px; max-height: 440px; overflow-y: auto; }}
+.part-list {{ display: flex; flex-direction: column; gap: 8px; max-height: 480px; overflow-y: auto; }}
 .part-item {{ border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; cursor: pointer; transition: 0.15s; background: var(--bg); }}
 .part-item.active {{ border-color: var(--ink); background: var(--accent-soft); box-shadow: 2px 2px 0 var(--ink); }}
 .part-head {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; }}
@@ -291,14 +314,10 @@ code {{ background: #F4F4F5; padding: 1px 5px; border-radius: 4px; font-size: 12
 <body>
 <div class="wrap">
   <section class="hero">
-    <div class="hero-top">
-      <div>
-        <div class="kicker">柴火创客空间 × Seeed Studio · 数字制造交互驾驶舱 ({html.escape(version)})</div>
-        <h1>{html.escape(title)}</h1>
-        <p class="sub">{html.escape(subtitle)}</p>
-        <div class="badges">{badge_html}</div>
-      </div>
-    </div>
+    <div class="kicker">柴火创客空间 × Seeed Studio · 数字制造交互驾驶舱 ({html.escape(version)})</div>
+    <h1>{html.escape(title)}</h1>
+    <p class="sub">{html.escape(subtitle)}</p>
+    <div class="badges">{badge_html}</div>
     <div class="meta-grid">
       <div class="meta-box"><div class="meta-k">适用场景</div><div class="meta-v">{html.escape(str(msum.get("audience", "创客空间 / 桌面互动")))}</div></div>
       <div class="meta-box"><div class="meta-k">所需制造设备</div><div class="meta-v">{equip_html}</div></div>
@@ -309,17 +328,23 @@ code {{ background: #F4F4F5; padding: 1px 5px; border-radius: 4px; font-size: 12
 
   <section class="sec">
     <div class="sec-h">
-      <h2 class="sec-title"><span class="sec-num">01</span> 交互式 3D 装配视口（真 STL 离线渲染）</h2>
-      <span style="font-size:12px;color:var(--muted);">左键拖拽旋转 · 滚轮缩放 · 点击右侧零件 Ghost &amp; Glow 高亮</span>
+      <h2 class="sec-title"><span class="sec-num">01</span> 交互式 3D 装配视口（WebGL 硬件深度缓冲 · 真 STL 离线渲染）</h2>
+      <span style="font-size:12px;color:var(--muted);">左键旋转 · 滚轮缩放 · 右侧点击零件 Ghost &amp; Glow 高亮</span>
     </div>
     <div class="viewport-grid">
       <div class="canvas-box">
-        <canvas id="cad3d" width="880" height="440"></canvas>
+        <canvas id="cad3d"></canvas>
+        <div class="cam-bar">
+          <button type="button" data-cam="iso">等轴测</button>
+          <button type="button" data-cam="front">正视</button>
+          <button type="button" data-cam="side">侧视</button>
+          <button type="button" data-cam="top">俯视</button>
+        </div>
         <div class="hud">
           <label>爆炸系数 <input id="explodeRange" type="range" min="0" max="100" value="0" style="vertical-align:middle;"></label>
           <button id="btnGhost" type="button">幽灵透视 (Ghost)</button>
-          <button id="btnReset" type="button">重置视角</button>
-          <span id="hudInfo" style="margin-left:auto;color:#A1A1AA;"></span>
+          <button id="btnContext" type="button" class="on">参考壳/板卡</button>
+          <span id="hudInfo" style="margin-left:auto;color:#D4D4D8;"></span>
         </div>
       </div>
       <div class="part-list" id="partList"></div>
@@ -372,87 +397,217 @@ code {{ background: #F4F4F5; padding: 1px 5px; border-radius: 4px; font-size: 12
 </div>
 
 <script>
-// Zero-CDN Offline 3D Shaded STL Engine + PCB View Switcher + LocalStorage Checklist
+// Zero-CDN Native WebGL 1.0 Hardware-Depth CAD Engine (Studio Lighting + Floor Grid + Context Volumes)
 const PARTS = {parts_json};
+const CTX_VOLS = {ctx_json};
 const canvas = document.getElementById('cad3d');
-const ctx = canvas.getContext('2d');
-let yaw = 0.65, pitch = 0.52, zoom = 1.0, explode = 0.0, ghost = false, selectedId = null;
+const gl = canvas.getContext('webgl', {{ antialias: true, preserveDrawingBuffer: true, alpha: true }});
 
-// Compute global assembly center & scale
+function b64ToF32(b64) {{
+  const bin = atob(b64), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return new Float32Array(u8.buffer);
+}}
+function hexRgb(hex) {{
+  const c = (hex || '#888888').replace('#','');
+  return [(parseInt(c.slice(0,2),16)||136)/255, (parseInt(c.slice(2,4),16)||136)/255, (parseInt(c.slice(4,6),16)||136)/255];
+}}
+function makeBoxBuffers(cx, cy, cz, sx, sy, sz) {{
+  const hx = sx/2, hy = sy/2, hz = sz/2;
+  const faces = [
+    [[cx-hx,cy-hy,cz+hz],[cx+hx,cy-hy,cz+hz],[cx+hx,cy+hy,cz+hz],[cx-hx,cy+hy,cz+hz],[0,0,1]],
+    [[cx-hx,cy+hy,cz-hz],[cx+hx,cy+hy,cz-hz],[cx+hx,cy-hy,cz-hz],[cx-hx,cy-hy,cz-hz],[0,0,-1]],
+    [[cx-hx,cy-hy,cz-hz],[cx+hx,cy-hy,cz-hz],[cx+hx,cy-hy,cz+hz],[cx-hx,cy-hy,cz+hz],[0,-1,0]],
+    [[cx+hx,cy+hy,cz-hz],[cx-hx,cy+hy,cz-hz],[cx-hx,cy+hy,cz+hz],[cx+hx,cy+hy,cz+hz],[0,1,0]],
+    [[cx+hx,cy-hy,cz-hz],[cx+hx,cy+hy,cz-hz],[cx+hx,cy+hy,cz+hz],[cx+hx,cy-hy,cz+hz],[1,0,0]],
+    [[cx-hx,cy+hy,cz-hz],[cx-hx,cy-hy,cz-hz],[cx-hx,cy-hy,cz+hz],[cx-hx,cy+hy,cz+hz],[-1,0,0]],
+  ];
+  const pos = [], nrm = [];
+  for (const [a,b,c,d,n] of faces) {{
+    pos.push(...a,...b,...c, ...a,...c,...d);
+    for (let k=0;k<6;k++) nrm.push(...n);
+  }}
+  return {{ pos: new Float32Array(pos), nrm: new Float32Array(nrm), count: 36 }};
+}}
+
+// Compute global bounding box across STL parts + context volumes
 let gMin = [1e9,1e9,1e9], gMax = [-1e9,-1e9,-1e9];
 PARTS.forEach(p => {{
-  const [ox, oy, oz] = p.offset;
-  const b = p.bbox;
+  const [ox, oy, oz] = p.offset; const b = p.bbox;
   p.center = [(b[0]+b[1])/2 + ox, (b[2]+b[3])/2 + oy, (b[4]+b[5])/2 + oz];
   gMin[0] = Math.min(gMin[0], b[0]+ox); gMax[0] = Math.max(gMax[0], b[1]+ox);
   gMin[1] = Math.min(gMin[1], b[2]+oy); gMax[1] = Math.max(gMax[1], b[3]+oy);
   gMin[2] = Math.min(gMin[2], b[4]+oz); gMax[2] = Math.max(gMax[2], b[5]+oz);
 }});
+CTX_VOLS.forEach(v => {{
+  const [cx,cy,cz] = v.center || [0,0,0], [sx,sy,sz] = v.size || [10,10,10];
+  gMin[0] = Math.min(gMin[0], cx-sx/2); gMax[0] = Math.max(gMax[0], cx+sx/2);
+  gMin[1] = Math.min(gMin[1], cy-sy/2); gMax[1] = Math.max(gMax[1], cy+sy/2);
+  gMin[2] = Math.min(gMin[2], cz-sz/2); gMax[2] = Math.max(gMax[2], cz+sz/2);
+}});
 const gCenter = [(gMin[0]+gMax[0])/2, (gMin[1]+gMax[1])/2, (gMin[2]+gMax[2])/2];
-const gSpan = Math.max(10, Math.hypot(gMax[0]-gMin[0], gMax[1]-gMin[1], gMax[2]-gMin[2]));
+const gSpan = Math.max(20, Math.hypot(gMax[0]-gMin[0], gMax[1]-gMin[1], gMax[2]-gMin[2]));
 
-function hexToRgb(hex) {{
-  const c = hex.replace('#','');
-  return [parseInt(c.slice(0,2),16)||180, parseInt(c.slice(2,4),16)||180, parseInt(c.slice(4,6),16)||180];
+let yaw = 0.72, pitch = 0.45, dist = gSpan * 1.45, explode = 0.0, ghost = false, showCtx = true, selectedId = null;
+
+// Build WebGL shaders
+const vsSrc = `
+  attribute vec3 aPos; attribute vec3 aNrm;
+  uniform mat4 uMVP; uniform vec3 uShift;
+  varying vec3 vNrm;
+  void main() {{
+    vNrm = aNrm;
+    gl_Position = uMVP * vec4(aPos + uShift, 1.0);
+  }}`;
+const fsSrc = `
+  precision mediump float;
+  uniform vec4 uColor; uniform float uUnlit;
+  varying vec3 vNrm;
+  void main() {{
+    if (uUnlit > 0.5) {{ gl_FragColor = uColor; return; }}
+    vec3 n = normalize(vNrm);
+    vec3 l1 = normalize(vec3(0.55, -0.45, 0.72));
+    vec3 l2 = normalize(vec3(-0.60, 0.55, 0.35));
+    float d1 = abs(dot(n, l1)) * 0.58;
+    float d2 = abs(dot(n, l2)) * 0.24;
+    float hemi = 0.30 + 0.12 * (n.z * 0.5 + 0.5);
+    vec3 col = uColor.rgb * min(1.18, hemi + d1 + d2);
+    gl_FragColor = vec4(col, uColor.a);
+  }}`;
+
+function compile(type, src) {{
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s;
+}}
+let prog, aPos, aNrm, uMVP, uShift, uColor, uUnlit, gridBuf, gridCount = 0;
+
+if (gl) {{
+  prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  aPos = gl.getAttribLocation(prog, 'aPos');
+  aNrm = gl.getAttribLocation(prog, 'aNrm');
+  uMVP = gl.getUniformLocation(prog, 'uMVP');
+  uShift = gl.getUniformLocation(prog, 'uShift');
+  uColor = gl.getUniformLocation(prog, 'uColor');
+  uUnlit = gl.getUniformLocation(prog, 'uUnlit');
+
+  // Upload STL meshes
+  PARTS.forEach(p => {{
+    const pos = b64ToF32(p.pos_b64), nrm = b64ToF32(p.nrm_b64);
+    p.vBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, p.vBuf); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
+    p.nBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, p.nBuf); gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.STATIC_DRAW);
+    p.vCount = p.sampled_tris * 3;
+    p.rgb = hexRgb(p.color);
+  }});
+  // Upload context volumes (translucent enclosure / PCB)
+  CTX_VOLS.forEach(v => {{
+    const [cx,cy,cz] = v.center || [0,0,0], [sx,sy,sz] = v.size || [10,10,10];
+    const b = makeBoxBuffers(cx,cy,cz,sx,sy,sz);
+    v.vBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v.vBuf); gl.bufferData(gl.ARRAY_BUFFER, b.pos, gl.STATIC_DRAW);
+    v.nBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v.nBuf); gl.bufferData(gl.ARRAY_BUFFER, b.nrm, gl.STATIC_DRAW);
+    v.vCount = b.count;
+    v.rgb = hexRgb(v.color || '#C8A97E');
+    v.alpha = v.alpha ?? 0.18;
+  }});
+  // Floor reference grid at gMin[2]
+  const step = Math.pow(10, Math.floor(Math.log10(gSpan / 6)));
+  const half = Math.ceil((gSpan * 0.75) / step) * step;
+  const gLines = [];
+  for (let t = -half; t <= half + 0.01; t += step) {{
+    gLines.push(gCenter[0]+t, gCenter[1]-half, gMin[2]-0.5, gCenter[0]+t, gCenter[1]+half, gMin[2]-0.5);
+    gLines.push(gCenter[0]-half, gCenter[1]+t, gMin[2]-0.5, gCenter[0]+half, gCenter[1]+t, gMin[2]-0.5);
+  }}
+  gridBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, gridBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(gLines), gl.STATIC_DRAW);
+  gridCount = gLines.length / 3;
+}}
+
+function mul4(a, b) {{
+  const o = new Float32Array(16);
+  for (let c=0;c<4;c++) for (let r=0;r<4;r++)
+    o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+  return o;
+}}
+function perspective(fov, asp, n, f) {{
+  const t = 1 / Math.tan(fov/2), m = new Float32Array(16);
+  m[0]=t/asp; m[5]=t; m[10]=(f+n)/(n-f); m[11]=-1; m[14]=(2*f*n)/(n-f); return m;
+}}
+function lookAt(eye, ctr, up) {{
+  let zx=eye[0]-ctr[0], zy=eye[1]-ctr[1], zz=eye[2]-ctr[2];
+  let zl=Math.hypot(zx,zy,zz)||1; zx/=zl; zy/=zl; zz/=zl;
+  let xx=up[1]*zz-up[2]*zy, xy=up[2]*zx-up[0]*zz, xz=up[0]*zy-up[1]*zx;
+  let xl=Math.hypot(xx,xy,xz)||1; xx/=xl; xy/=xl; xz/=xl;
+  let yx=zy*xz-zz*xy, yy=zz*xx-zx*xz, yz=zx*xy-zy*xx;
+  return new Float32Array([
+    xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0,
+    -(xx*eye[0]+xy*eye[1]+xz*eye[2]), -(yx*eye[0]+yy*eye[1]+yz*eye[2]), -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1
+  ]);
+}}
+
+function drawMesh(vBuf, nBuf, count, shift, rgba, unlit) {{
+  gl.bindBuffer(gl.ARRAY_BUFFER, vBuf);
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+  if (nBuf) {{
+    gl.bindBuffer(gl.ARRAY_BUFFER, nBuf);
+    gl.enableVertexAttribArray(aNrm);
+    gl.vertexAttribPointer(aNrm, 3, gl.FLOAT, false, 0, 0);
+  }} else {{
+    gl.disableVertexAttribArray(aNrm);
+  }}
+  gl.uniform3fv(uShift, shift);
+  gl.uniform4fv(uColor, rgba);
+  gl.uniform1f(uUnlit, unlit ? 1.0 : 0.0);
+  gl.drawArrays(unlit ? gl.LINES : gl.TRIANGLES, 0, count);
 }}
 
 function render3D() {{
-  const W = canvas.width, H = canvas.height;
-  ctx.fillStyle = '#0F172A';
-  ctx.fillRect(0, 0, W, H);
-  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-  const scale = (Math.min(W, H) * 0.72 / gSpan) * zoom;
-  const drawList = [];
+  if (!gl) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = canvas.clientWidth || 880, ch = canvas.clientHeight || 480;
+  if (canvas.width !== cw*dpr || canvas.height !== ch*dpr) {{ canvas.width = cw*dpr; canvas.height = ch*dpr; }}
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
+  const eye = [
+    gCenter[0] + dist * Math.cos(pitch) * Math.cos(yaw),
+    gCenter[1] + dist * Math.cos(pitch) * Math.sin(yaw),
+    gCenter[2] + dist * Math.sin(pitch)
+  ];
+  const mvp = mul4(perspective(0.68, cw/ch, gSpan*0.02, gSpan*20), lookAt(eye, gCenter, [0, 0, 1]));
+  gl.uniformMatrix4fv(uMVP, false, mvp);
+
+  // 1. Floor grid
+  drawMesh(gridBuf, null, gridCount, [0,0,0], [0.55, 0.53, 0.48, 0.35], true);
+
+  // 2. Opaque solid STL parts first (proper Z-buffer!)
+  const transparent = [];
   for (const p of PARTS) {{
-    if (p.hidden) continue;
     const isSel = selectedId && p.id === selectedId;
     const isDim = (selectedId && !isSel) || (ghost && !isSel);
-    const alpha = isDim ? 0.14 : 0.95;
-    const [r0, g0, b0] = hexToRgb(p.color);
-    const [ox, oy, oz] = p.offset;
-    const ex = (p.center[0] - gCenter[0]) * explode * 0.8;
-    const ey = (p.center[1] - gCenter[1]) * explode * 0.8;
-    const ez = (p.center[2] - gCenter[2]) * explode * 0.8;
+    const shift = [
+      p.offset[0] + (p.center[0] - gCenter[0]) * explode * 0.7,
+      p.offset[1] + (p.center[1] - gCenter[1]) * explode * 0.7,
+      p.offset[2] + (p.center[2] - gCenter[2]) * explode * 0.7
+    ];
+    if (isDim) {{ transparent.push([p.vBuf, p.nBuf, p.vCount, shift, [p.rgb[0], p.rgb[1], p.rgb[2], 0.14]]); }}
+    else {{ drawMesh(p.vBuf, p.nBuf, p.vCount, shift, [p.rgb[0], p.rgb[1], p.rgb[2], 1.0], false); }}
+  }}
 
-    for (const t of p.tris) {{
-      const pts = [];
-      let zAvg = 0;
-      for (let k = 0; k < 9; k += 3) {{
-        const x = t[k] + ox + ex - gCenter[0];
-        const y = t[k+1] + oy + ey - gCenter[1];
-        const z = t[k+2] + oz + ez - gCenter[2];
-        const rx = x * cy - y * sy;
-        const ry = x * sy + y * cy;
-        const rz = z * cp - ry * sp;
-        const py = z * sp + ry * cp;
-        pts.push([W/2 + rx * scale, H/2 - rz * scale, py]);
-        zAvg += py;
-      }}
-      // Flat shading from screen-space normal
-      const ux = pts[1][0]-pts[0][0], uy = pts[1][1]-pts[0][1];
-      const vx = pts[2][0]-pts[0][0], vy = pts[2][1]-pts[0][1];
-      const nz = ux*vy - uy*vx;
-      const shade = 0.55 + 0.45 * Math.min(1, Math.abs(nz) / (Math.hypot(ux,uy)*Math.hypot(vx,vy) + 1e-5));
-      drawList.push([zAvg / 3, pts, r0*shade|0, g0*shade|0, b0*shade|0, alpha, isSel]);
-    }}
+  // 3. Translucent pass (ghost parts + optional laser enclosure/PCB context volumes)
+  gl.depthMask(false);
+  for (const t of transparent) drawMesh(t[0], t[1], t[2], t[3], t[4], false);
+  if (showCtx) {{
+    for (const v of CTX_VOLS) drawMesh(v.vBuf, v.nBuf, v.vCount, [0,0,0], [v.rgb[0], v.rgb[1], v.rgb[2], v.alpha], false);
   }}
-  drawList.sort((a, b) => a[0] - b[0]);
-  for (const d of drawList) {{
-    const pts = d[1];
-    ctx.beginPath();
-    ctx.moveTo(pts[0][0], pts[0][1]);
-    ctx.lineTo(pts[1][0], pts[1][1]);
-    ctx.lineTo(pts[2][0], pts[2][1]);
-    ctx.closePath();
-    ctx.fillStyle = `rgba(${{d[2]}},${{d[3]}},${{d[4]}},${{d[5]}})`;
-    ctx.fill();
-    if (d[6]) {{
-      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-      ctx.lineWidth = 0.6;
-      ctx.stroke();
-    }}
-  }}
+  gl.depthMask(true);
+
   document.getElementById('hudInfo').textContent = `${{PARTS.length}} 件 STL · 包络 ${{(gMax[0]-gMin[0]).toFixed(0)}}×${{(gMax[1]-gMin[1]).toFixed(0)}}×${{(gMax[2]-gMin[2]).toFixed(0)}} mm`;
 }}
 
@@ -471,25 +626,30 @@ PARTS.forEach(p => {{
   partList.appendChild(el);
 }});
 
-// Orbit & controls
+// Orbit & camera controls
 let drag = false, lx = 0, ly = 0;
 canvas.addEventListener('mousedown', e => {{ drag = true; lx = e.clientX; ly = e.clientY; }});
 window.addEventListener('mouseup', () => drag = false);
 window.addEventListener('mousemove', e => {{
   if (!drag) return;
-  yaw += (e.clientX - lx) * 0.01;
-  pitch = Math.max(-1.4, Math.min(1.4, pitch + (e.clientY - ly) * 0.01));
+  yaw -= (e.clientX - lx) * 0.01;
+  pitch = Math.max(-1.45, Math.min(1.45, pitch + (e.clientY - ly) * 0.01));
   lx = e.clientX; ly = e.clientY;
   render3D();
 }});
 canvas.addEventListener('wheel', e => {{
   e.preventDefault();
-  zoom = Math.max(0.4, Math.min(3.0, zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+  dist = Math.max(gSpan*0.4, Math.min(gSpan*4.0, dist * (e.deltaY > 0 ? 1.08 : 0.92)));
   render3D();
 }}, {{ passive: false }});
 document.getElementById('explodeRange').oninput = e => {{ explode = e.target.value / 100; render3D(); }};
 document.getElementById('btnGhost').onclick = e => {{ ghost = !ghost; e.target.classList.toggle('on', ghost); render3D(); }};
-document.getElementById('btnReset').onclick = () => {{ yaw = 0.65; pitch = 0.52; zoom = 1.0; explode = 0; selectedId = null; document.getElementById('explodeRange').value = 0; document.querySelectorAll('.part-item').forEach(x => x.classList.remove('active')); render3D(); }};
+document.getElementById('btnContext').onclick = e => {{ showCtx = !showCtx; e.target.classList.toggle('on', showCtx); render3D(); }};
+const presets = {{ iso: [0.72, 0.45], front: [-1.57, 0.05], side: [0.0, 0.05], top: [0.0, 1.44] }};
+document.querySelectorAll('[data-cam]').forEach(b => {{
+  b.onclick = () => {{ [yaw, pitch] = presets[b.dataset.cam]; dist = gSpan * 1.45; render3D(); }};
+}});
+window.addEventListener('resize', render3D);
 
 // PCB view tabs
 document.querySelectorAll('.tab-btn').forEach(btn => {{
@@ -529,7 +689,7 @@ def main() -> int:
         print("Usage: python3 tools/fab_cockpit/build_cockpit.py <guide/cockpit-manifest.json>", file=sys.stderr)
         return 2
     out = compile_cockpit(Path(sys.argv[1]))
-    print(f"[FAB-COCKPIT] Compiled standardized offline cockpit: {out} ({out.stat().st_size:,d} bytes)")
+    print(f"[FAB-COCKPIT] Compiled standardized WebGL offline cockpit: {out} ({out.stat().st_size:,d} bytes)")
     return 0
 
 

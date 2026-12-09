@@ -27,7 +27,11 @@
     "serviceability": "拆 2 颗 M2 螺钉即可维护全部电子件"
   },
   "parts": [
-    {"name": "底盘托架", "stl": "../design/exports/base.stl", "color": "#F59E0B", "process": "FDM PETG", "qty": 1, "note": "零支撑平底打印"}
+    {"name": "底盘托架", "stl": "../design/exports/base.stl", "color": "#E07A22", "process": "FDM PETG", "qty": 1, "note": "零支撑平底打印"}
+  ],
+  "context_volumes": [
+    {"name": "激光切割箱体（参考包络）", "center": [0, 0, 180], "size": [240, 220, 360], "color": "#C8A97E", "alpha": 0.16},
+    {"name": "2 层主控 PCB（参考板卡）", "center": [0, 0, 315], "size": [130, 90, 1.6], "color": "#059669", "alpha": 0.55}
   ],
   "assembly_json": "../design/assembly.json",
   "pcb": {
