@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shadow Evaluation Orchestrator & Deterministic Code Grader (ARCH v0.3).
+"""Shadow Evaluation Orchestrator & Deterministic Code Grader (ARCH v0.6).
 
 Enforces physical answer isolation (`prepare`) and runs objective deterministic
 gates (`grade`) using `tools/fab_gates/` to emit `code_grade.json`.
@@ -37,6 +37,11 @@ def _git_head() -> str:
     return res.stdout.strip() if res.returncode == 0 else "unknown"
 
 
+def _foundation_version() -> str:
+    vf = ROOT / "VERSION"
+    return vf.read_text(encoding="utf-8").strip() if vf.exists() else "0.0.0"
+
+
 def cmd_list() -> int:
     cases = sorted(p.name for p in CASES_DIR.iterdir() if p.is_dir()) if CASES_DIR.exists() else []
     print(f"Available Fab Academy shadow eval cases ({len(cases)}):")
@@ -69,6 +74,7 @@ def cmd_prepare(case_id: str, run_id: str | None) -> int:
     meta = {
         "case_id": case_id,
         "run_id": rid,
+        "foundation_version": _foundation_version(),
         "base_commit": _git_head(),
         "created_at": datetime.now().isoformat(timespec="seconds"),
         "sealed_reference_excluded": True,
@@ -203,6 +209,7 @@ def cmd_grade(run_dir: Path) -> int:
     grade = {
         "case_id": meta.get("case_id", "unknown"),
         "run_id": meta.get("run_id", run_dir.name),
+        "foundation_version": _foundation_version(),
         "base_commit": meta.get("base_commit", _git_head()),
         "graded_at": datetime.now().isoformat(timespec="seconds"),
         "critical_errors": [],

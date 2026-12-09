@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to the **AI Digital Fabrication** foundation are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses Semantic Versioning (`0.x.y` during E2 digital verification; `1.0.0` upon the first full E3 physical fabrication & caliper-calibrated loop).
+
+## [0.6.0] - 2026-12-10
+
+### Added
+- **Strict 2-Manifold DFM & Multi-View QA Gate** (`tools/fab_gates/dfm_gate.py`): pure-Python checks for `open_edges == 0`, `non_manifold_edges (over2) == 0`, `winding_mismatches == 0`, `signed_volume > 0`, and FDM `>45°` overhang ratios, plus a zero-dependency 2×2 Z-buffer isometric/front/side/top PNG renderer (`--render`).
+- **Real C++ SIL Host Unit-Test Execution** (`tools/fab_gates/firmware_gate.py`): compiles and executes `firmware/**/*test*.cpp` via system `clang++` / `g++` (automatically avoiding duplicate-symbol linkage when tests `#include` implementation `.cpp` files directly) alongside PlatformIO / `arduino-cli` MCU build support.
+- **Dual-Track CAD Export (STL + ISO 10303 STEP)** (`tools/fab_cad/step_export.py`, `tools/fab_cad/README.md`): `build123d` / `cadquery` dual-track `.stl` + `.step` exporter and export-directory auditor with graceful fallback when OpenCASCADE is not installed.
+- **E2 → E3 Physical Fabrication & Caliper Feedback Kit** (`projects/02-macro-knob-deck-e3/E3-FABRICATION-AND-CALIPER-LOG.md`): Bambu Lab A1 + JLC PCB fabrication checklist and G1–G5 caliper measurement log for closing real tolerances back into `catalog/tolerances.yaml`.
+- **Wave 5 Held-Out Blind Benchmark Cases** (`evals/fab-academy-shadow/dataset-manifest.yaml` `v0.4-wave5`, 10 total cases): added `fa-2026-lipo-solar-node` (solar LiPo weather node) and `fa-2026-geared-desk-lamp` (geared articulated desk lamp).
+- **Versioning Baseline**: added root `VERSION` file, `CHANGELOG.md`, and automatic `foundation_version` stamping in `run_meta.json` and `code_grade.json`.
+- **Knowledge Loop Closure**: archived `LSN-0024` covering the v0.6 engineering upgrade and updated `knowledge/README.md` (24 lessons total).
+
+### Changed
+- **v0.6 Hard Grading Rubric** (`scripts/run_shadow_eval.py`): rebalanced deterministic 100-point rubric to Catalog (5) + STL/DFM (25) + KiCad DRC/ERC (40) + Cockpit (15) + Firmware & C++ SIL (15). Regression check immediately differentiated `pilot-07-smart-planter` (`97/100`, catching `non_manifold_edges = 2`) from `pilot-08-macro-knob-deck` (`100/100`, `ALL 32 checks passed`).
+
+## [0.5.0] - 2026-12-10
+
+### Added
+- **Wave 3 & Wave 4 Blind Cases**: completed `pilot-04` through `pilot-08` (5 consecutive `100/100` runs on the v0.5 rubric) and published 7 featured interactive projects to the bilingual Showcase gallery (`showcase/index.html`) with 16:9 visual thumbnails.
+- **Bilingual Documentation & Dual Licensing**: added full English/Chinese README, teacher demo guide, contributor guide, and MIT + CC BY-SA 4.0 dual license.
+- **Knowledge Base Harvest & Rule 14**: added `LSN-0021` through `LSN-0023` and `REVIEW-0004`, and enforced **Rule 14** in `AGENTS.md` requiring mandatory knowledge-loop closure after every project or blind benchmark wave.
+
+### Fixed
+- **3D Cockpit High-Poly Mesh Shredding** (`tools/fab_cockpit/build_cockpit.py`): removed `max_tris=8000` stride-dropping so 100% of STL triangles are preserved, and moved flat normal computation to WebGL JS (`computeFlatNormals`), reducing `pilot-07` cockpit HTML size by 23% with zero visual holes.
+- **MkDocs i18n Language-Switch 404s**: replaced raw HTML `.md` anchor tags with standard Markdown links across bilingual docs so directory-URL builds resolve cleanly.
+- **KiCad 9 Zone-Filler Stability Guard**: documented and guarded against `ZONE_FILLER` segfaults via SaveBoard/LoadBoard isolation.
