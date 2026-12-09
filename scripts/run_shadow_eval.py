@@ -117,7 +117,7 @@ def cmd_grade(run_dir: Path) -> int:
     guide_html = ws_dir / "guide" / "index.html"
     html_res = check_html_links(guide_html) if guide_html.exists() else {"status": "EMPTY"}
 
-    # Compute deterministic hard score (0-100, Wave 1 upgraded rubric v0.2)
+    # Compute deterministic hard score (0-100, Wave 2 upgraded rubric v0.3)
     score_breakdown = {"catalog": 0, "stl": 0, "kicad": 0, "cockpit": 0}
     if cat_res["status"] == "PASS":
         score_breakdown["catalog"] = 15
@@ -125,14 +125,22 @@ def cmd_grade(run_dir: Path) -> int:
         score_breakdown["stl"] = 25
     if kicad_res["boards"]:
         boards = kicad_res["boards"]
-        if all(b.get("drc_passed") for b in boards):
-            k_pts = 20  # Native KiCad DRC 0 errors + 0 unconnected
+        if all(b.get("errors") == 0 and b.get("unconnected") == 0 for b in boards):
+            k_pts = 15  # Native KiCad DRC 0 errors + 0 unconnected
+            if all(b.get("drill_hazards", 0) == 0 for b in boards):
+                k_pts += 5   # 0 holes_co_located & 0 hole_to_hole drill hazards
             if all(b.get("trace_angles", {}).get("status") == "PASS" for b in boards):
-                k_pts += 10  # LSN-0016 0°/45°/90° (or native arc) trace angle gate
+                k_pts += 10  # 0°/45°/90° (or arc) AND anti-staircase zigzags <= 8
             if all(b.get("manufacturing", {}).get("has_dru") for b in boards):
-                k_pts += 5   # Custom .kicad_dru rules file present
+                k_pts += 3   # Custom .kicad_dru rules file present
             if all(b.get("manufacturing", {}).get("has_gerbers") for b in boards):
-                k_pts += 5   # Gerber manufacturing bundle present
+                k_pts += 3   # Gerber manufacturing bundle present
+            if all(
+                b.get("silk_overlaps", 0) == 0
+                and b.get("manufacturing", {}).get("has_component_silk_outlines", False)
+                for b in boards
+            ):
+                k_pts += 4   # Clean silkscreen (0 silk_overlap + component F.SilkS body outlines)
             score_breakdown["kicad"] = k_pts
     if html_res.get("status") == "PASS":
         c_pts = 12  # Zero broken links & zero raw .md links

@@ -38,8 +38,9 @@ python3 scripts/run_shadow_eval.py prepare fa-2024-chaihuo-distance-clock
    - `electronics/pcb/*.kicad_pcb` + `constraints.yaml` + `bom.csv`：2 层电路板设计、单源约束与 1:1 物料清单；
    - `firmware/src/`：核心状态机与驱动固件草案；
    - `guide/index.html`：单页交互式检视与制造验收页面（零断链、零裸 `.md` 链接）。
-3. **自主门禁自检上限（Stop Rule）**
-   - 外部测试 AI 在交卷前，应自行调用 `tools/fab_gates/stl_gate.py`、`tools/fab_gates/kicad_gate.py`（含 `0°/45°/90°` 走线角度门禁与 `.kicad_dru`/Gerber 完备性检查）、`tools/fab_gates/package_gate.py`（含 3D/PCB 交互驾驶舱分级检测）进行自检；
+3. **自主门禁自检上限与视觉验收（Stop Rule）**
+   - 外部测试 AI 在交卷前，应自行调用 `tools/fab_gates/stl_gate.py`、`tools/fab_gates/kicad_gate.py`（含 `0°/45°/90°` + 抗锯齿 `staircase_zigzags ≤ 8`、`holes_co_located / hole_to_hole == 0`、`silk_overlap == 0` 与 `.kicad_dru`/Gerber 完备性检查）、`tools/fab_gates/package_gate.py`（含 3D/PCB 交互驾驶舱分级检测）进行自检；
+   - **视觉自检必做**：产出 PCB 蓝图 SVG 与 `guide/index.html` 后，必须渲染截图亲自核对走线无锯齿、器件有 `F.SilkS` 外框、丝印文字无重叠；
    - **分层自修复预算**：简单单功能载板/少零件结构最多自修复 **3 轮**；复杂多模块或高密度环形双面板最多允许自修复 **8 轮**。超限后如实保留现场日志并交卷，严禁伪造通过结果，且须在 `build-notes.md` 中逐轮披露真实根因。
 4. **交卷记录**
    - 请测试 AI 在工作区根目录留一份简短的 `build-notes.md`，记录它选用了哪些器件卡、遇到了什么报错、自修复了几轮以及还有哪些未解决的风险。

@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Reusable KiCad 9 CLI DRC, Trace Angle (LSN-0016) & Manufacturing Completeness Gate.
+"""Reusable KiCad 9 CLI DRC, Trace Quality (LSN-0016/0019) & Manufacturing Gate.
 
-When `kicad-cli` is installed locally (macOS/Linux/Windows), runs genuine C++
-`pcbnew.ZONE_FILLER` + native KiCad DRC (`errors == 0`, `unconnected == 0`) inside
-an isolated temporary directory (preventing stale `/tmp/drc.json` false passes),
-checks `0°/45°/90°` Manhattan/octilinear trace angles (LSN-0016; native `gr_arc` /
-`pcb_arc` curves are allowed), and audits `.kicad_dru` & Gerber presence.
+Runs genuine C++ `pcbnew.ZONE_FILLER` + native KiCad DRC inside an isolated
+temporary directory (preventing stale `/tmp/drc.json` false passes), and enforces:
+  1. `errors == 0` and `unconnected == 0`
+  2. `drill_hazards == 0` (`holes_co_located == 0` and `hole_to_hole == 0`,
+     promoted from KiCad warnings to hard blockers)
+  3. `0°/45°/90°` trace angles (native `arc` curves allowed) AND anti-staircase
+     sawtooth check (`staircase_zigzags <= 8`, blocking naive zero-turn-penalty
+     grid autorouters)
+  4. Manufacturing & silkscreen hygiene (`.kicad_dru`, Gerber bundle,
+     `silk_overlap`, component `F.SilkS` body outlines)
 
 Usage:
     python3 tools/fab_gates/kicad_gate.py projects/01-fab-genome/electronics/pcb/mimosa-base.kicad_pcb
@@ -21,6 +26,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -49,11 +55,12 @@ def find_kicad_python(kicad_cli: str) -> str | None:
     return None
 
 
-def check_trace_angles(pcb_path: Path, tol_deg: float = 0.5) -> dict[str, Any]:
-    """Audit all copper `(segment ...)` angles against 0°/45°/90° rule (LSN-0016).
+def check_trace_angles(pcb_path: Path, tol_deg: float = 0.5, max_zigzags: int = 8) -> dict[str, Any]:
+    """Audit copper `(segment ...)` angles (0/45/90 deg) and grid-router staircases.
 
-    Note: KiCad native `(arc ...)` / `(gr_arc ...)` curved traces are not matched
-    as straight segments and are naturally permitted for circular boards.
+    Native KiCad `(arc ...)` / `(gr_arc ...)` curves are permitted for circular boards.
+    Staircase zigzags detect degree-2 vertices joining two micro-segments (< 1.5 mm)
+    at different angles (classic artifact of zero-turn-penalty 0.5 mm grid A* routers).
     """
     txt = pcb_path.read_text(encoding="utf-8", errors="ignore")
     segs = re.findall(
@@ -61,39 +68,72 @@ def check_trace_angles(pcb_path: Path, tol_deg: float = 0.5) -> dict[str, Any]:
         txt,
     )
     non_45: list[float] = []
-    for x1, y1, x2, y2 in segs:
-        dx = float(x2) - float(x1)
-        dy = float(y2) - float(y1)
-        if math.hypot(dx, dy) < 0.05:
+    micro_count = 0
+    vmap: dict[tuple[float, float], list[int]] = {}
+    sinfo: list[tuple[float, int]] = []
+
+    for idx, (x1, y1, x2, y2) in enumerate(segs):
+        fx1, fy1, fx2, fy2 = float(x1), float(y1), float(x2), float(y2)
+        dx, dy = fx2 - fx1, fy2 - fy1
+        length = math.hypot(dx, dy)
+        if length < 0.05:
+            sinfo.append((length, -1))
             continue
+        if length < 1.2:
+            micro_count += 1
         ang = math.degrees(math.atan2(abs(dy), abs(dx)))
         rem = min(abs(ang - k * 45.0) for k in range(5))
         if rem > tol_deg:
             non_45.append(round(ang, 1))
+        bucket = int(round(ang / 15.0) * 15)
+        sinfo.append((length, bucket))
+        vmap.setdefault((round(fx1, 2), round(fy1, 2)), []).append(idx)
+        vmap.setdefault((round(fx2, 2), round(fy2, 2)), []).append(idx)
+
+    zigzags = 0
+    for idxs in vmap.values():
+        if len(idxs) == 2:
+            l1, a1 = sinfo[idxs[0]]
+            l2, a2 = sinfo[idxs[1]]
+            if a1 >= 0 and a2 >= 0 and l1 < 1.5 and l2 < 1.5 and a1 != a2:
+                zigzags += 1
+
+    passed = (len(non_45) == 0) and (zigzags <= max_zigzags)
     return {
-        "status": "PASS" if not non_45 else "FAIL",
+        "status": "PASS" if passed else "FAIL",
         "total_segments": len(segs),
         "non_45_count": len(non_45),
+        "micro_segments_lt_1p2mm": micro_count,
+        "staircase_zigzags": zigzags,
+        "max_allowed_zigzags": max_zigzags,
         "sample_bad_angles_deg": non_45[:8],
     }
 
 
 def check_manufacturing_outputs(pcb_path: Path) -> dict[str, Any]:
-    """Check presence of custom `.kicad_dru` rules and Gerber manufacturing bundle."""
+    """Check presence of `.kicad_dru`, Gerber bundle, and component F.SilkS body outlines."""
     pcb_dir = pcb_path.parent
     dru_files = sorted(p.name for p in pcb_dir.glob("*.kicad_dru"))
     gerber_zips = sorted(p.name for p in pcb_dir.glob("*gerber*.zip"))
     gerber_dirs = [d for d in (pcb_dir / "gerber", pcb_dir / "gerbers") if d.is_dir() and any(d.iterdir())]
+
+    txt = pcb_path.read_text(encoding="utf-8", errors="ignore")
+    # Count footprint graphic primitives drawn specifically on F.SilkS or B.SilkS
+    fp_silk_outlines = len(
+        re.findall(r"\(fp_(?:line|rect|circle|arc|poly)\b[\s\S]{0,260}?\(layer\s+\"[FB]\.SilkS\"\)", txt)
+    )
     return {
         "has_dru": len(dru_files) > 0,
         "dru_files": dru_files,
         "has_gerbers": len(gerber_zips) > 0 or len(gerber_dirs) > 0,
         "gerber_artifacts": gerber_zips + [d.name + "/" for d in gerber_dirs],
+        "component_silk_outlines": fp_silk_outlines,
+        "has_component_silk_outlines": fp_silk_outlines > 0,
     }
 
 
 def run_kicad_gate(pcb_path: Path, refill_zones: bool = True) -> dict[str, Any]:
-    """Run native KiCad 9 zone fill + isolated DRC + LSN-0016 angle gate."""
+    """Run native KiCad 9 zone fill + isolated DRC + trace quality & drill hazard gates."""
     if not pcb_path.exists():
         return {"status": "FAIL", "error": f"Missing PCB file: {pcb_path}"}
 
@@ -147,9 +187,13 @@ def run_kicad_gate(pcb_path: Path, refill_zones: bool = True) -> dict[str, Any]:
         unconnected = report.get("unconnected_items", [])
         errors = [v for v in violations if v.get("severity") == "error"]
         warnings = [v for v in violations if v.get("severity") == "warning"]
+        warn_counts = Counter(v.get("type", "unknown") for v in warnings)
 
-    drc_passed = len(errors) == 0 and len(unconnected) == 0
+    drill_hazards = warn_counts.get("holes_co_located", 0) + warn_counts.get("hole_to_hole", 0)
+    silk_overlaps = warn_counts.get("silk_overlap", 0)
+    drc_passed = len(errors) == 0 and len(unconnected) == 0 and drill_hazards == 0
     full_passed = drc_passed and angle_res["status"] == "PASS"
+
     return {
         "status": "PASS" if full_passed else "FAIL",
         "drc_passed": drc_passed,
@@ -157,6 +201,9 @@ def run_kicad_gate(pcb_path: Path, refill_zones: bool = True) -> dict[str, Any]:
         "zone_fill": zone_info,
         "errors": len(errors),
         "warnings": len(warnings),
+        "warning_breakdown": dict(warn_counts),
+        "drill_hazards": drill_hazards,
+        "silk_overlaps": silk_overlaps,
         "unconnected": len(unconnected),
         "trace_angles": angle_res,
         "manufacturing": mfg_res,
