@@ -343,7 +343,7 @@ code {{ background: #F4F4F5; padding: 1px 5px; border-radius: 4px; font-size: 12
         <div class="hud">
           <label>爆炸系数 <input id="explodeRange" type="range" min="0" max="100" value="0" style="vertical-align:middle;"></label>
           <button id="btnGhost" type="button">幽灵透视 (Ghost)</button>
-          <button id="btnContext" type="button" class="on">参考壳/板卡</button>
+          {'<button id="btnContext" type="button" class="on">参考壳/板卡</button>' if context_volumes else ''}
           <span id="hudInfo" style="margin-left:auto;color:#D4D4D8;"></span>
         </div>
       </div>
@@ -427,7 +427,13 @@ function makeBoxBuffers(cx, cy, cz, sx, sy, sz) {{
     pos.push(...a,...b,...c, ...a,...c,...d);
     for (let k=0;k<6;k++) nrm.push(...n);
   }}
-  return {{ pos: new Float32Array(pos), nrm: new Float32Array(nrm), count: 36 }};
+  const x0=cx-hx, x1=cx+hx, y0=cy-hy, y1=cy+hy, z0=cz-hz, z1=cz+hz;
+  const edges = new Float32Array([
+    x0,y0,z0, x1,y0,z0,  x1,y0,z0, x1,y1,z0,  x1,y1,z0, x0,y1,z0,  x0,y1,z0, x0,y0,z0,
+    x0,y0,z1, x1,y0,z1,  x1,y0,z1, x1,y1,z1,  x1,y1,z1, x0,y1,z1,  x0,y1,z1, x0,y0,z1,
+    x0,y0,z0, x0,y0,z1,  x1,y0,z0, x1,y0,z1,  x1,y1,z0, x1,y1,z1,  x0,y1,z0, x0,y1,z1
+  ]);
+  return {{ pos: new Float32Array(pos), nrm: new Float32Array(nrm), count: 36, edges, edgeCount: 24 }};
 }}
 
 // Compute global bounding box across STL parts + context volumes
@@ -501,15 +507,17 @@ if (gl) {{
     p.vCount = p.sampled_tris * 3;
     p.rgb = hexRgb(p.color);
   }});
-  // Upload context volumes (translucent enclosure / PCB)
+  // Upload context volumes (translucent enclosure / PCB + crisp wireframe edges)
   CTX_VOLS.forEach(v => {{
     const [cx,cy,cz] = v.center || [0,0,0], [sx,sy,sz] = v.size || [10,10,10];
     const b = makeBoxBuffers(cx,cy,cz,sx,sy,sz);
     v.vBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v.vBuf); gl.bufferData(gl.ARRAY_BUFFER, b.pos, gl.STATIC_DRAW);
     v.nBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v.nBuf); gl.bufferData(gl.ARRAY_BUFFER, b.nrm, gl.STATIC_DRAW);
+    v.eBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v.eBuf); gl.bufferData(gl.ARRAY_BUFFER, b.edges, gl.STATIC_DRAW);
     v.vCount = b.count;
+    v.eCount = b.edgeCount;
     v.rgb = hexRgb(v.color || '#C8A97E');
-    v.alpha = v.alpha ?? 0.18;
+    v.alpha = v.alpha ?? 0.16;
   }});
   // Floor reference grid at gMin[2]
   const step = Math.pow(10, Math.floor(Math.log10(gSpan / 6)));
@@ -604,7 +612,10 @@ function render3D() {{
   gl.depthMask(false);
   for (const t of transparent) drawMesh(t[0], t[1], t[2], t[3], t[4], false);
   if (showCtx) {{
-    for (const v of CTX_VOLS) drawMesh(v.vBuf, v.nBuf, v.vCount, [0,0,0], [v.rgb[0], v.rgb[1], v.rgb[2], v.alpha], false);
+    for (const v of CTX_VOLS) {{
+      drawMesh(v.vBuf, v.nBuf, v.vCount, [0,0,0], [v.rgb[0], v.rgb[1], v.rgb[2], v.alpha], false);
+      drawMesh(v.eBuf, null, v.eCount, [0,0,0], [v.rgb[0]*0.55, v.rgb[1]*0.55, v.rgb[2]*0.55, 0.55], true);
+    }}
   }}
   gl.depthMask(true);
 
@@ -644,7 +655,8 @@ canvas.addEventListener('wheel', e => {{
 }}, {{ passive: false }});
 document.getElementById('explodeRange').oninput = e => {{ explode = e.target.value / 100; render3D(); }};
 document.getElementById('btnGhost').onclick = e => {{ ghost = !ghost; e.target.classList.toggle('on', ghost); render3D(); }};
-document.getElementById('btnContext').onclick = e => {{ showCtx = !showCtx; e.target.classList.toggle('on', showCtx); render3D(); }};
+const btnCtx = document.getElementById('btnContext');
+if (btnCtx) btnCtx.onclick = e => {{ showCtx = !showCtx; e.target.classList.toggle('on', showCtx); render3D(); }};
 const presets = {{ iso: [0.72, 0.45], front: [-1.57, 0.05], side: [0.0, 0.05], top: [0.0, 1.44] }};
 document.querySelectorAll('[data-cam]').forEach(b => {{
   b.onclick = () => {{ [yaw, pitch] = presets[b.dataset.cam]; dist = gSpan * 1.45; render3D(); }};
