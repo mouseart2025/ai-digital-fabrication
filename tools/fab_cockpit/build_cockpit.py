@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
-"""Standardized Offline Hardware Cockpit Compiler (Chaihuo Makerspace x Seeed Studio).
+"""Standardized Offline Hardware Cockpit Compiler v1.2 (Chaihuo Makerspace x Seeed Studio).
 
 Compiles a declarative `guide/cockpit-manifest.json` + genuine engineering assets
 (binary STLs, optional translucent context volumes for laser panels/PCB/COTS,
-KiCad-exported F.Cu/B.Cu SVGs, wiring SVG, concept SVG, BOM CSV) into a unified,
-100% offline, zero-CDN `guide/index.html` powered by a native WebGL 1.0 hardware
-Z-buffer CAD viewport (studio lighting, floor grid, camera presets, Ghost & Glow).
+optional KiCad schematic SVG, KiCad-exported F.Cu/B.Cu SVGs, wiring SVG,
+concept SVG, BOM CSV) into a unified, 100% offline, zero-CDN `guide/index.html`
+powered by a native WebGL 1.0 hardware Z-buffer CAD viewport featuring:
+  - Studio lighting + floor reference grid + camera presets (iso/front/side/top)
+  - Knolling Parts Matrix Mode (zero-config flat grid layout of all STL parts)
+  - Categorized Parts & Hardware Catalog (printed / electronics / fasteners)
+  - Step-by-Step Assembly Guide (prev/next/autoplay, per-step highlight without
+    leaving step mode, and dynamic installed/current/pending status badges)
+  - Separated 3-drawing electronics review (Schematic + Dual-Layer PCB + Wiring)
 
 Usage:
     python3 tools/fab_cockpit/build_cockpit.py <workspace>/guide/cockpit-manifest.json
@@ -44,7 +50,6 @@ def _load_binary_stl_webgl(stl_path: Path, max_tris: int = 8000) -> dict[str, An
         off = 84 + i * 50
         v = struct.unpack("<9f", raw[off + 12 : off + 48])
         x0, y0, z0, x1, y1, z1, x2, y2, z2 = v
-        # Recompute exact geometric face normal from triangle vertices (never trust STL header normal)
         ux, uy, uz = x1 - x0, y1 - y0, z1 - z0
         vx, vy, vz = x2 - x0, y2 - y0, z2 - z0
         nx = uy * vz - uz * vy
@@ -115,6 +120,8 @@ def compile_cockpit(manifest_path: Path) -> Path:
     pins = m.get("pins", [])
     checklist = m.get("checklist", [])
     context_volumes = m.get("context_volumes", [])
+    hardware_items = m.get("hardware_items", [])
+    assembly_steps = m.get("assembly_steps", [])
 
     # Optional assembly transforms
     asm_map: dict[str, list[float]] = {}
@@ -145,11 +152,13 @@ def compile_cockpit(manifest_path: Path) -> Path:
         mesh = _load_binary_stl_webgl(stl_p)
         pos = p.get("offset") or asm_map.get(stl_p.name) or [0.0, 0.0, 0.0]
         parts_payload.append({
-            "id": f"part-{idx}",
+            "id": p.get("id") or f"part-{idx}",
             "name": p.get("name", stl_p.stem),
             "file": stl_p.name,
             "href": rel,
             "color": p.get("color", palette[idx % len(palette)]),
+            "category": p.get("category", "printed"),
+            "step": p.get("step"),
             "process": p.get("process", "FDM 3D 打印"),
             "qty": p.get("qty", 1),
             "note": p.get("note", ""),
@@ -161,8 +170,9 @@ def compile_cockpit(manifest_path: Path) -> Path:
             "nrm_b64": mesh["nrm_b64"],
         })
 
-    # Load genuine KiCad SVG blueprints (MANDATORY: no hand-drawn JSON stick figures)
+    # Load genuine KiCad SVG blueprints + optional schematic SVG
     pcb = m.get("pcb", {})
+    sch_svg = _read_svg_clean((guide_dir / pcb["schematic_svg"]).resolve()) if pcb.get("schematic_svg") else ""
     fcu_svg = _read_svg_clean((guide_dir / pcb["fcu_svg"]).resolve()) if pcb.get("fcu_svg") else ""
     bcu_svg = _read_svg_clean((guide_dir / pcb["bcu_svg"]).resolve()) if pcb.get("bcu_svg") else ""
     if not fcu_svg:
@@ -191,7 +201,15 @@ def compile_cockpit(manifest_path: Path) -> Path:
             safe_downloads.append({"label": d.get("label", tgt.name), "href": href, "kind": d.get("kind", "file")})
 
     seen_hrefs = {d["href"] for d in safe_downloads}
-    for k, lbl in (("kicad_pcb", "KiCad PCB 源文件"), ("kicad_dru", "KiCad DRU 规则"), ("gerber_zip", "Gerber 制造包 ZIP"), ("fcu_svg", "F.Cu 顶层蓝图 SVG"), ("bcu_svg", "B.Cu 底层蓝图 SVG")):
+    for k, lbl in (
+        ("kicad_sch", "KiCad 原理图源文件 (.kicad_sch)"),
+        ("schematic_svg", "电路原理图 SVG"),
+        ("kicad_pcb", "KiCad PCB 源文件"),
+        ("kicad_dru", "KiCad DRU 规则"),
+        ("gerber_zip", "Gerber 制造包 ZIP"),
+        ("fcu_svg", "F.Cu 顶层蓝图 SVG"),
+        ("bcu_svg", "B.Cu 底层蓝图 SVG"),
+    ):
         h = pcb.get(k)
         if h and h not in seen_hrefs and (guide_dir / h).resolve().exists():
             safe_downloads.append({"label": lbl, "href": h, "kind": "pcb"})
@@ -236,10 +254,45 @@ def compile_cockpit(manifest_path: Path) -> Path:
 
     parts_json = json.dumps(parts_payload, ensure_ascii=False)
     ctx_json = json.dumps(context_volumes, ensure_ascii=False)
+    hw_json = json.dumps(hardware_items, ensure_ascii=False)
+    steps_json = json.dumps(assembly_steps, ensure_ascii=False)
     storage_key = f"fab_cockpit_chk_{case_id or title}"
 
+    ctx_btn_html = '<button id="btnContext" type="button" class="on">参考壳/板卡</button>' if context_volumes else ''
+    step_panel_html = """
+    <div id="stepPanel" class="step-panel">
+      <div class="step-top">
+        <div class="step-title">分步细化装配引导（步内点选零件高亮，不跳转整机）</div>
+        <div class="step-btns" id="stepBtns"></div>
+      </div>
+      <div class="step-body">
+        <div class="step-desc-wrap">
+          <h4 id="stepHead" style="margin:0 0 4px;font-size:15px;"></h4>
+          <p id="stepDesc" style="margin:0 0 8px;font-size:13px;color:var(--muted);"></p>
+          <div id="stepChips" class="step-chips"></div>
+        </div>
+        <div class="step-nav">
+          <button id="btnStepPrev" type="button">← 上一步</button>
+          <button id="btnStepNext" type="button" class="primary">下一步 →</button>
+          <button id="btnStepPlay" type="button">▶ 自动播放</button>
+          <button id="btnStepAll" type="button">整机视图</button>
+        </div>
+      </div>
+    </div>
+    """ if assembly_steps else ""
+
+    sch_section_html = f"""
+  <section class="sec">
+    <div class="sec-h">
+      <h2 class="sec-title"><span class="sec-num">02A</span> KiCad 原生电路原理图（板内电气逻辑）</h2>
+      <span style="font-size:12px;color:var(--muted);">由 kicad-cli sch export svg 原生导出，与板外线束接线图独立分离</span>
+    </div>
+    <div class="svg-stage">{sch_svg}</div>
+  </section>
+    """ if sch_svg else ""
+
     page = f"""<!DOCTYPE html>
-<!-- fab-cockpit-builder:v1.1-webgl -->
+<!-- fab-cockpit-builder:v1.2-webgl -->
 <html lang="{html.escape(m.get('language', 'zh-CN'))}">
 <head>
 <meta charset="utf-8">
@@ -249,11 +302,11 @@ def compile_cockpit(manifest_path: Path) -> Path:
 :root {{
   --bg: #FBF8F1; --card: #FFFFFF; --ink: #18181B; --muted: #52525B;
   --line: #E4E4E7; --accent: #D97706; --accent-soft: #FEF3C7;
-  --green: #059669; --green-soft: #D1FAE5;
+  --green: #059669; --green-soft: #D1FAE5; --teal: #0F766E;
 }}
 * {{ box-sizing: border-box; }}
 body {{ margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }}
-.wrap {{ max-width: 1240px; margin: 0 auto; padding: 24px 20px 64px; }}
+.wrap {{ max-width: 1280px; margin: 0 auto; padding: 24px 20px 64px; }}
 .hero {{ background: var(--card); border: 1.5px solid var(--ink); border-radius: 16px; padding: 24px 28px; box-shadow: 4px 4px 0 var(--ink); margin-bottom: 24px; }}
 .kicker {{ font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); text-transform: uppercase; }}
 h1 {{ margin: 4px 0 8px; font-size: 28px; line-height: 1.2; }}
@@ -270,23 +323,43 @@ h1 {{ margin: 4px 0 8px; font-size: 28px; line-height: 1.2; }}
 .sec-h {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }}
 .sec-title {{ font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 10px; margin: 0; }}
 .sec-num {{ background: var(--accent-soft); color: #92400E; border: 1px solid var(--ink); border-radius: 8px; padding: 2px 8px; font-size: 12px; }}
-.viewport-grid {{ display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; }}
-@media (max-width: 900px) {{ .viewport-grid {{ grid-template-columns: 1fr; }} }}
-.canvas-box {{ position: relative; background: linear-gradient(180deg, #F5F2EB 0%, #E7E2D6 100%); border-radius: 12px; overflow: hidden; border: 1.5px solid var(--ink); min-height: 480px; }}
-#cad3d {{ width: 100%; height: 480px; display: block; cursor: grab; }}
+.viewport-grid {{ display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; }}
+@media (max-width: 920px) {{ .viewport-grid {{ grid-template-columns: 1fr; }} }}
+.canvas-box {{ position: relative; background: linear-gradient(180deg, #F5F2EB 0%, #E7E2D6 100%); border-radius: 12px; overflow: hidden; border: 1.5px solid var(--ink); min-height: 500px; }}
+#cad3d {{ width: 100%; height: 500px; display: block; cursor: grab; }}
 #cad3d:active {{ cursor: grabbing; }}
-.cam-bar {{ position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; flex-wrap: wrap; }}
-.cam-bar button {{ background: rgba(255,255,255,0.92); color: var(--ink); border: 1px solid #A1A1AA; border-radius: 7px; padding: 4px 10px; cursor: pointer; font-size: 12px; font-weight: 600; }}
+.cam-bar {{ position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; pointer-events: none; }}
+.cam-bar button {{ pointer-events: auto; background: rgba(255,255,255,0.92); color: var(--ink); border: 1px solid #A1A1AA; border-radius: 7px; padding: 4px 10px; cursor: pointer; font-size: 12px; font-weight: 600; }}
 .cam-bar button:hover {{ background: var(--accent-soft); border-color: var(--ink); }}
+.cam-bar button.on {{ background: var(--teal); color: #FFFFFF; border-color: var(--teal); }}
 .hud {{ position: absolute; left: 12px; bottom: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: rgba(24,24,27,0.88); color: #F4F4F5; padding: 8px 12px; border-radius: 10px; font-size: 12px; }}
 .hud button {{ background: #27272A; color: #FAFAFA; border: 1px solid #52525B; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 12px; }}
 .hud button.on {{ background: var(--accent); color: #18181B; border-color: var(--accent); font-weight: 700; }}
-.part-list {{ display: flex; flex-direction: column; gap: 8px; max-height: 480px; overflow-y: auto; }}
-.part-item {{ border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; cursor: pointer; transition: 0.15s; background: var(--bg); }}
+.part-list {{ display: flex; flex-direction: column; gap: 6px; max-height: 500px; overflow-y: auto; padding-right: 2px; }}
+.cat-hdr {{ font-size: 11px; font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: 0.04em; margin: 6px 0 2px; display: flex; justify-content: space-between; }}
+.part-item {{ border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; cursor: pointer; transition: 0.15s; background: var(--bg); }}
 .part-item.active {{ border-color: var(--ink); background: var(--accent-soft); box-shadow: 2px 2px 0 var(--ink); }}
-.part-head {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; }}
-.swatch {{ width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--ink); display: inline-block; margin-right: 6px; }}
-.part-meta {{ font-size: 11px; color: var(--muted); margin-top: 3px; }}
+.part-item.hw-static {{ cursor: default; opacity: 0.92; }}
+.part-head {{ display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; font-weight: 700; }}
+.swatch {{ width: 11px; height: 11px; border-radius: 3px; border: 1px solid var(--ink); display: inline-block; margin-right: 6px; flex-shrink: 0; }}
+.part-meta {{ font-size: 11px; color: var(--muted); margin-top: 2px; }}
+.st-pill {{ font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; border: 1px solid #D4D4D8; background: #FFF; color: #52525B; white-space: nowrap; }}
+.st-pill.done {{ background: var(--green-soft); color: #065F46; border-color: #6EE7B7; }}
+.st-pill.curr {{ background: var(--teal); color: #FFFFFF; border-color: var(--teal); }}
+.step-panel {{ margin-top: 14px; border: 1.5px solid var(--ink); border-radius: 12px; padding: 14px 16px; background: var(--bg); }}
+.step-top {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }}
+.step-title {{ font-size: 13px; font-weight: 800; color: var(--teal); }}
+.step-btns {{ display: flex; gap: 5px; flex-wrap: wrap; }}
+.step-btns button {{ min-width: 30px; height: 28px; border-radius: 7px; border: 1px solid #A1A1AA; background: #FFF; font-weight: 700; font-size: 12px; cursor: pointer; }}
+.step-btns button.active {{ background: var(--teal); color: #FFF; border-color: var(--teal); }}
+.step-body {{ display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }}
+.step-desc-wrap {{ flex: 1; min-width: 240px; }}
+.step-chips {{ display: flex; flex-wrap: wrap; gap: 6px; }}
+.step-chip {{ font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--ink); background: #FFF; cursor: pointer; }}
+.step-chip.active {{ background: var(--accent-soft); box-shadow: 1px 1px 0 var(--ink); }}
+.step-nav {{ display: flex; gap: 8px; flex-wrap: wrap; }}
+.step-nav button {{ border: 1.5px solid var(--ink); border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 700; background: #FFF; cursor: pointer; }}
+.step-nav button.primary {{ background: var(--teal); color: #FFF; border-color: var(--teal); }}
 .tabs {{ display: flex; gap: 8px; flex-wrap: wrap; }}
 .tab-btn {{ background: var(--bg); border: 1.5px solid var(--ink); border-radius: 8px; padding: 5px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }}
 .tab-btn.active {{ background: var(--ink); color: #FFFFFF; }}
@@ -329,7 +402,7 @@ code {{ background: #F4F4F5; padding: 1px 5px; border-radius: 4px; font-size: 12
   <section class="sec">
     <div class="sec-h">
       <h2 class="sec-title"><span class="sec-num">01</span> 交互式 3D 装配视口（WebGL 硬件深度缓冲 · 真 STL 离线渲染）</h2>
-      <span style="font-size:12px;color:var(--muted);">左键旋转 · 滚轮缩放 · 右侧点击零件 Ghost &amp; Glow 高亮</span>
+      <span style="font-size:12px;color:var(--muted);">左键旋转 · 滚轮缩放 · 支持零件矩阵平铺与分步装配引导</span>
     </div>
     <div class="viewport-grid">
       <div class="canvas-box">
@@ -339,17 +412,21 @@ code {{ background: #F4F4F5; padding: 1px 5px; border-radius: 4px; font-size: 12
           <button type="button" data-cam="front">正视</button>
           <button type="button" data-cam="side">侧视</button>
           <button type="button" data-cam="top">俯视</button>
+          <button type="button" id="btnMatrix" style="margin-left:auto;">零件矩阵：关</button>
         </div>
         <div class="hud">
           <label>爆炸系数 <input id="explodeRange" type="range" min="0" max="100" value="0" style="vertical-align:middle;"></label>
           <button id="btnGhost" type="button">幽灵透视 (Ghost)</button>
-          {'<button id="btnContext" type="button" class="on">参考壳/板卡</button>' if context_volumes else ''}
+          {ctx_btn_html}
           <span id="hudInfo" style="margin-left:auto;color:#D4D4D8;"></span>
         </div>
       </div>
       <div class="part-list" id="partList"></div>
     </div>
+    {step_panel_html}
   </section>
+
+  {sch_section_html}
 
   <section class="sec">
     <div class="sec-h">
@@ -372,7 +449,7 @@ code {{ background: #F4F4F5; padding: 1px 5px; border-radius: 4px; font-size: 12
     <div class="sec-h">
       <h2 class="sec-title"><span class="sec-num">03</span> 电子工程接线图与外观概念图</h2>
     </div>
-    {f"<h4 style='margin:0 0 8px;font-size:13px;color:var(--muted);'>电子工程标准接线图</h4><div class='svg-stage' style='margin-bottom:14px;'>{wiring_svg}</div>" if wiring_svg else ""}
+    {f"<h4 style='margin:0 0 8px;font-size:13px;color:var(--muted);'>电子工程标准接线图（板外线束与接插件）</h4><div class='svg-stage' style='margin-bottom:14px;'>{wiring_svg}</div>" if wiring_svg else ""}
     {f"<h4 style='margin:0 0 8px;font-size:13px;color:var(--muted);'>多视角概念草图</h4><div class='svg-stage'>{concept_svg}</div>" if concept_svg else ""}
   </section>
   '''}
@@ -397,9 +474,12 @@ code {{ background: #F4F4F5; padding: 1px 5px; border-radius: 4px; font-size: 12
 </div>
 
 <script>
-// Zero-CDN Native WebGL 1.0 Hardware-Depth CAD Engine (Studio Lighting + Floor Grid + Context Volumes)
+// Zero-CDN Native WebGL 1.0 Hardware-Depth CAD Engine v1.2
+// Features: Studio Lighting, Floor Grid, Context Volumes, Knolling Parts Matrix & Step-by-Step Assembly Guide
 const PARTS = {parts_json};
 const CTX_VOLS = {ctx_json};
+const HW_ITEMS = {hw_json};
+const STEPS = {steps_json};
 const canvas = document.getElementById('cad3d');
 const gl = canvas.getContext('webgl', {{ antialias: true, preserveDrawingBuffer: true, alpha: true }});
 
@@ -436,11 +516,15 @@ function makeBoxBuffers(cx, cy, cz, sx, sy, sz) {{
   return {{ pos: new Float32Array(pos), nrm: new Float32Array(nrm), count: 36, edges, edgeCount: 24 }};
 }}
 
-// Compute global bounding box across STL parts + context volumes
+// Compute assembly bounding box + automatic Knolling Parts Matrix offsets
 let gMin = [1e9,1e9,1e9], gMax = [-1e9,-1e9,-1e9];
+let maxCellW = 20, maxCellD = 20;
 PARTS.forEach(p => {{
   const [ox, oy, oz] = p.offset; const b = p.bbox;
+  p.size = [b[1]-b[0], b[3]-b[2], b[5]-b[4]];
   p.center = [(b[0]+b[1])/2 + ox, (b[2]+b[3])/2 + oy, (b[4]+b[5])/2 + oz];
+  maxCellW = Math.max(maxCellW, p.size[0]);
+  maxCellD = Math.max(maxCellD, p.size[1]);
   gMin[0] = Math.min(gMin[0], b[0]+ox); gMax[0] = Math.max(gMax[0], b[1]+ox);
   gMin[1] = Math.min(gMin[1], b[2]+oy); gMax[1] = Math.max(gMax[1], b[3]+oy);
   gMin[2] = Math.min(gMin[2], b[4]+oz); gMax[2] = Math.max(gMax[2], b[5]+oz);
@@ -454,7 +538,37 @@ CTX_VOLS.forEach(v => {{
 const gCenter = [(gMin[0]+gMax[0])/2, (gMin[1]+gMax[1])/2, (gMin[2]+gMax[2])/2];
 const gSpan = Math.max(20, Math.hypot(gMax[0]-gMin[0], gMax[1]-gMin[1], gMax[2]-gMin[2]));
 
-let yaw = 0.72, pitch = 0.45, dist = gSpan * 1.45, explode = 0.0, ghost = false, showCtx = true, selectedId = null;
+// Precompute Knolling Matrix layout (flat grid resting on Z = gMin[2])
+const mCols = Math.max(1, Math.ceil(Math.sqrt(PARTS.length)));
+const mRows = Math.max(1, Math.ceil(PARTS.length / mCols));
+const cellX = maxCellW + 18, cellY = maxCellD + 18;
+PARTS.forEach((p, idx) => {{
+  const col = idx % mCols, row = Math.floor(idx / mCols);
+  const tx = gCenter[0] + (col - (mCols - 1) / 2) * cellX;
+  const ty = gCenter[1] + ((mRows - 1) / 2 - row) * cellY;
+  const b = p.bbox;
+  p.matrixShift = [tx - (b[0]+b[1])/2, ty - (b[2]+b[3])/2, gMin[2] - b[4]];
+}});
+const matrixSpan = Math.max(gSpan, Math.hypot(mCols * cellX, mRows * cellY) * 0.95);
+
+// Map parts to assembly steps (if assembly_steps provided)
+function partMatchesToken(p, tok) {{
+  const t = String(tok || '').toLowerCase();
+  return t === p.id.toLowerCase() || t === p.name.toLowerCase() || t === p.file.toLowerCase();
+}}
+if (STEPS.length) {{
+  STEPS.forEach((st, idx) => {{
+    const sNum = st.step ?? (idx + 1);
+    (st.parts || []).forEach(tok => {{
+      PARTS.forEach(p => {{ if (partMatchesToken(p, tok) && !p.step) p.step = sNum; }});
+    }});
+  }});
+}}
+
+let yaw = 0.72, pitch = 0.45, dist = gSpan * 1.45, explode = 0.0;
+let ghost = false, showCtx = true, matrixMode = false, selectedId = null;
+let activeStepIdx = -1; // -1 = full assembly view
+let playTimer = null;
 
 // Build WebGL shaders
 const vsSrc = `
@@ -499,7 +613,6 @@ if (gl) {{
   uColor = gl.getUniformLocation(prog, 'uColor');
   uUnlit = gl.getUniformLocation(prog, 'uUnlit');
 
-  // Upload STL meshes
   PARTS.forEach(p => {{
     const pos = b64ToF32(p.pos_b64), nrm = b64ToF32(p.nrm_b64);
     p.vBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, p.vBuf); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
@@ -507,7 +620,6 @@ if (gl) {{
     p.vCount = p.sampled_tris * 3;
     p.rgb = hexRgb(p.color);
   }});
-  // Upload context volumes (translucent enclosure / PCB + crisp wireframe edges)
   CTX_VOLS.forEach(v => {{
     const [cx,cy,cz] = v.center || [0,0,0], [sx,sy,sz] = v.size || [10,10,10];
     const b = makeBoxBuffers(cx,cy,cz,sx,sy,sz);
@@ -519,9 +631,8 @@ if (gl) {{
     v.rgb = hexRgb(v.color || '#C8A97E');
     v.alpha = v.alpha ?? 0.16;
   }});
-  // Floor reference grid at gMin[2]
-  const step = Math.pow(10, Math.floor(Math.log10(gSpan / 6)));
-  const half = Math.ceil((gSpan * 0.75) / step) * step;
+  const step = Math.pow(10, Math.floor(Math.log10(matrixSpan / 6)));
+  const half = Math.ceil((matrixSpan * 0.85) / step) * step;
   const gLines = [];
   for (let t = -half; t <= half + 0.01; t += step) {{
     gLines.push(gCenter[0]+t, gCenter[1]-half, gMin[2]-0.5, gCenter[0]+t, gCenter[1]+half, gMin[2]-0.5);
@@ -574,7 +685,7 @@ function drawMesh(vBuf, nBuf, count, shift, rgba, unlit) {{
 function render3D() {{
   if (!gl) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const cw = canvas.clientWidth || 880, ch = canvas.clientHeight || 480;
+  const cw = canvas.clientWidth || 880, ch = canvas.clientHeight || 500;
   if (canvas.width !== cw*dpr || canvas.height !== ch*dpr) {{ canvas.width = cw*dpr; canvas.height = ch*dpr; }}
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.clearColor(0, 0, 0, 0);
@@ -583,35 +694,49 @@ function render3D() {{
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
+  const curSpan = matrixMode ? matrixSpan : gSpan;
   const eye = [
     gCenter[0] + dist * Math.cos(pitch) * Math.cos(yaw),
     gCenter[1] + dist * Math.cos(pitch) * Math.sin(yaw),
     gCenter[2] + dist * Math.sin(pitch)
   ];
-  const mvp = mul4(perspective(0.68, cw/ch, gSpan*0.02, gSpan*20), lookAt(eye, gCenter, [0, 0, 1]));
+  const mvp = mul4(perspective(0.68, cw/ch, curSpan*0.02, curSpan*20), lookAt(eye, gCenter, [0, 0, 1]));
   gl.uniformMatrix4fv(uMVP, false, mvp);
 
-  // 1. Floor grid
   drawMesh(gridBuf, null, gridCount, [0,0,0], [0.55, 0.53, 0.48, 0.35], true);
 
-  // 2. Opaque solid STL parts first (proper Z-buffer!)
+  const curStepObj = (activeStepIdx >= 0 && STEPS[activeStepIdx]) ? STEPS[activeStepIdx] : null;
+  const curStepNum = curStepObj ? (curStepObj.step ?? (activeStepIdx + 1)) : null;
+
   const transparent = [];
   for (const p of PARTS) {{
-    const isSel = selectedId && p.id === selectedId;
-    const isDim = (selectedId && !isSel) || (ghost && !isSel);
-    const shift = [
+    const shift = matrixMode ? p.matrixShift : [
       p.offset[0] + (p.center[0] - gCenter[0]) * explode * 0.7,
       p.offset[1] + (p.center[1] - gCenter[1]) * explode * 0.7,
       p.offset[2] + (p.center[2] - gCenter[2]) * explode * 0.7
     ];
-    if (isDim) {{ transparent.push([p.vBuf, p.nBuf, p.vCount, shift, [p.rgb[0], p.rgb[1], p.rgb[2], 0.14]]); }}
-    else {{ drawMesh(p.vBuf, p.nBuf, p.vCount, shift, [p.rgb[0], p.rgb[1], p.rgb[2], 1.0], false); }}
+    let alpha = 1.0;
+    if (curStepNum !== null && !matrixMode) {{
+      const pStep = p.step || 1;
+      if (pStep > curStepNum) alpha = 0.05;
+      else if (pStep < curStepNum) alpha = selectedId ? (p.id === selectedId ? 1.0 : 0.16) : 0.65;
+      else alpha = (selectedId && p.id !== selectedId) ? 0.20 : 1.0;
+    }} else {{
+      const isSel = selectedId && p.id === selectedId;
+      const isDim = (selectedId && !isSel) || (ghost && !isSel);
+      if (isDim) alpha = 0.14;
+    }}
+
+    if (alpha < 0.99) {{
+      transparent.push([p.vBuf, p.nBuf, p.vCount, shift, [p.rgb[0], p.rgb[1], p.rgb[2], alpha]]);
+    }} else {{
+      drawMesh(p.vBuf, p.nBuf, p.vCount, shift, [p.rgb[0], p.rgb[1], p.rgb[2], 1.0], false);
+    }}
   }}
 
-  // 3. Translucent pass (ghost parts + optional laser enclosure/PCB context volumes)
   gl.depthMask(false);
   for (const t of transparent) drawMesh(t[0], t[1], t[2], t[3], t[4], false);
-  if (showCtx) {{
+  if (showCtx && !matrixMode) {{
     for (const v of CTX_VOLS) {{
       drawMesh(v.vBuf, v.nBuf, v.vCount, [0,0,0], [v.rgb[0], v.rgb[1], v.rgb[2], v.alpha], false);
       drawMesh(v.eBuf, null, v.eCount, [0,0,0], [v.rgb[0]*0.55, v.rgb[1]*0.55, v.rgb[2]*0.55, 0.55], true);
@@ -619,25 +744,126 @@ function render3D() {{
   }}
   gl.depthMask(true);
 
-  document.getElementById('hudInfo').textContent = `${{PARTS.length}} 件 STL · 包络 ${{(gMax[0]-gMin[0]).toFixed(0)}}×${{(gMax[1]-gMin[1]).toFixed(0)}}×${{(gMax[2]-gMin[2]).toFixed(0)}} mm`;
+  const modeTag = matrixMode ? '矩阵平铺' : (curStepNum !== null ? `第 ${{curStepNum}}/${{STEPS.length}} 步` : '整机装配');
+  document.getElementById('hudInfo').textContent = `${{modeTag}} · ${{PARTS.length}} 件 STL · 包络 ${{(gMax[0]-gMin[0]).toFixed(0)}}×${{(gMax[1]-gMin[1]).toFixed(0)}}×${{(gMax[2]-gMin[2]).toFixed(0)}} mm`;
 }}
 
-// Build part catalog
+// Build categorized part & hardware catalog with dynamic step status pills
+const CAT_LABELS = {{ printed: '3D 打印与结构件', electronics: '外购电子与模组', fasteners: '标准五金紧固件' }};
 const partList = document.getElementById('partList');
-PARTS.forEach(p => {{
-  const el = document.createElement('div');
-  el.className = 'part-item';
-  el.innerHTML = `<div class="part-head"><span><i class="swatch" style="background:${{p.color}}"></i>${{p.name}}</span><span style="font-size:11px;color:#71717A;">×${{p.qty}}</span></div><div class="part-meta">${{p.process}} · ${{p.n_tris}} tris${{p.note ? ' · ' + p.note : ''}}</div>`;
-  el.onclick = () => {{
-    selectedId = (selectedId === p.id) ? null : p.id;
-    document.querySelectorAll('.part-item').forEach(x => x.classList.remove('active'));
-    if (selectedId) el.classList.add('active');
-    render3D();
-  }};
-  partList.appendChild(el);
-}});
 
-// Orbit & camera controls
+function renderPartList() {{
+  partList.innerHTML = '';
+  const curStepNum = (activeStepIdx >= 0 && STEPS[activeStepIdx]) ? (STEPS[activeStepIdx].step ?? (activeStepIdx + 1)) : null;
+  const groups = {{ printed: [], electronics: [], fasteners: [] }};
+  PARTS.forEach(p => {{ (groups[p.category] || groups.printed).push({{ ...p, _isStl: true }}); }});
+  HW_ITEMS.forEach(h => {{ (groups[h.category || 'fasteners'] || groups.fasteners).push({{ ...h, _isStl: false }}); }});
+
+  for (const [cat, items] of Object.entries(groups)) {{
+    if (!items.length) continue;
+    const hdr = document.createElement('div');
+    hdr.className = 'cat-hdr';
+    hdr.innerHTML = `<span>${{CAT_LABELS[cat] || cat}}</span><span>${{items.length}} 项</span>`;
+    partList.appendChild(hdr);
+
+    items.forEach(item => {{
+      const el = document.createElement('div');
+      el.className = 'part-item' + (item._isStl ? '' : ' hw-static') + (selectedId && item.id === selectedId ? ' active' : '');
+      let pillHtml = '';
+      if (curStepNum !== null && item.step) {{
+        if (item.step < curStepNum) pillHtml = '<span class="st-pill done">已装</span>';
+        else if (item.step === curStepNum) pillHtml = '<span class="st-pill curr">本步</span>';
+        else pillHtml = `<span class="st-pill">第${{item.step}}步</span>`;
+      }} else if (item.step) {{
+        pillHtml = `<span class="st-pill">第${{item.step}}步</span>`;
+      }}
+      const sw = item.color ? `<i class="swatch" style="background:${{item.color}}"></i>` : '';
+      const meta = item._isStl ? `${{item.process}} · ${{item.n_tris}} tris${{item.note ? ' · ' + item.note : ''}}` : `${{item.spec || ''}}`;
+      el.innerHTML = `<div class="part-head"><span>${{sw}}${{item.name}}</span><span style="display:flex;align-items:center;gap:5px;">${{pillHtml}}<span style="font-size:11px;color:#71717A;">×${{item.qty || 1}}</span></span></div><div class="part-meta">${{meta}}</div>`;
+      if (item._isStl) {{
+        el.onclick = () => {{
+          selectedId = (selectedId === item.id) ? null : item.id;
+          renderPartList();
+          renderStepPanel();
+          render3D();
+        }};
+      }}
+      partList.appendChild(el);
+    }});
+  }}
+}}
+
+// Step-by-step Assembly Guide controller
+function setStep(idx) {{
+  activeStepIdx = idx;
+  if (idx >= 0 && matrixMode) {{
+    matrixMode = false;
+    document.getElementById('btnMatrix').classList.remove('on');
+    document.getElementById('btnMatrix').textContent = '零件矩阵：关';
+    dist = gSpan * 1.45;
+  }}
+  selectedId = null;
+  renderPartList();
+  renderStepPanel();
+  render3D();
+}}
+
+function renderStepPanel() {{
+  if (!STEPS.length) return;
+  const btns = document.getElementById('stepBtns');
+  btns.innerHTML = '';
+  STEPS.forEach((st, idx) => {{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = String(st.step ?? (idx + 1));
+    if (idx === activeStepIdx) b.className = 'active';
+    b.onclick = () => {{ stopPlay(); setStep(idx); }};
+    btns.appendChild(b);
+  }});
+
+  const head = document.getElementById('stepHead');
+  const desc = document.getElementById('stepDesc');
+  const chips = document.getElementById('stepChips');
+  chips.innerHTML = '';
+  if (activeStepIdx < 0) {{
+    head.textContent = `整机装配总览（共 ${{STEPS.length}} 步）`;
+    desc.textContent = '点击上方步骤号或「下一步」开始逐层拆解装配；也可点击右上角「零件矩阵」一键平铺清点全部零件。';
+  }} else {{
+    const st = STEPS[activeStepIdx];
+    const sNum = st.step ?? (activeStepIdx + 1);
+    head.textContent = `第 ${{sNum}} 步｜${{st.title || ''}}`;
+    desc.textContent = st.desc || '';
+    const stepParts = PARTS.filter(p => p.step === sNum);
+    stepParts.forEach(p => {{
+      const c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'step-chip' + (selectedId === p.id ? ' active' : '');
+      c.innerHTML = `<i class="swatch" style="background:${{p.color}};width:9px;height:9px;"></i>${{p.name}} ×${{p.qty}}`;
+      c.onclick = () => {{ selectedId = (selectedId === p.id) ? null : p.id; renderPartList(); renderStepPanel(); render3D(); }};
+      chips.appendChild(c);
+    }});
+  }}
+}}
+
+function stopPlay() {{
+  if (playTimer) {{ clearInterval(playTimer); playTimer = null; }}
+  const bp = document.getElementById('btnStepPlay');
+  if (bp) bp.textContent = '▶ 自动播放';
+}}
+
+if (STEPS.length) {{
+  document.getElementById('btnStepPrev').onclick = () => {{ stopPlay(); setStep(activeStepIdx <= 0 ? STEPS.length - 1 : activeStepIdx - 1); }};
+  document.getElementById('btnStepNext').onclick = () => {{ stopPlay(); setStep((activeStepIdx + 1) % STEPS.length); }};
+  document.getElementById('btnStepAll').onclick = () => {{ stopPlay(); setStep(-1); }};
+  document.getElementById('btnStepPlay').onclick = () => {{
+    if (playTimer) {{ stopPlay(); return; }}
+    document.getElementById('btnStepPlay').textContent = '⏸ 暂停播放';
+    if (activeStepIdx < 0) setStep(0);
+    playTimer = setInterval(() => setStep((activeStepIdx + 1) % STEPS.length), 2400);
+  }};
+}}
+
+// Orbit, camera & matrix controls
 let drag = false, lx = 0, ly = 0;
 canvas.addEventListener('mousedown', e => {{ drag = true; lx = e.clientX; ly = e.clientY; }});
 window.addEventListener('mouseup', () => drag = false);
@@ -650,16 +876,33 @@ window.addEventListener('mousemove', e => {{
 }});
 canvas.addEventListener('wheel', e => {{
   e.preventDefault();
-  dist = Math.max(gSpan*0.4, Math.min(gSpan*4.0, dist * (e.deltaY > 0 ? 1.08 : 0.92)));
+  const s = matrixMode ? matrixSpan : gSpan;
+  dist = Math.max(s*0.4, Math.min(s*4.5, dist * (e.deltaY > 0 ? 1.08 : 0.92)));
   render3D();
 }}, {{ passive: false }});
+
 document.getElementById('explodeRange').oninput = e => {{ explode = e.target.value / 100; render3D(); }};
 document.getElementById('btnGhost').onclick = e => {{ ghost = !ghost; e.target.classList.toggle('on', ghost); render3D(); }};
 const btnCtx = document.getElementById('btnContext');
 if (btnCtx) btnCtx.onclick = e => {{ showCtx = !showCtx; e.target.classList.toggle('on', showCtx); render3D(); }};
+
+document.getElementById('btnMatrix').onclick = e => {{
+  stopPlay();
+  matrixMode = !matrixMode;
+  e.target.classList.toggle('on', matrixMode);
+  e.target.textContent = matrixMode ? '零件矩阵：开' : '零件矩阵：关';
+  if (matrixMode) {{ yaw = 0.78; pitch = 0.88; dist = matrixSpan * 1.45; }}
+  else {{ yaw = 0.72; pitch = 0.45; dist = gSpan * 1.45; }}
+  render3D();
+}};
+
 const presets = {{ iso: [0.72, 0.45], front: [-1.57, 0.05], side: [0.0, 0.05], top: [0.0, 1.44] }};
 document.querySelectorAll('[data-cam]').forEach(b => {{
-  b.onclick = () => {{ [yaw, pitch] = presets[b.dataset.cam]; dist = gSpan * 1.45; render3D(); }};
+  b.onclick = () => {{
+    [yaw, pitch] = presets[b.dataset.cam];
+    dist = (matrixMode ? matrixSpan : gSpan) * 1.45;
+    render3D();
+  }};
 }});
 window.addEventListener('resize', render3D);
 
@@ -686,6 +929,8 @@ document.querySelectorAll('[data-chk]').forEach(cb => {{
   cb.onchange = () => {{ saved[k] = cb.checked; localStorage.setItem({json.dumps(storage_key)}, JSON.stringify(saved)); }};
 }});
 
+renderPartList();
+renderStepPanel();
 render3D();
 </script>
 </body>
@@ -701,7 +946,7 @@ def main() -> int:
         print("Usage: python3 tools/fab_cockpit/build_cockpit.py <guide/cockpit-manifest.json>", file=sys.stderr)
         return 2
     out = compile_cockpit(Path(sys.argv[1]))
-    print(f"[FAB-COCKPIT] Compiled standardized WebGL offline cockpit: {out} ({out.stat().st_size:,d} bytes)")
+    print(f"[FAB-COCKPIT] Compiled standardized WebGL v1.2 offline cockpit: {out} ({out.stat().st_size:,d} bytes)")
     return 0
 
 

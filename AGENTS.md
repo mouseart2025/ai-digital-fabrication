@@ -15,9 +15,9 @@
 3. **Stage 2｜实测尺寸核验与单源约束（[LSN-0018](knowledge/lessons/LSN-0018-cots-module-dimension-and-cad-acquisition-pipeline.md)）**
    - 优先读取 `catalog/seeed-cots/*.yaml` 与 `catalog/seeed-cots/bases/` 获取经过实测的外形包络、安装孔、立式插座拔插净空与 KiCad 封装；若器件不在库中，必须严格按 [AI 自主研究硬件文档 5 步协议](catalog/seeed-cots/RESEARCH-PROTOCOL.md) 检索官方 Wiki / Datasheet 核定尺寸、标注 `evidence_level` 并运行 `python3 scripts/validate_catalog.py` 补录入库，**严禁凭记忆编造尺寸**。
    - 锁定 `constraints.yaml` 与 `genome.json` 作为机械与电子的单一真相源。
-4. **Stage 3｜机电软同源生成**：用零依赖 Python 脚本单源产出水密 STL / 激光 SVG、2 层 KiCad PCB（`.kicad_pcb` + `.kicad_dru`）、嵌入式固件与 1:1 BOM CSV。
-5. **Stage 4｜真引擎硬门禁自检**：必须通过 STL 水密/全行程防穿模/安装螺孔射线通畅校验，以及 KiCad 9 CLI 原生 `ZONE_FILLER` 铺铜 + `0 errors / 0 unconnected` DRC + 双面覆铜蓝图导出（若用户本机未装 KiCad，需如实说明并提供安装与运行指引，不得伪造 DRC 通过）。
-6. **Stage 5｜统一驾驶舱编译与 4 图视觉检视闭环**：**不再从零手写前端 HTML/3D/PCB 渲染器**——按 [tools/fab_cockpit/manifest-schema.md](tools/fab_cockpit/manifest-schema.md) 产出 `guide/cockpit-manifest.json`（强制内联 `kicad-cli pcb export svg` 导出的真实双面覆铜蓝图，严禁手画简笔画 PCB），运行 `python3 tools/fab_cockpit/build_cockpit.py guide/cockpit-manifest.json` 编译统一柴火×Seeed 离线驾驶舱；随后运行 `python3 tools/fab_gates/visual_gate.py <project_or_workspace>` 生成 `guide/_qa_shots/*.png` 四张体检图并完成视觉自检，最后打包 6 目录制造 ZIP。
+4. **Stage 3｜机电软同源生成**：用零依赖 Python 脚本（可复用 `tools/fab_cad/primitives.py` 真圆弧原语、`catalog/tolerances.yaml` 公差表与 `tools/fab_wiring/render_wiring.py` 避障接线图编译器）单源产出水密 STL / 激光 SVG、**KiCad 9 原理图（`.kicad_sch`）+ 2 层 PCB（`.kicad_pcb` + `.kicad_dru`）**、嵌入式固件与 1:1 BOM CSV。
+5. **Stage 4｜真引擎硬门禁自检**：必须通过 STL 水密/全行程防穿模/安装螺孔射线通畅校验、KiCad 9 CLI 原生原理图 ERC（`kicad-cli sch erc`）与 `ZONE_FILLER` 铺铜 + `0 errors / 0 unconnected / 0 drill_hazards / 0 silk_overlaps / 0 silk_over_copper` DRC + 原理图/双面覆铜蓝图 SVG 导出，以及 `tools/fab_gates/firmware_gate.py` 固件静态/编译校验（若用户本机未装 KiCad 或固件编译器，需如实说明并提供安装指引，不得伪造通过）。
+6. **Stage 5｜统一驾驶舱编译（v1.2）与视觉检视闭环**：**不再从零手写前端 HTML/3D/PCB 渲染器**——按 [tools/fab_cockpit/manifest-schema.md](tools/fab_cockpit/manifest-schema.md) 产出 `guide/cockpit-manifest.json`（含 `pcb.schematic_svg`、`pcb.fcu_svg/bcu_svg`、`wiring_svg` 三图分离，以及 `assembly_steps`、`parts[].category/step`、`hardware_items` 与 `context_volumes`），运行 `python3 tools/fab_cockpit/build_cockpit.py guide/cockpit-manifest.json` 编译带 **WebGL 1.0 硬件深度缓冲、零件矩阵平铺、分类零件清单与分步装配引导** 的离线驾驶舱；随后运行 `python3 tools/fab_gates/visual_gate.py <project_or_workspace>` 生成 `guide/_qa_shots/*.png` 体检图并完成视觉自检，最后打包 6 目录制造 ZIP。
 
 ## 1. 启动阅读顺序
 

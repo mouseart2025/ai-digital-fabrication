@@ -137,6 +137,7 @@ def run_visual_gate(workspace_dir: Path) -> dict[str, Any]:
     qa_dir.mkdir(parents=True, exist_ok=True)
 
     targets = [
+        ("schematic", "00-schematic.png", ["electronics/schematic/*.svg", "electronics/pcb/*schematic*.svg", "schematic/*schematic*.svg"]),
         ("pcb_fcu", "01-pcb-fcu.png", ["electronics/pcb/*top*.svg", "electronics/pcb/*fcu*.svg", "electronics/pcb/*routing*.svg"]),
         ("pcb_bcu", "02-pcb-bcu.png", ["electronics/pcb/*bottom*.svg", "electronics/pcb/*bcu*.svg"]),
         ("wiring", "03-wiring.png", ["schematic/*wiring*.svg", "design/*wiring*.svg"]),
@@ -147,7 +148,7 @@ def run_visual_gate(workspace_dir: Path) -> dict[str, Any]:
     for key, out_name, pats in targets:
         src = _find_first(ws, pats)
         if not src:
-            shots[key] = {"status": "MISSING_SOURCE"}
+            shots[key] = {"status": "MISSING_OPTIONAL" if key == "schematic" else "MISSING_SOURCE"}
             continue
         out_png = qa_dir / out_name
         backend = _render_svg_to_png(src, out_png)

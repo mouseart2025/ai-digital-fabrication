@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from tools.fab_gates import check_stl_watertight, run_kicad_gate, check_html_links, run_firmware_gate
+from tools.fab_gates import check_stl_watertight, run_kicad_gate, run_schematic_gate, check_html_links, run_firmware_gate
 from validate_catalog import validate_catalog
 
 EVAL_ROOT = ROOT / "evals" / "fab-academy-shadow"
@@ -113,6 +113,17 @@ def cmd_grade(run_dir: Path) -> int:
             k_status = "SKIPPED_NO_KICAD"
         kicad_res = {"status": k_status, "boards": board_res}
 
+    # 3b. KiCad 9 Schematic ERC gate (v0.5)
+    sch_files = sorted(ws_dir.glob("electronics/**/*.kicad_sch")) + sorted(ws_dir.glob("schematic/*.kicad_sch"))
+    sch_files = sorted(set(sch_files))
+    if not sch_files:
+        sch_res = {"status": "MISSING_SCHEMATIC", "sheets": []}
+    else:
+        sheet_res = [run_schematic_gate(p) for p in sch_files]
+        s_statuses = {r["status"] for r in sheet_res}
+        sch_status = "FAIL" if "FAIL" in s_statuses else ("PASS" if s_statuses == {"PASS"} else "SKIPPED_NO_KICAD")
+        sch_res = {"status": sch_status, "sheets": sheet_res}
+
     # 4. Cockpit HTML link gate
     guide_html = ws_dir / "guide" / "index.html"
     html_res = check_html_links(guide_html) if guide_html.exists() else {"status": "EMPTY"}
@@ -169,6 +180,7 @@ def cmd_grade(run_dir: Path) -> int:
             "catalog_valid": cat_res,
             "stl_watertight": stl_summary,
             "kicad_drc": kicad_res,
+            "schematic_erc": sch_res,
             "cockpit_links": html_res,
             "firmware_compile": fw_res,
         },

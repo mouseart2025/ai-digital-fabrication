@@ -215,11 +215,71 @@ def run_kicad_gate(pcb_path: Path, refill_zones: bool = True) -> dict[str, Any]:
     }
 
 
+def run_schematic_gate(sch_path: Path) -> dict[str, Any]:
+    """Run native KiCad 9 CLI ERC on a `.kicad_sch` schematic file (ARCH v0.5)."""
+    if not sch_path.exists():
+        return {"status": "MISSING", "error": f"Missing schematic file: {sch_path}"}
+
+    sch_dir = sch_path.parent
+    sch_svgs = sorted(
+        p.name for p in list(sch_dir.glob("*schematic*.svg")) + list(sch_dir.glob(f"{sch_path.stem}*.svg"))
+    )
+    sch_svgs = sorted(set(sch_svgs))
+
+    kicad_cli = find_kicad_cli()
+    if not kicad_cli:
+        return {
+            "status": "SKIPPED_NO_KICAD",
+            "file": sch_path.name,
+            "schematic_svgs": sch_svgs,
+            "has_schematic_svg": len(sch_svgs) > 0,
+            "errors": None,
+            "warnings": None,
+            "install_hint": "Install KiCad 9.0+ to enable native `kicad-cli sch erc`.",
+        }
+
+    with tempfile.TemporaryDirectory(prefix="fab_kicad_erc_") as tmpd:
+        erc_json = Path(tmpd) / "erc.json"
+        res = subprocess.run(
+            [
+                kicad_cli, "sch", "erc",
+                "--format", "json",
+                "--severity-all",
+                "--output", str(erc_json),
+                str(sch_path),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        if res.returncode not in (0, 5) or not erc_json.exists():
+            return {"status": "FAIL", "file": sch_path.name, "error": (res.stderr.strip() or res.stdout.strip())[:300]}
+
+        report = json.loads(erc_json.read_text(encoding="utf-8"))
+        sheets = report.get("sheets", [])
+        violations = [v for s in sheets for v in s.get("violations", [])]
+        errors = [v for v in violations if v.get("severity") == "error"]
+        warnings = [v for v in violations if v.get("severity") == "warning"]
+        warn_counts = Counter(v.get("type", "unknown") for v in warnings)
+
+    passed = len(errors) == 0
+    return {
+        "status": "PASS" if passed else "FAIL",
+        "erc_passed": passed,
+        "file": sch_path.name,
+        "errors": len(errors),
+        "warnings": len(warnings),
+        "warning_breakdown": dict(warn_counts),
+        "schematic_svgs": sch_svgs,
+        "has_schematic_svg": len(sch_svgs) > 0,
+    }
+
+
 def main() -> int:
     if len(sys.argv) < 2:
-        print("Usage: python3 tools/fab_gates/kicad_gate.py <board.kicad_pcb>", file=sys.stderr)
+        print("Usage: python3 tools/fab_gates/kicad_gate.py <board.kicad_pcb|sheet.kicad_sch>", file=sys.stderr)
         return 2
-    res = run_kicad_gate(Path(sys.argv[1]), refill_zones=False)
+    target = Path(sys.argv[1])
+    res = run_schematic_gate(target) if target.suffix == ".kicad_sch" else run_kicad_gate(target, refill_zones=False)
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0 if res["status"] in ("PASS", "SKIPPED_NO_KICAD") else 1
 
