@@ -4,6 +4,21 @@ All notable changes to the **AI Digital Fabrication** foundation are documented 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses Semantic Versioning (`0.x.y` during E2 digital verification; `1.0.0` upon the first full E3 physical fabrication & caliper-calibrated loop).
 
+## [0.8.3] - 2026-12-10
+
+### Added
+- **2D Filleted Profile Revolution, 1:1 Cross-Section SVG & Positive-Fit Assertions** (`tools/fab_cad/profiles.py`, `tools/fab_cad/README.md`):
+  - `fillet_polygon_2d()` & `arc_points()`: builds smooth 2D `(r, z)` cross-sections with true circular-arc fillets (auto-clamped against self-intersection), eliminating sharp cylinder/cone stacks and inverted `-=` chamfer bugs on rotational shells, bowls, and blind-top knobs.
+  - `revolve_profile_manifold()` & `revolve_profile_tris()`: 360° revolution into guaranteed outward-normal watertight solids (supports both `manifold3d` and zero-dependency pure-Python STL triangle output).
+  - `export_section_svg()`: renders millimeter-calibrated 1:1 `design/section-xz.svg` engineering cross-sections overlaying revolved shells, real COTS envelopes (PCB, LED ring, encoder + true datasheet shaft), port-clearance rays, and live `H/D` ratio readouts.
+  - `assert_shaft_engagement()` & `assert_proportion_budget()`: positive-fit assertions that catch zero/shallow shaft engagement, knob top punch-through, and concept-to-CAD `H/D` aspect-ratio drift.
+
+### Changed
+- **Three-Stage Render-to-CAD Fidelity Workflow** (`AGENTS.md` Stage 1, Rule 3, Rule 12):
+  - **Stage 1**: keep candidate exploration lightweight (2–3 single 3/4 renders); once the user selects one concept, generate **1 white-background Orthographic ID Concept Sheet** (Front + Side + Top + optional exploded view) for the chosen option only (strictly for external silhouette & parting intent, never as millimeter internal blueprints), and lock 5 dimensionless ratios (`H/D`, upper/lower split, bottom taper, key control ratio, seam style) into `constraints.yaml`.
+  - **Rule 3**: ban stretching/faking COTS dimensions inside collision scripts; require positive-fit assertions alongside zero-penetration checks.
+  - **Rule 12**: mandate 2D filleted `revolve` profiles for rotational organic enclosures and 1:1 `design/section-xz.svg` cross-section output before 3D sign-off.
+
 ## [0.8.2] - 2026-12-10
 
 ### Fixed

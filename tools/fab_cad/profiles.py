@@ -1,0 +1,452 @@
+#!/usr/bin/env python3
+"""Parametric 2D Filleted Profile Revolution, 1:1 Cross-Section SVG & Engagement Assertions (v0.8.3).
+
+Solves the #1 industrial-design-to-CAD fidelity gap for rotational enclosures,
+diffuser bowls, and blind-top knobs:
+  1. `fillet_polygon_2d()` & `arc_points()`: build smooth 2D `(r, z)` cross-sections
+     with true circular-arc fillets (eliminating sharp cylinder/cone stacks and
+     inverted `-=` chamfer bugs).
+  2. `revolve_profile_manifold()` / `revolve_profile_tris()`: revolve 2D profiles
+     360 deg into guaranteed outward-normal watertight 3D solids (manifold3d or
+     zero-dependency pure Python triangle fallback).
+  3. `export_section_svg()`: render a 1:1 millimeter-calibrated X-Z engineering
+     cross-section SVG overlaying revolved shells, real COTS envelopes (PCB,
+     LED ring, encoder + true shaft length), and port-clearance rays.
+  4. `assert_shaft_engagement()` & `assert_proportion_budget()`: positive-fit
+     assertions preventing fake/stretched COTS geometry and H/D drift.
+"""
+
+from __future__ import annotations
+
+import html
+import math
+from pathlib import Path
+from typing import Any, Sequence
+
+
+Point2D = tuple[float, float]
+
+
+def _signed_area_2d(pts: Sequence[Point2D]) -> float:
+    area = 0.0
+    n = len(pts)
+    for i in range(n):
+        x0, y0 = pts[i]
+        x1, y1 = pts[(i + 1) % n]
+        area += x0 * y1 - x1 * y0
+    return 0.5 * area
+
+
+def arc_points(
+    cx: float,
+    cz: float,
+    radius: float,
+    start_deg: float,
+    end_deg: float,
+    steps: int = 16,
+    include_end: bool = True,
+) -> list[Point2D]:
+    """Sample points along a circular arc in the 2D (r, z) plane."""
+    steps = max(2, int(steps))
+    out: list[Point2D] = []
+    count = steps + 1 if include_end else steps
+    for i in range(count):
+        t = i / steps
+        ang = math.radians(start_deg + (end_deg - start_deg) * t)
+        out.append((cx + radius * math.cos(ang), cz + radius * math.sin(ang)))
+    return out
+
+
+def fillet_polygon_2d(
+    pts: Sequence[Point2D],
+    radii: dict[int, float] | Sequence[float] | float,
+    arc_segs: int = 10,
+) -> list[Point2D]:
+    """Round selected corners of a closed 2D (r, z) polygon with true circular arcs.
+
+    Parameters
+    ----------
+    pts : sequence of (r, z)
+        Closed polygon vertices (without repeating the first vertex at the end).
+    radii : dict[int, float] | sequence[float] | float
+        Corner fillet radii in mm. Pass a dict `{vertex_index: radius_mm}` to fillet
+        specific corners (recommended), a list matching `len(pts)`, or a single float.
+        Radii are automatically clamped to `0.45 * min(edge_prev, edge_next)` so
+        adjacent fillets never self-intersect.
+    arc_segs : int
+        Number of line segments per rounded corner (default 10).
+    """
+    n = len(pts)
+    if n < 3:
+        return list(pts)
+
+    if isinstance(radii, (int, float)):
+        r_map = {i: float(radii) for i in range(n)}
+    elif isinstance(radii, dict):
+        r_map = {int(k) % n: float(v) for k, v in radii.items()}
+    else:
+        r_map = {i: float(radii[i]) for i in range(min(n, len(radii)))}
+
+    out: list[Point2D] = []
+    segs = max(2, int(arc_segs))
+
+    for i in range(n):
+        p_prev = pts[(i - 1) % n]
+        p_curr = pts[i]
+        p_next = pts[(i + 1) % n]
+        req_r = r_map.get(i, 0.0)
+        if req_r <= 1e-6:
+            out.append((float(p_curr[0]), float(p_curr[1])))
+            continue
+
+        v1x, v1y = p_prev[0] - p_curr[0], p_prev[1] - p_curr[1]
+        v2x, v2y = p_next[0] - p_curr[0], p_next[1] - p_curr[1]
+        l1 = math.hypot(v1x, v1y)
+        l2 = math.hypot(v2x, v2y)
+        if l1 < 1e-6 or l2 < 1e-6:
+            out.append((float(p_curr[0]), float(p_curr[1])))
+            continue
+
+        u1x, u1y = v1x / l1, v1y / l1
+        u2x, u2y = v2x / l2, v2y / l2
+        dot = max(-1.0, min(1.0, u1x * u2x + u1y * u2y))
+        theta = math.acos(dot)
+        if theta < 1e-3 or abs(math.pi - theta) < 1e-3:
+            out.append((float(p_curr[0]), float(p_curr[1])))
+            continue
+
+        half_t = theta * 0.5
+        tan_half = math.tan(half_t)
+        max_dist = 0.45 * min(l1, l2)
+        dist = min(req_r / tan_half, max_dist)
+        eff_r = dist * tan_half
+        if eff_r <= 1e-5:
+            out.append((float(p_curr[0]), float(p_curr[1])))
+            continue
+
+        t1x, t1y = p_curr[0] + u1x * dist, p_curr[1] + u1y * dist
+        t2x, t2y = p_curr[0] + u2x * dist, p_curr[1] + u2y * dist
+
+        bx, by = u1x + u2x, u1y + u2y
+        bl = math.hypot(bx, by)
+        if bl < 1e-8:
+            out.append((float(p_curr[0]), float(p_curr[1])))
+            continue
+        bx /= bl
+        by /= bl
+        c_dist = eff_r / math.sin(half_t)
+        cx, cz = p_curr[0] + bx * c_dist, p_curr[1] + by * c_dist
+
+        a1 = math.atan2(t1y - cz, t1x - cx)
+        a2 = math.atan2(t2y - cz, t2x - cx)
+        da = a2 - a1
+        while da > math.pi:
+            da -= 2.0 * math.pi
+        while da < -math.pi:
+            da += 2.0 * math.pi
+
+        for s in range(segs + 1):
+            ang = a1 + da * (s / segs)
+            out.append((cx + eff_r * math.cos(ang), cz + eff_r * math.sin(ang)))
+
+    # Deduplicate consecutive near-identical vertices
+    cleaned: list[Point2D] = []
+    for p in out:
+        if not cleaned or math.hypot(p[0] - cleaned[-1][0], p[1] - cleaned[-1][1]) > 1e-5:
+            cleaned.append(p)
+    if len(cleaned) > 2 and math.hypot(cleaned[0][0] - cleaned[-1][0], cleaned[0][1] - cleaned[-1][1]) <= 1e-5:
+        cleaned.pop()
+    return cleaned
+
+
+def _prepare_ccw_profile(pts_2d: Sequence[Point2D]) -> list[Point2D]:
+    pts = [(max(0.0, float(r)), float(z)) for r, z in pts_2d]
+    if len(pts) < 3:
+        raise ValueError("2D profile must have at least 3 vertices")
+    if _signed_area_2d(pts) < 0:
+        pts.reverse()
+    return pts
+
+
+def revolve_profile_manifold(pts_2d: Sequence[Point2D], circular_segments: int = 96) -> Any:
+    """Revolve a closed 2D `(r, z)` profile (`r >= 0`) 360 deg around Z via `manifold3d`.
+
+    Automatically enforces CCW winding so the resulting Manifold always has
+    outward normals and positive signed volume.
+    """
+    from manifold3d import CrossSection, Manifold  # lazy import so pure-Python callers work without manifold3d
+
+    pts = _prepare_ccw_profile(pts_2d)
+    cs = CrossSection([pts])
+    return Manifold.revolve(cs, max(16, int(circular_segments)))
+
+
+def revolve_profile_tris(
+    pts_2d: Sequence[Point2D],
+    circular_segments: int = 96,
+) -> list[tuple[tuple[float, float, float], tuple[float, float, float], tuple[float, float, float]]]:
+    """Zero-dependency pure-Python 360-deg revolution of a closed 2D `(r, z)` profile.
+
+    Returns outward-oriented triangles directly compatible with
+    `tools/fab_cad/primitives.write_binary_stl()`.
+    """
+    pts = _prepare_ccw_profile(pts_2d)
+    n_pts = len(pts)
+    segs = max(16, int(circular_segments))
+    angles = [2.0 * math.pi * k / segs for k in range(segs)]
+    cos_a = [math.cos(a) for a in angles]
+    sin_a = [math.sin(a) for a in angles]
+
+    tris: list[tuple[tuple[float, float, float], tuple[float, float, float], tuple[float, float, float]]] = []
+    eps = 1e-6
+
+    for i in range(n_pts):
+        r0, z0 = pts[i]
+        r1, z1 = pts[(i + 1) % n_pts]
+        if r0 <= eps and r1 <= eps:
+            continue
+        for k in range(segs):
+            kn = (k + 1) % segs
+            p00 = (r0 * cos_a[k], r0 * sin_a[k], z0)
+            p01 = (r0 * cos_a[kn], r0 * sin_a[kn], z0)
+            p10 = (r1 * cos_a[k], r1 * sin_a[k], z1)
+            p11 = (r1 * cos_a[kn], r1 * sin_a[kn], z1)
+            if r0 <= eps:
+                tris.append((p00, p11, p10))
+            elif r1 <= eps:
+                tris.append((p00, p01, p10))
+            else:
+                tris.append((p00, p01, p11))
+                tris.append((p00, p11, p10))
+    return tris
+
+
+def export_section_svg(
+    out_path: Path | str,
+    parts_2d: Sequence[dict[str, Any]],
+    cots_boxes: Sequence[dict[str, Any]] | None = None,
+    rays: Sequence[dict[str, Any]] | None = None,
+    title: str = "1:1 Engineering Cross-Section (X-Z)",
+    scale_px_per_mm: float = 6.0,
+) -> Path:
+    """Export a millimeter-calibrated 2D X-Z cross-section SVG for instant visual & DFM QA.
+
+    Parameters
+    ----------
+    out_path : Path | str
+        Destination SVG path (e.g. `design/section-xz.svg`).
+    parts_2d : sequence of dict
+        Each dict describes a 2D section polygon:
+          - `name`: label
+          - `points`: list of `(r, z)` (if `mirror=True`, default) or full `(x, z)` if `mirror=False`
+          - `color`: hex color (default `#8B5E3C`)
+          - `alpha`: fill opacity (default `0.38`)
+          - `mirror`: bool (default `True` — mirrors `r >= 0` profile across X=0)
+    cots_boxes : optional sequence of dict
+        Real-dimension internal hardware boxes drawn at exact `(x0, z0, x1, z1)` mm:
+          - `name`: label (e.g. `"PCB Ø60×1.6"`, `"EC11 shaft 15mm"`)
+          - `rect`: `(x0, z0, x1, z1)` in mm
+          - `color`: hex color (default `#059669`)
+    rays : optional sequence of dict
+        Clearance/insertion rays (e.g. USB-C cable corridor):
+          - `name`: label
+          - `p0`: `(x0, z0)`, `p1`: `(x1, z1)` in mm
+          - `color`: hex color (default `#DC2626`)
+    """
+    out = Path(out_path)
+    cots_boxes = list(cots_boxes or [])
+    rays = list(rays or [])
+
+    min_x = float("inf")
+    max_x = float("-inf")
+    min_z = 0.0
+    max_z = float("-inf")
+
+    def _acc(x: float, z: float) -> None:
+        nonlocal min_x, max_x, min_z, max_z
+        if x < min_x: min_x = x
+        if x > max_x: max_x = x
+        if z < min_z: min_z = z
+        if z > max_z: max_z = z
+
+    for p in parts_2d:
+        mirror = p.get("mirror", True)
+        for r, z in p.get("points", []):
+            _acc(r, z)
+            if mirror:
+                _acc(-r, z)
+    for b in cots_boxes:
+        x0, z0, x1, z1 = b["rect"]
+        _acc(x0, z0); _acc(x1, z1)
+    for ry in rays:
+        _acc(*ry["p0"]); _acc(*ry["p1"])
+
+    if not math.isfinite(min_x):
+        min_x, max_x, min_z, max_z = -50.0, 50.0, 0.0, 50.0
+
+    span_x = max(10.0, max_x - min_x)
+    span_z = max(10.0, max_z - min_z)
+    pad_mm = 12.0
+    vx0, vx1 = min_x - pad_mm, max_x + pad_mm
+    vz0, vz1 = min_z - pad_mm * 0.8, max_z + pad_mm * 1.1
+
+    header_h = 54.0
+    legend_h = 34.0
+    w = (vx1 - vx0) * scale_px_per_mm
+    h = (vz1 - vz0) * scale_px_per_mm + header_h + legend_h
+
+    def sx(x: float) -> float:
+        return (x - vx0) * scale_px_per_mm
+
+    def sz(z: float) -> float:
+        return header_h + (vz1 - z) * scale_px_per_mm
+
+    hd_ratio = span_z / span_x if span_x > 1e-6 else 0.0
+    elems: list[str] = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:.0f}" height="{h:.0f}" viewBox="0 0 {w:.1f} {h:.1f}" '
+        f'style="background:#FBF8F1;font-family:-apple-system,BlinkMacSystemFont,sans-serif;">',
+        f'<text x="16" y="24" font-size="14" font-weight="700" fill="#18181B">{html.escape(title)}</text>',
+        f'<text x="16" y="42" font-size="11.5" fill="#52525B">'
+        f'Envelope: D={span_x:.1f} mm · H={span_z:.1f} mm · H/D={hd_ratio:.2f} · Grid=10 mm</text>',
+    ]
+
+    # 10 mm engineering grid
+    gx_start = int(math.floor(vx0 / 10.0) * 10)
+    gx_end = int(math.ceil(vx1 / 10.0) * 10)
+    gz_start = int(math.floor(vz0 / 10.0) * 10)
+    gz_end = int(math.ceil(vz1 / 10.0) * 10)
+    for gx in range(gx_start, gx_end + 1, 10):
+        px = sx(gx)
+        is_axis = gx == 0
+        col = "#94A3B8" if is_axis else "#E5E1D8"
+        dash = ' stroke-dasharray="4,3"' if is_axis else ""
+        elems.append(f'<line x1="{px:.1f}" y1="{header_h:.1f}" x2="{px:.1f}" y2="{h - legend_h:.1f}" stroke="{col}" stroke-width="{1.2 if is_axis else 0.8}"{dash}/>')
+    for gz in range(gz_start, gz_end + 1, 10):
+        py = sz(gz)
+        is_bed = gz == 0
+        col = "#18181B" if is_bed else "#E5E1D8"
+        elems.append(f'<line x1="0" y1="{py:.1f}" x2="{w:.1f}" y2="{py:.1f}" stroke="{col}" stroke-width="{1.5 if is_bed else 0.8}"/>')
+        if is_bed:
+            elems.append(f'<text x="8" y="{py - 4:.1f}" font-size="10" font-weight="700" fill="#18181B">Z=0 Build Plate</text>')
+
+    # Revolved / 2D shell polygons
+    legend_items: list[tuple[str, str]] = []
+    for p in parts_2d:
+        pts = p.get("points", [])
+        if len(pts) < 3:
+            continue
+        col = p.get("color", "#8B5E3C")
+        alpha = float(p.get("alpha", 0.36))
+        name = str(p.get("name", "part"))
+        legend_items.append((name, col))
+        polys = [pts]
+        if p.get("mirror", True):
+            polys.append([(-r, z) for r, z in pts])
+        for poly in polys:
+            d_str = " ".join(f"{sx(x):.1f},{sz(z):.1f}" for x, z in poly)
+            elems.append(
+                f'<polygon points="{d_str}" fill="{html.escape(col)}" fill-opacity="{alpha:.2f}" '
+                f'stroke="{html.escape(col)}" stroke-width="1.6" stroke-linejoin="round"/>'
+            )
+
+    # COTS hardware envelopes (PCB, encoder, true shaft, LED ring, screws)
+    for b in cots_boxes:
+        x0, z0, x1, z1 = b["rect"]
+        col = b.get("color", "#059669")
+        name = str(b.get("name", "COTS"))
+        rx = sx(min(x0, x1))
+        ry = sz(max(z0, z1))
+        rw = abs(x1 - x0) * scale_px_per_mm
+        rh = abs(z1 - z0) * scale_px_per_mm
+        elems.append(
+            f'<rect x="{rx:.1f}" y="{ry:.1f}" width="{rw:.1f}" height="{rh:.1f}" '
+            f'fill="{html.escape(col)}" fill-opacity="0.28" stroke="{html.escape(col)}" stroke-width="1.4"/>'
+        )
+        elems.append(
+            f'<text x="{rx + rw / 2:.1f}" y="{ry + rh / 2 + 3.5:.1f}" text-anchor="middle" '
+            f'font-size="9.5" font-weight="700" fill="#0F172A">{html.escape(name)}</text>'
+        )
+
+    # Clearance / insertion rays (e.g. USB-C cable)
+    for ry in rays:
+        x0, z0 = ry["p0"]
+        x1, z1 = ry["p1"]
+        col = ry.get("color", "#DC2626")
+        name = str(ry.get("name", "Ray"))
+        elems.append(
+            f'<line x1="{sx(x0):.1f}" y1="{sz(z0):.1f}" x2="{sx(x1):.1f}" y2="{sz(z1):.1f}" '
+            f'stroke="{html.escape(col)}" stroke-width="2.0" stroke-dasharray="5,3"/>'
+        )
+        elems.append(
+            f'<text x="{(sx(x0)+sx(x1))/2:.1f}" y="{(sz(z0)+sz(z1))/2 - 5:.1f}" text-anchor="middle" '
+            f'font-size="9.5" font-weight="700" fill="{html.escape(col)}">{html.escape(name)}</text>'
+        )
+
+    # Compact legend footer
+    lx = 16.0
+    ly = h - 12.0
+    for name, col in legend_items[:6]:
+        elems.append(f'<rect x="{lx:.1f}" y="{ly - 9:.1f}" width="10" height="10" rx="2" fill="{html.escape(col)}" fill-opacity="0.65" stroke="{html.escape(col)}"/>')
+        elems.append(f'<text x="{lx + 14:.1f}" y="{ly:.1f}" font-size="10.5" fill="#18181B">{html.escape(name)}</text>')
+        lx += 18.0 + len(name) * 9.5
+
+    elems.append("</svg>")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(elems), encoding="utf-8")
+    return out
+
+
+def assert_shaft_engagement(
+    encoder_top_w: float,
+    shaft_len_mm: float,
+    knob_bore_bottom_w: float,
+    knob_top_w: float,
+    min_engagement_mm: float = 5.0,
+    min_top_wall_mm: float = 1.6,
+) -> dict[str, float]:
+    """Positive-fit assertion for rotary encoder / potentiometer shaft into a blind-top knob.
+
+    Prevents both:
+      - Zero/insufficient shaft engagement (e.g., 15 mm shaft barely reaching knob bottom), and
+      - Through-hole punch-out on top of a blind-top knob.
+    """
+    shaft_tip_w = encoder_top_w + shaft_len_mm
+    engagement = shaft_tip_w - knob_bore_bottom_w
+    top_wall = knob_top_w - shaft_tip_w
+    if engagement < min_engagement_mm:
+        raise AssertionError(
+            f"Shaft engagement {engagement:.2f} mm < required {min_engagement_mm:.2f} mm "
+            f"(encoder_top={encoder_top_w}, shaft_len={shaft_len_mm}, knob_bore_bottom={knob_bore_bottom_w}). "
+            "Never stretch the shaft in collision scripts — raise the encoder or lower the knob."
+        )
+    if top_wall < min_top_wall_mm:
+        raise AssertionError(
+            f"Knob blind-top wall thickness {top_wall:.2f} mm < required {min_top_wall_mm:.2f} mm "
+            f"(shaft_tip={shaft_tip_w}, knob_top={knob_top_w})."
+        )
+    return {
+        "shaft_tip_w_mm": round(shaft_tip_w, 2),
+        "engagement_mm": round(engagement, 2),
+        "knob_top_wall_mm": round(top_wall, 2),
+    }
+
+
+def assert_proportion_budget(
+    actual_diameter_mm: float,
+    actual_height_mm: float,
+    target_hd_ratio: float,
+    tolerance: float = 0.06,
+) -> dict[str, float]:
+    """Verify the 3D envelope H/D aspect ratio stays locked to the calibrated concept sheet."""
+    actual_hd = actual_height_mm / max(1e-6, actual_diameter_mm)
+    delta = actual_hd - target_hd_ratio
+    if abs(delta) > tolerance:
+        raise AssertionError(
+            f"Proportion drift: actual H/D = {actual_hd:.3f} ({actual_height_mm:.1f}/{actual_diameter_mm:.1f} mm) "
+            f"differs from calibrated target {target_hd_ratio:.3f} by {delta:+.3f} (limit ±{tolerance:.3f})."
+        )
+    return {
+        "actual_hd_ratio": round(actual_hd, 3),
+        "target_hd_ratio": round(target_hd_ratio, 3),
+        "delta": round(delta, 3),
+    }

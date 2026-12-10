@@ -15,3 +15,10 @@
      python3 tools/fab_cad/step_export.py check-env
      python3 tools/fab_cad/step_export.py audit <project>/design/exports
      ```
+
+3. **`profiles.py`（v0.8.3 新增：2D 圆角截面旋转建模 + 1:1 剖面工程图 + 正向配合断言）**
+   - 解决旋转体外壳、磨砂灯碗、盲孔旋钮用直筒布尔硬拼导致“无圆角、倒角写反、顶面打穿、轴够不到”的问题：
+     - `fillet_polygon_2d(pts, radii)` & `arc_points(...)`：在 2D `(r, z)` 平面构造带真实圆弧倒角与弧形收底的封闭轮廓。
+     - `revolve_profile_manifold(pts_2d, circular_segments=96)` / `revolve_profile_tris(...)`：360° 旋转生成保证法线朝外的水密 3D 实体（支持 `manifold3d` 与纯 Python 零依赖双后端）。
+     - `export_section_svg(out_path, parts_2d, cots_boxes=..., rays=...)`：输出带 10 mm 网格标尺与 `H/D` 读数的 1:1 `design/section-xz.svg` 剖面工程图，直观核验壁厚、真实轴长啮合与 USB-C 通道。
+     - `assert_shaft_engagement(...)` & `assert_proportion_budget(...)`：强校验真实标准件啮合深度与外观高径比不漂移。
