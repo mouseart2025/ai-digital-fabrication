@@ -4,6 +4,19 @@ All notable changes to the **AI Digital Fabrication** foundation are documented 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses Semantic Versioning (`0.x.y` during E2 digital verification; `1.0.0` upon the first full E3 physical fabrication & caliper-calibrated loop).
 
+## [0.6.2] - 2026-12-10
+
+### Added
+- **Agent vs. Human Author Diff Audit Pipeline**:
+  - Added `scripts/run_diff_audit.py` (enforces blind-eval hygiene by refusing to unseal `reference_sealed/summary.md` until `code_grade.json` exists; extracts real STL/BOM/KiCad/firmware/cockpit telemetry into `diff_packet.md`).
+  - Added `templates/diff-report.md` with the 4-quadrant gap-analysis schema (Human Wins / Agent Wins / Shared Hard Problems / Outdated Human Practices).
+  - Upgraded **Rule 14** in `AGENTS.md` to enforce the 3-step closure loop: `grade → run_diff_audit.py → knowledge harvest`.
+- **First Systematic Agent-vs-Human Knowledge Harvest**:
+  - Audited `pilot-01-mood-indicator`, `pilot-02-distance-clock`, `pilot-03-smart-bin` (real Fab Academy 2024–2025 human-authored projects) and `pilot-09-lipo-solar-node` (Wave 5 first v0.6 `100/100` run).
+  - Authored `knowledge/reviews/REVIEW-0005-agent-vs-human-author-diff-audit.md` and `knowledge/lessons/LSN-0025-human-vs-agent-gap-harvest-and-solar-lipo-redlines.md`, and updated `knowledge/README.md` (5 reviews, 25 lessons).
+- **Wave 5 Showcase Addition (`lipo-solar-node`, 8th Featured Project)**:
+  - Published `showcase/lipo-solar-node/index.html` (compiled with WebGL v1.3 CAD engine) and `showcase/thumbs/thumb-lipo-solar-node.png`, and updated `showcase/index.html`, `README.md`, and `README.en.md`.
+
 ## [0.6.1] - 2026-12-10
 
 ### Changed
