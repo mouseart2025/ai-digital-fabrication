@@ -4,6 +4,16 @@ All notable changes to the **AI Digital Fabrication** foundation are documented 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses Semantic Versioning (`0.x.y` during E2 digital verification; `1.0.0` upon the first full E3 physical fabrication & caliper-calibrated loop).
 
+## [0.6.3] - 2026-12-10
+
+### Added
+- **Actionable KiCad PCB Root-Cause Diagnostics** (`tools/fab_gates/kicad_gate.py`): added `error_breakdown`, `layer_routing` (`f_cu_segments`, `b_cu_segments`, `via_count`, `uses_both_layers`), `origin_pad_pileup_footprints` detection (catching the KiCad `SetPosition` before `Add(pad)` API trap), and machine-readable `diagnostic_hints` for single-layer crowding, out-of-board traces, courtyard overlaps, and non-45° segments.
+- **Cylindrical Reference Volumes in 3D Cockpit** (`tools/fab_cockpit/build_cockpit.py`, `tools/fab_cockpit/manifest-schema.md`): added `shape: "cylinder"` (`diameter_mm` / `height_mm`) support to `context_volumes` so circular PCBs and cylindrical housings render accurately without square box corners poking through round shells.
+- **Knowledge & Contract Hardening**: added `LSN-0026` (capturing cold-start PCB, cascaded net-naming, and signed-clamp lessons from WorkBuddy + DS v4.1 Flash testing), updated `AGENTS.md` Rule 11, and refreshed `knowledge/README.md` (26 lessons, 5 reviews).
+
+### Fixed
+- **3D Cockpit Button Contrast Bug (v1.3.1)** (`tools/fab_cockpit/build_cockpit.py`): explicitly set `color: var(--ink)` on `.tab-btn`, `.step-chip`, and `.step-nav button` to eliminate white-on-white unselected PCB layer toggle buttons (`仅 F.Cu 顶层` / `仅 B.Cu 底层`), and recompiled all 7 showcase cockpits.
+
 ## [0.6.2] - 2026-12-10
 
 ### Added

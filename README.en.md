@@ -2,9 +2,9 @@
 
 [简体中文](README.md) ｜ **English**
 
-[![Version](https://img.shields.io/badge/version-v0.6.2-0F766E?style=flat-square)](CHANGELOG.md) [![3D Showcase](https://img.shields.io/badge/3D_Showcase-8_Projects-D97706?style=flat-square)](https://mouseart2025.github.io/ai-digital-fabrication/showcase/?lang=en) [![License](https://img.shields.io/badge/license-MIT_%2B_CC_BY--SA_4.0-18181B?style=flat-square)](LICENSE) [![CAD%20%2B%20EDA](https://img.shields.io/badge/Engine-WebGL_v1.3_%7C_KiCad_9_%7C_C%2B%2B_SIL-059669?style=flat-square)](tools/)
+[![Version](https://img.shields.io/badge/version-v0.6.3-0F766E?style=flat-square)](CHANGELOG.md) [![3D Showcase](https://img.shields.io/badge/3D_Showcase-8_Projects-D97706?style=flat-square)](https://mouseart2025.github.io/ai-digital-fabrication/showcase/?lang=en) [![License](https://img.shields.io/badge/license-MIT_%2B_CC_BY--SA_4.0-18181B?style=flat-square)](LICENSE) [![CAD%20%2B%20EDA](https://img.shields.io/badge/Engine-WebGL_v1.3_%7C_KiCad_9_%7C_C%2B%2B_SIL-059669?style=flat-square)](tools/)
 
-> **Chaihuo Makerspace × Seeed Studio Open Co-Creation Initiative (v0.6.2)**  
+> **Chaihuo Makerspace × Seeed Studio Open Co-Creation Initiative (v0.6.3)**  
 > An open-source engineering foundation that lets human makers, educators, and AI Agents build **real, printable, manufacturable, and inspectable hardware** together—from a single idea to 3D-printable STLs, KiCad 9 schematics & 2-layer PCBs, compiled firmware, and an interactive offline 3D cockpit.
 
 ---
@@ -141,7 +141,7 @@ You can contribute in **15 minutes with zero coding** via GitHub Issues (see [`C
 ├── tools/                # Deterministic toolchain (fab_gates / fab_cockpit v1.3 / fab_sch / fab_cad / fab_wiring)
 ├── evals/                # Fab Academy shadow evaluation suite & automated grading harness
 ├── projects/             # End-to-end benchmark project (Project 01 Mechanical Mimosa)
-├── knowledge/            # 25 empirical lessons (LSN-0001~0025) & 5 engineering reviews (REVIEW-0001~0005)
+├── knowledge/            # 26 empirical lessons (LSN-0001~0026) & 5 engineering reviews (REVIEW-0001~0005)
 ├── research/             # AI + EDA/CAD landscape evidence cards (RES-0001~0015)
 ├── skills/               # Fab Academy 2026 skill tree & competency cards
 ├── context/              # Chaihuo Makerspace lab profile & manufacturing baselines

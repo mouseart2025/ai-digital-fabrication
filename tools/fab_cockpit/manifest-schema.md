@@ -49,7 +49,7 @@
   ],
   "context_volumes": [
     {"name": "激光切割箱体（参考包络）", "center": [0, 0, 180], "size": [240, 220, 360], "color": "#C8A97E", "alpha": 0.16},
-    {"name": "2 层主控 PCB（参考板卡）", "center": [0, 0, 315], "size": [130, 90, 1.6], "color": "#059669", "alpha": 0.45}
+    {"name": "2 层圆形主控 PCB（圆柱参考板卡）", "shape": "cylinder", "center": [0, 0, 32], "diameter_mm": 66, "height_mm": 1.6, "color": "#059669", "alpha": 0.45}
   ],
   "assembly_json": "../design/assembly.json",
   "pcb": {

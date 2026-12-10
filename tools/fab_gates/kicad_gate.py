@@ -135,6 +135,35 @@ def check_manufacturing_outputs(pcb_path: Path) -> dict[str, Any]:
     }
 
 
+def check_layer_routing_and_pileup(pcb_path: Path) -> dict[str, Any]:
+    """Audit F.Cu vs B.Cu trace distribution, via usage, and origin pad-pileup trap."""
+    txt = pcb_path.read_text(encoding="utf-8", errors="ignore")
+    f_cu_segs = len(re.findall(r"\(segment\b[\s\S]{0,220}?\(layer\s+\"F\.Cu\"\)", txt))
+    b_cu_segs = len(re.findall(r"\(segment\b[\s\S]{0,220}?\(layer\s+\"B\.Cu\"\)", txt))
+    via_count = len(re.findall(r"\(via\b", txt))
+
+    fp_blocks = re.split(r"\n\s*\(footprint\b", txt)[1:]
+    origin_suspect_fps = 0
+    for blk in fp_blocks:
+        m_at = re.search(r"\(at\s+([-\d.]+)\s+([-\d.]+)", blk[:400])
+        if not m_at:
+            continue
+        fx, fy = float(m_at.group(1)), float(m_at.group(2))
+        if math.hypot(fx, fy) < 10.0:
+            continue
+        pad_ats = re.findall(r"\(pad\s+[^\n]*?\(at\s+([-\d.]+)\s+([-\d.]+)", blk)
+        if pad_ats and all(math.hypot(float(px) + fx, float(py) + fy) < 3.0 for px, py in pad_ats):
+            origin_suspect_fps += 1
+
+    return {
+        "f_cu_segments": f_cu_segs,
+        "b_cu_segments": b_cu_segs,
+        "via_count": via_count,
+        "uses_both_layers": (f_cu_segs > 0 and b_cu_segs > 0),
+        "origin_pad_pileup_footprints": origin_suspect_fps,
+    }
+
+
 def run_kicad_gate(pcb_path: Path, refill_zones: bool = True) -> dict[str, Any]:
     """Run native KiCad 9 zone fill + isolated DRC + trace quality & drill hazard gates."""
     if not pcb_path.exists():
@@ -142,6 +171,7 @@ def run_kicad_gate(pcb_path: Path, refill_zones: bool = True) -> dict[str, Any]:
 
     angle_res = check_trace_angles(pcb_path)
     mfg_res = check_manufacturing_outputs(pcb_path)
+    layer_res = check_layer_routing_and_pileup(pcb_path)
 
     kicad_cli = find_kicad_cli()
     if not kicad_cli:
@@ -150,6 +180,7 @@ def run_kicad_gate(pcb_path: Path, refill_zones: bool = True) -> dict[str, Any]:
             "errors": None,
             "unconnected": None,
             "trace_angles": angle_res,
+            "layer_routing": layer_res,
             "manufacturing": mfg_res,
             "install_hint": "Install KiCad 9.0+ from https://www.kicad.org/download/ to enable native ZONE_FILLER & DRC.",
         }
@@ -190,6 +221,7 @@ def run_kicad_gate(pcb_path: Path, refill_zones: bool = True) -> dict[str, Any]:
         unconnected = report.get("unconnected_items", [])
         errors = [v for v in violations if v.get("severity") == "error"]
         warnings = [v for v in violations if v.get("severity") == "warning"]
+        err_counts = Counter(v.get("type", "unknown") for v in errors)
         warn_counts = Counter(v.get("type", "unknown") for v in warnings)
 
     drill_hazards = warn_counts.get("holes_co_located", 0) + warn_counts.get("hole_to_hole", 0)
@@ -198,12 +230,35 @@ def run_kicad_gate(pcb_path: Path, refill_zones: bool = True) -> dict[str, Any]:
     drc_passed = len(errors) == 0 and len(unconnected) == 0 and drill_hazards == 0
     full_passed = drc_passed and angle_res["status"] == "PASS"
 
+    hints: list[str] = []
+    if layer_res["origin_pad_pileup_footprints"] >= 2:
+        hints.append(
+            "ORIGIN_PAD_PILEUP (LSN-0026): In KiCad pcbnew scripts, ALWAYS call fp.Add(pad) in local coordinates BEFORE fp.SetPosition()/SetOrientationDegrees()."
+        )
+    if (err_counts.get("tracks_crossing", 0) > 0 or len(unconnected) > 0) and layer_res["b_cu_segments"] == 0:
+        hints.append(
+            "SINGLE_LAYER_CROWDING (LSN-0026): All traces are on F.Cu while B.Cu has 0 segments. Route power/crossovers on B.Cu with vias instead of crossing tracks on F.Cu."
+        )
+    if err_counts.get("copper_edge_clearance", 0) > 0:
+        hints.append(
+            "OUT_OF_BOARD_OR_EDGE_CLEARANCE: Keep all copper tracks/pads >= 0.8 mm inside the board outline (for circular PCBs, verify hypot(x, y) <= R - 0.8 mm)."
+        )
+    if err_counts.get("courtyards_overlap", 0) > 0 or err_counts.get("shorting_items", 0) > 0:
+        hints.append(
+            "COMPONENT_OVERLAP_OR_SHORT: Verify no LEDs/passives overlap MCU/connector courtyards before routing."
+        )
+    if angle_res["non_45_count"] > 0:
+        hints.append(
+            f"NON_45_TRACES ({angle_res['non_45_count']} segs): Replace arbitrary-angle segments with 0/45/90 deg Manhattan+chamfer segments or native KiCad (arc ...) on circular boards."
+        )
+
     return {
         "status": "PASS" if full_passed else "FAIL",
         "drc_passed": drc_passed,
         "file": pcb_path.name,
         "zone_fill": zone_info,
         "errors": len(errors),
+        "error_breakdown": dict(err_counts),
         "warnings": len(warnings),
         "warning_breakdown": dict(warn_counts),
         "drill_hazards": drill_hazards,
@@ -211,7 +266,9 @@ def run_kicad_gate(pcb_path: Path, refill_zones: bool = True) -> dict[str, Any]:
         "silk_over_copper": silk_over_copper,
         "unconnected": len(unconnected),
         "trace_angles": angle_res,
+        "layer_routing": layer_res,
         "manufacturing": mfg_res,
+        "diagnostic_hints": hints,
     }
 
 

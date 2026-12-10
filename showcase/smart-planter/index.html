@@ -84,13 +84,13 @@ h1 { margin: 4px 0 8px; font-size: 28px; line-height: 1.2; }
 .step-body { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
 .step-desc-wrap { flex: 1; min-width: 240px; }
 .step-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.step-chip { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--ink); background: #FFF; cursor: pointer; }
-.step-chip.active { background: var(--accent-soft); box-shadow: 1px 1px 0 var(--ink); }
+.step-chip { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--ink); background: #FFF; color: var(--ink); cursor: pointer; }
+.step-chip.active { background: var(--accent-soft); color: var(--ink); box-shadow: 1px 1px 0 var(--ink); }
 .step-nav { display: flex; gap: 8px; flex-wrap: wrap; }
-.step-nav button { border: 1.5px solid var(--ink); border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 700; background: #FFF; cursor: pointer; }
+.step-nav button { border: 1.5px solid var(--ink); border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 700; background: #FFF; color: var(--ink); cursor: pointer; }
 .step-nav button.primary { background: var(--teal); color: #FFF; border-color: var(--teal); }
 .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-.tab-btn { background: var(--bg); border: 1.5px solid var(--ink); border-radius: 8px; padding: 5px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.tab-btn { background: var(--bg); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 8px; padding: 5px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
 .tab-btn.active { background: var(--ink); color: #FFFFFF; }
 .svg-stage { border: 1px solid var(--line); border-radius: 12px; background: #FFFFFF; padding: 14px; overflow: auto; text-align: center; }
 .svg-stage svg { max-width: 100%; height: auto; display: inline-block; }
@@ -60901,6 +60901,36 @@ function makeBoxBuffers(cx, cy, cz, sx, sy, sz) {
   return { pos: new Float32Array(pos), nrm: new Float32Array(nrm), count: 36, edges, edgeCount: 24 };
 }
 
+function makeCylinderBuffers(cx, cy, cz, r, h, segs = 40) {
+  const z0 = cz - h/2, z1 = cz + h/2;
+  const pos = [], nrm = [], edges = [];
+  for (let i = 0; i < segs; i++) {
+    const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+    const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+    const x0 = cx + r*c0, y0 = cy + r*s0, x1 = cx + r*c1, y1 = cy + r*s1;
+    const am = (a0 + a1) / 2, nx = Math.cos(am), ny = Math.sin(am);
+    pos.push(x0,y0,z0, x1,y1,z0, x1,y1,z1, x0,y0,z0, x1,y1,z1, x0,y0,z1);
+    for (let k=0;k<6;k++) nrm.push(nx, ny, 0);
+    pos.push(cx,cy,z1, x0,y0,z1, x1,y1,z1);
+    for (let k=0;k<3;k++) nrm.push(0, 0, 1);
+    pos.push(cx,cy,z0, x1,y1,z0, x0,y0,z0);
+    for (let k=0;k<3;k++) nrm.push(0, 0, -1);
+    edges.push(x0,y0,z0, x1,y1,z0, x0,y0,z1, x1,y1,z1);
+  }
+  return { pos: new Float32Array(pos), nrm: new Float32Array(nrm), count: pos.length / 3, edges: new Float32Array(edges), edgeCount: edges.length / 3 };
+}
+
+function ctxVolumeDims(v) {
+  const [cx,cy,cz] = v.center || [0,0,0];
+  if ((v.shape || '').toLowerCase() === 'cylinder') {
+    const d = v.diameter_mm ?? (v.radius_mm ? v.radius_mm * 2 : ((v.size && v.size[0]) || 20));
+    const h = v.height_mm ?? ((v.size && v.size[2]) || 1.6);
+    return { isCyl: true, cx, cy, cz, r: d / 2, sx: d, sy: d, sz: h };
+  }
+  const [sx,sy,sz] = v.size || [10,10,10];
+  return { isCyl: false, cx, cy, cz, r: sx / 2, sx, sy, sz };
+}
+
 // Compute assembly bounding box + per-part span + Knolling Parts Matrix offsets
 let gMin = [1e9,1e9,1e9], gMax = [-1e9,-1e9,-1e9];
 let maxCellW = 20, maxCellD = 20;
@@ -60917,10 +60947,10 @@ PARTS.forEach((p, idx) => {
   gMin[2] = Math.min(gMin[2], b[4]+oz); gMax[2] = Math.max(gMax[2], b[5]+oz);
 });
 CTX_VOLS.forEach(v => {
-  const [cx,cy,cz] = v.center || [0,0,0], [sx,sy,sz] = v.size || [10,10,10];
-  gMin[0] = Math.min(gMin[0], cx-sx/2); gMax[0] = Math.max(gMax[0], cx+sx/2);
-  gMin[1] = Math.min(gMin[1], cy-sy/2); gMax[1] = Math.max(gMax[1], cy+sy/2);
-  gMin[2] = Math.min(gMin[2], cz-sz/2); gMax[2] = Math.max(gMax[2], cz+sz/2);
+  const d = ctxVolumeDims(v);
+  gMin[0] = Math.min(gMin[0], d.cx-d.sx/2); gMax[0] = Math.max(gMax[0], d.cx+d.sx/2);
+  gMin[1] = Math.min(gMin[1], d.cy-d.sy/2); gMax[1] = Math.max(gMax[1], d.cy+d.sy/2);
+  gMin[2] = Math.min(gMin[2], d.cz-d.sz/2); gMax[2] = Math.max(gMax[2], d.cz+d.sz/2);
 });
 const gCenter = [(gMin[0]+gMax[0])/2, (gMin[1]+gMax[1])/2, (gMin[2]+gMax[2])/2];
 const gSpan = Math.max(20, Math.hypot(gMax[0]-gMin[0], gMax[1]-gMin[1], gMax[2]-gMin[2]));
@@ -61073,8 +61103,8 @@ if (gl) {
     p.rgb = hexRgb(p.color);
   });
   CTX_VOLS.forEach(v => {
-    const [cx,cy,cz] = v.center || [0,0,0], [sx,sy,sz] = v.size || [10,10,10];
-    const b = makeBoxBuffers(cx,cy,cz,sx,sy,sz);
+    const d = ctxVolumeDims(v);
+    const b = d.isCyl ? makeCylinderBuffers(d.cx,d.cy,d.cz,d.r,d.sz) : makeBoxBuffers(d.cx,d.cy,d.cz,d.sx,d.sy,d.sz);
     v.vBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v.vBuf); gl.bufferData(gl.ARRAY_BUFFER, b.pos, gl.STATIC_DRAW);
     v.nBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v.nBuf); gl.bufferData(gl.ARRAY_BUFFER, b.nrm, gl.STATIC_DRAW);
     v.eBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v.eBuf); gl.bufferData(gl.ARRAY_BUFFER, b.edges, gl.STATIC_DRAW);
