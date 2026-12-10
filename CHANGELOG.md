@@ -4,6 +4,16 @@ All notable changes to the **AI Digital Fabrication** foundation are documented 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses Semantic Versioning (`0.x.y` during E2 digital verification; `1.0.0` upon the first full E3 physical fabrication & caliper-calibrated loop).
 
+## [0.8.0] - 2026-12-10
+
+### Added
+- **Zero-Dependency Declarative 2-Layer KiCad 9 PCB Compiler (`tools/fab_pcb/`)**:
+  - `tools/fab_pcb/footprints.py`: parametric KiCad 9 S-expression footprint library (`XIAO_DIP14`, `SMD_0805/0603/1206`, `SOD_123`, `SOT23_3`, `WS2812B_5050`, `EC11_ENCODER`, `TACT_6X6`, `GROVE_4P_2MM`, `JST_PH_<N>P`, `HDR_1X<N>`, `SCREW_TERM_2P`, `TEST_POINT`, `MOUNT_M2/M2P5/M3`, `CUSTOM`) with mandatory `F.SilkS` body outlines, Pin-1 dots, and `F.CrtYd` courtyards.
+  - `tools/fab_pcb/router.py`: 2-layer (`F.Cu` + `B.Cu`) grid A* auto-router with strict `circle`/`rect`/`rounded_rect`/`polygon` board-outline containment, Manhattan layer bias, high turn penalty + greedy 45° polyline smoothing (`non_45_count == 0`, `staircase_zigzags <= 1`), exact 0°/45°/90° off-grid pad escape doglegs, and automatic SMD `GND` pad via-stitching into `B.Cu`.
+  - `tools/fab_pcb/build_pcb.py` & `tools/fab_pcb/README.md`: single-command compiler (`pcb-manifest.json` → pre-route OBB courtyard & hole-to-hole audit → auto-route → `.kicad_pcb` + JLCPCB `.kicad_dru` → C++ `ZONE_FILLER` copper pour → 7-layer Gerber + drill zip → `blueprint-top.svg` / `blueprint-bottom.svg` → `kicad_gate.py` verification).
+  - Stress-tested against real KiCad 9 `kicad-cli` + `kicad_gate.py` on both a Circular Ø66 mm Pomodoro Dial (`0 errors / 0 unconnected / 0 non-45° / 1 zigzag / PASS`) and a Rounded-Rect 56×42 mm Sensor Carrier (`0 errors / 0 unconnected / 0 non-45° / 0 zigzags / PASS`).
+- **Contract & Knowledge Loop**: updated `AGENTS.md` (Stage 3 & Rule 13) to make `tools/fab_pcb/build_pcb.py` the default 2-layer PCB engine, authored `LSN-0028`, and updated `knowledge/README.md` (28 lessons).
+
 ## [0.7.0] - 2026-12-10
 
 ### Added

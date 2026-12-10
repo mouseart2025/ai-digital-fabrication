@@ -172,7 +172,7 @@ You can contribute in **15 minutes with zero coding** via GitHub Issues (see [`C
 ├── CONTRIBUTING.md       # Educator & community co-creation guide
 ├── showcase/             # Offline/online interactive 3D cockpit gallery (8 projects)
 ├── catalog/              # 18 measured Seeed COTS YAML cards + lab tolerance tables
-├── tools/                # Deterministic toolchain (fab_gates / fab_cockpit v1.4 / fab_sch / fab_cad / fab_wiring)
+├── tools/                # Deterministic toolchain (fab_gates / fab_cockpit v1.4 / fab_pcb / fab_sch / fab_cad / fab_wiring)
 ├── evals/                # Fab Academy shadow evaluation suite & automated grading harness
 ├── projects/             # End-to-end benchmark project (Project 01 Mechanical Mimosa)
 ├── knowledge/            # 27 empirical lessons (LSN-0001~0027) & 5 engineering reviews (REVIEW-0001~0005)

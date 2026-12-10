@@ -166,7 +166,7 @@ AI 时代最稀缺的不是“更会聊天的模型”，而是**一线教师用
 ├── CONTRIBUTING.md       # 创客教师与开源伙伴共创指南（含零代码与通用 AI 参与法）
 ├── showcase/             # 精选离线/在线交互式 3D 驾驶舱成果陈列馆（8 个项目）
 ├── catalog/              # 18 张实测 Seeed COTS 器件 YAML 卡 + 实验室公差表
-├── tools/                # 确定性工具链（fab_gates / fab_cockpit v1.4 / fab_sch / fab_cad / fab_wiring）
+├── tools/                # 确定性工具链（fab_gates / fab_cockpit v1.4 / fab_pcb / fab_sch / fab_cad / fab_wiring）
 ├── evals/                # Fab Academy 影子盲测题库与自动评分裁判脚本
 ├── projects/             # 端到端数字制造标杆项目（Project 01 机械含羞草全套日志与制造包）
 ├── knowledge/            # 27 条实证经验卡（LSN-0001~0027）与 5 篇阶段工程复盘（REVIEW-0001~0005）
