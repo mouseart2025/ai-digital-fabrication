@@ -1,0 +1,36 @@
+id: led-ring-ws2812b-24
+name: "24-LED WS2812B 5050 Addressable LED Ring (Ø65 OD / Ø50 ID)"
+sku: "WS2812B-24-RING-65"
+source_url: "https://h-cled.com/hangyedongtai/5804.html"
+verified_date: "2026-12-10"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  outer_diameter: 65.0
+  inner_diameter: 50.0
+  pcb_thickness: 1.6
+  max_height_with_components: 3.2
+  led_pitch_circle_diameter: 57.5
+  led_count: 24
+  notes: "常见 24 灯环标准模具为 Ø65 外径 / Ø50 内径（不同批次外径 ±1mm 属常态，到货需卡尺复核）；另有 Ø85/Ø72 大环版本，下单时务必核对尺寸。"
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 3.0
+  recommended_screw: "无统一孔距 — 建议采用壳体环形止口定位，勿强依赖背面安装孔"
+  notes: "各厂 24 灯环背面安装孔位置不统一；3D 结构优先用内外径环形止口托住 PCB，并留 0.4mm 径向公差与出线缺口。"
+connector_keepout:
+  type: "3-Pin Pad / JST-PH-3P (5V / DIN / GND)"
+  orientation: "rear_pad_or_radial_edge"
+  clearance_mm: 8.0
+  notes: "背面焊盘出线需 ≥8mm 弯折净空；出线缺口应避开漫射透光区防止暗影或漏光。"
+electrical:
+  voltage_v: "5V DC (建议串 1N4148W 降至 ~4.4V 以确保 3.3V MCU DIN 逻辑电平稳定)"
+  peak_current_ma: 720
+  interface: "Single-wire NZR 800kbps (DIN + 330Ω series resistor + 100uF bulk cap)"
+  recommended_trace_width_mm: 0.80
+  notes: "24 颗全白满亮理论峰值 1440mA，USB-C 常规供电场景建议固件硬限亮度 ≤50%（≤720mA）。"
+kicad_footprint:
+  name: "FabPCB:JST_PH_3P"
+  standard_fallback: "Connector_JST:JST_PH_B3B-PH-K_1x03_P2.00mm_Vertical"
+  pitch_mm: 2.0
+  drill_mm: 0.8
+  pad_mm: 1.35

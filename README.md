@@ -18,7 +18,7 @@
 **`ai-digital-fabrication` 是一套给 AI 装上“真实工程规范 + 实测器件库 + 自动质检门禁”的开源硬件底座与教学案例库。** 它包含四个部分：
 
 1. **人机协作流程（`AGENTS.md`）**：规定 AI 必须先对齐需求、画概念草图、等人类拍板，再动手生成代码，不瞎猜、不跳步。
-2. **实测器件与公差库（`catalog/`）**：收录 **18 张 Seeed 常用硬件实测尺寸卡**（附孔距、净空与数据来源）及实验室 3D 打印 / 激光切割公差基线。
+2. **实测器件与公差库（`catalog/`）**：收录 **24 张 Seeed & 通用硬件实测尺寸卡**（附孔距、净空与数据来源）及实验室 3D 打印 / 激光切割公差基线。
 3. **真引擎自动质检（`tools/`）**：用真实工业工具而非“AI 嘴上说没问题”把关——STL 水密与防穿模校验、KiCad 9 原理图 ERC 0 错 + 2 层 PCB 覆铜 DRC 0 错、真机固件编译与视觉自检。
 4. **交互式 3D 交付驾驶舱（`showcase/`）**：每个项目自动编译为一个**零外网依赖的单文件 HTML**，打开浏览器就能旋转 3D 装配、一键平铺零件矩阵、看分步装配引导和 KiCad 原生图纸。
 
@@ -127,6 +127,9 @@ PRD 确认没问题，进入 Stage 1：请给出 2–3 套风格不同的外观�
   - `arduino-cli` 或 PlatformIO：启用 ESP32/MCU 固件真实编译验证。
 
 ```bash
+# 0. 一键环境体检（检查 Python / KiCad 9 / 编译器 / 硬门禁就绪状态）
+python3 scripts/doctor.py
+
 # 1. 校验整个仓库的器件卡、文档与链接完整性
 python3 scripts/validate_repo.py
 
@@ -166,7 +169,7 @@ AI 时代最稀缺的不是“更会聊天的模型”，而是**一线教师用
 ├── AGENTS.md             # 面向 AI Agent 的统一工程契约与安全红线（AI 入口）
 ├── CONTRIBUTING.md       # 创客教师与开源伙伴共创指南（含零代码与通用 AI 参与法）
 ├── showcase/             # 精选离线/在线交互式 3D 驾驶舱成果陈列馆（9 个项目）
-├── catalog/              # 18 张实测 Seeed COTS 器件 YAML 卡 + 实验室公差表
+├── catalog/              # 24 张实测 Seeed & 通用 COTS 器件 YAML 卡 + 实验室公差表
 ├── tools/                # 确定性工具链（fab_gates / fab_cockpit v1.4 / fab_pcb / fab_sch / fab_cad / fab_wiring）
 ├── evals/                # Fab Academy 影子盲测题库与自动评分裁判脚本
 ├── projects/             # 端到端数字制造标杆项目（Project 01 机械含羞草全套日志与制造包）

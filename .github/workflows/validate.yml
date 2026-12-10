@@ -1,4 +1,4 @@
-name: Validate Repository & Genomes
+name: Validate Repository, Catalog & Toolchain
 
 on:
   push:
@@ -17,11 +17,39 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Run environment diagnostics (doctor.py)
+        run: python3 scripts/doctor.py
+
+      - name: Validate COTS hardware catalog cards
+        run: python3 scripts/validate_catalog.py
+
       - name: Validate markdown links, frontmatter & evidence gates
         run: python3 scripts/validate_repo.py
 
       - name: Validate Fab Genome schemas & cross-field boundaries
         run: python3 projects/01-fab-genome/generators/validate_genome.py
+
+      - name: Smoke-test fab_pcb declarative compiler & fab_cockpit v1.4 skeleton
+        run: |
+          python3 -c '
+          import json, pathlib
+          p = pathlib.Path("/tmp/ci-smoke")
+          p.mkdir(parents=True, exist_ok=True)
+          pcb = {
+            "name": "ci-smoke-board",
+            "title": "CI SMOKE",
+            "board": {"shape": "rounded_rect", "cx": 50, "cy": 50, "width": 44, "height": 34, "corner_radius": 3},
+            "components": [
+              {"ref": "U1", "type": "XIAO_DIP14", "value": "XIAO", "x": 42, "y": 50, "pins": {"1": "SIG", "8": "5V", "9": "GND"}},
+              {"ref": "J1", "type": "JST_PH_3P", "value": "OUT", "x": 62, "y": 50, "pins": {"1": "5V", "2": "SIG", "3": "GND"}}
+            ]
+          }
+          (p / "pcb.json").write_text(json.dumps(pcb))
+          cockpit = {"title": "CI Smoke", "subtitle": "Stage 0", "stage": 0, "parts": []}
+          (p / "cockpit.json").write_text(json.dumps(cockpit))
+          '
+          python3 tools/fab_pcb/build_pcb.py /tmp/ci-smoke/pcb.json -o /tmp/ci-smoke/pcb_out --skip-kicad
+          python3 tools/fab_cockpit/build_cockpit.py /tmp/ci-smoke/cockpit.json -o /tmp/ci-smoke/index.html
 
       - name: Verify parametric 2D/3D CAD, PCB & firmware generators
         run: |

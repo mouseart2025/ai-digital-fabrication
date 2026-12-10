@@ -18,7 +18,7 @@ If you have ever asked a general-purpose AI to design a piece of hardware, you p
 **`ai-digital-fabrication` gives AI Agents a real-world engineering backbone**—built on the [Fab Academy](https://fabacademy.org/2026/schedule.html) methodology and field-tested at Chaihuo Makerspace:
 
 1. **Human-in-the-Loop Engineering Contract (`AGENTS.md`)**: Forces AI Agents to align requirements (Gate 0) and get concept sketches approved (Gate 1) *before* writing CAD or PCB code.
-2. **Measured COTS Hardware & Tolerance Catalog (`catalog/`)**: **18 measured Seeed Studio COTS module cards** (exact dimensions, mounting holes, keep-outs, and evidence levels) plus lab 3D-printing and laser-cutting tolerance baselines.
+2. **Measured COTS Hardware & Tolerance Catalog (`catalog/`)**: **24 measured Seeed Studio & common COTS module cards** (exact dimensions, mounting holes, keep-outs, and evidence levels) plus lab 3D-printing and laser-cutting tolerance baselines.
 3. **Real-Engine Automated Hard Gates (`tools/`)**: Verified by real engineering engines—not AI self-praise—including watertight STL & collision checks, native KiCad 9 schematic ERC (0 errors) + 2-layer copper-poured PCB DRC (0 errors), real MCU compilation (`arduino-cli` / PlatformIO), and automated visual QA.
 4. **Zero-CDN Interactive 3D Cockpit (`showcase/`)**: Every project compiles into a single self-contained HTML file where students and makers can rotate 3D assemblies in WebGL, flatten all parts into a Parts Matrix, step through assembly instructions, and inspect native KiCad 9 schematics and PCB blueprints.
 
@@ -133,6 +133,9 @@ Run engineering stages incrementally and refresh the cockpit after each gate pas
   - `arduino-cli` or PlatformIO — real MCU firmware compilation.
 
 ```bash
+# 0. One-command environment diagnostics (Python / KiCad 9 / compilers / gate readiness)
+python3 scripts/doctor.py
+
 # 1. Validate catalog cards, markdown docs, and links
 python3 scripts/validate_repo.py
 
@@ -172,7 +175,7 @@ You can contribute in **15 minutes with zero coding** via GitHub Issues (see [`C
 ├── AGENTS.md             # Unified AI Agent engineering contract & safety redlines
 ├── CONTRIBUTING.md       # Educator & community co-creation guide
 ├── showcase/             # Offline/online interactive 3D cockpit gallery (9 projects)
-├── catalog/              # 18 measured Seeed COTS YAML cards + lab tolerance tables
+├── catalog/              # 24 measured Seeed & common COTS YAML cards + lab tolerance tables
 ├── tools/                # Deterministic toolchain (fab_gates / fab_cockpit v1.4 / fab_pcb / fab_sch / fab_cad / fab_wiring)
 ├── evals/                # Fab Academy shadow evaluation suite & automated grading harness
 ├── projects/             # End-to-end benchmark project (Project 01 Mechanical Mimosa)

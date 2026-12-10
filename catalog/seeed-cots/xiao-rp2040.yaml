@@ -1,0 +1,35 @@
+id: xiao-rp2040
+name: "Seeed Studio XIAO RP2040"
+sku: "102010428"
+source_url: "https://wiki.seeedstudio.com/XIAO-RP2040/"
+verified_date: "2026-12-10"
+evidence_level: "E2_cad_verified"
+extends: "bases/xiao-series-base.yaml"
+envelope_mm:
+  length: 21.0
+  width: 17.8
+  thickness_pcb: 1.6
+  max_height_with_components: 4.5
+  usbc_protrusion_mm: 1.2
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "none (soldered or 2x7 2.54mm female headers)"
+  notes: "无独立安装孔；通过 2×7 2.54mm 排针（行距 15.24mm）焊接或母座插装。板载 Reset/Boot 按键与 1 颗 WS2812 RGB 灯，无 Wi-Fi/BLE 与锂电充电电路。"
+connector_keepout:
+  type: "USB-C"
+  orientation: "rear_horizontal_flush"
+  clearance_mm: 12.0
+  notes: "外壳 USB-C 开孔宽 ≥11.0mm、高 ≥6.0mm；适合 USB HID / MIDI / 实时 PIO 控制类教学项目。"
+electrical:
+  voltage_v: "5V USB-C IN / 3.3V Logic (strictly 3.3V IO, not 5V tolerant)"
+  peak_current_ma: 150
+  interface: "Dual-core ARM Cortex-M0+ 133MHz, 264KB SRAM, 2MB Flash, 1x I2C, 1x UART, 1x SPI, 11x GPIO/PWM, 4x ADC, 8x PIO"
+  recommended_trace_width_mm: 0.25
+kicad_footprint:
+  name: "FabPCB:Seeed_XIAO_DIP14"
+  standard_fallback: "2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical (row_pitch=15.24mm)"
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  drill_mm: 1.0
+  pad_mm: 1.65

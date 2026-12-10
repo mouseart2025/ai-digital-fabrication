@@ -1,0 +1,35 @@
+id: grove-oled-0p96-ssd1315
+name: "Grove - OLED Display 0.96\" (SSD1315 / 128x64 I2C)"
+sku: "104020208"
+source_url: "https://wiki.seeedstudio.com/Grove-OLED_Display_0.96inch/"
+verified_date: "2026-12-10"
+evidence_level: "E1_wiki_only"
+extends: "bases/grove-mechanical-grid.yaml"
+envelope_mm:
+  length: 40.0
+  width: 20.0
+  thickness_pcb: 1.6
+  max_height_with_components: 11.5
+  active_area_mm: "21.74 x 11.175"
+  notes: "标准 Grove 2×1（40×20mm）板型，有效显示区 21.74×11.175mm；玻璃屏体易碎，外壳面板必须做防压沉台与 ≥0.3mm 周边间隙，严禁螺钉压迫玻璃边缘。"
+mounting_holes:
+  pitch_mm: 20.0
+  diameter_mm: 2.0
+  recommended_screw: "M2"
+  notes: "沿用 Grove 20mm 标准网格定位孔；前面板视窗开孔略小于玻璃外框（保护 FPC 排线）且略大于 21.74×11.175mm 有效显示区。"
+connector_keepout:
+  type: "HY2.0-4P (Grove I2C)"
+  orientation: "vertical_rear"
+  clearance_mm: 15.0
+  notes: "背面立式 Grove 4P 插座，屏体后方须预留 ≥15mm 拔插与线束弯折净空。"
+electrical:
+  voltage_v: "3.3V / 5V"
+  peak_current_ma: 25
+  interface: "I2C (default 0x3C / 0x78 8-bit, SSD1315 / SSD1306 compatible)"
+  recommended_trace_width_mm: 0.25
+kicad_footprint:
+  name: "FabPCB:Grove_HY2.0_4P"
+  standard_fallback: "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical"
+  pitch_mm: 2.0
+  drill_mm: 0.8
+  pad_mm: 1.35

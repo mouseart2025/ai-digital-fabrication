@@ -1,0 +1,34 @@
+id: ec11-rotary-encoder
+name: "ALPS EC11E Series 11mm Incremental Rotary Encoder (with Push Switch)"
+sku: "EC11E09244BS / EC11-15mm-D-Shaft"
+source_url: "https://www.element14.cn/en-CN/alps/ec11e09244bs/encoder-vertical-11mm-18det-9ppr/dp/2064985"
+verified_date: "2026-12-10"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  body_width: 12.5
+  body_depth: 15.0
+  body_height_no_shaft: 10.0
+  shaft_diameter: 6.0
+  shaft_length_above_mount_face: 15.0
+  notes: "常见轴长有 15mm（扁平桌面旋钮推荐）与 20mm 两种，另有带 M7×0.75 螺纹轴套与无螺纹 PCB 直插两类；采购与建模前须核对轴长、D 轴/梅花轴型与按压行程（0.5mm vs 1.5mm）。"
+mounting_holes:
+  pitch_mm: 12.0
+  diameter_mm: 2.0
+  recommended_screw: "2× PCB 侧向金属固定耳（NPTH Ø2.0mm，中心距 12.0mm）或 M7 螺母（带螺纹款）"
+  notes: "PCB 封装两侧金属定位耳孔距 12.0mm（对应 FabPCB:EC11_Encoder）；若倒装于顶盖支架，须为本体设计矩形防转沉台，避免旋转时整颗编码器打转。"
+connector_keepout:
+  type: "5-Pin THT (A/C/B + SW1/SW2) + 2 Mounting Tabs"
+  orientation: "axial_pin_down"
+  clearance_mm: 6.0
+  notes: "下排 A/C/B 间距 2.5mm，上排 SW1/SW2 间距 5.0mm，上下排距 14.5mm；线束转接时脚下预留 ≥6mm 焊接与热缩空间。"
+electrical:
+  voltage_v: "5V DC max (10mA rated)"
+  peak_current_ma: 5
+  interface: "Quadrature A/B + SPST Push Switch (C & SW2 common to GND); 100nF hardware debounce recommended"
+  recommended_trace_width_mm: 0.25
+kicad_footprint:
+  name: "FabPCB:EC11_Encoder"
+  standard_fallback: "Rotary_Encoder:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm"
+  pitch_mm: 2.5
+  drill_mm: 1.0
+  pad_mm: 1.7

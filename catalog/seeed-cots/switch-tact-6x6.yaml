@@ -1,0 +1,34 @@
+id: switch-tact-6x6
+name: "Standard 6x6mm 4-Pin Through-Hole Tactile Push Switch"
+sku: "TACT-6X6-H5 (6x6x5mm / 4.3mm)"
+source_url: "https://www.antoniadis.com.cy/en/educational-products/design-and-technology/electricity/switches/tactile-switch-6x6mm-43mm-4pins"
+verified_date: "2026-12-10"
+evidence_level: "E2_cad_verified"
+envelope_mm:
+  length: 6.0
+  width: 6.0
+  body_height_mm: 3.5
+  total_height_with_actuator: 5.0
+  travel_mm: 0.25
+  notes: "标准 6×6mm 4 脚直插轻触开关（常见总高 4.3mm / 5.0mm / 7.0mm）；外壳键帽行程预留 0.4–0.6mm，防预压卡死。"
+mounting_holes:
+  pitch_mm: 6.5
+  diameter_mm: 1.0
+  recommended_screw: "none (4-pin THT soldered on PCB)"
+  notes: "4 脚跨距 6.5 × 4.5 mm（Pins 1-2 内部短接，Pins 3-4 内部短接），接线时建议对角取脚（Pin 1 + Pin 4）防止方向转错 90° 常通。"
+connector_keepout:
+  type: "4-Pin THT"
+  orientation: "top_actuated_vertical"
+  clearance_mm: 2.0
+  notes: "按钮中心需与外壳按键孔同轴对齐，打印按键帽间隙留 +0.3mm。"
+electrical:
+  voltage_v: "12V DC max (50mA–500mA rated)"
+  peak_current_ma: 50
+  interface: "SPST Momentary (internal pull-up + 20ms software debounce)"
+  recommended_trace_width_mm: 0.25
+kicad_footprint:
+  name: "FabPCB:TACT_6x6"
+  standard_fallback: "Button_Switch_THT:SW_PUSH_6mm"
+  pitch_mm: 6.5
+  drill_mm: 1.0
+  pad_mm: 1.6
