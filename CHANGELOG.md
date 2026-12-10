@@ -4,6 +4,21 @@ All notable changes to the **AI Digital Fabrication** foundation are documented 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses Semantic Versioning (`0.x.y` during E2 digital verification; `1.0.0` upon the first full E3 physical fabrication & caliper-calibrated loop).
 
+## [0.8.1] - 2026-12-10
+
+### Fixed
+- **Zero-Warning Silkscreen Geometry on Compact & Circular PCBs** (`tools/fab_pcb/footprints.py`, `tools/fab_pcb/build_pcb.py`):
+  - `XIAO_DIP14`: tightened `F.SilkS` body outline to an inner `11.6 × 18.0 mm` frame strictly between the two pin rows (`pin1_dot` at `(-4.8, -7.62)`, `ref_offset` centered at `(0.0, 0.0)`) and moved the full `17.8 × 21.0 mm` outline + USB-C overhang notch to the `F.Fab` assembly layer.
+  - `SOD_123`: shifted cathode `pin1_dot` from `(-2.5, 0.0)` to `(-2.95, 0.0)` to eliminate `silk_over_copper` overlap with Pad 1's solder mask.
+  - `MOUNT_M2` / `MOUNT_M2P5` / `MOUNT_M3`: moved mounting-hole `Reference` labels (`H1`–`H4`) to `F.Fab` at `(0.0, 0.0)` so edge-adjacent mounting holes never trigger `silk_edge_clearance`.
+  - Board title (`B.SilkS`): auto-placed circular-board titles inside the safe chord (`cy + 0.42*R`) with chord-width font-size clamping so long titles never clip `Edge.Cuts`.
+  - Verified against real KiCad 9 `kicad-cli` + `kicad_gate.py` on a compact Ø62 mm circular carrier (`02-pomodoro-knob`): `silk_over_copper` dropped `1 → 0`, `silk_edge_clearance` dropped `3 → 0`, total warnings dropped `16 → 12` (zero silkscreen/clearance/copper warnings; `0 errors / 0 unconnected / PASS`).
+
+### Changed
+- **Anti-Drift Workflow Rules** (`AGENTS.md`):
+  - **Stage 1**: require a 3-line geometry-semantics confirmation (distinct solid body count, key axis tilts/orientations, material/diffuser split planes) after Gate 1 concept selection and before writing the first line of 3D CAD code.
+  - **Stage 5**: enforce mandatory `cockpit-manifest.json` copy & parameter sync against the final `constraints.yaml`/REV before final manufacturing ZIP packaging, and verify that the ZIP bundles the latest `guide/index.html`, `prd.md`, and `bom.csv`.
+
 ## [0.8.0] - 2026-12-10
 
 ### Added

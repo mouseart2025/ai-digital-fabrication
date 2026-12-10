@@ -533,13 +533,21 @@ def build_kicad_pcb(manifest: dict[str, Any], out_dir: Path, skip_kicad: bool = 
     # Silkscreen title & custom labels
     silk_items = list(manifest.get("silkscreen", []))
     if board_title and not silk_items:
-        # Place title cleanly on B.SilkS at board center so it never collides with F.Cu components
+        # Place title cleanly on B.SilkS inside board chord so it never clips Edge.Cuts on circular or narrow boards
+        if outline.shape == "circle":
+            title_y = outline.cy + outline.radius * 0.42
+            chord_w = 2.0 * math.sqrt(max(0.0, outline.radius ** 2 - (title_y - outline.cy) ** 2)) - 4.0
+        else:
+            title_y = outline.ymax - 3.0
+            chord_w = (outline.xmax - outline.xmin) - 4.0
+        est_size = chord_w / max(len(board_title) * 1.05, 1.0)
+        title_size = round(min(1.1, max(0.75, est_size)), 2)
         silk_items.append({
             "text": board_title,
             "x": outline.cx,
-            "y": outline.ymax - 3.0,
+            "y": round(title_y, 3),
             "layer": "B.SilkS",
-            "size": 1.1,
+            "size": title_size,
         })
     for s in silk_items:
         layer = str(s.get("layer", "F.SilkS"))

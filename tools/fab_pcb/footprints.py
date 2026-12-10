@@ -50,6 +50,8 @@ class FootprintDef:
     silk_lines: list[tuple[float, float, float, float]] = field(default_factory=list)
     pin1_dot: tuple[float, float] | None = None
     ref_offset: tuple[float, float] = (0.0, 0.0)
+    fab_lines: list[tuple[float, float, float, float]] = field(default_factory=list)
+    ref_layer: str = "F.SilkS"
 
 
 def _rect_silk(w: float, h: float) -> list[tuple[float, float, float, float]]:
@@ -97,16 +99,18 @@ def get_footprint_def(fp_type: str, custom_spec: dict[str, Any] | None = None) -
             pads.append(PadSpec(str(i + 1), -7.62, round(-7.62 + i * 2.54, 2), 1.65, 1.65, "thru_hole", "circle", 1.0))
         for i in range(7):
             pads.append(PadSpec(str(8 + i), 7.62, round(7.62 - i * 2.54, 2), 1.65, 1.65, "thru_hole", "circle", 1.0))
-        silk = _rect_silk(17.8, 21.0)
-        # USB-C overhang indicator notch on top edge (Y = -10.5)
-        silk.append((-4.5, -10.5, -4.5, -11.8))
-        silk.append((-4.5, -11.8, 4.5, -11.8))
-        silk.append((4.5, -11.8, 4.5, -10.5))
+        # Inner silkscreen frame strictly between the two pin rows (never clips board edge or pads on tight circular PCBs)
+        silk = _rect_silk(11.6, 18.0)
+        # Full physical outline + USB-C overhang notch on F.Fab assembly layer
+        fab = _rect_silk(17.8, 21.0)
+        fab.append((-4.5, -10.5, -4.5, -11.8))
+        fab.append((-4.5, -11.8, 4.5, -11.8))
+        fab.append((4.5, -11.8, 4.5, -10.5))
         return FootprintDef(
             fp_id="FabPCB:Seeed_XIAO_DIP14",
             body_w=17.8, body_h=21.0, crtyd_w=18.8, crtyd_h=22.4,
-            pads=pads, silk_lines=silk, pin1_dot=(-9.6, -7.62),
-            ref_offset=(0.0, -13.2),
+            pads=pads, silk_lines=silk, pin1_dot=(-4.8, -7.62),
+            ref_offset=(0.0, 0.0), fab_lines=fab,
         )
 
     if key in ("SMD_0805", "0805", "R_0805", "C_0805"):
@@ -139,7 +143,7 @@ def get_footprint_def(fp_type: str, custom_spec: dict[str, Any] | None = None) -
             PadSpec("2", 1.6, 0.0, 1.1, 1.2, "smd", "roundrect", 0.0, ("F.Cu", "F.Mask", "F.Paste")),
         ]
         silk = [(-0.85, -0.95, 0.85, -0.95), (-0.85, 0.95, 0.85, 0.95), (-0.85, -0.95, -0.85, 0.95)]
-        return FootprintDef("FabPCB:SOD_123", 2.7, 1.6, 4.6, 2.3, pads, silk, (-2.5, 0.0), (0.0, -1.9))
+        return FootprintDef("FabPCB:SOD_123", 2.7, 1.6, 4.6, 2.3, pads, silk, (-2.95, 0.0), (0.0, -1.9))
 
     if key in ("SOT23_3", "SOT23", "SOT_23"):
         # Standard SOT-23-3: Pin 1 (Gate/Base) bottom-left, Pin 2 (Source/Emitter) bottom-right, Pin 3 (Drain/Collector) top-center
@@ -245,7 +249,7 @@ def get_footprint_def(fp_type: str, custom_spec: dict[str, Any] | None = None) -
     if key in mount_map:
         drill, crtyd = mount_map[key]
         pads = [PadSpec("", 0.0, 0.0, drill, drill, "np_thru_hole", "circle", drill, ("*.Cu", "*.Mask"))]
-        return FootprintDef(f"FabPCB:{key}", crtyd, crtyd, crtyd, crtyd, pads, [], None, (0.0, -(crtyd / 2.0 + 1.0)))
+        return FootprintDef(f"FabPCB:{key}", crtyd, crtyd, crtyd, crtyd, pads, [], None, (0.0, 0.0), ref_layer="F.Fab")
 
     raise ValueError(
         f"Unknown footprint type '{fp_type}'. Supported: XIAO_DIP14, SMD_0805, SMD_0603, SMD_1206, "
@@ -285,7 +289,7 @@ def render_footprint_sexp(
         f'\t\t(at {x:.4f} {y:.4f} {rot_deg:.2f})' if abs(rot_deg) > 1e-4 else f'\t\t(at {x:.4f} {y:.4f})',
         f'\t\t(property "Reference" "{_esc(ref)}"',
         f'\t\t\t(at {rx:.2f} {ry:.2f} 0)',
-        '\t\t\t(layer "F.SilkS")',
+        f'\t\t\t(layer "{fp_def.ref_layer}")',
         f'\t\t\t(uuid "{_u()}")',
         '\t\t\t(effects (font (size 0.85 0.85) (thickness 0.15)))',
         '\t\t)',
@@ -319,6 +323,13 @@ def render_footprint_sexp(
         lines.append(
             f'\t\t(fp_circle (center {dx:.3f} {dy:.3f}) (end {dx + 0.3:.3f} {dy:.3f}) '
             f'(stroke (width 0.15) (type solid)) (fill yes) (layer "F.SilkS") (uuid "{_u()}"))'
+        )
+
+    # Assembly / fabrication outline lines (F.Fab)
+    for x1, y1, x2, y2 in fp_def.fab_lines:
+        lines.append(
+            f'\t\t(fp_line (start {x1:.3f} {y1:.3f}) (end {x2:.3f} {y2:.3f}) '
+            f'(stroke (width 0.12) (type solid)) (layer "F.Fab") (uuid "{_u()}"))'
         )
 
     # Pads
