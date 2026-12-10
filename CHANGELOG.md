@@ -4,6 +4,21 @@ All notable changes to the **AI Digital Fabrication** foundation are documented 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses Semantic Versioning (`0.x.y` during E2 digital verification; `1.0.0` upon the first full E3 physical fabrication & caliper-calibrated loop).
 
+## [0.8.2] - 2026-12-10
+
+### Fixed
+- **Dark-Mode Button & Control Contrast in 3D Cockpit (v1.4.1)** (`tools/fab_cockpit/build_cockpit.py`, `showcase/*/index.html`):
+  - Moved all `html[data-theme="dark"]` component overrides to the end of `<style>` (eliminating CSS cascade shadowing) and added complete dark-theme styling for `.cam-bar button`, `.part-inspector`, `.pi-actions button/a`, `.pt-btn`, `.st-pill`, `.part-item.solo`, `.part-item.hidden-part`, `.step-btns button`, `.step-nav button.primary`, `.chk-gate`, `.badge-ok`, `.badge-warn`, and `.sec-num` — eliminating every white-on-white button and unreadable badge in Studio Dark mode.
+  - Synced the v1.4.1 dark-mode CSS fix across all 8 compiled showcase cockpits.
+
+### Added
+- **3D Viewport Internal Context Enforcement (`context_volumes`)** (`tools/fab_cockpit/build_cockpit.py`, `tools/fab_cockpit/manifest-schema.md`, `AGENTS.md` Rule 12):
+  - `build_cockpit.py` now emits an explicit `[FAB-COCKPIT][WARN]` when a manifest declares 3D `parts` + `pcb`/`hardware_items` while leaving `context_volumes` empty.
+  - Upgraded `manifest-schema.md` and `AGENTS.md` Rule 12 to mandate `context_volumes` for internal PCBs (`shape: "cylinder"` or box), key COTS modules, and M2/M3 fastener/standoff columns.
+- **Mechanical DFM Audit Hints & Bottom-Contact Telemetry** (`tools/fab_gates/dfm_gate.py`, `AGENTS.md` Rule 2 & Stage 5):
+  - Added per-part `bottom_contact_area_mm2` and `bottom_contact_ratio` telemetry plus structured `mechanical_checklist_hints` (`MATING_RETENTION`, `WALL_PUNCH_THROUGH`, `BOTTOM_SKIRT_CHECK`, `VISUAL_QA_RECOMMENDED`).
+  - Hardened `AGENTS.md` Rule 2 (mandatory mechanical retention between mating shells, `>= 1.2 mm` interior-to-exterior wall clearance against accidental side-wall punch-through, and tilted-shell skirt extension below `Z = 0` before flat truncation) and Stage 5 (mandatory `dfm_gate.py --render` 4-view PNG visual inspection fallback when Playwright is unavailable).
+
 ## [0.8.1] - 2026-12-10
 
 ### Fixed

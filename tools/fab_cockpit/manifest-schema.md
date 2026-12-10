@@ -68,8 +68,9 @@
     {"step": 2, "title": "安装主控载板与传感器", "desc": "装入 XIAO 载板并锁紧 M3 螺栓。", "parts": ["pcb-tray"]}
   ],
   "context_volumes": [
-    {"name": "激光切割箱体（参考包络）", "center": [0, 0, 180], "size": [240, 220, 360], "color": "#C8A97E", "alpha": 0.16},
-    {"name": "2 层圆形主控 PCB（圆柱参考板卡）", "shape": "cylinder", "center": [0, 0, 32], "diameter_mm": 66, "height_mm": 1.6, "color": "#059669", "alpha": 0.45}
+    {"name": "2 层圆形主控 PCB（圆柱参考板卡）", "shape": "cylinder", "center": [0, 0, 12], "diameter_mm": 60, "height_mm": 1.6, "color": "#059669", "alpha": 0.55},
+    {"name": "XIAO ESP32-S3 核心板", "center": [-12, 0, 16], "size": [21, 17.5, 5.2], "color": "#1E293B", "alpha": 0.72},
+    {"name": "M2.5 紧固螺柱 #1", "shape": "cylinder", "center": [24, 0, 9], "diameter_mm": 4.5, "height_mm": 10, "color": "#94A3B8", "alpha": 0.75}
   ],
   "assembly_json": "../design/assembly.json",
   "pcb": {
@@ -108,6 +109,8 @@
    - `pcb.schematic_svg`（推荐由 `kicad-cli sch export svg` 导出）：负责**板内电路原理图**；
    - `pcb.fcu_svg` / `pcb.bcu_svg`（强制由 `kicad-cli pcb export svg` 导出）：负责**双面覆铜 PCB 蓝图**（严禁手画简笔画 PCB）；
    - `wiring_svg`（推荐由 `tools/fab_wiring/render_wiring.py` 生成）：负责**板外线束与接插件接线图**。
-2. **零配置零件矩阵 + 声明式分步引导**：所有项目自动获得右上角「零件矩阵：关/开」平铺模式；填写 `assembly_steps`、`parts[].category/step` 与 `hardware_items` 后自动激活分步装配引导条与「已装 / 本步 / 第 N 步」状态徽章。
-3. **禁止裸 `.md` 链接**：`downloads` 中若指向 `.md` 文档，编译器自动渲染为页内折叠区，不输出裸 `.md` `href`（确保 100% 通过 `package_gate.py`）。
-4. **100% 离线自包含**：所有 STL 网格、原理图/PCB/接线图/概念图 SVG 与 BOM CSV 全部内联进单一 `guide/index.html`，无任何外部 CDN 依赖。
+2. **内部 PCB / 关键模组 / 紧固件 `context_volumes` 必填（禁止空壳 3D 视口）**：
+   - 凡项目包含 `parts` 且同时包含 `pcb` 或 `hardware_items`（开发板、编码器、灯环、传感器、M2/M3 螺钉/螺柱），**必须**在 `context_volumes` 中按真实装配坐标填入内部 PCB（圆形板用 `"shape": "cylinder"` + `diameter_mm` + `height_mm`）、关键外购模组与典型螺钉/铜柱参考体，确保用户开启幽灵透视（Ghost）或参考壳/板卡开关时能看清整机内部空间落位；若留空，编译器将输出 `[FAB-COCKPIT][WARN]`。
+3. **零配置零件矩阵 + 声明式分步引导**：所有项目自动获得右上角「零件矩阵：关/开」平铺模式；填写 `assembly_steps`、`parts[].category/step` 与 `hardware_items` 后自动激活分步装配引导条与「已装 / 本步 / 第 N 步」状态徽章。
+4. **禁止裸 `.md` 链接**：`downloads` 中若指向 `.md` 文档，编译器自动渲染为页内折叠区，不输出裸 `.md` `href`（确保 100% 通过 `package_gate.py`）。
+5. **100% 离线自包含**：所有 STL 网格、原理图/PCB/接线图/概念图 SVG 与 BOM CSV 全部内联进单一 `guide/index.html`，无任何外部 CDN 依赖。

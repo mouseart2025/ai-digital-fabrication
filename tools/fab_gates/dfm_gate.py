@@ -92,14 +92,18 @@ def analyze_stl_dfm(stl_path: Path) -> dict[str, Any]:
     # FDM >45 deg overhang area ratio (excluding build-plate contact faces within 0.5 mm of min_z)
     non_bed_area = 0.0
     overhang_area = 0.0
+    bottom_contact_area = 0.0
     cos45 = 0.70710678
     for area, nz, tmin_z in tri_records:
         if tmin_z <= min_z + 0.5 and nz < -0.95:
+            bottom_contact_area += area
             continue
         non_bed_area += area
         if nz < -cos45:
             overhang_area += area
     overhang_pct = round(100.0 * overhang_area / non_bed_area, 1) if non_bed_area > 0 else 0.0
+    bbox_xy_area = max(1e-6, (max_x - min_x) * (max_y - min_y))
+    bottom_contact_ratio = round(bottom_contact_area / bbox_xy_area, 3)
 
     return {
         "file": stl_path.name,
@@ -111,6 +115,8 @@ def analyze_stl_dfm(stl_path: Path) -> dict[str, Any]:
         "outward_normals": signed_vol > 0 and winding_mismatches == 0,
         "degenerate_tris": degen,
         "overhang_gt45_pct": overhang_pct,
+        "bottom_contact_area_mm2": round(bottom_contact_area, 2),
+        "bottom_contact_ratio": bottom_contact_ratio,
         "bbox_min_mm": [round(min_x, 2), round(min_y, 2), round(min_z, 2)],
         "bbox_max_mm": [round(max_x, 2), round(max_y, 2), round(max_z, 2)],
         "size_mm": [round(max_x - min_x, 2), round(max_y - min_y, 2), round(max_z - min_z, 2)],
@@ -290,6 +296,29 @@ def run_dfm_gate(stl_paths: list[Path], render_png_path: Path | None = None) -> 
     else:
         status = "PASS"
 
+    hints: list[str] = []
+    if len(files) >= 2:
+        hints.append(
+            "MATING_RETENTION: Verify every mating shell/lid pair has explicit mechanical retention "
+            "(lip+screws, bayonet twist-lock, or cantilever snap-fit — never gravity-only resting)."
+        )
+    hints.append(
+        "WALL_PUNCH_THROUGH: Verify internal alignment notches, key slots, and screw bosses keep >= 1.2 mm "
+        "solid wall clearance from the outer shell silhouette (no accidental exterior side cutouts)."
+    )
+    low_contact_parts = [f["file"] for f in files if f["bottom_contact_ratio"] < 0.35]
+    if low_contact_parts:
+        hints.append(
+            f"BOTTOM_SKIRT_CHECK ({', '.join(low_contact_parts)}): Bottom contact ratio < 0.35; "
+            "if this is a tilted/stepped outer shell, verify its outer skirt extends below Z=0 before "
+            "flat bottom truncation so inner pedestals/bases are not exposed."
+        )
+    if render_png_path is None:
+        hints.append(
+            "VISUAL_QA_RECOMMENDED: Run dfm_gate.py with `--render guide/_qa_shots/dfm-multiview.png` "
+            "and visually inspect all 4 orthographic/iso views for silhouette steps or wall punch-through."
+        )
+
     out: dict[str, Any] = {
         "status": status,
         "stl_count": len(files),
@@ -298,6 +327,8 @@ def run_dfm_gate(stl_paths: list[Path], render_png_path: Path | None = None) -> 
         "winding_mismatches": total_wind,
         "all_outward_normals": len(bad_normals) == 0,
         "high_overhang_parts": high_overhang,
+        "low_bottom_contact_parts": low_contact_parts,
+        "mechanical_checklist_hints": hints,
         "files": files,
     }
     if render_png_path is not None:

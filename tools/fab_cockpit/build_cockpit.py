@@ -391,6 +391,15 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
         f'<div class="concept-grid">{"".join(concept_cards)}</div></section>'
     ) if concept_cards else ""
 
+    # Warn when 3D parts + PCB/hardware exist without context_volumes (prevents empty-shell 3D viewports)
+    if parts_payload and not context_volumes and (pcb or hardware_items):
+        print(
+            "[FAB-COCKPIT][WARN] Manifest declares 3D parts + PCB/hardware_items but `context_volumes` is empty! "
+            "Add cylindrical/box `context_volumes` for internal PCB, key COTS modules, and screw/standoff columns "
+            "so the 3D viewport clearly shows internal assembly (see tools/fab_cockpit/manifest-schema.md).",
+            file=sys.stderr,
+        )
+
     # Progressive placeholders for 3D Viewport and PCB when not yet built
     has_parts = len(parts_payload) > 0
     has_pcb = bool(fcu_svg)
@@ -429,7 +438,7 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
     """ if sch_svg else ""
 
     page = f"""<!DOCTYPE html>
-<!-- fab-cockpit-builder:v1.4-living-cad -->
+<!-- fab-cockpit-builder:v1.4.1-living-cad -->
 <html lang="{html.escape(m.get('language', 'zh-CN'))}">
 <head>
 <meta charset="utf-8">
@@ -461,14 +470,6 @@ html[data-theme="dark"] {{
   line-height: 1.2;
 }}
 #fabThemeBtn:hover {{ border-color: var(--accent); }}
-html[data-theme="dark"] .hero, html[data-theme="dark"] .sec {{ border-color: #30363D; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }}
-html[data-theme="dark"] .meta-box, html[data-theme="dark"] .part-list-wrap, html[data-theme="dark"] .step-panel, html[data-theme="dark"] .pcb-pane, html[data-theme="dark"] .prd-box, html[data-theme="dark"] .concept-card, html[data-theme="dark"] .pending-stage {{ background: var(--surface-soft); border-color: var(--line); }}
-html[data-theme="dark"] .part-item, html[data-theme="dark"] .step-chip, html[data-theme="dark"] .step-nav button, html[data-theme="dark"] .dl-chip, html[data-theme="dark"] .chk-row {{ background: var(--card); color: var(--ink); border-color: var(--line); }}
-html[data-theme="dark"] .part-item.active {{ background: #1E293B; border-color: var(--accent); }}
-html[data-theme="dark"] .tab-btn {{ background: var(--card); color: var(--ink); border-color: var(--line); }}
-html[data-theme="dark"] .tab-btn.active {{ background: var(--accent); color: #111827; border-color: var(--accent); }}
-html[data-theme="dark"] code {{ background: var(--code-bg); color: #FDE68A; }}
-html[data-theme="dark"] .svg-stage {{ background: #FFFFFF; border-color: #30363D; }}
 .stage-bar {{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }}
 .stage-pill {{ display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--line); background: var(--surface-soft); color: var(--muted); }}
 .stage-pill.st-done {{ background: var(--green-soft); color: var(--green); border-color: var(--green); }}
@@ -561,7 +562,7 @@ h1 {{ margin: 4px 0 8px; font-size: 28px; line-height: 1.2; }}
 .step-top {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }}
 .step-title {{ font-size: 13px; font-weight: 800; color: var(--teal); }}
 .step-btns {{ display: flex; gap: 5px; flex-wrap: wrap; }}
-.step-btns button {{ min-width: 30px; height: 28px; border-radius: 7px; border: 1px solid #A1A1AA; background: #FFF; font-weight: 700; font-size: 12px; cursor: pointer; }}
+.step-btns button {{ min-width: 30px; height: 28px; border-radius: 7px; border: 1px solid #A1A1AA; background: #FFF; color: var(--ink); font-weight: 700; font-size: 12px; cursor: pointer; }}
 .step-btns button.active {{ background: var(--teal); color: #FFF; border-color: var(--teal); }}
 .step-body {{ display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }}
 .step-desc-wrap {{ flex: 1; min-width: 240px; }}
@@ -593,6 +594,41 @@ code {{ background: #F4F4F5; padding: 1px 5px; border-radius: 4px; font-size: 12
 .doc-fold {{ margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--bg); }}
 .doc-fold summary {{ font-weight: 700; cursor: pointer; font-size: 13px; }}
 .doc-pre {{ white-space: pre-wrap; font-size: 12px; overflow-x: auto; max-height: 360px; margin: 10px 0 0; }}
+/* Studio Dark Mode Overrides (v1.4.1 — placed after base rules for guaranteed contrast) */
+html[data-theme="dark"] .hero, html[data-theme="dark"] .sec {{ border-color: #30363D; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }}
+html[data-theme="dark"] .meta-box, html[data-theme="dark"] .part-list-wrap, html[data-theme="dark"] .step-panel, html[data-theme="dark"] .pcb-pane, html[data-theme="dark"] .prd-box, html[data-theme="dark"] .concept-card, html[data-theme="dark"] .pending-stage, html[data-theme="dark"] .doc-fold {{ background: var(--surface-soft); border-color: var(--line); }}
+html[data-theme="dark"] .part-item, html[data-theme="dark"] .step-chip, html[data-theme="dark"] .step-nav button, html[data-theme="dark"] .dl-chip, html[data-theme="dark"] .chk-row {{ background: var(--card); color: var(--ink); border-color: var(--line); }}
+html[data-theme="dark"] .part-item:hover, html[data-theme="dark"] .dl-chip:hover, html[data-theme="dark"] .step-chip:hover, html[data-theme="dark"] .step-nav button:hover {{ background: #21262D; border-color: var(--accent); }}
+html[data-theme="dark"] .part-item.active, html[data-theme="dark"] .step-chip.active {{ background: #1E293B; color: var(--ink); border-color: var(--accent); box-shadow: 2px 2px 0 var(--accent); }}
+html[data-theme="dark"] .part-item.solo {{ background: #103230; color: var(--ink); border-color: var(--teal); box-shadow: 2px 2px 0 var(--teal); }}
+html[data-theme="dark"] .part-item.hidden-part {{ background: #11161D; opacity: 0.48; }}
+html[data-theme="dark"] .cam-bar button {{ background: rgba(22, 27, 34, 0.92); color: var(--ink); border-color: #484F58; }}
+html[data-theme="dark"] .cam-bar button:hover {{ background: #26303D; border-color: var(--accent); color: #FFFFFF; }}
+html[data-theme="dark"] .cam-bar button.on {{ background: var(--teal); color: #0B1117; border-color: var(--teal); }}
+html[data-theme="dark"] .part-inspector {{ background: rgba(22, 27, 34, 0.96); border-color: #484F58; box-shadow: 0 6px 18px rgba(0,0,0,0.45); }}
+html[data-theme="dark"] .pi-actions button, html[data-theme="dark"] .pi-actions a {{ background: var(--surface-soft); color: var(--ink); border-color: #484F58; }}
+html[data-theme="dark"] .pi-actions button:hover, html[data-theme="dark"] .pi-actions a:hover {{ background: #26303D; border-color: var(--accent); }}
+html[data-theme="dark"] .pi-actions button.on {{ background: var(--teal); color: #0B1117; border-color: var(--teal); }}
+html[data-theme="dark"] .pt-btn {{ background: var(--surface-soft); color: var(--ink); border-color: #484F58; }}
+html[data-theme="dark"] .pt-btn:hover {{ background: #26303D; border-color: var(--accent); }}
+html[data-theme="dark"] .pt-btn.on {{ background: var(--teal); color: #0B1117; border-color: var(--teal); }}
+html[data-theme="dark"] .part-list-bar button {{ background: var(--card); color: var(--ink); border-color: #484F58; }}
+html[data-theme="dark"] .st-pill {{ background: var(--surface-soft); color: #C9D1D9; border-color: #484F58; }}
+html[data-theme="dark"] .st-pill.done {{ background: var(--green-soft); color: var(--green); border-color: var(--green); }}
+html[data-theme="dark"] .st-pill.curr {{ background: var(--teal); color: #0B1117; border-color: var(--teal); }}
+html[data-theme="dark"] .step-btns button {{ background: var(--card); color: var(--ink); border-color: #484F58; }}
+html[data-theme="dark"] .step-btns button:hover {{ background: #26303D; border-color: var(--accent); }}
+html[data-theme="dark"] .step-btns button.active {{ background: var(--teal); color: #0B1117; border-color: var(--teal); }}
+html[data-theme="dark"] .step-nav button.primary {{ background: var(--teal); color: #0B1117; border-color: var(--teal); }}
+html[data-theme="dark"] .tab-btn {{ background: var(--card); color: var(--ink); border-color: var(--line); }}
+html[data-theme="dark"] .tab-btn.active {{ background: var(--accent); color: #111827; border-color: var(--accent); }}
+html[data-theme="dark"] .badge {{ border-color: var(--line); }}
+html[data-theme="dark"] .badge-ok {{ background: var(--green-soft); color: var(--green); border-color: var(--green); }}
+html[data-theme="dark"] .badge-warn {{ background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }}
+html[data-theme="dark"] .sec-num {{ background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }}
+html[data-theme="dark"] .chk-gate {{ background: var(--accent); color: #111827; }}
+html[data-theme="dark"] code {{ background: var(--code-bg); color: #FDE68A; }}
+html[data-theme="dark"] .svg-stage {{ background: #FFFFFF; border-color: #30363D; }}
 </style>
 </head>
 <body>
@@ -1657,7 +1693,7 @@ def main() -> int:
     if len(args) >= 3 and args[1] in ("-o", "--output"):
         out_arg = Path(args[2])
     out = compile_cockpit(manifest_arg, out_arg)
-    print(f"[FAB-COCKPIT] Compiled standardized WebGL v1.4 Living CAD cockpit: {out} ({out.stat().st_size:,d} bytes)")
+    print(f"[FAB-COCKPIT] Compiled standardized WebGL v1.4.1 Living CAD cockpit: {out} ({out.stat().st_size:,d} bytes)")
     return 0
 
 
