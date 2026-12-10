@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standardized Offline Hardware Cockpit Compiler v1.3 (Chaihuo Makerspace x Seeed Studio).
+"""Standardized Offline Hardware Cockpit Compiler v1.4 (Chaihuo Makerspace x Seeed Studio).
 
 Compiles a declarative `guide/cockpit-manifest.json` + genuine engineering assets
 (binary STLs, optional translucent context volumes for laser panels/PCB/COTS,
@@ -105,6 +105,26 @@ def _read_svg_clean(path: Path) -> str:
     return txt
 
 
+def _embed_image_data_uri(path: Path) -> str:
+    """Embed a local PNG/JPG/WEBP/SVG image as an offline data URI for zero-CDN HTML."""
+    if not path.exists():
+        return ""
+    ext = path.suffix.lower()
+    mime_map = {
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".webp": "image/webp",
+        ".gif": "image/gif",
+        ".svg": "image/svg+xml",
+    }
+    mime = mime_map.get(ext)
+    if not mime:
+        return ""
+    b64 = base64.b64encode(path.read_bytes()).decode("ascii")
+    return f"data:{mime};base64,{b64}"
+
+
 def _read_bom_rows(path: Path) -> tuple[list[str], list[list[str]]]:
     if not path.exists():
         return [], []
@@ -115,7 +135,7 @@ def _read_bom_rows(path: Path) -> tuple[list[str], list[list[str]]]:
     return rows[0], rows[1:]
 
 
-def compile_cockpit(manifest_path: Path) -> Path:
+def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
     manifest_path = manifest_path.resolve()
     guide_dir = manifest_path.parent
     m = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -183,8 +203,23 @@ def compile_cockpit(manifest_path: Path) -> Path:
     sch_svg = _read_svg_clean(_resolve_asset(guide_dir, pcb["schematic_svg"])[0]) if pcb.get("schematic_svg") else ""
     fcu_svg = _read_svg_clean(_resolve_asset(guide_dir, pcb["fcu_svg"])[0]) if pcb.get("fcu_svg") else ""
     bcu_svg = _read_svg_clean(_resolve_asset(guide_dir, pcb["bcu_svg"])[0]) if pcb.get("bcu_svg") else ""
-    if not fcu_svg:
-        raise ValueError("Missing pcb.fcu_svg (must be exported via `kicad-cli pcb export svg`).")
+    # v1.4 Progressive Living Cockpit: allow Stage 0/1/2 manifests without fcu_svg or STLs yet
+    concept_options = m.get("concept_options", [])
+    prd_summary = m.get("prd_summary", {})
+    if "stage" in m and m["stage"] is not None:
+        try:
+            cur_stage = max(0, min(5, int(m["stage"])))
+        except Exception:
+            cur_stage = 5
+    else:
+        if parts_payload and fcu_svg:
+            cur_stage = 5
+        elif parts_payload:
+            cur_stage = 3
+        elif concept_options or m.get("concept_svg"):
+            cur_stage = 1
+        else:
+            cur_stage = 0
 
     wiring_svg = _read_svg_clean(_resolve_asset(guide_dir, m["wiring_svg"])[0]) if m.get("wiring_svg") else ""
     concept_svg = _read_svg_clean(_resolve_asset(guide_dir, m["concept_svg"])[0]) if m.get("concept_svg") else ""
@@ -270,7 +305,97 @@ def compile_cockpit(manifest_path: Path) -> Path:
     steps_json = json.dumps(assembly_steps, ensure_ascii=False)
     storage_key = f"fab_cockpit_chk_{case_id or title}"
 
-    ctx_btn_html = '<button id="btnContext" type="button" class="on">参考壳/板卡</button>' if context_volumes else ''
+    # 6-Stage Progressive Stepper HTML
+    stage_defs = [
+        (0, "S0 需求 PRD"),
+        (1, "S1 外观与方案"),
+        (2, "S2 实测与约束"),
+        (3, "S3 机电软生成"),
+        (4, "S4 硬门禁体检"),
+        (5, "S5 交付就绪"),
+    ]
+    stage_pills = []
+    for s_idx, s_lbl in stage_defs:
+        cls = "st-done" if s_idx < cur_stage or cur_stage == 5 else ("st-cur" if s_idx == cur_stage else "st-todo")
+        icon = "✓" if cls == "st-done" else ("●" if cls == "st-cur" else "○")
+        stage_pills.append(f'<span class="stage-pill {cls}"><span>{icon}</span> {html.escape(s_lbl)}</span>')
+    stage_bar_html = '<div class="stage-bar" aria-label="Project Stage">' + "".join(stage_pills) + '</div>'
+
+    # Optional Stage 0 PRD Summary HTML
+    prd_cards = []
+    if isinstance(prd_summary, dict) and prd_summary:
+        for k_lbl, k_key in (
+            ("产品目标", "goal"),
+            ("核心状态机", "states"),
+            ("本期范围（做）", "in_scope"),
+            ("边界排除（不做）", "out_of_scope"),
+        ):
+            val = prd_summary.get(k_key)
+            if not val:
+                continue
+            if isinstance(val, list):
+                body = "<ul>" + "".join(f"<li>{html.escape(str(x))}</li>" for x in val) + "</ul>"
+            else:
+                body = f"<p>{html.escape(str(val))}</p>"
+            prd_cards.append(f'<div class="prd-box"><h4>{k_lbl}</h4>{body}</div>')
+    elif isinstance(prd_summary, list) and prd_summary:
+        for item in prd_summary:
+            if isinstance(item, dict) and (item.get("label") or item.get("value")):
+                lbl = html.escape(str(item.get("label", "")))
+                val = item.get("value", "")
+                if isinstance(val, list):
+                    body = "<ul>" + "".join(f"<li>{html.escape(str(x))}</li>" for x in val) + "</ul>"
+                else:
+                    body = f"<p>{html.escape(str(val))}</p>"
+                prd_cards.append(f'<div class="prd-box"><h4>{lbl}</h4>{body}</div>')
+    prd_section_html = (
+        f'<section class="sec"><div class="sec-h"><h2 class="sec-title"><span class="sec-num">00</span> 需求基线与边界（Stage 0 PRD）</h2>'
+        f'<span style="font-size:12px;color:var(--muted);">Gate 0 对齐结果 · 确认后进入外观与概念方案</span></div>'
+        f'<div class="prd-grid">{"".join(prd_cards)}</div></section>'
+    ) if prd_cards else ""
+
+    # Optional Stage 1 Multi-Concept Industrial Design Options Gallery
+    concept_cards = []
+    for c_idx, opt in enumerate(concept_options):
+        c_title = str(opt.get("title") or opt.get("name") or f"方案 {chr(65+c_idx)}")
+        c_desc = str(opt.get("summary") or opt.get("tagline") or "")
+        img_html = ""
+        if opt.get("image"):
+            img_p, _ = _resolve_asset(guide_dir, opt["image"])
+            uri = _embed_image_data_uri(img_p)
+            if uri:
+                img_html = f'<div class="concept-img"><img src="{uri}" alt="{html.escape(c_title)}" loading="lazy" /></div>'
+        style_tag = f'<span class="badge badge-info">{html.escape(str(opt.get("style", "")))}</span>' if opt.get("style") else ""
+        rec_tag = '<span class="badge badge-ok">推荐方案</span>' if opt.get("recommended") else ""
+        sel_tag = '<span class="badge badge-warn">已选定</span>' if opt.get("selected") else ""
+        pros_html = "".join(f'<li class="pro">+ {html.escape(str(x))}</li>' for x in (opt.get("pros") or []))
+        cons_html = "".join(f'<li class="con">- {html.escape(str(x))}</li>' for x in (opt.get("cons") or []))
+        concept_list_html = f'<ul class="concept-list">{pros_html}{cons_html}</ul>' if (pros_html or cons_html) else ""
+        meta_foot = f'<div class="concept-meta">{html.escape(str(opt.get("print_time", "")))}</div>' if opt.get("print_time") else ""
+        sel_cls = " selected" if opt.get("selected") else ""
+        concept_cards.append(
+            f'<article class="concept-card{sel_cls}" data-concept-idx="{c_idx}">'
+            f'{img_html}'
+            f'<div class="concept-body">'
+            f'<div class="badges" style="margin-bottom:8px;">{style_tag}{rec_tag}{sel_tag}</div>'
+            f'<h3>{html.escape(c_title)}</h3>'
+            f'<p class="concept-desc">{html.escape(c_desc)}</p>'
+            f'{concept_list_html}'
+            f'{meta_foot}'
+            f'</div></article>'
+        )
+    concept_gallery_html = (
+        f'<section class="sec"><div class="sec-h">'
+        f'<h2 class="sec-title"><span class="sec-num">ID</span> 外观与工业设计方案对比（Stage 1 Concept Options）</h2>'
+        f'<span style="font-size:12px;color:var(--muted);">点击卡片对比风格与制造权衡，拍板后进入参数化 3D 建模</span></div>'
+        f'<div class="concept-grid">{"".join(concept_cards)}</div></section>'
+    ) if concept_cards else ""
+
+    # Progressive placeholders for 3D Viewport and PCB when not yet built
+    has_parts = len(parts_payload) > 0
+    has_pcb = bool(fcu_svg)
+
+    ctx_btn_html = '<button id="btnContext" type="button" class="on">参考壳/板卡</button>' if context_volumes else '' 
     step_panel_html = """
     <div id="stepPanel" class="step-panel">
       <div class="step-top">
@@ -304,7 +429,7 @@ def compile_cockpit(manifest_path: Path) -> Path:
     """ if sch_svg else ""
 
     page = f"""<!DOCTYPE html>
-<!-- fab-cockpit-builder:v1.3-webgl-cad -->
+<!-- fab-cockpit-builder:v1.4-living-cad -->
 <html lang="{html.escape(m.get('language', 'zh-CN'))}">
 <head>
 <meta charset="utf-8">
@@ -315,7 +440,59 @@ def compile_cockpit(manifest_path: Path) -> Path:
   --bg: #FBF8F1; --card: #FFFFFF; --ink: #18181B; --muted: #52525B;
   --line: #E4E4E7; --accent: #D97706; --accent-soft: #FEF3C7;
   --green: #059669; --green-soft: #D1FAE5; --teal: #0F766E;
+  --surface-soft: #F5F2EB; --code-bg: #F4F4F5;
+  --canvas-bg: radial-gradient(circle at 50% 38%, #FFFFFF 0%, #F1EFEA 72%, #E5E1D8 100%);
+  --shadow-ink: #18181B;
 }}
+html[data-theme="dark"] {{
+  --bg: #0D1117; --card: #161B22; --ink: #E6EDF3; --muted: #8B949E;
+  --line: #30363D; --accent: #F59E0B; --accent-soft: #3B2A11;
+  --green: #34D399; --green-soft: #0D3326; --teal: #2DD4BF;
+  --surface-soft: #1C232D; --code-bg: #21262D;
+  --canvas-bg: radial-gradient(circle at 50% 38%, #1E2633 0%, #131922 72%, #0B0F15 100%);
+  --shadow-ink: #010409;
+}}
+#fabThemeBtn {{
+  position: fixed; top: 14px; right: 112px; z-index: 9998;
+  border: 1.5px solid var(--ink); border-radius: 999px;
+  background: var(--card); color: var(--ink);
+  padding: 5px 11px; font-size: 12px; font-weight: 700;
+  cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+  line-height: 1.2;
+}}
+#fabThemeBtn:hover {{ border-color: var(--accent); }}
+html[data-theme="dark"] .hero, html[data-theme="dark"] .sec {{ border-color: #30363D; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }}
+html[data-theme="dark"] .meta-box, html[data-theme="dark"] .part-list-wrap, html[data-theme="dark"] .step-panel, html[data-theme="dark"] .pcb-pane, html[data-theme="dark"] .prd-box, html[data-theme="dark"] .concept-card, html[data-theme="dark"] .pending-stage {{ background: var(--surface-soft); border-color: var(--line); }}
+html[data-theme="dark"] .part-item, html[data-theme="dark"] .step-chip, html[data-theme="dark"] .step-nav button, html[data-theme="dark"] .dl-chip, html[data-theme="dark"] .chk-row {{ background: var(--card); color: var(--ink); border-color: var(--line); }}
+html[data-theme="dark"] .part-item.active {{ background: #1E293B; border-color: var(--accent); }}
+html[data-theme="dark"] .tab-btn {{ background: var(--card); color: var(--ink); border-color: var(--line); }}
+html[data-theme="dark"] .tab-btn.active {{ background: var(--accent); color: #111827; border-color: var(--accent); }}
+html[data-theme="dark"] code {{ background: var(--code-bg); color: #FDE68A; }}
+html[data-theme="dark"] .svg-stage {{ background: #FFFFFF; border-color: #30363D; }}
+.stage-bar {{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }}
+.stage-pill {{ display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--line); background: var(--surface-soft); color: var(--muted); }}
+.stage-pill.st-done {{ background: var(--green-soft); color: var(--green); border-color: var(--green); }}
+.stage-pill.st-cur {{ background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }}
+.prd-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }}
+.prd-box {{ background: var(--surface-soft); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 13px; }}
+.prd-box h4 {{ margin: 0 0 6px; font-size: 12.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }}
+.prd-box p, .prd-box ul {{ margin: 0; padding-left: 16px; }}
+.prd-box p {{ padding-left: 0; }}
+.concept-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }}
+.concept-card {{ background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; transition: border-color .15s, transform .15s; cursor: pointer; }}
+.concept-card:hover {{ transform: translateY(-2px); border-color: var(--accent); }}
+.concept-card.selected {{ border: 2px solid var(--teal); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14); }}
+.concept-img {{ aspect-ratio: 4 / 3; background: var(--surface-soft); overflow: hidden; border-bottom: 1px solid var(--line); }}
+.concept-img img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
+.concept-body {{ padding: 14px 16px; display: flex; flex-direction: column; flex: 1; }}
+.concept-body h3 {{ margin: 0 0 6px; font-size: 16px; }}
+.concept-desc {{ margin: 0 0 10px; font-size: 13px; color: var(--muted); }}
+.concept-list {{ margin: 0; padding: 0; list-style: none; font-size: 12.5px; display: flex; flex-direction: column; gap: 4px; }}
+.concept-list .pro {{ color: var(--green); }}
+.concept-list .con {{ color: var(--accent); }}
+.concept-meta {{ margin-top: auto; padding-top: 10px; font-size: 12px; color: var(--muted); border-top: 1px dashed var(--line); }}
+.pending-stage {{ border: 1.5px dashed var(--line); border-radius: 12px; background: var(--surface-soft); padding: 26px 20px; text-align: center; color: var(--muted); font-size: 13.5px; }}
+.pending-stage strong {{ display: block; color: var(--ink); font-size: 15px; margin-bottom: 6px; }}
 * {{ box-sizing: border-box; }}
 body {{ margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }}
 .wrap {{ max-width: 1280px; margin: 0 auto; padding: 24px 20px 64px; }}
@@ -337,7 +514,7 @@ h1 {{ margin: 4px 0 8px; font-size: 28px; line-height: 1.2; }}
 .sec-num {{ background: var(--accent-soft); color: #92400E; border: 1px solid var(--ink); border-radius: 8px; padding: 2px 8px; font-size: 12px; }}
 .viewport-grid {{ display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: 16px; }}
 @media (max-width: 960px) {{ .viewport-grid {{ grid-template-columns: 1fr; }} }}
-.canvas-box {{ position: relative; background: radial-gradient(circle at 50% 35%, #FAF8F3 0%, #EBE6DA 65%, #DFD9CB 100%); border-radius: 12px; overflow: hidden; border: 1.5px solid var(--ink); min-height: 540px; user-select: none; }}
+.canvas-box {{ position: relative; background: var(--canvas-bg); border-radius: 12px; overflow: hidden; border: 1.5px solid var(--ink); min-height: 540px; user-select: none; }}
 #cad3d {{ width: 100%; height: 540px; display: block; cursor: grab; }}
 #cad3d:active {{ cursor: grabbing; }}
 #cadGizmo {{ position: absolute; right: 14px; bottom: 62px; width: 64px; height: 64px; pointer-events: auto; cursor: pointer; }}
@@ -419,6 +596,7 @@ code {{ background: #F4F4F5; padding: 1px 5px; border-radius: 4px; font-size: 12
 </style>
 </head>
 <body>
+<button id="fabThemeBtn" type="button" title="切换浅色图纸 / 深色暗房模式">🌙 暗房</button>
 <div class="wrap">
   <section class="hero">
     <div class="kicker">柴火创客空间 × Seeed Studio · 数字制造交互驾驶舱 ({html.escape(version)})</div>
@@ -431,14 +609,19 @@ code {{ background: #F4F4F5; padding: 1px 5px; border-radius: 4px; font-size: 12
       <div class="meta-box"><div class="meta-k">供电与安全预算</div><div class="meta-v">{html.escape(str(msum.get("power", "USB-C 5V")))}</div></div>
       <div class="meta-box"><div class="meta-k">可维护性指标</div><div class="meta-v">{html.escape(str(msum.get("serviceability", "免胶水可拆装配")))}</div></div>
     </div>
+    {stage_bar_html}
   </section>
+
+  {prd_section_html}
+  {concept_gallery_html}
 
   <section class="sec">
     <div class="sec-h">
       <h2 class="sec-title"><span class="sec-num">01</span> 交互式 3D 装配视口（WebGL 硬件深度缓冲 · 真 STL 离线渲染）</h2>
       <span style="font-size:12px;color:var(--muted);">左键旋转 · 右键/Shift平移 · 滚轮缩放 · 点击/双击零件聚焦独显</span>
     </div>
-    <div class="viewport-grid">
+    {"" if has_parts else '<div class="pending-stage"><strong>⏳ 等待 Stage 3 点亮 · 3D 参数化结构装配</strong>完成外观方案拍板与实测尺寸锁参后，AI 将生成流形封闭 STL 并自动点亮本交互式 WebGL 3D 视口。</div>'}
+    <div class="viewport-grid" style="{'' if has_parts else 'display:none;'}">
       <div class="canvas-box">
         <canvas id="cad3d"></canvas>
         <canvas id="cadGizmo" width="128" height="128" title="点击重置视角 (R)"></canvas>
@@ -495,7 +678,8 @@ code {{ background: #F4F4F5; padding: 1px 5px; border-radius: 4px; font-size: 12
       </div>
     </div>
     <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">{html.escape(str(pcb.get("title", "KiCad 9 原生导出覆铜蓝图")))}</p>
-    <div id="pcbView" class="pcb-dual">
+    {"" if has_pcb else '<div class="pending-stage"><strong>⏳ 等待 Stage 3–4 点亮 · KiCad 9 双面覆铜 PCB 蓝图</strong>完成原理图 ERC 与 2 层 PCB 布线铺铜（DRC 0 错误）后，F.Cu / B.Cu 蓝图与 Gerber 制造包将自动点亮。</div>'}
+    <div id="pcbView" class="pcb-dual" style="{'' if has_pcb else 'display:none;'}">
       <div class="pcb-pane" id="paneFcu"><h4>F.Cu 顶层覆铜 + 丝印 + 板框</h4><div class="svg-stage">{fcu_svg}</div></div>
       <div class="pcb-pane" id="paneBcu"><h4>B.Cu 底层覆铜 + 板框</h4><div class="svg-stage">{bcu_svg or "<p style='color:#71717A;'>未提供 B.Cu 蓝图</p>"}</div></div>
     </div>
@@ -973,7 +1157,8 @@ function render3D(pickMode = false) {{
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
   if (!soloId) {{
-    drawMesh(gridBuf, null, gridCount, [0,0,0], [0.52, 0.50, 0.45, 0.32], true);
+    const isDk = document.documentElement.dataset.theme === 'dark';
+    drawMesh(gridBuf, null, gridCount, [0,0,0], isDk ? [0.55, 0.64, 0.78, 0.24] : [0.52, 0.50, 0.45, 0.32], true);
   }}
 
   const curStepObj = (activeStepIdx >= 0 && STEPS[activeStepIdx]) ? STEPS[activeStepIdx] : null;
@@ -1420,25 +1605,59 @@ document.querySelectorAll('[data-chk]').forEach(cb => {{
   cb.onchange = () => {{ saved[k] = cb.checked; localStorage.setItem({json.dumps(storage_key)}, JSON.stringify(saved)); }};
 }});
 
-renderPartList();
-renderStepPanel();
-render3D();
+// Studio Dark / Drafting Light Theme Toggle
+(function initTheme() {{
+  const btn = document.getElementById('fabThemeBtn');
+  if (!btn) return;
+  function applyTheme(t) {{
+    const isDk = t === 'dark';
+    document.documentElement.dataset.theme = isDk ? 'dark' : 'light';
+    btn.textContent = isDk ? '☀ 浅色' : '🌙 暗房';
+    try {{ localStorage.setItem('fab_theme', t); }} catch (e) {{}}
+    if (PARTS.length && gl) render3D();
+  }}
+  btn.onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  const q = new URLSearchParams(window.location.search).get('theme');
+  let savedT = null;
+  try {{ savedT = localStorage.getItem('fab_theme'); }} catch (e) {{}}
+  if (q === 'dark' || (!q && savedT === 'dark')) applyTheme('dark');
+}})();
+
+// Interactive Concept Option card highlight
+document.querySelectorAll('.concept-card').forEach(card => {{
+  card.addEventListener('click', () => {{
+    document.querySelectorAll('.concept-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+  }});
+}});
+
+if (PARTS.length) {{
+  renderPartList();
+  renderStepPanel();
+  render3D();
+}}
 </script>
 </body>
 </html>
 """
     from cockpit_i18n import inject_html  # local sibling module
-    out_html = guide_dir / "index.html"
+    out_html = out_path.resolve() if out_path else (guide_dir / "index.html")
+    out_html.parent.mkdir(parents=True, exist_ok=True)
     out_html.write_text(inject_html(page), encoding="utf-8")
     return out_html
 
 
 def main() -> int:
-    if len(sys.argv) < 2:
-        print("Usage: python3 tools/fab_cockpit/build_cockpit.py <guide/cockpit-manifest.json>", file=sys.stderr)
+    args = sys.argv[1:]
+    if not args:
+        print("Usage: python3 tools/fab_cockpit/build_cockpit.py <guide/cockpit-manifest.json> [-o <out.html>]", file=sys.stderr)
         return 2
-    out = compile_cockpit(Path(sys.argv[1]))
-    print(f"[FAB-COCKPIT] Compiled standardized WebGL v1.3 CAD cockpit: {out} ({out.stat().st_size:,d} bytes)")
+    manifest_arg = Path(args[0])
+    out_arg: Path | None = None
+    if len(args) >= 3 and args[1] in ("-o", "--output"):
+        out_arg = Path(args[2])
+    out = compile_cockpit(manifest_arg, out_arg)
+    print(f"[FAB-COCKPIT] Compiled standardized WebGL v1.4 Living CAD cockpit: {out} ({out.stat().st_size:,d} bytes)")
     return 0
 
 

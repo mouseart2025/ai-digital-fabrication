@@ -1,24 +1,44 @@
-# 统一驾驶舱数据契约（`guide/cockpit-manifest.json` · v1.2）
+# 统一驾驶舱数据契约（`guide/cockpit-manifest.json` · v1.4）
 
 > **核心原则**：Builder Agent **不再从零手写前端 HTML / CSS / 3D / PCB 渲染器**。  
 > Agent 只需产出标准化工程资产 + 本 JSON 清单，然后执行：
 > ```bash
 > python3 tools/fab_cockpit/build_cockpit.py <workspace>/guide/cockpit-manifest.json
 > ```
-> 即可编译出柴火创客空间 × Seeed 统一视觉规范、100% 离线可用的 `guide/index.html`（内置 **WebGL 1.0 硬件深度缓冲、零件矩阵平铺模式、分类零件清单、分步装配引导、原理图 + 双面 PCB + 接线图三图分离展示**）。
+> 即可编译出柴火创客空间 × Seeed 统一视觉规范、100% 离线可用的 `guide/index.html`（内置 **6 阶段渐进式活文档进度条、Stage 0 骨架编译、Stage 1 多外观方案画廊、暗房/浅色图纸双主题切换、WebGL 1.0 硬件深度缓冲、零件矩阵平铺模式、分类零件清单、分步装配引导、原理图 + 双面 PCB + 接线图三图分离展示**）。
 
-## 标准结构（v1.2）
+## 标准结构（v1.4 · 支持 Stage 0–5 渐进式点亮）
 
 ```json
 {
   "title": "项目中文名称",
   "subtitle": "一句话产品体验与核心技术栈",
   "case_id": "fa-2025-example",
-  "version": "v1.2",
+  "version": "v1.4",
+  "stage": 5,
   "language": "zh-CN",
   "badges": [
     {"label": "STL 水密 PASS", "tone": "ok"},
     {"label": "KiCad DRC/ERC PASS", "tone": "ok"}
+  ],
+  "prd_summary": {
+    "goal": "一句话产品目标与核心价值",
+    "states": ["IDLE 待机", "ACTIVE 运行", "ALERT 提示"],
+    "in_scope": ["核心交互与关键硬件功能"],
+    "out_of_scope": ["本期不做的过度设计边界"]
+  },
+  "concept_options": [
+    {
+      "title": "方案 A · 极简桌面旋钮",
+      "style": "Dieter Rams 极简",
+      "summary": "低矮圆柱旋钮 + 隐藏底光漫射环",
+      "image": "../design/concept-a.png",
+      "pros": ["纯旋转体零支撑打印", "极简耐看"],
+      "cons": ["远距离辨识度依赖底光"],
+      "print_time": "~1.8h · 42g PLA",
+      "recommended": true,
+      "selected": false
+    }
   ],
   "maker_summary": {
     "audience": "创客空间工作坊 / 桌面自用",

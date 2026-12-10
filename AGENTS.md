@@ -6,18 +6,19 @@
 
 当用户说“帮我用本仓库的方法设计/制作一个新硬件项目”时，**严禁拿到一句话就跳过沟通直接写 CAD/PCB 代码**，必须严格按以下 6 阶段推进：
 
-1. **Stage 0｜需求对齐与一页纸 PRD（必须等人类签核 Gate 0）**
-   - 先对照 [templates/project-prd-template.md](templates/project-prd-template.md)，通过 1–2 轮精炼的结构化提问锁定：使用场景、交互状态机（≤5 态）、MVP 边界（做与不做）、手头制造设备（3D 打印/激光/打样）、整体尺寸与供电预算。
-   - 产出 `projects/<slug>/prd.md`（可先调用 `python3 scripts/init_project.py <slug> --title "<项目名>"` 生成骨架），**停下来等待用户明确确认 PRD 后再进入下一阶段**。
-2. **Stage 1｜概念草图与系统框图（必须等人类签核 Gate 1）**
-   - 写第一行参数化 3D/PCB 代码前，必须先给用户呈现：① **多视角外观与交互概念草图**（视觉渲染图或清晰 SVG 三视图）；② **结构分件与装配思路**（螺栓/止口/热熔螺母/过线方式）；③ **电源树与信号框图**；④ 优先从 [catalog/seeed-cots/README.md](catalog/seeed-cots/README.md) 锁定的初步器件选型。
-   - **停下来等待用户对概念草图与选型拍板后，才允许进入代码化生成**。
+1. **Stage 0｜需求对齐、一页纸 PRD 与骨架驾驶舱上线（必须等人类签核 Gate 0）**
+   - 先对照 [templates/project-prd-template.md](templates/project-prd-template.md)，通过 1 轮精炼的结构化提问（≤5 题，每题附推荐选项）锁定：使用场景、交互状态机（≤5 态）、MVP 边界（做与不做）、手头制造设备、整体尺寸与供电预算。
+   - 产出 `projects/<slug>/prd.md`（可先调用 `python3 scripts/init_project.py <slug> --title "<项目名>"` 生成骨架），并**立即编译初版渐进式驾驶舱**（`guide/cockpit-manifest.json` 设 `"stage": 0` 与 `prd_summary`，运行 `python3 tools/fab_cockpit/build_cockpit.py` 输出 `guide/index.html`），让用户在第一轮对话就能在浏览器里看到项目框架与 6 阶段路线图。**停下来等待用户确认 Gate 0 后再进入下一阶段**。
+2. **Stage 1｜多风格外观方案对比与系统框图（必须等人类签核 Gate 1）**
+   - 写第一行参数化 3D/PCB 代码前，必须给用户呈现：① **2–3 套有明确设计语言区分的外观方案**（如极简工业风 vs 趣味造型风；若当前环境具备文生图能力优先直出概念渲染图 PNG，否则用清晰 SVG 轮廓对比，附打印难度/时间与优缺点），写入 `cockpit-manifest.json` 的 `concept_options`（`"stage": 1`）并**刷新 `guide/index.html` 点亮外观方案画廊**；② **结构分件与装配思路**；③ **电源树与信号框图**；④ 优先从 [catalog/seeed-cots/README.md](catalog/seeed-cots/README.md) 锁定的初步器件选型。
+   - **停下来等待用户选定外观方案并签核 Gate 1 后，才允许进入代码化生成**。
 3. **Stage 2｜实测尺寸核验与单源约束（[LSN-0018](knowledge/lessons/LSN-0018-cots-module-dimension-and-cad-acquisition-pipeline.md)）**
    - 优先读取 `catalog/seeed-cots/*.yaml` 与 `catalog/seeed-cots/bases/` 获取经过实测的外形包络、安装孔、立式插座拔插净空与 KiCad 封装；若器件不在库中，必须严格按 [AI 自主研究硬件文档 5 步协议](catalog/seeed-cots/RESEARCH-PROTOCOL.md) 检索官方 Wiki / Datasheet 核定尺寸、标注 `evidence_level` 并运行 `python3 scripts/validate_catalog.py` 补录入库，**严禁凭记忆编造尺寸**。
    - 锁定 `constraints.yaml` 与 `genome.json` 作为机械与电子的单一真相源。
 4. **Stage 3｜机电软同源生成（标准编译器优先）**：用零依赖 Python 脚本单源产出水密 STL / 激光 SVG（优先复用 `tools/fab_cad/primitives.py` 与 `catalog/tolerances.yaml`）、**KiCad 9 原理图（优先直接调用 `tools/fab_sch/build_schematic.py` 生成 `.kicad_sch` + ERC + `schematic.svg`，禁止从零重写 S-expr 原理图脚本）**、2 层 PCB（`.kicad_pcb` + `.kicad_dru`）、接线图（优先调用 `tools/fab_wiring/render_wiring.py`）、嵌入式固件与 1:1 BOM CSV。
 5. **Stage 4｜真引擎硬门禁自检**：必须通过 STL 水密/全行程防穿模/安装螺孔射线通畅校验、KiCad 9 CLI 原生原理图 ERC（`kicad-cli sch erc`）与 `ZONE_FILLER` 铺铜 + `0 errors / 0 unconnected / 0 drill_hazards / 0 silk_overlaps / 0 silk_over_copper` DRC + 原理图/双面覆铜蓝图 SVG 导出，以及 `tools/fab_gates/firmware_gate.py` 固件静态/编译校验（若用户本机未装 KiCad 或固件编译器，需如实说明并提供安装指引，不得伪造通过）。
-6. **Stage 5｜统一驾驶舱编译（v1.2）与视觉检视闭环**：**不再从零手写前端 HTML/3D/PCB 渲染器**——直接对照 [tools/fab_cockpit/manifest-schema.md](tools/fab_cockpit/manifest-schema.md)（无需通读 `build_cockpit.py` 源码）产出 `guide/cockpit-manifest.json`（含 `pcb.schematic_svg`、`pcb.fcu_svg/bcu_svg`、`wiring_svg` 三图分离，以及 `assembly_steps`、`parts[].category/step`、`hardware_items` 与 `context_volumes`），运行 `python3 tools/fab_cockpit/build_cockpit.py guide/cockpit-manifest.json` 编译带 **WebGL 1.0 硬件深度缓冲、零件矩阵平铺、分类零件清单与分步装配引导** 的离线驾驶舱；随后运行 `python3 tools/fab_gates/visual_gate.py <project_or_workspace>` 生成 `guide/_qa_shots/*.png` 体检图并完成视觉自检（SVG 微调最多 2 轮即止损），最后打包 6 目录制造 ZIP。
+6. **Stage 5｜统一驾驶舱编译（v1.4 渐进式点亮 + 明暗双主题）与视觉检视闭环**：**不再从零手写前端 HTML/3D/PCB 渲染器**——直接对照 [tools/fab_cockpit/manifest-schema.md](tools/fab_cockpit/manifest-schema.md)（无需通读 `build_cockpit.py` 源码）产出 `guide/cockpit-manifest.json`（含 `pcb.schematic_svg`、`pcb.fcu_svg/bcu_svg`、`wiring_svg` 三图分离，以及 `assembly_steps`、`parts[].category/step`、`hardware_items` 与 `context_volumes`），运行 `python3 tools/fab_cockpit/build_cockpit.py guide/cockpit-manifest.json` 编译带 **WebGL 1.0 硬件深度缓冲、零件矩阵平铺、分类零件清单与分步装配引导** 的离线驾驶舱；随后运行 `python3 tools/fab_gates/visual_gate.py <project_or_workspace>` 生成 `guide/_qa_shots/*.png` 体检图并完成视觉自检（SVG 微调最多 2 轮即止损），最后打包 6 目录制造 ZIP。
+   - **分阶段上下文治理（防压缩死循环）**：严禁试图在单个超长会话里一杆插到底。每完成一个大阶段（尤其是 Stage 2 机械 STL 通过 DFM、Stage 3 PCB 通过 DRC 后）应刷新一次 `guide/index.html` 作为可视检查点，并提醒用户可直接**新开干净会话**基于磁盘文件（`prd.md` / `genome.json` / `constraints.yaml`）接力下一阶段（详见 [LSN-0027](knowledge/lessons/LSN-0027-progressive-living-cockpit-and-multi-concept-id-workflow.md)）。
 
 ## 1. 启动阅读顺序
 

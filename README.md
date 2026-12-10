@@ -2,9 +2,9 @@
 
 **简体中文** ｜ [English](README.en.md)
 
-[![Version](https://img.shields.io/badge/version-v0.6.3-0F766E?style=flat-square)](CHANGELOG.md) [![3D Showcase](https://img.shields.io/badge/3D_Showcase-8_Projects-D97706?style=flat-square)](https://mouseart2025.github.io/ai-digital-fabrication/showcase/) [![License](https://img.shields.io/badge/license-MIT_%2B_CC_BY--SA_4.0-18181B?style=flat-square)](LICENSE) [![CAD%20%2B%20EDA](https://img.shields.io/badge/Engine-WebGL_v1.3_%7C_KiCad_9_%7C_C%2B%2B_SIL-059669?style=flat-square)](tools/)
+[![Version](https://img.shields.io/badge/version-v0.7.0-0F766E?style=flat-square)](CHANGELOG.md) [![3D Showcase](https://img.shields.io/badge/3D_Showcase-8_Projects-D97706?style=flat-square)](https://mouseart2025.github.io/ai-digital-fabrication/showcase/) [![License](https://img.shields.io/badge/license-MIT_%2B_CC_BY--SA_4.0-18181B?style=flat-square)](LICENSE) [![CAD%20%2B%20EDA](https://img.shields.io/badge/Engine-WebGL_v1.4_%7C_KiCad_9_%7C_C%2B%2B_SIL-059669?style=flat-square)](tools/)
 
-> **柴火创客空间 × Seeed Studio 开源共创计划（v0.6.3）**  
+> **柴火创客空间 × Seeed Studio 开源共创计划（v0.7.0）**  
 > 让人类创客、一线教师与 AI Agent 协同打造**真实可制造的开源硬件**——从想法直出可打印的 3D 结构、可投板的 PCB 工程、可烧录的固件，以及能在浏览器 360° 拆解装配的交互驾驶舱。
 
 ---
@@ -100,7 +100,7 @@ python3 tools/fab_gates/stl_gate.py <你的STL目录>
 # 3. 运行 KiCad 9 原生铺铜 + DRC + 蓝图检查（也支持传入 .kicad_sch 跑 ERC）
 python3 tools/fab_gates/kicad_gate.py <你的板卡.kicad_pcb>
 
-# 4. 将清单编译为离线 WebGL 3D 驾驶舱（v1.3）
+# 4. 将清单编译为离线 WebGL 3D 驾驶舱（v1.4）
 python3 tools/fab_cockpit/build_cockpit.py <你的项目>/guide/cockpit-manifest.json
 ```
 
@@ -131,10 +131,10 @@ AI 时代最稀缺的不是“更会聊天的模型”，而是**一线教师用
 ├── CONTRIBUTING.md       # 创客教师与开源伙伴共创指南（含零代码与通用 AI 参与法）
 ├── showcase/             # 精选离线/在线交互式 3D 驾驶舱成果陈列馆（8 个项目）
 ├── catalog/              # 18 张实测 Seeed COTS 器件 YAML 卡 + 实验室公差表
-├── tools/                # 确定性工具链（fab_gates / fab_cockpit v1.3 / fab_sch / fab_cad / fab_wiring）
+├── tools/                # 确定性工具链（fab_gates / fab_cockpit v1.4 / fab_sch / fab_cad / fab_wiring）
 ├── evals/                # Fab Academy 影子盲测题库与自动评分裁判脚本
 ├── projects/             # 端到端数字制造标杆项目（Project 01 机械含羞草全套日志与制造包）
-├── knowledge/            # 26 条实证经验卡（LSN-0001~0026）与 5 篇阶段工程复盘（REVIEW-0001~0005）
+├── knowledge/            # 27 条实证经验卡（LSN-0001~0027）与 5 篇阶段工程复盘（REVIEW-0001~0005）
 ├── research/             # 前沿 AI + EDA/CAD 调研证据卡（RES-0001~0015）
 ├── skills/               # Fab Academy 2026 能力骨架与技能点卡片
 ├── context/              # 柴火实验室设备、材料与板厂工艺基线（Lab Profile）

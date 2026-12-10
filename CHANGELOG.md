@@ -4,6 +4,16 @@ All notable changes to the **AI Digital Fabrication** foundation are documented 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses Semantic Versioning (`0.x.y` during E2 digital verification; `1.0.0` upon the first full E3 physical fabrication & caliper-calibrated loop).
 
+## [0.7.0] - 2026-12-10
+
+### Added
+- **Progressive Living Cockpit (v1.4)** (`tools/fab_cockpit/build_cockpit.py`, `tools/fab_cockpit/cockpit_i18n.py`, `tools/fab_cockpit/manifest-schema.md`):
+  - **Stage 0–5 Progressive Compilation**: `build_cockpit.py` now compiles cleanly starting from Stage 0 (with zero STLs or PCBs yet), displaying a live 6-stage progress stepper (`S0 PRD` → `S5 Ready`), optional `prd_summary` baseline cards, and clean pending-stage placeholders that light up progressively as each engineering gate passes.
+  - **Stage 1 Multi-Concept Industrial Design Gallery (`concept_options`)**: embeds local PNG/JPG/WEBP/SVG concept renders offline (base64 data URIs) into interactive side-by-side design option cards with style tags, pros/cons, print-time estimates, and click-to-select highlighting.
+  - **Studio Dark / Drafting Light Theme Toggle**: added a persistent `🌙 暗房` / `☀ 浅色` switcher that dynamically updates page cards, controls, and the WebGL 3D studio backdrop + reference grid contrast.
+- **Progressive Human-in-the-Loop & Session Handoff Contract** (`AGENTS.md`, `LSN-0027`): upgraded Section 0 so agents compile the skeleton cockpit right after Stage 0, present 2–3 distinct industrial design concept options in Stage 1, progressively refresh `guide/index.html` at every stage, and hand off across clean sessions at major stage boundaries to avoid context-compaction stalls.
+- **Showcase Sync**: recompiled and synced all 7 featured showcase cockpits to v1.4 (Studio Dark/Light + 6-stage bar).
+
 ## [0.6.3] - 2026-12-10
 
 ### Added
