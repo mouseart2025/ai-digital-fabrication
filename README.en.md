@@ -2,9 +2,9 @@
 
 [简体中文](README.md) ｜ **English**
 
-[![Version](https://img.shields.io/badge/version-v0.7.0-0F766E?style=flat-square)](CHANGELOG.md) [![3D Showcase](https://img.shields.io/badge/3D_Showcase-8_Projects-D97706?style=flat-square)](https://mouseart2025.github.io/ai-digital-fabrication/showcase/?lang=en) [![License](https://img.shields.io/badge/license-MIT_%2B_CC_BY--SA_4.0-18181B?style=flat-square)](LICENSE) [![CAD%20%2B%20EDA](https://img.shields.io/badge/Engine-WebGL_v1.4_%7C_KiCad_9_%7C_C%2B%2B_SIL-059669?style=flat-square)](tools/)
+[![Version](https://img.shields.io/badge/version-v0.8.1-0F766E?style=flat-square)](CHANGELOG.md) [![3D Showcase](https://img.shields.io/badge/3D_Showcase-9_Projects-D97706?style=flat-square)](https://mouseart2025.github.io/ai-digital-fabrication/showcase/?lang=en) [![License](https://img.shields.io/badge/license-MIT_%2B_CC_BY--SA_4.0-18181B?style=flat-square)](LICENSE) [![CAD%20%2B%20EDA](https://img.shields.io/badge/Engine-WebGL_v1.4_%7C_KiCad_9_%7C_C%2B%2B_SIL-059669?style=flat-square)](tools/)
 
-> **Chaihuo Makerspace × Seeed Studio Open Co-Creation Initiative (v0.7.0)**  
+> **Chaihuo Makerspace × Seeed Studio Open Co-Creation Initiative (v0.8.1)**  
 > An open-source engineering foundation that lets human makers, educators, and AI Agents build **real, printable, manufacturable, and inspectable hardware** together—from a single idea to 3D-printable STLs, KiCad 9 schematics & 2-layer PCBs, compiled firmware, and an interactive offline 3D cockpit.
 
 ---
@@ -31,15 +31,16 @@ If you have ever asked a general-purpose AI to design a piece of hardware, you p
 
 ---
 
-## 2. Live Showcase: 8 Interactive 3D Engineering Cockpits
+## 2. Live Showcase: 9 Interactive 3D Engineering Cockpits
 
 No installation required. Click any link below to **orbit the 3D assembly, toggle the Parts Matrix, step through assembly instructions, and inspect native KiCad 9 schematics & PCB layers** right in your browser:
 
-- 👉 **[Open the AI Digital Fabrication Showcase Gallery (All 8 Projects)](https://mouseart2025.github.io/ai-digital-fabrication/showcase/?lang=en)** *(or open `showcase/index.html` locally offline)*
+- 👉 **[Open the AI Digital Fabrication Showcase Gallery (All 9 Projects)](https://mouseart2025.github.io/ai-digital-fabrication/showcase/?lang=en)** *(or open `showcase/index.html` locally offline)*
 
 | Featured Project | Mode | Core Hardware & Process | Verified Hard-Gate Results | Live 3D Cockpit |
 |---|---|---|---|---|
 | **Mechanical Mimosa Desk Lamp** | Human + AI Benchmark (Project 01) | Ø78 mm circular 2L PCB · 1218-N20 worm gear · ISO-53 gears · Wood/Origami dual variants | 9× watertight STLs · 9/9 PCB DRC PASS · 12-step animated assembly | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/projects/01-fab-genome/guide/?lang=en) |
+| **Silent Desktop Pomodoro Timer Knob** | Human + AI Co-Design (**First v0.8 Showcase**) | XIAO ESP32-S3 · Ø78 tilted diffuser bowl · EC11 knob · 24-LED ring · `fab_pcb` Ø60 circular 2L PCB | 3× strictly 2-manifold STLs · KiCad 9 ERC 0 & DRC 0/0 (0 silk warnings) · C++ SIL 55/55 & ESP32-S3 compile PASS | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/showcase/pomodoro-knob/?lang=en) |
 | **Solar LiPo Outdoor Weather Node** | AI Blind Eval **First v0.6 100/100** (pilot-09) | XIAO ESP32-S3 · 3-tier louver hood · Puncture-isolated 18650 box · SS34 + AO3401A solar path | 9× strictly 2-manifold STLs · KiCad 9 ERC 0 & DRC 0/0 · Real C++ SIL 672-cycle PASS | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/showcase/lipo-solar-node/?lang=en) |
 | **mmWave E-Paper Status Sign** | AI Blind Eval **First v0.5 100/100** (pilot-04) | XIAO ESP32-S3 · 24 GHz mmWave Radar · 2.9" E-Paper · 1.7 mm RF window · P-MOS power gate | 3× watertight STLs · KiCad 9 ERC 0 & DRC 0/0 · PlatformIO ESP32-S3 compile PASS | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/showcase/epaper-mmwave-sign/?lang=en) |
 | **Edge AI Dual-Axis Vision Gimbal** | AI Blind Eval Pick (pilot-05) | XIAO ESP32-S3 · Grove Vision AI V2 · Dual ES08A servos · 62° FOV shroud | 9× watertight STLs · 0 swept collision · KiCad 9 ERC 0 & DRC 0/0 · MCU compile PASS | [Open 3D Cockpit](https://mouseart2025.github.io/ai-digital-fabrication/showcase/vision-ai-gimbal/?lang=en) |
@@ -170,12 +171,12 @@ You can contribute in **15 minutes with zero coding** via GitHub Issues (see [`C
 .
 ├── AGENTS.md             # Unified AI Agent engineering contract & safety redlines
 ├── CONTRIBUTING.md       # Educator & community co-creation guide
-├── showcase/             # Offline/online interactive 3D cockpit gallery (8 projects)
+├── showcase/             # Offline/online interactive 3D cockpit gallery (9 projects)
 ├── catalog/              # 18 measured Seeed COTS YAML cards + lab tolerance tables
 ├── tools/                # Deterministic toolchain (fab_gates / fab_cockpit v1.4 / fab_pcb / fab_sch / fab_cad / fab_wiring)
 ├── evals/                # Fab Academy shadow evaluation suite & automated grading harness
 ├── projects/             # End-to-end benchmark project (Project 01 Mechanical Mimosa)
-├── knowledge/            # 27 empirical lessons (LSN-0001~0027) & 5 engineering reviews (REVIEW-0001~0005)
+├── knowledge/            # 28 empirical lessons (LSN-0001~0028) & 5 engineering reviews (REVIEW-0001~0005)
 ├── research/             # AI + EDA/CAD landscape evidence cards (RES-0001~0015)
 ├── skills/               # Fab Academy 2026 skill tree & competency cards
 ├── context/              # Chaihuo Makerspace lab profile & manufacturing baselines
