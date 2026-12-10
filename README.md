@@ -54,41 +54,76 @@
 
 ### 角色 A｜创客教师 / 课堂展示（0 代码，1 分钟上手）
 
-1. **课堂/分享直接演示**：直接打开 [在线成果陈列馆](https://mouseart2025.github.io/ai-digital-fabrication/showcase/) 或参考 [《15 分钟现场演示节奏卡》](docs/DEMO-GUIDE-for-teachers.md)，用鼠标带着学生拆解 3D 结构、看线束走线和双面 PCB。
+1. **课堂/分享直接演示**：打开 [在线成果陈列馆](https://mouseart2025.github.io/ai-digital-fabrication/showcase/)（或参考 [《15 分钟现场演示节奏卡》](docs/DEMO-GUIDE-for-teachers.md)），用鼠标带着学生 360° 拆解 3D 结构、切「零件矩阵」、走分步装配，还可在右上角一键切换 **🌙 暗房 / ☀ 浅色**（投影仪或暗室演示更清晰）。
 2. **直接复刻进实验室**：参考标杆项目的 [《实物制造与拍照记录说明书》](projects/01-fab-genome/reproduction/manufacturing-guide.md) 与 [《物理验收总清单》](projects/01-fab-genome/reproduction/verification-checklist.md) 开展教学。
-3. **没有编程环境也能参与共创**：见 [《创客教师共创指南》](CONTRIBUTING.md)（含**用你熟悉的豆包 / ChatGPT / Kimi / Claude 网页版直接参与的方法**）。
+3. **没有编程环境也能参与共创**：见 [《创客教师共创指南》](CONTRIBUTING.md)（含**用豆包 / ChatGPT / Kimi / Claude 网页版直接参与的方法**）。
 
-### 角色 B｜创客 / 老师想让 AI 帮自己做一个新硬件（人类 + AI 协同 · 3 步开始）
+---
 
-**第 1 步：把仓库克隆到本地，并用你的 AI 编程工具打开整个文件夹**
+### 角色 B｜用 AI 从零做一个新硬件（渐进式 4 步协作 · 推荐）
+
+> **核心理念**：不要让 AI 在一轮聊天里“一杆子插到底”吐出一堆无法修改的文件。本仓库采用 **v0.7.0 渐进式活文档驾驶舱**：第一轮聊完需求就能在浏览器看到项目驾驶舱框架，随后每拍板一个阶段，3D 模型、外观方案、电路 PCB 与验收单就会逐格点亮。
+
+#### 第 1 步：把仓库交给你的 AI 编程/工作台工具
+
+支持 **WorkBuddy、Cursor、Claude Code、Gemini CLI、Windsurf** 等任意能读写本地目录的 AI 工具：
 
 ```bash
 git clone https://github.com/mouseart2025/ai-digital-fabrication.git
 cd ai-digital-fabrication
 ```
 
-支持 **Cursor、Claude Code、Gemini CLI、Windsurf、豆包工作台** 等任意支持读取本地目录的 AI 工具（它们会自动读取根目录的 `AGENTS.md` / `.cursorrules` / `CLAUDE.md`）。
+- 在工具中打开 `ai-digital-fabrication` 目录（AI 会自动读取根目录 `AGENTS.md` / `.cursorrules` / `CLAUDE.md`）。
+- 如果使用支持联网执行命令的 Agent（如 WorkBuddy），也可以直接把本仓库 GitHub 链接发给它，让它先克隆到本地工作区再开始。
 
-**第 2 步：在 AI 对话框里复制粘贴这句开场白（替换括号里的想法）**
+#### 第 2 步：首轮启动 —— 对齐需求 + 立刻点亮骨架驾驶舱（Stage 0）
 
-> 请先阅读根目录的 `AGENTS.md`，严格按 Fab Academy 6 阶段门禁流帮我设计一个新硬件项目：  
-> **【我想做一个：放在书桌上的空气质量提醒小摆件，用 XIAO ESP32-S3 + 传感器，桌面 3D 打印，最好能接 Type-C 供电】**  
-> 先进入 **Stage 0**，用简短问题跟我对齐需求并产出 `prd.md`，**等我确认后再画概念草图，不要直接写代码**。
+在对话框复制粘贴下方提示词（把括号里换成你的想法）：
 
-**第 3 步：跟着 3 个关键人工签核点推进**
+```text
+请先阅读根目录的 AGENTS.md，按 6 阶段门禁流帮我做一个新硬件项目，项目目录建在 projects/ 下：
+【我想做一个：放在书桌上的番茄钟旋钮，用 XIAO ESP32-C3 + EC11 编码器 + 环形灯带，桌面 FDM 3D 打印，Type-C 供电】
 
-1. **拍板需求（Gate 0）**：确认 AI 写的 1 页纸 `prd.md`（尺寸、供电、功能边界、手头设备）。
-2. **拍板草图（Gate 1）**：确认外观三视图、分件装配思路与选用的 `catalog/` 器件。
-3. **自动产出与验收（Gate 2）**：AI 自主生成 STL / KiCad 9 原理图与 PCB / 固件 / 3D 驾驶舱并跑通自动门禁；你在浏览器检视无误后，即可导出文件进行 3D 打印、激光切割与 PCB 打板。
+请先停留在 Stage 0：
+1. 用 3–5 个简短问题跟我对齐尺寸、交互、供电与手头制造设备；
+2. 达成一致后生成 1 页纸 prd.md，并立刻用 tools/fab_cockpit/build_cockpit.py 编译出 Stage 0 骨架版驾驶舱（guide/index.html）；
+3. 等我确认后再进入下一步，先不要写 3D 建模或 PCB 代码。
+```
+
+> **此时你就能看到**：浏览器打开 `projects/<项目名>/guide/index.html`，顶部的 `S0 → S5` 进度条已点亮 `S0`，页面展示你的 PRD 基线，尚未开始的 3D 与 PCB 区块以待点亮占位卡呈现。
+
+#### 第 3 步：多外观方案比选拍板（Stage 1 → Stage 2）
+
+确认 `prd.md` 后，直接回复：
+
+```text
+PRD 确认没问题，进入 Stage 1：请给出 2–3 套风格不同的外观工业设计方案（如极简桌面风 vs 趣味造型风），说明各自优缺点与打印耗时，写入 cockpit-manifest.json 的 concept_options 并重新编译驾驶舱，我对比完拍板后再锁参建模。
+```
+
+你在浏览器驾驶舱里点击对比不同外观方案并拍板，AI 再查 `catalog/` 实测器件卡锁死尺寸与接口（Stage 2）。
+
+#### 第 4 步：分段生成 + 跨阶段新开会话防卡死（Stage 3 → Stage 5）
+
+硬件工程横跨 **3D 机械 → 原理图与 PCB → 固件与总装**，**强烈建议分阶段推进**，每过一个硬门禁就刷新一次驾驶舱：
+- **Stage 3A（机械结构）**：生成参数化 CAD 与 STL → 跑通 `dfm_gate.py`（水密 + 0 干涉）→ 刷新驾驶舱点亮 **3D 视口**。
+- **Stage 3B（电子与 PCB）**：生成原理图与 2 层覆铜 PCB → 跑通 `kicad_gate.py`（ERC 0 错 / DRC 0 错）→ 刷新驾驶舱点亮 **PCB 蓝图**。
+- **Stage 3C（固件与交付）**：编写固件与主机单测 → 跑通 `firmware_gate.py` 与 `package_gate.py` → 导出制造总包 ZIP。
+
+> **实测防卡死技巧（重要）**：如果同一个聊天窗口已经很长，**不要硬撑着继续跑 PCB 或固件**（上下文过长容易触发模型压缩循环或报错）。随时**新开一个会话**，粘贴下面这句接力提示词即可无缝续接：
+> ```text
+> 请阅读根目录 AGENTS.md 以及 projects/<你的项目名>/ 下已有文件（prd.md、genome 与 guide/cockpit-manifest.json）。当前已完成【机械 3D 与 dfm_gate】，请继续推进【原理图与 2 层 PCB 并跑通 kicad_gate.py】，完成后重新编译驾驶舱。
+> ```
 
 > 更详细的图文步骤与环境准备，见 [《3 分钟上手指南》](docs/START-YOUR-PROJECT.md)。
 
-### 角色 C｜开发者 / 实验室想单独调用硬门禁与工具链（CLI 速查）
+---
 
-- **基础环境**：Python 3.10+（仓库核心工具链尽量保持零第三方重依赖；涉及高级 3D 布尔运算可选 `manifold3d`）。
-- **可选真引擎（强烈推荐装上以启用全量硬门禁）**：
-  - [KiCad 9.0+](https://www.kicad.org/download/)（启用原生原理图 ERC、`ZONE_FILLER` 铺铜、PCB DRC 与 Gerber/SVG 导出）
-  - `arduino-cli` 或 PlatformIO（启用 ESP32/MCU 真实编译验证）
+### 角色 C｜开发者 / 实验室直接调用工具链与硬门禁（CLI 速查）
+
+- **轻量起步（零重依赖）**：仅需 **Python 3.9+** 即可运行仓库校验、STL 水密检查与驾驶舱编译（高级 3D 布尔运算可选安装 `manifold3d`）。
+- **完整硬门禁（强烈推荐）**：
+  - [KiCad 9.0+](https://www.kicad.org/download/)：启用原理图 ERC、原生 C++ `ZONE_FILLER` 铺铜、PCB DRC 与 Gerber/SVG 蓝图导出。
+  - `arduino-cli` 或 PlatformIO：启用 ESP32/MCU 固件真实编译验证。
 
 ```bash
 # 1. 校验整个仓库的器件卡、文档与链接完整性
@@ -97,10 +132,10 @@ python3 scripts/validate_repo.py
 # 2. 校验 3D STL 水密流形（open_edges == 0）
 python3 tools/fab_gates/stl_gate.py <你的STL目录>
 
-# 3. 运行 KiCad 9 原生铺铜 + DRC + 蓝图检查（也支持传入 .kicad_sch 跑 ERC）
+# 3. 运行 KiCad 9 原生铺铜 + DRC + 根因诊断（传入 .kicad_sch 则运行 ERC）
 python3 tools/fab_gates/kicad_gate.py <你的板卡.kicad_pcb>
 
-# 4. 将清单编译为离线 WebGL 3D 驾驶舱（v1.4）
+# 4. 将清单编译为离线 WebGL 3D 驾驶舱（v1.4，支持 Stage 0 空骨架与 -o 指定输出）
 python3 tools/fab_cockpit/build_cockpit.py <你的项目>/guide/cockpit-manifest.json
 ```
 

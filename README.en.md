@@ -63,36 +63,70 @@ No installation required. Click any link below to **orbit the 3D assembly, toggl
 
 ### Path A｜For Educators & Classroom Demos (Zero Code · 1 Minute)
 
-1. **Present live in class**: Open the [Online Showcase Gallery](https://mouseart2025.github.io/ai-digital-fabrication/showcase/?lang=en) to let students interactively inspect real 3D assemblies, wiring harnesses, and 2-layer PCBs.
+1. **Present live in class**: Open the [Online Showcase Gallery](https://mouseart2025.github.io/ai-digital-fabrication/showcase/?lang=en) to let students orbit 3D assemblies, toggle the Parts Matrix, step through assembly instructions, and switch between **Studio Dark / Drafting Light** themes (top-right button, ideal for projectors).
 2. **Fabricate in your lab**: Follow the benchmark [Manufacturing Guide](projects/01-fab-genome/reproduction/manufacturing-guide.md) and [Physical Verification Checklist](projects/01-fab-genome/reproduction/verification-checklist.md).
-3. **Co-create without coding**: See [`CONTRIBUTING.md`](CONTRIBUTING.en.md) for 15-minute zero-code contribution paths (including using familiar web AI tools).
+3. **Co-create without coding**: See [`CONTRIBUTING.en.md`](CONTRIBUTING.en.md) for 15-minute zero-code contribution paths (including using familiar web AI tools).
 
-### Path B｜Build a New Hardware Project with Your AI Agent (3 Steps)
+---
 
-**Step 1: Clone the repository and open the folder in your AI coding tool**
+### Path B｜Build a New Hardware Project with Your AI Agent (Progressive 4-Step Flow)
+
+> **Why progressive?** Don't ask an AI to dump CAD, PCB, and firmware in one giant chat turn. Starting in **v0.7.0**, the Living Cockpit compiles right from **Stage 0**—so you see the project frame in your browser after the first conversation, then light up concept renders, 3D STLs, KiCad PCBs, and verification gates step by step.
+
+#### Step 1: Open the repository in your AI Agent / coding tool
+
+Works out of the box with **WorkBuddy, Cursor, Claude Code, Gemini CLI, Windsurf**, or any agent that reads workspace files (`AGENTS.md`, `.cursorrules`, `CLAUDE.md`):
 
 ```bash
 git clone https://github.com/mouseart2025/ai-digital-fabrication.git
 cd ai-digital-fabrication
 ```
 
-Works out of the box with **Cursor, Claude Code, Gemini CLI, Windsurf**, or any agent that reads workspace files (`AGENTS.md`, `.cursorrules`, `CLAUDE.md`).
+*(If your agent supports cloning repos directly, you can also paste this GitHub URL and ask it to clone into your workspace first.)*
 
-**Step 2: Paste this starter prompt into your AI chat (replace the bracketed idea)**
+#### Step 2: Kick off Stage 0 — Align Requirements & Light Up the Skeleton Cockpit
 
-> Please read `AGENTS.md` first and follow the 6-stage Fab Academy gated workflow to design a new hardware project:  
-> **[I want to build a desktop air-quality reminder gadget using XIAO ESP32-S3 + sensor, 3D-printed enclosure, USB-C powered.]**  
-> Start at **Stage 0**: ask concise clarifying questions and draft `prd.md`. **Wait for my approval before sketching concepts or writing any code.**
+Paste this starter prompt (replace the bracketed idea):
 
-**Step 3: Review at 3 human sign-off gates**
+```text
+Please read AGENTS.md first and follow the 6-stage Fab Academy gated workflow to build a new hardware project under projects/:
+[I want to build a desktop Pomodoro timer knob using XIAO ESP32-C3 + EC11 rotary encoder + LED ring, FDM 3D-printed enclosure, USB-C powered.]
 
-1. **Approve PRD (Gate 0)**: Lock dimensions, power budget, MVP scope, and available lab machines.
-2. **Approve Concept Sketch (Gate 1)**: Confirm visual form, assembly strategy, and `catalog/` components.
-3. **Inspect & Fabricate (Gate 2)**: Let the AI generate STLs, KiCad 9 schematics & PCBs, firmware, and the 3D cockpit, verified by automated hard gates—then inspect in your browser and send to your 3D printer, laser cutter, or PCB fab.
+Stay in Stage 0 first:
+1. Ask 3–5 concise questions to align dimensions, interaction, power, and my lab machines;
+2. Once aligned, write a 1-page prd.md and immediately compile a Stage 0 skeleton cockpit (guide/index.html) using tools/fab_cockpit/build_cockpit.py;
+3. Wait for my sign-off before writing any 3D CAD or PCB code.
+```
+
+> Open `projects/<your-project>/guide/index.html` right away: you'll see the live `S0 → S5` progress bar, your PRD baseline cards, and Studio Dark / Drafting Light toggle.
+
+#### Step 3: Compare Multi-Concept Industrial Designs (Stage 1 → Stage 2)
+
+After approving `prd.md`, reply:
+
+```text
+PRD approved. Move to Stage 1: propose 2–3 distinct industrial design concepts (e.g., Dieter Rams minimalist vs. playful sculptural) with pros/cons and print-time estimates, add them to concept_options in cockpit-manifest.json, and recompile the cockpit so I can pick one before locking dimensions.
+```
+
+Pick your preferred design in the cockpit gallery, then let the agent lock COTS dimensions from `catalog/` (Stage 2).
+
+#### Step 4: Build Stage by Stage & Start Fresh Sessions to Avoid Context Stalls (Stage 3 → Stage 5)
+
+Run engineering stages incrementally and refresh the cockpit after each gate passes:
+- **Stage 3A (Mechanics)**: Parametric CAD + STLs → pass `dfm_gate.py` (watertight & 0 collision) → lights up the **WebGL 3D Viewport**.
+- **Stage 3B (Electronics & PCB)**: Native KiCad 9 schematic + 2-layer copper-pour PCB → pass `kicad_gate.py` (0 ERC / 0 DRC) → lights up the **PCB Blueprints**.
+- **Stage 3C (Firmware & Delivery)**: MCU firmware + host/SIL tests → pass `firmware_gate.py` & `package_gate.py` → export fabrication ZIP.
+
+> **Pro tip (avoid long-context stalls)**: Hardware spans mechanics, EDA, and firmware. If a chat thread gets long, **start a fresh session** between major stages instead of forcing one endless thread. Paste this handoff prompt:
+> ```text
+> Please read AGENTS.md and the existing files in projects/<your-project>/ (prd.md, genome, and guide/cockpit-manifest.json). [Mechanical 3D + dfm_gate] are complete—please continue with [KiCad schematic + 2-layer PCB passing kicad_gate.py] and recompile the cockpit.
+> ```
+
+---
 
 ### Path C｜For Developers: Run Individual Hard Gates & Compilers
 
-- **Required**: Python 3.10+ (core toolchain stays lightweight; `manifold3d` optional for advanced CSG booleans).
+- **Lightweight start**: **Python 3.9+** runs repo validation, STL watertight checks, and Living Cockpit compilation with zero heavy dependencies (`manifold3d` optional for advanced CSG booleans).
 - **Recommended Real Engines** (for full automated verification):
   - [KiCad 9.0+](https://www.kicad.org/download/) — native schematic ERC, C++ `ZONE_FILLER` copper pour, PCB DRC, Gerber/SVG export.
   - `arduino-cli` or PlatformIO — real MCU firmware compilation.
@@ -104,10 +138,10 @@ python3 scripts/validate_repo.py
 # 2. Check STL watertight manifoldness (open_edges == 0)
 python3 tools/fab_gates/stl_gate.py <path-to-stl-dir>
 
-# 3. Run KiCad 9 copper pour + DRC (or pass a .kicad_sch file for ERC)
+# 3. Run KiCad 9 copper pour + DRC + diagnostics (or pass .kicad_sch for ERC)
 python3 tools/fab_gates/kicad_gate.py <path-to-board.kicad_pcb>
 
-# 4. Compile a single-file offline WebGL 3D cockpit (v1.4)
+# 4. Compile a single-file offline WebGL 3D cockpit (v1.4, supports Stage 0 skeletons & -o)
 python3 tools/fab_cockpit/build_cockpit.py <project>/guide/cockpit-manifest.json
 ```
 
