@@ -22,3 +22,8 @@
      - `revolve_profile_manifold(pts_2d, circular_segments=96)` / `revolve_profile_tris(...)`：360° 旋转生成保证法线朝外的水密 3D 实体（支持 `manifold3d` 与纯 Python 零依赖双后端）。
      - `export_section_svg(out_path, parts_2d, cots_boxes=..., rays=...)`：输出带 10 mm 网格标尺与 `H/D` 读数的 1:1 `design/section-xz.svg` 剖面工程图，直观核验壁厚、真实轴长啮合与 USB-C 通道。
      - `assert_shaft_engagement(...)` & `assert_proportion_budget(...)`：强校验真实标准件啮合深度与外观高径比不漂移。
+
+4. **`ortho_measure.py`（v0.8.4 新增：零依赖正交三视图像素测量 + VISTA-CAD 确定性轮廓 IoU 裁判）**
+   - 依据 [RES-0016](../../research/RES-0016-render-to-ortho-to-parametric-cad-pipeline.md)（VISTA-CAD 2026 范式：VLM 提修改建议，确定性算法当裁判，杜绝 VLM 自夸自判）：
+     - `python3 tools/fab_cad/ortho_measure.py analyze design/concept-ortho-3view.png --outer-d 78.0`：自动切分 `FRONT | SIDE | TOP` 三视图（自动过滤底部文字标签），校验跨视图高/宽一致性，并输出精确 `H/D`、`bottom_taper_ratio`、`top_slope_deg` 与 16 段缩放后 `(r, z)` 外轮廓。
+     - `python3 tools/fab_cad/ortho_measure.py compare design/concept-ortho-3view.png guide/_qa_shots/dfm-multiview.png --ref-grid 3x1 --ref-cell 1 --cad-grid 2x2 --cad-cell 2`：计算确定性 **Silhouette IoU**（目标 `≥ 0.85`）、**Boundary F1** 与 `hd_error`，仅当客观得分提升时接受 CAD 修订。

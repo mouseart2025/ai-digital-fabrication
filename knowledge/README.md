@@ -169,7 +169,8 @@ inbox → triaged → queued → testing → validated → distilled
 
 ## 11. 当前文件与知识资产总览（截至 2026-12-10）
 
-- **制度与模板**：[AI Agent 协作契约](../AGENTS.md) ｜ [来源注册表](source-registry.md) ｜ [研究队列](research-queue.md) ｜ [经验卡模板](../templates/lesson-card.md) ｜ [阶段复盘模板](../templates/knowledge-review.md) ｜ [人机对标模板](../templates/diff-report.md) ｜ [仓库校验脚本](../scripts/validate_repo.py)
+- **制度与模板**：[AI Agent 协作契约](../AGENTS.md) ｜ [正交三视图定妆板提示词模板](../templates/ortho-3view-prompt-template.md) ｜ [来源注册表](source-registry.md) ｜ [研究队列](research-queue.md) ｜ [经验卡模板](../templates/lesson-card.md) ｜ [阶段复盘模板](../templates/knowledge-review.md) ｜ [人机对标模板](../templates/diff-report.md) ｜ [仓库校验脚本](../scripts/validate_repo.py)
+- **前沿技术研究卡（`research/RES-0001` ~ `RES-0016`，共 16 篇）**：最新新增 [RES-0016｜效果图 → 正交三视图 → 参数化 CAD 模型的 2026 成熟管线与确定性裁判调研](../research/RES-0016-render-to-ortho-to-parametric-cad-pipeline.md)（VISTA-CAD / CADeau / IterCAD / Ortho2CAD / Img2CAD）
 - **阶段工程复盘（5 篇）**：
   - [REVIEW-0001｜Project 01 设计完成态复盘](reviews/REVIEW-0001-project01-design-complete.md)
   - [REVIEW-0002｜Project 01 机械 DFMA 迭代复盘](reviews/REVIEW-0002-project01-mechanical-dfma-iteration.md)

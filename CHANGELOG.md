@@ -4,6 +4,19 @@ All notable changes to the **AI Digital Fabrication** foundation are documented 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses Semantic Versioning (`0.x.y` during E2 digital verification; `1.0.0` upon the first full E3 physical fabrication & caliper-calibrated loop).
 
+## [0.8.4] - 2026-12-10
+
+### Added
+- **Zero-Dependency Orthographic 3-View Analyzer & VISTA-CAD Deterministic Silhouette Judge** (`tools/fab_cad/ortho_measure.py`, `tools/fab_cad/README.md`):
+  - `analyze`: pure-Python PNG decoder (with macOS `sips` fallback for JPG/WEBP) that segments `FRONT | SIDE | TOP` panels on a light/white background (auto-filtering bottom text labels), audits cross-view height/width consistency (`<= 12%`), and extracts exact `H/D`, `bottom_taper_ratio`, `top_slope_deg`, and a 16-slice scaled 2D `(r, z)` outer silhouette curve.
+  - `compare`: implements the deterministic **VISTA-CAD (arXiv:2612.02631v1)** judge — aligns reference orthographic silhouettes against `dfm_gate.py --render` views in a canonical `128×128` frame and computes `silhouette_iou`, `boundary_f1_at_2px`, and `hd_error` (`PASS` / `NEEDS_REFINEMENT` / `REJECT`), eliminating VLM self-critique hallucinations.
+- **Orthographic 3-View Concept Sheet Prompt Template & Research Card**:
+  - Added `templates/ortho-3view-prompt-template.md` (bilingual EN/ZH image-to-image orthographic sheet prompt template verified live on `02-pomodoro-knob`, plus consistency gate & IoU judge CLI commands).
+  - Added `research/RES-0016-render-to-ortho-to-parametric-cad-pipeline.md` distilling 2025–2026 SOTA (VISTA-CAD, CADeau, IterCAD, Ortho2CAD, Img2CAD) and indexed it in `knowledge/README.md`.
+
+### Changed
+- **Contract Hardening (`AGENTS.md` Stage 1 & Rule 12)**: integrated `templates/ortho-3view-prompt-template.md`, `ortho_measure.py analyze` (mandatory cross-view consistency & pixel proportion extraction before CAD), and `ortho_measure.py compare` (mandatory deterministic Silhouette IoU acceptance test — banning VLM-only self-verdicts).
+
 ## [0.8.3] - 2026-12-10
 
 ### Added
