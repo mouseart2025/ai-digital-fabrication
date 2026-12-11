@@ -179,13 +179,15 @@ def render_multiview_png(stl_paths: list[Path], out_png: Path, width: int = 800,
             o = row + x * 3
             rgb[o] = 244; rgb[o + 1] = 240; rgb[o + 2] = 232
 
-    # Draw 2x2 viewports: (yaw, pitch, vx0, vy0)
+    # Draw 2x2 viewports: (yaw, pitch, ox0, oy0, is_ortho)
+    # Front / Side / Top use strict parallel orthographic projection so `ortho_measure.py compare`
+    # achieves zero perspective distortion; Iso keeps perspective for natural 3D depth perception.
     vw, vh = width // 2, height // 2
     views = [
-        (-0.78, 0.48, 0, 0),      # Iso
-        (-1.57, 0.05, vw, 0),     # Front
-        (0.0, 0.05, 0, vh),       # Side
-        (0.0, 1.44, vw, vh),      # Top
+        (-0.78, 0.48, 0, 0, False),             # Iso (perspective)
+        (-math.pi / 2.0, 0.0, vw, 0, True),     # Front (strict ortho, looking +Y)
+        (0.0, 0.0, 0, vh, True),                # Side (strict ortho, looking -X)
+        (0.0, math.pi / 2.0, vw, vh, True),     # Top (strict ortho, looking -Z)
     ]
     l1x, l1y, l1z = 0.55, -0.45, 0.72
     l1l = math.sqrt(l1x * l1x + l1y * l1y + l1z * l1z)
@@ -195,18 +197,24 @@ def render_multiview_png(stl_paths: list[Path], out_png: Path, width: int = 800,
     l2x /= l2l; l2y /= l2l; l2z /= l2l
 
     fov_f = vh / (2.0 * math.tan(0.62 / 2.0))
-    dist = span * 1.55
+    dist = span * 1.65
+    ortho_scale = min(vw, vh) * 0.78 / max(10.0, span)
 
-    for yaw, pitch, ox0, oy0 in views:
+    for yaw, pitch, ox0, oy0, is_ortho in views:
         ex = math.cos(pitch) * math.cos(yaw) * dist
         ey = math.cos(pitch) * math.sin(yaw) * dist
         ez = math.sin(pitch) * dist
         el = math.sqrt(ex * ex + ey * ey + ez * ez)
         fx, fy, fz = -ex / el, -ey / el, -ez / el
-        rx, ry = fy, -fx
-        rl = math.sqrt(rx * rx + ry * ry) or 1.0
-        rx /= rl; ry /= rl
-        ux, uy, uz = ry * fz, -rx * fz, rx * fy - ry * fx
+        if math.hypot(fx, fy) < 1e-4:
+            # Top/Bottom view singularity guard: +X right, +Y up
+            rx, ry, rz = 1.0, 0.0, 0.0
+            ux, uy, uz = 0.0, 1.0, 0.0
+        else:
+            rx, ry, rz = fy, -fx, 0.0
+            rl = math.sqrt(rx * rx + ry * ry) or 1.0
+            rx /= rl; ry /= rl
+            ux, uy, uz = ry * fz, -rx * fz, rx * fy - ry * fx
 
         zbuf = [1e9] * (vw * vh)
         for (x0, y0, z0, x1, y1, z1, x2, y2, z2, nx, ny, nz, cr, cg, cb) in tris:
@@ -218,12 +226,26 @@ def render_multiview_png(stl_paths: list[Path], out_png: Path, width: int = 800,
             zc2 = dx2 * fx + dy2 * fy + dz2 * fz
             if zc0 <= 1.0 or zc1 <= 1.0 or zc2 <= 1.0:
                 continue
-            sx0 = vw * 0.5 + (dx0 * rx + dy0 * ry) / zc0 * fov_f
-            sy0 = vh * 0.52 - (dx0 * ux + dy0 * uy + dz0 * uz) / zc0 * fov_f
-            sx1 = vw * 0.5 + (dx1 * rx + dy1 * ry) / zc1 * fov_f
-            sy1 = vh * 0.52 - (dx1 * ux + dy1 * uy + dz1 * uz) / zc1 * fov_f
-            sx2 = vw * 0.5 + (dx2 * rx + dy2 * ry) / zc2 * fov_f
-            sy2 = vh * 0.52 - (dx2 * ux + dy2 * uy + dz2 * uz) / zc2 * fov_f
+            if is_ortho:
+                rx0 = (x0 - cx) * rx + (y0 - cy) * ry + (z0 - cz) * rz
+                uy0 = (x0 - cx) * ux + (y0 - cy) * uy + (z0 - cz) * uz
+                rx1 = (x1 - cx) * rx + (y1 - cy) * ry + (z1 - cz) * rz
+                uy1 = (x1 - cx) * ux + (y1 - cy) * uy + (z1 - cz) * uz
+                rx2 = (x2 - cx) * rx + (y2 - cy) * ry + (z2 - cz) * rz
+                uy2 = (x2 - cx) * ux + (y2 - cy) * uy + (z2 - cz) * uz
+                sx0 = vw * 0.5 + rx0 * ortho_scale
+                sy0 = vh * 0.5 - uy0 * ortho_scale
+                sx1 = vw * 0.5 + rx1 * ortho_scale
+                sy1 = vh * 0.5 - uy1 * ortho_scale
+                sx2 = vw * 0.5 + rx2 * ortho_scale
+                sy2 = vh * 0.5 - uy2 * ortho_scale
+            else:
+                sx0 = vw * 0.5 + (dx0 * rx + dy0 * ry + dz0 * rz) / zc0 * fov_f
+                sy0 = vh * 0.52 - (dx0 * ux + dy0 * uy + dz0 * uz) / zc0 * fov_f
+                sx1 = vw * 0.5 + (dx1 * rx + dy1 * ry + dz1 * rz) / zc1 * fov_f
+                sy1 = vh * 0.52 - (dx1 * ux + dy1 * uy + dz1 * uz) / zc1 * fov_f
+                sx2 = vw * 0.5 + (dx2 * rx + dy2 * ry + dz2 * rz) / zc2 * fov_f
+                sy2 = vh * 0.52 - (dx2 * ux + dy2 * uy + dz2 * uz) / zc2 * fov_f
 
             bx0 = max(0, int(min(sx0, sx1, sx2)))
             bx1 = min(vw - 1, int(max(sx0, sx1, sx2)) + 1)

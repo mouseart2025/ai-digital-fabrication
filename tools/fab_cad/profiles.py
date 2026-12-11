@@ -450,3 +450,255 @@ def assert_proportion_budget(
         "target_hd_ratio": round(target_hd_ratio, 3),
         "delta": round(delta, 3),
     }
+
+
+def _slice_stl_segments(
+    stl_path: Path,
+    plane: str = "yz",
+    plane_offset: float = 0.0,
+) -> list[tuple[tuple[float, float], tuple[float, float]]]:
+    """Intersect every triangle of a binary STL with plane X=offset ('yz') or Y=offset ('xz').
+
+    Returns 2D line segments `((u0, z0), (u1, z1))` in millimeters.
+    """
+    import struct
+
+    data = stl_path.read_bytes()
+    if len(data) < 84:
+        raise ValueError(f"Invalid binary STL: {stl_path}")
+    n_tris = struct.unpack_from("<I", data, 80)[0]
+    if len(data) != 84 + n_tris * 50:
+        raise ValueError(f"Non-binary or corrupt STL: {stl_path}")
+
+    p = plane.lower()
+    if p not in ("yz", "xz"):
+        raise ValueError(f"plane must be 'yz' (X=const) or 'xz' (Y=const), got {plane!r}")
+    axis_idx = 0 if p == "yz" else 1
+    u_idx = 1 if p == "yz" else 0
+    eps = 1e-6
+
+    segs: list[tuple[tuple[float, float], tuple[float, float]]] = []
+    off = 84
+    for _ in range(n_tris):
+        vals = struct.unpack_from("<9f", data, off + 12)
+        off += 50
+        verts = (
+            (vals[0], vals[1], vals[2]),
+            (vals[3], vals[4], vals[5]),
+            (vals[6], vals[7], vals[8]),
+        )
+        d = [v[axis_idx] - plane_offset for v in verts]
+        if (d[0] > eps and d[1] > eps and d[2] > eps) or (d[0] < -eps and d[1] < -eps and d[2] < -eps):
+            continue
+
+        pts: list[tuple[float, float]] = []
+        for i in range(3):
+            j = (i + 1) % 3
+            di, dj = d[i], d[j]
+            vi, vj = verts[i], verts[j]
+            if abs(di) <= eps:
+                pts.append((vi[u_idx], vi[2]))
+            if (di > eps and dj < -eps) or (di < -eps and dj > eps):
+                t = di / (di - dj)
+                u = vi[u_idx] + t * (vj[u_idx] - vi[u_idx])
+                z = vi[2] + t * (vj[2] - vi[2])
+                pts.append((u, z))
+
+        uniq: list[tuple[float, float]] = []
+        for pt in pts:
+            if not any(math.hypot(pt[0] - q[0], pt[1] - q[1]) < 1e-4 for q in uniq):
+                uniq.append(pt)
+        if len(uniq) == 2:
+            segs.append((uniq[0], uniq[1]))
+    return segs
+
+
+def slice_stls_to_section_svg(
+    stl_specs: Sequence[Path | str | dict[str, Any]],
+    out_path: Path | str,
+    plane: str = "yz",
+    plane_offset: float = 0.0,
+    cots_boxes: Sequence[dict[str, Any]] | None = None,
+    rays: Sequence[dict[str, Any]] | None = None,
+    title: str | None = None,
+    scale_px_per_mm: float = 6.0,
+) -> Path:
+    """Slice real exported binary STLs along X=0 ('yz') or Y=0 ('xz') into a 1:1 SVG cross-section.
+
+    Unlike manual 2D polygons, this slices the actual final binary STL meshes — guaranteeing
+    100% single-source-of-truth verification of oblique cuts, threads, USB-C ports, internal
+    ribs, and knob blind-top wall thickness.
+    """
+    palette = ["#8B5E3C", "#2563EB", "#0F766E", "#D97706", "#7C3AED", "#DC2626"]
+    cots_boxes = list(cots_boxes or [])
+    rays = list(rays or [])
+    p_upper = plane.upper()
+    if title is None:
+        cut_lbl = f"X={plane_offset:g} mm" if plane.lower() == "yz" else f"Y={plane_offset:g} mm"
+        title = f"1:1 True-STL Engineering Cross-Section ({p_upper} @ {cut_lbl})"
+
+    sliced_parts: list[dict[str, Any]] = []
+    min_u = float("inf")
+    max_u = float("-inf")
+    min_z = 0.0
+    max_z = float("-inf")
+
+    def _acc(u: float, z: float) -> None:
+        nonlocal min_u, max_u, min_z, max_z
+        if u < min_u: min_u = u
+        if u > max_u: max_u = u
+        if z < min_z: min_z = z
+        if z > max_z: max_z = z
+
+    for idx, spec in enumerate(stl_specs):
+        if isinstance(spec, dict):
+            stl_p = Path(spec["path"])
+            name = str(spec.get("name") or stl_p.stem)
+            col = str(spec.get("color") or palette[idx % len(palette)])
+        else:
+            stl_p = Path(spec)
+            name = stl_p.stem
+            col = palette[idx % len(palette)]
+        segs = _slice_stl_segments(stl_p, plane=plane, plane_offset=plane_offset)
+        for (u0, z0), (u1, z1) in segs:
+            _acc(u0, z0)
+            _acc(u1, z1)
+        sliced_parts.append({"name": name, "color": col, "segments": segs})
+
+    for b in cots_boxes:
+        x0, z0, x1, z1 = b["rect"]
+        _acc(x0, z0); _acc(x1, z1)
+    for ry in rays:
+        _acc(*ry["p0"]); _acc(*ry["p1"])
+
+    if not math.isfinite(min_u):
+        min_u, max_u, min_z, max_z = -50.0, 50.0, 0.0, 50.0
+
+    span_u = max(10.0, max_u - min_u)
+    span_z = max(10.0, max_z - min_z)
+    pad_mm = 12.0
+    vu0, vu1 = min_u - pad_mm, max_u + pad_mm
+    vz0, vz1 = min_z - pad_mm * 0.8, max_z + pad_mm * 1.1
+
+    header_h = 54.0
+    legend_h = 34.0
+    w = (vu1 - vu0) * scale_px_per_mm
+    h = (vz1 - vz0) * scale_px_per_mm + header_h + legend_h
+
+    def su(u: float) -> float:
+        return (u - vu0) * scale_px_per_mm
+
+    def sz(z: float) -> float:
+        return header_h + (vz1 - z) * scale_px_per_mm
+
+    hd_ratio = span_z / span_u if span_u > 1e-6 else 0.0
+    axis_lbl = "Y" if plane.lower() == "yz" else "X"
+    elems: list[str] = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:.0f}" height="{h:.0f}" viewBox="0 0 {w:.1f} {h:.1f}" '
+        f'style="background:#FBF8F1;font-family:-apple-system,BlinkMacSystemFont,sans-serif;">',
+        f'<text x="16" y="24" font-size="14" font-weight="700" fill="#18181B">{html.escape(title)}</text>',
+        f'<text x="16" y="42" font-size="11.5" fill="#52525B">'
+        f'True-STL Slice ({axis_lbl}-Z): Span={span_u:.1f} mm · H={span_z:.1f} mm · H/D={hd_ratio:.2f} · Grid=10 mm</text>',
+    ]
+
+    gu_start = int(math.floor(vu0 / 10.0) * 10)
+    gu_end = int(math.ceil(vu1 / 10.0) * 10)
+    gz_start = int(math.floor(vz0 / 10.0) * 10)
+    gz_end = int(math.ceil(vz1 / 10.0) * 10)
+    for gu in range(gu_start, gu_end + 1, 10):
+        px = su(gu)
+        is_axis = gu == 0
+        col = "#94A3B8" if is_axis else "#E5E1D8"
+        dash = ' stroke-dasharray="4,3"' if is_axis else ""
+        elems.append(f'<line x1="{px:.1f}" y1="{header_h:.1f}" x2="{px:.1f}" y2="{h - legend_h:.1f}" stroke="{col}" stroke-width="{1.2 if is_axis else 0.8}"{dash}/>')
+    for gz in range(gz_start, gz_end + 1, 10):
+        py = sz(gz)
+        is_bed = gz == 0
+        col = "#18181B" if is_bed else "#E5E1D8"
+        elems.append(f'<line x1="0" y1="{py:.1f}" x2="{w:.1f}" y2="{py:.1f}" stroke="{col}" stroke-width="{1.5 if is_bed else 0.8}"/>')
+        if is_bed:
+            elems.append(f'<text x="8" y="{py - 4:.1f}" font-size="10" font-weight="700" fill="#18181B">Z=0 Build Plate</text>')
+
+    for b in cots_boxes:
+        x0, z0, x1, z1 = b["rect"]
+        col = b.get("color", "#059669")
+        name = str(b.get("name", "COTS"))
+        rx = su(min(x0, x1))
+        ry = sz(max(z0, z1))
+        rw = abs(x1 - x0) * scale_px_per_mm
+        rh = abs(z1 - z0) * scale_px_per_mm
+        elems.append(
+            f'<rect x="{rx:.1f}" y="{ry:.1f}" width="{rw:.1f}" height="{rh:.1f}" '
+            f'fill="{html.escape(col)}" fill-opacity="0.22" stroke="{html.escape(col)}" stroke-width="1.3"/>'
+        )
+        elems.append(
+            f'<text x="{rx + rw / 2:.1f}" y="{ry + rh / 2 + 3.5:.1f}" text-anchor="middle" '
+            f'font-size="9.5" font-weight="700" fill="#0F172A">{html.escape(name)}</text>'
+        )
+
+    for part in sliced_parts:
+        segs = part["segments"]
+        if not segs:
+            continue
+        d_cmds = " ".join(
+            f"M{su(u0):.2f},{sz(z0):.2f}L{su(u1):.2f},{sz(z1):.2f}"
+            for (u0, z0), (u1, z1) in segs
+        )
+        elems.append(
+            f'<path d="{d_cmds}" fill="none" stroke="{html.escape(part["color"])}" '
+            f'stroke-width="2.1" stroke-linecap="round"/>'
+        )
+
+    for ry in rays:
+        u0, z0 = ry["p0"]
+        u1, z1 = ry["p1"]
+        col = ry.get("color", "#DC2626")
+        name = str(ry.get("name", "Ray"))
+        elems.append(
+            f'<line x1="{su(u0):.1f}" y1="{sz(z0):.1f}" x2="{su(u1):.1f}" y2="{sz(z1):.1f}" '
+            f'stroke="{html.escape(col)}" stroke-width="2.0" stroke-dasharray="5,3"/>'
+        )
+        elems.append(
+            f'<text x="{(su(u0)+su(u1))/2:.1f}" y="{(sz(z0)+sz(z1))/2 - 5:.1f}" text-anchor="middle" '
+            f'font-size="9.5" font-weight="700" fill="{html.escape(col)}">{html.escape(name)}</text>'
+        )
+
+    lx = 16.0
+    ly = h - 12.0
+    for part in sliced_parts[:6]:
+        elems.append(f'<rect x="{lx:.1f}" y="{ly - 9:.1f}" width="10" height="10" rx="2" fill="{html.escape(part["color"])}"/>')
+        elems.append(f'<text x="{lx + 14:.1f}" y="{ly:.1f}" font-size="10.5" fill="#18181B">{html.escape(part["name"])}</text>')
+        lx += 20.0 + len(part["name"]) * 7.5
+
+    elems.append("</svg>")
+    out = Path(out_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(elems), encoding="utf-8")
+    return out
+
+
+if __name__ == "__main__":
+    import argparse
+    import sys
+
+    ap = argparse.ArgumentParser(description="Parametric 2D profile & True-STL cross-section SVG utility (v0.8.5)")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    ps = sub.add_parser("slice", help="Slice binary STL file(s) or directory into a 1:1 engineering cross-section SVG")
+    ps.add_argument("targets", nargs="+", help="STL file(s) or directory containing *.stl")
+    ps.add_argument("-o", "--output", required=True, help="Output SVG path (e.g. design/section-yz.svg)")
+    ps.add_argument("--plane", choices=("yz", "xz"), default="yz", help="Section plane: yz (X=offset) or xz (Y=offset)")
+    ps.add_argument("--offset", type=float, default=0.0, help="Plane offset in mm (default: 0.0)")
+    args = ap.parse_args()
+
+    stls: list[Path] = []
+    for t in args.targets:
+        tp = Path(t)
+        if tp.is_dir():
+            stls.extend(sorted(tp.glob("*.stl")))
+        elif tp.is_file():
+            stls.append(tp)
+    if not stls:
+        print("[ERROR] No STL files found.", file=sys.stderr)
+        sys.exit(1)
+    out_svg = slice_stls_to_section_svg(stls, args.output, plane=args.plane, plane_offset=args.offset)
+    print(f"[FAB-PROFILES] Sliced {len(stls)} STL(s) ({args.plane.upper()} @ {args.offset:g} mm) -> {out_svg}")

@@ -142,13 +142,15 @@ def run_visual_gate(workspace_dir: Path) -> dict[str, Any]:
         ("pcb_bcu", "02-pcb-bcu.png", ["electronics/pcb/*bottom*.svg", "electronics/pcb/*bcu*.svg"]),
         ("wiring", "03-wiring.png", ["schematic/*wiring*.svg", "design/*wiring*.svg"]),
         ("concept", "04-concept.png", ["design/*concept*.svg"]),
+        ("section", "04b-section.png", ["design/*section*.svg"]),
     ]
 
+    optional_keys = {"schematic", "section"}
     shots: dict[str, Any] = {}
     for key, out_name, pats in targets:
         src = _find_first(ws, pats)
         if not src:
-            shots[key] = {"status": "MISSING_OPTIONAL" if key == "schematic" else "MISSING_SOURCE"}
+            shots[key] = {"status": "MISSING_OPTIONAL" if key in optional_keys else "MISSING_SOURCE"}
             continue
         out_png = qa_dir / out_name
         backend = _render_svg_to_png(src, out_png)
@@ -163,6 +165,48 @@ def run_visual_gate(workspace_dir: Path) -> dict[str, Any]:
                 "png": str(out_png.relative_to(ws)),
                 **info,
             }
+
+    # Optional Stage 1B orthographic 3-view sheet audit
+    ortho_src = _find_first(ws, ["design/*ortho*.png", "design/*ortho*.jpg", "design/*ortho*.jpeg"])
+    if ortho_src:
+        if ortho_src.suffix.lower() == ".png":
+            info = _analyze_png_nonblank(ortho_src)
+            shots["ortho_sheet"] = {
+                "status": "PASS" if info.get("non_blank") else "FAIL_BLANK",
+                "source": str(ortho_src.relative_to(ws)),
+                **info,
+            }
+        else:
+            shots["ortho_sheet"] = {
+                "status": "PRESENT",
+                "source": str(ortho_src.relative_to(ws)),
+            }
+    else:
+        shots["ortho_sheet"] = {"status": "MISSING_OPTIONAL"}
+
+    # Zero-dependency 2x2 orthographic/iso STL multi-view render (works even without Chrome/Playwright)
+    stl_files = sorted((ws / "design" / "exports").glob("*.stl")) if (ws / "design" / "exports").is_dir() else []
+    if stl_files:
+        try:
+            gate_dir = str(Path(__file__).resolve().parent)
+            if gate_dir not in sys.path:
+                sys.path.insert(0, gate_dir)
+            from dfm_gate import render_multiview_png  # type: ignore
+
+            mv_png = qa_dir / "06-dfm-multiview.png"
+            render_multiview_png(stl_files, mv_png)
+            info = _analyze_png_nonblank(mv_png)
+            shots["dfm_multiview"] = {
+                "status": "PASS" if info.get("non_blank") else "FAIL_BLANK",
+                "backend": "dfm_gate-zbuffer-ortho",
+                "stl_count": len(stl_files),
+                "png": str(mv_png.relative_to(ws)),
+                **info,
+            }
+        except Exception as exc:
+            shots["dfm_multiview"] = {"status": "FAIL_RENDER", "error": str(exc)}
+    else:
+        shots["dfm_multiview"] = {"status": "MISSING_OPTIONAL"}
 
     # Optional headless Chrome screenshot of guide/index.html
     html_path = ws / "guide" / "index.html"

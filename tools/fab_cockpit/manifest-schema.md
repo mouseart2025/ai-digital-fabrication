@@ -84,6 +84,8 @@
     "gerber_zip": "../electronics/pcb/gerber.zip"
   },
   "wiring_svg": "../schematic/wiring.svg",
+  "section_svg": "../design/section-yz.svg",
+  "ortho_image": "../design/concept-ortho-3view.png",
   "concept_svg": "../design/concept.svg",
   "bom_csv": "../electronics/pcb/bom.csv",
   "pins": [

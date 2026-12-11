@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""One-click project scaffold generator for ai-digital-fabrication (PRD v0.2).
+"""One-click project scaffold generator for ai-digital-fabrication (v0.8.5).
 
 Creates a standardized Fab Academy + AI Digital Fabrication project directory
-under `projects/<slug>/` with pre-populated PRD template, constraints.yaml,
+under `projects/<slug>/` with pre-populated PRD template, v0.8.5 constraints.yaml
+(including Stage 1B `form_proportions`), Stage 0 `guide/cockpit-manifest.json`,
 and standard subdirectories.
 
 Usage:
@@ -13,6 +14,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import shutil
 import sys
@@ -38,8 +40,8 @@ SUBDIRS = [
 
 def make_default_constraints(slug: str, title: str) -> str:
     today = date.today().isoformat()
-    return f"""# Single Source of Truth — Mechanical & PCB Constraints ({slug})
-# Generated on {today} by scripts/init_project.py
+    return f"""# Single Source of Truth — Mechanical, Form & PCB Constraints ({slug})
+# Generated on {today} by scripts/init_project.py (v0.8.5)
 # Always populate COTS dimensions from catalog/seeed-cots/*.yaml before coding!
 
 project:
@@ -47,6 +49,15 @@ project:
   title: "{title}"
   version: "0.1.0"
   updated: "{today}"
+
+# Stage 1B Form Proportion Budget (populate from `ortho_measure.py analyze design/concept-ortho-3view.png`)
+form_proportions:
+  source_ortho_sheet: "design/concept-ortho-3view.png"
+  target_outer_diameter_mm: 80.0
+  target_hd_ratio: 0.45
+  hd_tolerance: 0.06
+  bottom_taper_ratio: 0.90
+  top_slope_deg: 0.0
 
 board:
   name: "{slug.upper()}"
@@ -85,18 +96,61 @@ fdm_tolerances:
 """
 
 
+def make_stage0_manifest(slug: str, title: str) -> dict:
+    return {
+        "title": title,
+        "subtitle": "Stage 0 需求基线骨架（待补充产品定位与硬件栈）",
+        "case_id": slug,
+        "version": "v0.1",
+        "stage": 0,
+        "language": "zh-CN",
+        "badges": [
+            {"label": "Stage 0 需求对齐中", "tone": "warn"},
+        ],
+        "prd_summary": {
+            "goal": "待补充：一句话产品目标与核心体验",
+            "states": ["IDLE 待机", "ACTIVE 运行", "ALERT 提示"],
+            "in_scope": ["待补充：本期核心交互与硬件功能"],
+            "out_of_scope": ["待补充：本期排除的过度设计边界"],
+        },
+        "concept_options": [],
+        "maker_summary": {
+            "audience": "创客空间工作坊 / 桌面原型",
+            "equipment": ["FDM 3D 打印机", "2 层 PCB 打样"],
+            "power": "USB-C 5V",
+            "serviceability": "免胶水可拆装配",
+        },
+        "parts": [],
+        "hardware_items": [],
+        "assembly_steps": [],
+        "context_volumes": [],
+        "pcb": {},
+        "pins": [],
+        "checklist": [
+            {"gate": "G1", "item": "首件打印公差、外壳锁紧与安装孔穿销核验"},
+            {"gate": "G2", "item": "KiCad 9 原理图 ERC 0 错 & 双面覆铜 PCB DRC 0 错"},
+            {"gate": "G3", "item": "5V 限流通电与待机功耗/温升核验"},
+            {"gate": "G4", "item": "全状态机交互触发与异常恢复测试"},
+            {"gate": "G5", "item": "整机免胶水装配与连续烤机验收"},
+        ],
+        "downloads": [
+            {"label": "一页纸 PRD", "href": "../prd.md", "kind": "doc"},
+        ],
+    }
+
+
 def make_project_readme(slug: str, title: str) -> str:
     return f"""# {title}（`{slug}`）
 
-本项目基于 `ai-digital-fabrication` 开源数字制造底座创建，遵循 Fab Academy 6 阶段硬门禁流程。
+本项目基于 `ai-digital-fabrication` 开源数字制造底座（v0.8.5）创建，遵循 Fab Academy 6 阶段渐进式活文档与真引擎硬门禁流程。
 
 ## 推进清单
-- [ ] **Stage 0｜一页纸 PRD 签核**：完善 [prd.md](prd.md) 并确认目标与边界
-- [ ] **Stage 1｜概念草图与系统框图**：在 `design/` 下保存概念图与结构/电路框图并拍板
+- [ ] **Stage 0｜需求 PRD & 骨架驾驶舱**：完善 [prd.md](prd.md)，编译 Stage 0 `guide/index.html` 并人工签核
+- [ ] **Stage 1｜外观比选 & 正交三视图标定**：在 `concept_options` 比选方案 → 用 `templates/ortho-3view-prompt-template.md` 生成正交三视图 → 用 `tools/fab_cad/ortho_measure.py analyze` 锁定 `form_proportions`
 - [ ] **Stage 2｜实测尺寸与约束锁定**：核对 `catalog/seeed-cots/` 并锁定 [electronics/pcb/constraints.yaml](electronics/pcb/constraints.yaml)
-- [ ] **Stage 3｜代码化机电软同源生成**：在 `generators/` 编写 3D STL、PCB 与固件生成器
-- [ ] **Stage 4｜真引擎硬门禁自检**：通过 STL 水密/防穿模校验与 KiCad 9 原生铺铜 0 错误 DRC
-- [ ] **Stage 5｜交互驾驶舱与实物制造**：输出 `guide/index.html` 与 6 目录制造 ZIP 并记录实物照片
+- [ ] **Stage 3｜分段机电软同源生成**：3A 参数化 3D（`tools/fab_cad/profiles.py` 2D 圆角旋转 + 真实 STL 剖面 SVG）→ 3B KiCad 原理图与 2 层 PCB（`tools/fab_pcb/`）→ 3C 固件与 BOM
+- [ ] **Stage 4｜真引擎硬门禁自检**：通过 `dfm_gate.py --render` + `ortho_measure.py compare`（Silhouette IoU ≥ 0.85）+ `kicad_gate.py` + `firmware_gate.py` + `visual_gate.py`
+- [ ] **Stage 5｜交互驾驶舱与实物制造**：补齐 `context_volumes` 内部板卡/模组/螺钉，重新编译 `guide/index.html` 与 6 目录制造 ZIP 并记录实物首件照片
 """
 
 
@@ -124,7 +178,8 @@ def main() -> int:
             print(f"  + {sd}/")
         print("  + prd.md (from templates/project-prd-template.md)")
         print("  + README.md")
-        print("  + electronics/pcb/constraints.yaml")
+        print("  + electronics/pcb/constraints.yaml (with form_proportions)")
+        print("  + guide/cockpit-manifest.json (Stage 0 skeleton)")
         return 0
 
     for sd in SUBDIRS:
@@ -143,9 +198,14 @@ def main() -> int:
     (target / "electronics" / "pcb" / "constraints.yaml").write_text(
         make_default_constraints(slug, title), encoding="utf-8"
     )
+    (target / "guide" / "cockpit-manifest.json").write_text(
+        json.dumps(make_stage0_manifest(slug, title), ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
-    print(f"[INIT-PROJECT] Created standardized project scaffold: {target.relative_to(ROOT)}/")
-    print(f"  Next step (Stage 0): Complete {target.relative_to(ROOT)}/prd.md and sign off before coding.")
+    print(f"[INIT-PROJECT] Created standardized v0.8.5 project scaffold: {target.relative_to(ROOT)}/")
+    print(f"  Next step (Stage 0): Complete {target.relative_to(ROOT)}/prd.md, then compile the Stage 0 cockpit:")
+    print(f"  python3 tools/fab_cockpit/build_cockpit.py {target.relative_to(ROOT)}/guide/cockpit-manifest.json")
     return 0
 
 

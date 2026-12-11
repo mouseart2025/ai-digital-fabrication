@@ -378,6 +378,31 @@ def _parse_grid(spec: str) -> tuple[int, int]:
     return int(parts[0]), int(parts[1])
 
 
+def _flip_mask_h(norm: bytearray, size: int = 128) -> bytearray:
+    out = bytearray(size * size)
+    for y in range(size):
+        ro = y * size
+        for x in range(size):
+            out[ro + (size - 1 - x)] = norm[ro + x]
+    return out
+
+
+def _score_masks(rn: bytearray, cn: bytearray, size: int = 128) -> tuple[float, float]:
+    inter = sum(1 for i in range(size * size) if rn[i] and cn[i])
+    union = sum(1 for i in range(size * size) if rn[i] or cn[i])
+    iou = round(inter / max(1, union), 4)
+
+    re = _mask_edges(rn, size)
+    ce = _mask_edges(cn, size)
+    tol = 2
+    r_hit = sum(1 for (x, y) in re if any((x + dx, y + dy) in ce for dx in range(-tol, tol + 1) for dy in range(-tol, tol + 1)))
+    c_hit = sum(1 for (x, y) in ce if any((x + dx, y + dy) in re for dx in range(-tol, tol + 1) for dy in range(-tol, tol + 1)))
+    prec = c_hit / max(1, len(ce))
+    rec = r_hit / max(1, len(re))
+    edge_f1 = round(2 * prec * rec / max(1e-6, prec + rec), 4)
+    return iou, edge_f1
+
+
 def cmd_compare(args: argparse.Namespace) -> int:
     rw, rh, rrgb = load_rgb_image(Path(args.ref_image), max_dim=900)
     cw, ch, crgb = load_rgb_image(Path(args.cad_image), max_dim=900)
@@ -394,23 +419,18 @@ def cmd_compare(args: argparse.Namespace) -> int:
     rn = _normalize_mask(rmask, rw, rh, rbox, size=size)
     cn = _normalize_mask(cmask, cw, ch, cbox, size=size)
 
-    inter = sum(1 for i in range(size * size) if rn[i] and cn[i])
-    union = sum(1 for i in range(size * size) if rn[i] or cn[i])
-    iou = round(inter / max(1, union), 4)
+    iou, edge_f1 = _score_masks(rn, cn, size)
+    flipped = False
+    if not getattr(args, "no_auto_flip", False):
+        cn_flip = _flip_mask_h(cn, size)
+        iou_f, f1_f = _score_masks(rn, cn_flip, size)
+        if iou_f > iou + 1e-4:
+            iou, edge_f1 = iou_f, f1_f
+            flipped = True
 
     hd_ref = round((rbox[3] - rbox[1] + 1) / max(1, rbox[2] - rbox[0] + 1), 3)
     hd_cad = round((cbox[3] - cbox[1] + 1) / max(1, cbox[2] - cbox[0] + 1), 3)
     hd_err = round(abs(hd_cad - hd_ref), 3)
-
-    # Boundary tolerance F1 (within 2px in canonical 128x128 frame)
-    re = _mask_edges(rn, size)
-    ce = _mask_edges(cn, size)
-    tol = 2
-    r_hit = sum(1 for (x, y) in re if any((x + dx, y + dy) in ce for dx in range(-tol, tol + 1) for dy in range(-tol, tol + 1)))
-    c_hit = sum(1 for (x, y) in ce if any((x + dx, y + dy) in re for dx in range(-tol, tol + 1) for dy in range(-tol, tol + 1)))
-    prec = c_hit / max(1, len(ce))
-    rec = r_hit / max(1, len(re))
-    edge_f1 = round(2 * prec * rec / max(1e-6, prec + rec), 4)
 
     if iou >= 0.85 and hd_err <= 0.06:
         verdict = "PASS"
@@ -423,6 +443,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
         "verdict": verdict,
         "silhouette_iou": iou,
         "boundary_f1_at_2px": edge_f1,
+        "horizontally_flipped": flipped,
         "hd_ratio_ref": hd_ref,
         "hd_ratio_cad": hd_cad,
         "hd_error": hd_err,
@@ -434,7 +455,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Orthographic 3-View Analyzer & VISTA-CAD Silhouette Judge (v0.8.4)")
+    ap = argparse.ArgumentParser(description="Orthographic 3-View Analyzer & VISTA-CAD Silhouette Judge (v0.8.5)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     pa = sub.add_parser("analyze", help="Measure proportions, tilt, taper & 2D contour from a 3-view ortho sheet")
@@ -449,6 +470,7 @@ def main() -> int:
     pc.add_argument("--ref-cell", type=int, default=1, help="0-indexed cell in ref_image (default: 1 = SIDE)")
     pc.add_argument("--cad-grid", default="2x2", help="Cols x Rows of cad_image (default: 2x2 for dfm-multiview.png)")
     pc.add_argument("--cad-cell", type=int, default=2, help="0-indexed cell in cad_image (default: 2 = Side in 2x2)")
+    pc.add_argument("--no-auto-flip", action="store_true", help="Disable automatic horizontal mirror-flip matching")
 
     args = ap.parse_args()
     if args.cmd == "analyze":

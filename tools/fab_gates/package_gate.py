@@ -40,11 +40,19 @@ def check_html_links(html_path: Path) -> dict[str, Any]:
     else:
         tier = "static_index"
 
+    warnings: list[str] = []
+    if uses_std_builder and "const CTX_VOLS = [];" in html and "const PARTS = [];" not in html:
+        warnings.append(
+            "empty_context_volumes: 3D viewport has STL parts but CTX_VOLS is empty; "
+            "add internal PCB, key COTS modules, and screw/standoff volumes to cockpit-manifest.json."
+        )
+
     return {
         "status": "PASS" if (not broken and not raw_md) else "FAIL",
         "checked_links": total,
         "broken_links": broken,
         "raw_md_links": raw_md,
+        "warnings": warnings,
         "size_bytes": html_path.stat().st_size,
         "uses_standard_cockpit_builder": uses_std_builder,
         "has_3d_viewer": has_3d,

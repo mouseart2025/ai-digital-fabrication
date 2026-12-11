@@ -223,6 +223,8 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
 
     wiring_svg = _read_svg_clean(_resolve_asset(guide_dir, m["wiring_svg"])[0]) if m.get("wiring_svg") else ""
     concept_svg = _read_svg_clean(_resolve_asset(guide_dir, m["concept_svg"])[0]) if m.get("concept_svg") else ""
+    section_svg = _read_svg_clean(_resolve_asset(guide_dir, m["section_svg"])[0]) if m.get("section_svg") else ""
+    ortho_uri = _embed_image_data_uri(_resolve_asset(guide_dir, m["ortho_image"])[0]) if m.get("ortho_image") else ""
     bom_hdr, bom_rows = _read_bom_rows(_resolve_asset(guide_dir, m["bom_csv"])[0]) if m.get("bom_csv") else ([], [])
 
     # Safe downloads (inline markdown docs instead of raw .md href)
@@ -438,7 +440,7 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
     """ if sch_svg else ""
 
     page = f"""<!DOCTYPE html>
-<!-- fab-cockpit-builder:v1.4.1-living-cad -->
+<!-- fab-cockpit-builder:v1.4.2-living-cad -->
 <html lang="{html.escape(m.get('language', 'zh-CN'))}">
 <head>
 <meta charset="utf-8">
@@ -721,12 +723,14 @@ html[data-theme="dark"] .svg-stage {{ background: #FFFFFF; border-color: #30363D
     </div>
   </section>
 
-  {"" if not (wiring_svg or concept_svg) else f'''
+  {"" if not (wiring_svg or concept_svg or section_svg or ortho_uri) else f'''
   <section class="sec">
     <div class="sec-h">
-      <h2 class="sec-title"><span class="sec-num">03</span> 电子工程接线图与外观概念图</h2>
+      <h2 class="sec-title"><span class="sec-num">03</span> 电子工程接线图与工程剖面 / 概念图</h2>
     </div>
     {f"<h4 style='margin:0 0 8px;font-size:13px;color:var(--muted);'>电子工程标准接线图（板外线束与接插件）</h4><div class='svg-stage' style='margin-bottom:14px;'>{wiring_svg}</div>" if wiring_svg else ""}
+    {f"<h4 style='margin:0 0 8px;font-size:13px;color:var(--muted);'>1:1 真实 STL 工程剖面图（壁厚 / 轴插入 / 接口穿孔核验）</h4><div class='svg-stage' style='margin-bottom:14px;'>{section_svg}</div>" if section_svg else ""}
+    {f"<h4 style='margin:0 0 8px;font-size:13px;color:var(--muted);'>Stage 1B 正交三视图标定卡（FRONT | SIDE | TOP）</h4><div class='svg-stage' style='margin-bottom:14px;'><img src='{ortho_uri}' alt='Orthographic 3-View Reference Sheet' style='max-width:100%;height:auto;border-radius:8px;'/></div>" if ortho_uri else ""}
     {f"<h4 style='margin:0 0 8px;font-size:13px;color:var(--muted);'>多视角概念草图</h4><div class='svg-stage'>{concept_svg}</div>" if concept_svg else ""}
   </section>
   '''}
@@ -1693,7 +1697,7 @@ def main() -> int:
     if len(args) >= 3 and args[1] in ("-o", "--output"):
         out_arg = Path(args[2])
     out = compile_cockpit(manifest_arg, out_arg)
-    print(f"[FAB-COCKPIT] Compiled standardized WebGL v1.4.1 Living CAD cockpit: {out} ({out.stat().st_size:,d} bytes)")
+    print(f"[FAB-COCKPIT] Compiled standardized WebGL v1.4.2 Living CAD cockpit: {out} ({out.stat().st_size:,d} bytes)")
     return 0
 
 

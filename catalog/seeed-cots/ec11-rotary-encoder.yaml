@@ -10,7 +10,7 @@ envelope_mm:
   body_height_no_shaft: 10.0
   shaft_diameter: 6.0
   shaft_length_above_mount_face: 15.0
-  notes: "常见轴长有 15mm（扁平桌面旋钮推荐）与 20mm 两种，另有带 M7×0.75 螺纹轴套与无螺纹 PCB 直插两类；采购与建模前须核对轴长、D 轴/梅花轴型与按压行程（0.5mm vs 1.5mm）。"
+  notes: "shaft_length_above_mount_face=15.0 mm 自金属本体顶面安装面起算（含约 5mm 轴套 + 10mm 旋钮柄，不含 10mm 本体高度，绝非从本体底面起算）；常见轴长有 15mm（扁平桌面旋钮推荐）与 20mm 两种，建模时须用 tools/fab_cad/profiles.py assert_shaft_engagement() 核验轴伸入旋钮盲孔 ≥5mm 且盲顶壁厚 ≥1.6mm，采购前核对 D 轴/梅花轴型与按压行程（0.5mm vs 1.5mm）。"
 mounting_holes:
   pitch_mm: 12.0
   diameter_mm: 2.0

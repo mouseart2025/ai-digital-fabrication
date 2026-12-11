@@ -4,6 +4,23 @@ All notable changes to the **AI Digital Fabrication** foundation are documented 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses Semantic Versioning (`0.x.y` during E2 digital verification; `1.0.0` upon the first full E3 physical fabrication & caliper-calibrated loop).
 
+## [0.8.5] - 2026-12-10
+
+### Fixed
+- **Strict Orthographic Projection in Multi-View Contact Sheet** (`tools/fab_gates/dfm_gate.py`): switched Front (`pitch=0`), Side (`pitch=0`), and Top (`pitch=π/2` with singularity guard) panels of `render_multiview_png` from perspective (`fov_f`, `pitch=0.05`) to true parallel orthographic projection (keeping perspective only for Iso), eliminating perspective distortion when running `ortho_measure.py compare`.
+- **Automatic Horizontal Mirror-Flip Matching** (`tools/fab_cad/ortho_measure.py`): `compare` now evaluates both normal and horizontally mirrored orientations (`max(iou_normal, iou_flipped)`, disableable via `--no-auto-flip`) and reports `horizontally_flipped`, preventing false low IoU when CAD side views face opposite the concept sheet.
+- **Dark-Mode Language Bar & Fastener i18n Key** (`tools/fab_cockpit/cockpit_i18n.py`): added `html[data-theme="dark"]` styling for `#fabLangBar` and added `"标准五金紧固件"` + updated Section 03 title keys in `EXACT`/`REPLACE_RULES`.
+
+### Added
+- **True-STL Cross-Section Slicer & CLI** (`tools/fab_cad/profiles.py`): added `slice_stls_to_section_svg()` + CLI (`python3 tools/fab_cad/profiles.py slice <stl_dir> -o design/section-yz.svg --plane yz|xz`) that directly intersects exported binary STL triangles against `X=offset` or `Y=offset` for 100% single-source-of-truth cross-section verification (capturing oblique cuts, threads, USB-C ports, and knob top wall thickness).
+- **Cockpit Section SVG & Orthographic Sheet Embedding (v1.4.2)** (`tools/fab_cockpit/build_cockpit.py`, `tools/fab_cockpit/manifest-schema.md`): added optional `section_svg` and `ortho_image` fields rendered inline inside Section 03 of `guide/index.html`.
+- **Browser-Free Multi-View & Section Audit in Visual Gate** (`tools/fab_gates/visual_gate.py`): auto-generates `06-dfm-multiview.png` via `dfm_gate.render_multiview_png` whenever `design/exports/*.stl` exist (even without Chrome/Playwright), and audits optional `design/*section*.svg` and `design/*ortho*.png|jpg`.
+- **Empty `context_volumes` Audit Warning** (`tools/fab_gates/package_gate.py`): emits a non-blocking `warnings` entry when a `fab-cockpit-builder` HTML has 3D parts but `CTX_VOLS = []`.
+
+### Changed
+- **v0.8.5 Project Scaffolder** (`scripts/init_project.py`): now generates Stage 0 `guide/cockpit-manifest.json`, adds `form_proportions` to `electronics/pcb/constraints.yaml`, and updates generated project `README.md` to the v0.8.5 workflow.
+- **Quick-Start Guides & COTS Spec Clarification** (`docs/START-YOUR-PROJECT.md`, `docs/START-YOUR-PROJECT.en.md`, `catalog/seeed-cots/ec11-rotary-encoder.yaml`): updated bilingual quick-start docs from v0.7.0 to v0.8.5 (`doctor.py`, Stage 1B ortho 3-view, `profiles.py`, `ortho_measure.py`, `fab_pcb`), and clarified that EC11 `shaft_length_above_mount_face: 15.0` is measured from the top metal housing mounting face (~5 mm bushing + 10 mm shaft), not the body bottom.
+
 ## [0.8.4] - 2026-12-10
 
 ### Added
