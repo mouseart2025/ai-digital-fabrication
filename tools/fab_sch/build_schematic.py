@@ -110,26 +110,151 @@ def _build_lib_symbol(sym_name: str, left_pins: list[dict[str, Any]], right_pins
     return lib_sexp, pin_endpoints
 
 
+_PAPER_SPECS: dict[str, dict[str, Any]] = {
+    "A4": {
+        "w": 297.0,
+        "h": 210.0,
+        "margin": 10.0,
+        "tb_x": 175.0,
+        "tb_y": 158.0,
+        "cols": [55.88, 144.78, 228.60],
+        "start_y": 25.40,
+        "notes_bottom_y": 193.04,
+    },
+    "A3": {
+        "w": 420.0,
+        "h": 297.0,
+        "margin": 10.0,
+        "tb_x": 298.0,
+        "tb_y": 245.0,
+        "cols": [60.96, 154.94, 248.92, 342.90],
+        "start_y": 25.40,
+        "notes_bottom_y": 280.04,
+    },
+}
+
+
+def _snap(val: float, grid: float = 1.27) -> float:
+    return round(val / grid) * grid
+
+
+def _try_auto_layout(
+    comp_infos: list[dict[str, Any]],
+    paper_spec: dict[str, Any],
+    notes_height: float,
+) -> tuple[bool, dict[int, tuple[float, float]]]:
+    """Place components lacking explicit x/y inside the paper safe area with column balancing."""
+    cols: list[float] = list(paper_spec["cols"])
+    col_y: list[float] = [float(paper_spec["start_y"]) for _ in cols]
+    margin = float(paper_spec["margin"])
+    tb_x = float(paper_spec["tb_x"])
+    tb_y = float(paper_spec["tb_y"])
+    h = float(paper_spec["h"])
+
+    col_max_y: list[float] = []
+    for idx_c, x_c in enumerate(cols):
+        # Rightmost columns that can intrude into the title block stop above tb_y;
+        # leftmost columns reserve room for bottom-left notes when present.
+        if x_c + 40.0 > tb_x:
+            col_max_y.append(tb_y - 3.81)
+        elif idx_c <= 1 and notes_height > 0:
+            col_max_y.append(h - margin - 3.81 - notes_height - 5.08)
+        else:
+            col_max_y.append(h - margin - 5.08)
+
+    placed: dict[int, tuple[float, float]] = {}
+    for info in comp_infos:
+        if info["has_xy"]:
+            continue
+        half_h = info["half_h"]
+        half_w = info["half_w"]
+        right_reach = half_w + (10.16 if info["right_pins"] else 1.27)
+
+        pref = info.get("pref_col")
+        cand_order: list[int] = []
+        if pref is not None:
+            cand_order.append(max(0, min(len(cols) - 1, pref)))
+        # Append remaining columns sorted by current vertical fill (most room first)
+        for c_idx in sorted(range(len(cols)), key=lambda c: col_y[c]):
+            if c_idx not in cand_order:
+                cand_order.append(c_idx)
+
+        chosen: tuple[int, float, float] | None = None
+        for c_idx in cand_order:
+            cx = cols[c_idx]
+            cy = _snap(col_y[c_idx] + half_h + 2.54, 2.54)
+            bottom_edge = cy + half_h + 3.81
+            limit_y = min(col_max_y[c_idx], tb_y - 3.81) if (cx + right_reach > tb_x) else col_max_y[c_idx]
+            if bottom_edge <= limit_y:
+                chosen = (c_idx, cx, cy)
+                break
+
+        if chosen is None:
+            return False, {}
+        c_idx, cx, cy = chosen
+        placed[info["idx"]] = (cx, cy)
+        col_y[c_idx] = cy + half_h + 12.70
+
+    return True, placed
+
+
+def _check_frame_bounds(
+    comp_infos: list[dict[str, Any]],
+    coords: dict[int, tuple[float, float]],
+    paper_name: str,
+    paper_spec: dict[str, Any],
+) -> list[str]:
+    """Verify every component (body, pin stubs, Reference/Value labels) fits inside the KiCad frame."""
+    w = float(paper_spec["w"])
+    h = float(paper_spec["h"])
+    m = float(paper_spec["margin"])
+    tb_x = float(paper_spec["tb_x"])
+    tb_y = float(paper_spec["tb_y"])
+
+    errors: list[str] = []
+    for info in comp_infos:
+        cx, cy = coords[info["idx"]]
+        half_w = info["half_w"]
+        half_h = info["half_h"]
+        left = cx - half_w - (10.16 if info["left_pins"] else 1.27)
+        right = cx + half_w + (10.16 if info["right_pins"] else 1.27)
+        top = cy - half_h - 3.81
+        bottom = cy + half_h + 3.81
+        ref = info["ref"]
+
+        if left < m or right > (w - m) or top < m or bottom > (h - m):
+            errors.append(
+                f"{ref} at ({cx:.1f}, {cy:.1f}) mm overflows {paper_name} frame "
+                f"(bbox x=[{left:.1f},{right:.1f}], y=[{top:.1f},{bottom:.1f}] vs safe [{m:.0f}..{w-m:.0f}]×[{m:.0f}..{h-m:.0f}])"
+            )
+        elif right > tb_x and bottom > tb_y:
+            errors.append(
+                f"{ref} at ({cx:.1f}, {cy:.1f}) mm overlaps {paper_name} title block "
+                f"(right={right:.1f} > {tb_x:.0f} and bottom={bottom:.1f} > {tb_y:.0f})"
+            )
+    return errors
+
+
 def generate_kicad_sch(manifest: dict[str, Any]) -> str:
     """Generate a valid KiCad 9 `.kicad_sch` string from a declarative JSON manifest."""
     title = manifest.get("title", "Hardware Schematic")
     rev = manifest.get("rev", "v1.0")
     date = manifest.get("date", "2026-12-09")
     company = manifest.get("company", "Chaihuo Makerspace x Seeed Studio")
-    paper = manifest.get("paper", "A4")
+    requested_paper = str(manifest.get("paper", "A4")).strip().upper()
+    paper = requested_paper if requested_paper in _PAPER_SPECS else "A4"
     components = manifest.get("components", [])
 
+    # Pre-wrap notes so auto-layout knows bottom-left clearance
+    wrapped_notes: list[str] = []
+    for note in manifest.get("notes", []):
+        lines = textwrap.wrap(str(note), width=76, subsequent_indent="   ")
+        wrapped_notes.extend(lines or [""])
+    notes_height = len(wrapped_notes) * 3.81 if wrapped_notes else 0.0
+
+    # Pre-compute symbol geometries
+    comp_infos: list[dict[str, Any]] = []
     lib_blocks: list[str] = []
-    inst_blocks: list[str] = []
-    wire_blocks: list[str] = []
-    label_blocks: list[str] = []
-    nc_blocks: list[str] = []
-    note_blocks: list[str] = []
-
-    # Auto-grid placement on A4 (297 x 210 mm) if component lacks explicit x/y
-    col_x = [55.88, 144.78, 228.60]
-    col_y = [45.72, 45.72, 45.72]
-
     for idx, comp in enumerate(components):
         ref = str(comp["ref"])
         val = str(comp.get("value", ref))
@@ -148,19 +273,73 @@ def generate_kicad_sch(manifest: dict[str, Any]) -> str:
         lib_blocks.append(lib_sexp)
 
         rows = max(len(left_pins), len(right_pins), 1)
-        half_h = round((((rows - 1) * 2.54) / 2.0 + 2.54) / 1.27) * 1.27
+        half_h = _snap(((rows - 1) * 2.54) / 2.0 + 2.54, 1.27)
+        half_w = _snap(body_w / 2.0, 1.27)
+        has_xy = "x" in comp and "y" in comp
+        pref_col = int(comp["col"]) if "col" in comp and comp["col"] is not None else None
+        comp_infos.append({
+            "idx": idx,
+            "ref": ref,
+            "val": val,
+            "fp": fp,
+            "sym_name": sym_name,
+            "left_pins": left_pins,
+            "right_pins": right_pins,
+            "pin_eps": pin_eps,
+            "half_w": half_w,
+            "half_h": half_h,
+            "has_xy": has_xy,
+            "x": _snap(float(comp["x"]), 1.27) if has_xy else 0.0,
+            "y": _snap(float(comp["y"]), 1.27) if has_xy else 0.0,
+            "pref_col": pref_col,
+        })
 
-        if "x" in comp and "y" in comp:
-            cx = round(float(comp["x"]) / 1.27) * 1.27
-            cy = round(float(comp["y"]) / 1.27) * 1.27
-        else:
-            col = int(comp.get("col", idx % 3))
-            col = max(0, min(2, col))
-            cx = col_x[col]
-            cy = round((col_y[col] + half_h) / 2.54) * 2.54
-            col_y[col] = cy + half_h + 15.24
+    # Place auto-layout components; auto-upgrade A4 -> A3 if auto-placed components overflow A4
+    has_auto = any(not c["has_xy"] for c in comp_infos)
+    coords: dict[int, tuple[float, float]] = {c["idx"]: (c["x"], c["y"]) for c in comp_infos if c["has_xy"]}
+    if has_auto:
+        ok, auto_coords = _try_auto_layout(comp_infos, _PAPER_SPECS[paper], notes_height)
+        if not ok and paper == "A4":
+            ok_a3, auto_coords_a3 = _try_auto_layout(comp_infos, _PAPER_SPECS["A3"], notes_height)
+            if ok_a3:
+                paper = "A3"
+                auto_coords = auto_coords_a3
+                ok = True
+                print(
+                    f"[FAB-SCH] Auto-upgraded paper A4 -> A3 ({len(comp_infos)} components) to prevent frame overflow.",
+                    file=sys.stderr,
+                )
+        if not ok:
+            raise ValueError(
+                f"Auto-layout overflowed {paper} frame with {len(comp_infos)} components. "
+                f"Split into hierarchical sheets or provide explicit x/y coordinates on A3."
+            )
+        coords.update(auto_coords)
 
-        all_pins = left_pins + right_pins
+    # Hard frame & title-block bounds check for all components (catches explicit x/y overflow too)
+    bound_errors = _check_frame_bounds(comp_infos, coords, paper, _PAPER_SPECS[paper])
+    if bound_errors:
+        raise ValueError(
+            "Schematic frame bounds check failed:\n  - "
+            + "\n  - ".join(bound_errors)
+            + '\nFix: adjust component x/y coordinates or set "paper": "A3" in schematic-manifest.json.'
+        )
+
+    inst_blocks: list[str] = []
+    wire_blocks: list[str] = []
+    label_blocks: list[str] = []
+    nc_blocks: list[str] = []
+    note_blocks: list[str] = []
+
+    for info in comp_infos:
+        cx, cy = coords[info["idx"]]
+        ref = info["ref"]
+        val = info["val"]
+        fp = info["fp"]
+        sym_name = info["sym_name"]
+        half_h = info["half_h"]
+        all_pins = info["left_pins"] + info["right_pins"]
+        pin_eps = info["pin_eps"]
         pin_uuid_lines = "\n".join(f'    (pin "{_esc(str(p["num"]))}" (uuid "{_u()}"))' for p in all_pins)
 
         inst_blocks.append(
@@ -199,12 +378,9 @@ def generate_kicad_sch(manifest: dict[str, Any]) -> str:
                     f'    (effects (font (size 1.27 1.27)) (justify {just} bottom)) (uuid "{_u()}"))'
                 )
 
-    # Wrap notes cleanly inside A4 left-of-title-block safe box (x=17.78..160mm)
-    wrapped_notes: list[str] = []
-    for note in manifest.get("notes", []):
-        lines = textwrap.wrap(str(note), width=76, subsequent_indent="   ")
-        wrapped_notes.extend(lines or [""])
-    start_y = max(154.94, 193.04 - len(wrapped_notes) * 3.81)
+    # Place notes cleanly inside left-of-title-block safe box
+    notes_bottom = float(_PAPER_SPECS[paper]["notes_bottom_y"])
+    start_y = max(notes_bottom - 38.10, notes_bottom - len(wrapped_notes) * 3.81)
     for i, line in enumerate(wrapped_notes):
         ny = start_y + i * 3.81
         note_blocks.append(
@@ -212,19 +388,26 @@ def generate_kicad_sch(manifest: dict[str, Any]) -> str:
             f'    (effects (font (size 1.25 1.25)) (justify left)) (uuid "{_u()}"))'
         )
 
-    # Keep KiCad A4 title block title strictly within <= 38 chars so it never overflows border
+    # Keep title within <= 38 chars and wrap subtitle cleanly across KiCad comment 1..4 (no mid-word truncation)
     tb_title = title.strip()
-    tb_comment1 = manifest.get("subtitle", "").strip()
+    subtitle_raw = str(manifest.get("subtitle", "")).strip()
+    overflow_title = ""
     if len(tb_title) > 38:
-        parts_t = textwrap.wrap(tb_title, width=38)
+        parts_t = textwrap.wrap(tb_title, width=38, break_long_words=False, break_on_hyphens=False)
         tb_title = parts_t[0]
-        if not tb_comment1 and len(parts_t) > 1:
-            tb_comment1 = " ".join(parts_t[1:])[:56]
-    comment_line = f'    (comment 1 "{_esc(tb_comment1[:56])}")\n' if tb_comment1 else ""
+        overflow_title = " ".join(parts_t[1:]).strip()
+
+    full_comment = " · ".join(x for x in (overflow_title, subtitle_raw) if x)
+    comment_lines_list: list[str] = []
+    if full_comment:
+        wrapped_c = textwrap.wrap(full_comment, width=54, break_long_words=False, break_on_hyphens=False)
+        for c_idx, c_txt in enumerate(wrapped_c[:4], start=1):
+            comment_lines_list.append(f'    (comment {c_idx} "{_esc(c_txt)}")\n')
+    comment_block = "".join(comment_lines_list)
 
     sch_uuid = _u()
     return (
-        f'(kicad_sch (version 20250114) (generator "fab_sch") (generator_version "1.0")\n'
+        f'(kicad_sch (version 20250114) (generator "fab_sch") (generator_version "1.1")\n'
         f'  (uuid "{sch_uuid}")\n'
         f'  (paper "{_esc(paper)}")\n'
         f'  (title_block\n'
@@ -232,7 +415,7 @@ def generate_kicad_sch(manifest: dict[str, Any]) -> str:
         f'    (date "{_esc(date)}")\n'
         f'    (rev "{_esc(rev)}")\n'
         f'    (company "{_esc(company)}")\n'
-        f'{comment_line}'
+        f'{comment_block}'
         f'  )\n'
         f'  (lib_symbols\n'
         + "\n".join(lib_blocks)
@@ -257,7 +440,12 @@ def main() -> int:
     manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
     out_sch = Path(args.out_sch).resolve()
     out_sch.parent.mkdir(parents=True, exist_ok=True)
-    out_sch.write_text(generate_kicad_sch(manifest), encoding="utf-8")
+    try:
+        sch_text = generate_kicad_sch(manifest)
+    except ValueError as exc:
+        print(f"[FAB-SCH][ERROR] {exc}", file=sys.stderr)
+        return 1
+    out_sch.write_text(sch_text, encoding="utf-8")
     print(f"[FAB-SCH] Generated KiCad 9 schematic: {out_sch} ({out_sch.stat().st_size:,d} bytes)")
 
     kicad_cli = _find_kicad_cli()

@@ -4,6 +4,24 @@ All notable changes to the **AI Digital Fabrication** foundation are documented 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses Semantic Versioning (`0.x.y` during E2 digital verification; `1.0.0` upon the first full E3 physical fabrication & caliper-calibrated loop).
 
+## [0.8.6] - 2026-12-10
+
+### Added
+- **Unified Cockpit IA (`00`→`06`), Native Multi-Board PCB (`pcb.boards`), Action Banner & Image Budget Guard (v1.4.5)** (`tools/fab_cockpit/build_cockpit.py`, `tools/fab_cockpit/cockpit_i18n.py`, `tools/fab_cockpit/manifest-schema.md`):
+  - Reorganized cockpit into a clean 7-section lifecycle (`00 PRD` → `01 ID & 3-View` → `02 3D & Cross-Section` → `03 Schematic & Multi-Board PCB` → `04 Wiring` → `05 Pinout & BOM` → `06 G1–G5 Checklist & Downloads`).
+  - Added native `pcb.boards` multi-board switcher (`全部板卡 (N)`) synchronized with `双面并排 / 仅 F.Cu / 仅 B.Cu` layer tabs and automatic per-board Gerber/KiCad download collection (100% backward-compatible with legacy single-board `pcb.fcu_svg/bcu_svg`).
+  - Added top Action Required banner merging `pending_actions` with auto-discovered `status: open` items from `../log/pitfalls.yaml`, plus `> 400 KB` inline bitmap / `> 6 MB` HTML budget warnings.
+- **Dual-Layer Engineering Experience Loop (`fab-pitfalls/v1`)** (`templates/pitfalls.yaml`, `scripts/init_project.py`, `scripts/harvest_lessons.py`, `AGENTS.md`):
+  - Standardized executable per-project pitfall ledgers (`log/pitfalls.yaml` + `invariant_rule.{statement,kind,check,automatable}` + `detected_by`) and Stage 5B knowledge harvester (`scripts/harvest_lessons.py` v1.1 with `--bundle` / `--write-lessons` and full YAML block-scalar fallback parsing).
+- **Extracted Delivery ZIP Link Audit** (`tools/fab_gates/package_gate.py`): added `check_zip_bundle()` so `package_gate.py <delivery.zip>` extracts a manufacturing ZIP to a temporary directory and audits every bundled HTML's relative download/asset links (`PIT-038`).
+- **End-to-End Pitfall Harvest (`LSN-0029`)** (`knowledge/lessons/LSN-0029-test6-end-to-end-dfma-pcb-firmware-and-packaging-pitfalls.md`, `knowledge/README.md`, `AGENTS.md`): consolidated mechanical gravity/lock separation, internal COTS explicit retention (`PIT-027`), BOM fastener axial engagement (`PIT-040`), real board-solid retention probes & isolated `03-PCB/reference-models/` STLs (`PIT-039`/`PIT-041`), assembly insertion-path sweep undercut checks, pad-edge circular PCB margins, ESP32-C3 strapping/ADC2 blacklist, C++ `math.h` macro collisions, and single-source-of-truth Stage 5 sync.
+
+### Fixed
+- **Firmware Gate Toolchain Auto-Discovery & No-Silent-Pass** (`tools/fab_gates/firmware_gate.py`): auto-probes `~/.platformio/penv/bin/pio`, `~/.local/bin/pio`, `/opt/homebrew/bin/pio`, and `arduino-cli`; validates `.pio/build/*/firmware.bin` freshness against source mtimes; exits `1` on `SKIPPED_NO_TOOLCHAIN` by default (opt-in `--allow-no-toolchain` / `--require-compile`).
+- **Schematic Frame-Bounds Guard, `A4 -> A3` Auto-Upgrade & Subtitle Wrapping** (`tools/fab_sch/build_schematic.py`): checks A4/A3 safe areas and title-block exclusion, auto-upgrades dense layouts to A3, exits `1` on explicit coordinate overflow, and wraps long subtitles cleanly across KiCad `comment 1..4`.
+- **Wiring Diagram Hard Endpoint Validation** (`tools/fab_wiring/render_wiring.py`): falls back to `left_pins + right_pins` on side modules and exits `1` on unresolved endpoints or 0 routed wires.
+- **Knolling Parts Matrix Now Includes PCB & COTS `context_volumes`** (`tools/fab_cockpit/build_cockpit.py`, `tools/fab_cockpit/cockpit_i18n.py`): removed the `!matrixMode` suppression of `CTX_VOLS` so enabling `零件矩阵：开` lays out internal PCBs, COTS modules, and fasteners alongside printed STLs (dynamically re-packing when `参考壳/板卡` is toggled), and added the native `pcb` (`自制 PCB 板卡`) catalog category.
+
 ## [0.8.5] - 2026-12-10
 
 ### Fixed

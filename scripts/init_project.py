@@ -24,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PROJECTS_DIR = ROOT / "projects"
 PRD_TEMPLATE = ROOT / "templates" / "project-prd-template.md"
+PITFALLS_TEMPLATE = ROOT / "templates" / "pitfalls.yaml"
 
 SUBDIRS = [
     "design/exports",
@@ -180,6 +181,7 @@ def main() -> int:
         print("  + README.md")
         print("  + electronics/pcb/constraints.yaml (with form_proportions)")
         print("  + guide/cockpit-manifest.json (Stage 0 skeleton)")
+        print("  + log/pitfalls.yaml (live engineering pitfalls ledger)")
         return 0
 
     for sd in SUBDIRS:
@@ -202,6 +204,13 @@ def main() -> int:
         json.dumps(make_stage0_manifest(slug, title), ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+    if PITFALLS_TEMPLATE.exists():
+        pit_txt = (
+            PITFALLS_TEMPLATE.read_text(encoding="utf-8")
+            .replace("__PROJECT_SLUG__", slug)
+            .replace("__DATE__", date.today().isoformat())
+        )
+        (target / "log" / "pitfalls.yaml").write_text(pit_txt, encoding="utf-8")
 
     print(f"[INIT-PROJECT] Created standardized v0.8.5 project scaffold: {target.relative_to(ROOT)}/")
     print(f"  Next step (Stage 0): Complete {target.relative_to(ROOT)}/prd.md, then compile the Stage 0 cockpit:")

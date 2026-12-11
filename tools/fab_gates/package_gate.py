@@ -6,12 +6,22 @@ from __future__ import annotations
 import json
 import re
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 from typing import Any
 
 
-def check_html_links(html_path: Path) -> dict[str, Any]:
+def _is_external_or_virtual(ref: str) -> bool:
+    s = ref.strip()
+    if not s or s.startswith(("#", "http://", "https://", "mailto:", "tel:", "data:", "javascript:", "blob:", "//")):
+        return True
+    if "${" in s or "{{" in s:
+        return True
+    return False
+
+
+def check_html_links(html_path: Path, check_all_relative: bool = False) -> dict[str, Any]:
     """Verify relative links and classify cockpit interactivity tier."""
     if not html_path.exists():
         return {"status": "FAIL", "error": f"Missing HTML file: {html_path}"}
@@ -19,14 +29,18 @@ def check_html_links(html_path: Path) -> dict[str, Any]:
     broken: list[str] = []
     raw_md: list[str] = []
     total = 0
-    for m in re.finditer(r'(?:href|src)="(\.\./[^"]+)"', html):
-        rel = m.group(1)
-        if "${" in rel:
+    pattern = r'(?:href|src)="([^"]+)"' if check_all_relative else r'(?:href|src)="(\.\./[^"]+)"'
+    for m in re.finditer(pattern, html):
+        rel = m.group(1).strip()
+        if _is_external_or_virtual(rel):
+            continue
+        clean_rel = rel.split("#", 1)[0].split("?", 1)[0]
+        if not clean_rel:
             continue
         total += 1
-        if rel.lower().endswith(".md"):
+        if clean_rel.lower().endswith(".md"):
             raw_md.append(rel)
-        tgt = (html_path.parent / rel).resolve()
+        tgt = (html_path.parent / clean_rel).resolve()
         if not tgt.exists():
             broken.append(rel)
 
@@ -61,6 +75,55 @@ def check_html_links(html_path: Path) -> dict[str, Any]:
     }
 
 
+def check_zip_bundle(zip_path: Path) -> dict[str, Any]:
+    """Extract a delivery ZIP to a temp dir and audit every bundled HTML's relative links (PIT-038)."""
+    if not zip_path.exists():
+        return {"status": "FAIL", "error": f"Missing ZIP file: {zip_path}"}
+    if not zipfile.is_zipfile(zip_path):
+        return {"status": "FAIL", "error": f"Not a valid ZIP archive: {zip_path}"}
+
+    with tempfile.TemporaryDirectory(prefix="fab_pkg_gate_") as tmp:
+        tmp_root = Path(tmp)
+        with zipfile.ZipFile(zip_path, "r") as zf:
+            names = zf.namelist()
+            zf.extractall(tmp_root)
+
+        html_files = sorted(
+            p for p in tmp_root.rglob("*.html")
+            if "__MACOSX" not in p.parts
+        )
+        if not html_files:
+            return {
+                "status": "FAIL",
+                "zip": str(zip_path),
+                "file_count": len(names),
+                "error": "No HTML cockpit/guide file found inside delivery ZIP.",
+            }
+
+        audits: list[dict[str, Any]] = []
+        all_pass = True
+        total_broken = 0
+        for hp in html_files:
+            rel_html = hp.relative_to(tmp_root).as_posix()
+            res = check_html_links(hp, check_all_relative=True)
+            res["html_in_zip"] = rel_html
+            audits.append(res)
+            if res["status"] != "PASS":
+                all_pass = False
+            total_broken += len(res.get("broken_links", []))
+
+        return {
+            "status": "PASS" if all_pass else "FAIL",
+            "mode": "zip_bundle",
+            "zip": str(zip_path),
+            "file_count": len(names),
+            "size_kb": round(zip_path.stat().st_size / 1024.0, 1),
+            "html_files_checked": len(html_files),
+            "total_broken_links": total_broken,
+            "html_audits": audits,
+        }
+
+
 def build_6folder_zip(zip_path: Path, project_dir: Path, file_map: list[tuple[str, str]], readme_text: str) -> dict[str, Any]:
     """Package project deliverables into a clean 6-folder manufacturing ZIP."""
     zip_path.parent.mkdir(parents=True, exist_ok=True)
@@ -89,9 +152,16 @@ def build_6folder_zip(zip_path: Path, project_dir: Path, file_map: list[tuple[st
 
 def main() -> int:
     if len(sys.argv) < 2:
-        print("Usage: python3 tools/fab_gates/package_gate.py <guide/index.html>", file=sys.stderr)
+        print(
+            "Usage: python3 tools/fab_gates/package_gate.py <guide/index.html | delivery.zip>",
+            file=sys.stderr,
+        )
         return 2
-    res = check_html_links(Path(sys.argv[1]))
+    target = Path(sys.argv[1])
+    if target.suffix.lower() == ".zip":
+        res = check_zip_bundle(target)
+    else:
+        res = check_html_links(target)
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0 if res["status"] == "PASS" else 1
 

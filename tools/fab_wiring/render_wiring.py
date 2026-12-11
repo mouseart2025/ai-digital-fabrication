@@ -69,7 +69,7 @@ def render_wiring_svg(manifest: dict[str, Any]) -> str:
 
     def draw_module(mod: dict[str, Any], x: float, y: float, w: float, pin_side: str) -> float:
         mid = mod["id"]
-        pins = mod.get("pins", [])
+        pins = mod.get("pins") or (mod.get("left_pins", []) + mod.get("right_pins", []))
         if pin_side == "both":
             lp = mod.get("left_pins", [])
             rp = mod.get("right_pins", [])
@@ -133,9 +133,16 @@ def render_wiring_svg(manifest: dict[str, Any]) -> str:
     left_nets = []
     right_nets = []
     cross_nets = []
-    for n in nets:
-        p1 = pin_pos.get(n["from"])
-        p2 = pin_pos.get(n["to"])
+    unresolved: list[str] = []
+    for idx, n in enumerate(nets):
+        src = str(n.get("from", "")).strip()
+        dst = str(n.get("to", "")).strip()
+        p1 = pin_pos.get(src)
+        p2 = pin_pos.get(dst)
+        if not p1:
+            unresolved.append(f"net[{idx}].from='{src}'")
+        if not p2:
+            unresolved.append(f"net[{idx}].to='{dst}'")
         if not p1 or not p2:
             continue
         if max(p1[0], p2[0]) <= MCU_X + 1:
@@ -144,6 +151,15 @@ def render_wiring_svg(manifest: dict[str, Any]) -> str:
             right_nets.append((n, p1, p2))
         else:
             cross_nets.append((n, p1, p2))
+
+    if unresolved:
+        sample_pins = ", ".join(sorted(pin_pos.keys())[:12])
+        raise ValueError(
+            f"Unresolved wiring endpoint(s): {', '.join(unresolved)}. "
+            f"Available pins ({len(pin_pos)}): {sample_pins}"
+        )
+    if nets and not (left_nets or right_nets or cross_nets):
+        raise ValueError("Manifest declares nets but 0 wires were routed.")
 
     wires_svg: list[str] = []
     legend_map: dict[str, str] = {}
@@ -237,9 +253,13 @@ def main() -> int:
     manifest = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     out = Path(sys.argv[2])
     out.parent.mkdir(parents=True, exist_ok=True)
-    svg = render_wiring_svg(manifest)
+    try:
+        svg = render_wiring_svg(manifest)
+    except ValueError as exc:
+        print(f"[FAB-WIRING][ERROR] {exc}", file=sys.stderr)
+        return 1
     out.write_text(svg, encoding="utf-8")
-    print(f"[FAB-WIRING] Rendered collision-free wiring diagram: {out} ({len(svg):,d} bytes)")
+    print(f"[FAB-WIRING] Rendered collision-free wiring diagram: {out} ({len(svg):,d} bytes, {len(manifest.get('nets', []))} nets)")
     return 0
 
 

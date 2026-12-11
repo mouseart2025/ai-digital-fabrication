@@ -121,7 +121,14 @@ def _embed_image_data_uri(path: Path) -> str:
     mime = mime_map.get(ext)
     if not mime:
         return ""
-    b64 = base64.b64encode(path.read_bytes()).decode("ascii")
+    raw = path.read_bytes()
+    if ext != ".svg" and len(raw) > 400 * 1024:
+        print(
+            f"[FAB-COCKPIT][WARN] Inline image '{path.name}' is {len(raw) / 1024:.0f} KB (> 400 KB budget). "
+            f"Convert cockpit display image to JPG (q85, <=1600px) while keeping original PNG for ortho_measure.py.",
+            file=sys.stderr,
+        )
+    b64 = base64.b64encode(raw).decode("ascii")
     return f"data:{mime};base64,{b64}"
 
 
@@ -133,6 +140,54 @@ def _read_bom_rows(path: Path) -> tuple[list[str], list[list[str]]]:
     if not rows:
         return [], []
     return rows[0], rows[1:]
+
+
+def _load_open_pitfalls(guide_dir: Path) -> list[dict[str, str]]:
+    """Auto-surface any `status: open` entries from ../log/pitfalls.yaml as top-banner blockers."""
+    pit_path = (guide_dir.parent / "log" / "pitfalls.yaml").resolve()
+    if not pit_path.exists():
+        return []
+    text = pit_path.read_text(encoding="utf-8", errors="ignore")
+    entries: list[dict[str, Any]] = []
+    try:
+        import yaml  # type: ignore
+        data = yaml.safe_load(text) or {}
+        if isinstance(data, dict):
+            raw = data.get("entries") or data.get("pitfalls") or []
+            if isinstance(raw, list):
+                entries = [x for x in raw if isinstance(x, dict)]
+    except Exception:
+        cur: dict[str, str] | None = None
+        for line in text.splitlines():
+            s = line.strip()
+            if not s or s.startswith("#"):
+                continue
+            if s.startswith("- id:"):
+                if cur:
+                    entries.append(cur)
+                cur = {"id": s.split(":", 1)[1].strip().strip('"\'')}
+            elif cur is not None and ":" in s and not s.startswith("-"):
+                k, v = s.split(":", 1)
+                cur[k.strip()] = v.strip().strip('"\'')
+        if cur:
+            entries.append(cur)
+
+    blockers: list[dict[str, str]] = []
+    for e in entries:
+        if str(e.get("status", "")).strip().lower() != "open":
+            continue
+        pid = str(e.get("id", "PIT")).strip()
+        ttl = " ".join(str(e.get("title") or e.get("symptom") or "").split())
+        sym = " ".join(str(e.get("symptom", "")).split())
+        stg = str(e.get("stage", "")).strip()
+        blockers.append({
+            "kind": "blocker",
+            "title": f"{pid}｜{ttl}" if ttl else pid,
+            "detail": sym,
+            "blocks": f"Stage {stg}" if stg else "当前阶段",
+            "owner": "账本未闭环 (pitfalls.yaml)",
+        })
+    return blockers
 
 
 def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
@@ -198,11 +253,37 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
             "pos_b64": mesh["pos_b64"],
         })
 
-    # Load genuine KiCad SVG blueprints + optional schematic SVG
+    # Load genuine KiCad SVG blueprints + optional schematic SVG (v1.4.5: native multi-board pcb.boards)
     pcb = m.get("pcb", {})
     sch_svg = _read_svg_clean(_resolve_asset(guide_dir, pcb["schematic_svg"])[0]) if pcb.get("schematic_svg") else ""
     fcu_svg = _read_svg_clean(_resolve_asset(guide_dir, pcb["fcu_svg"])[0]) if pcb.get("fcu_svg") else ""
     bcu_svg = _read_svg_clean(_resolve_asset(guide_dir, pcb["bcu_svg"])[0]) if pcb.get("bcu_svg") else ""
+    pcb_boards: list[dict[str, Any]] = []
+    raw_boards = pcb.get("boards") if isinstance(pcb.get("boards"), list) else []
+    if raw_boards:
+        for b_idx, b in enumerate(raw_boards):
+            if not isinstance(b, dict):
+                continue
+            bfcu = _read_svg_clean(_resolve_asset(guide_dir, b["fcu_svg"])[0]) if b.get("fcu_svg") else ""
+            bbcu = _read_svg_clean(_resolve_asset(guide_dir, b["bcu_svg"])[0]) if b.get("bcu_svg") else ""
+            pcb_boards.append({
+                "id": str(b.get("id") or f"board-{b_idx}"),
+                "name": str(b.get("name") or b.get("title") or f"板卡 {b_idx + 1}"),
+                "desc": str(b.get("subtitle") or b.get("desc") or b.get("spec") or ""),
+                "fcu_svg": bfcu,
+                "bcu_svg": bbcu,
+                "raw": b,
+            })
+    elif fcu_svg or bcu_svg:
+        pcb_boards.append({
+            "id": "main",
+            "name": str(pcb.get("title") or ""),
+            "desc": "",
+            "fcu_svg": fcu_svg,
+            "bcu_svg": bcu_svg,
+            "raw": pcb,
+        })
+    has_pcb = any(b["fcu_svg"] or b["bcu_svg"] for b in pcb_boards)
     # v1.4 Progressive Living Cockpit: allow Stage 0/1/2 manifests without fcu_svg or STLs yet
     concept_options = m.get("concept_options", [])
     prd_summary = m.get("prd_summary", {})
@@ -212,7 +293,7 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
         except Exception:
             cur_stage = 5
     else:
-        if parts_payload and fcu_svg:
+        if parts_payload and has_pcb:
             cur_stage = 5
         elif parts_payload:
             cur_stage = 3
@@ -246,7 +327,7 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
             safe_downloads.append({"label": d.get("label", tgt.name), "href": safe_href, "kind": d.get("kind", "file")})
 
     seen_hrefs = {d["href"] for d in safe_downloads}
-    for k, lbl in (
+    pcb_dl_fields = (
         ("kicad_sch", "KiCad 原理图源文件 (.kicad_sch)"),
         ("schematic_svg", "电路原理图 SVG"),
         ("kicad_pcb", "KiCad PCB 源文件"),
@@ -254,13 +335,25 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
         ("gerber_zip", "Gerber 制造包 ZIP"),
         ("fcu_svg", "F.Cu 顶层蓝图 SVG"),
         ("bcu_svg", "B.Cu 底层蓝图 SVG"),
-    ):
+    )
+    for k, lbl in pcb_dl_fields:
         h = pcb.get(k)
         if h:
             hp, sh = _resolve_asset(guide_dir, h)
             if sh not in seen_hrefs and hp.exists():
                 safe_downloads.append({"label": lbl, "href": sh, "kind": "pcb"})
                 seen_hrefs.add(sh)
+    if raw_boards:
+        for b_info in pcb_boards:
+            b_raw = b_info["raw"]
+            b_lbl = b_info["name"]
+            for k, lbl in pcb_dl_fields:
+                h = b_raw.get(k)
+                if h:
+                    hp, sh = _resolve_asset(guide_dir, h)
+                    if sh not in seen_hrefs and hp.exists():
+                        safe_downloads.append({"label": f"{b_lbl} · {lbl}", "href": sh, "kind": "pcb"})
+                        seen_hrefs.add(sh)
     if m.get("bom_csv"):
         bp, sh = _resolve_asset(guide_dir, m["bom_csv"])
         if sh not in seen_hrefs and bp.exists():
@@ -322,6 +415,53 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
         icon = "✓" if cls == "st-done" else ("●" if cls == "st-cur" else "○")
         stage_pills.append(f'<span class="stage-pill {cls}"><span>{icon}</span> {html.escape(s_lbl)}</span>')
     stage_bar_html = '<div class="stage-bar" aria-label="Project Stage">' + "".join(stage_pills) + '</div>'
+
+    # Top Action Required / Pending Decisions Banner (manifest pending_actions + auto open pitfalls)
+    raw_actions = list(m.get("pending_actions") or m.get("open_decisions") or [])
+    seen_act_titles = {str(a.get("title", "")).strip() for a in raw_actions if isinstance(a, dict)}
+    for pit_blk in _load_open_pitfalls(guide_dir):
+        if pit_blk["title"] not in seen_act_titles:
+            raw_actions.append(pit_blk)
+            seen_act_titles.add(pit_blk["title"])
+
+    kind_order = {"blocker": 0, "decision": 1, "verify": 2, "procurement": 3}
+    kind_meta = {
+        "blocker": ("阻塞待修", "act-blocker"),
+        "decision": ("待拍板", "act-decision"),
+        "verify": ("待实测", "act-verify"),
+        "procurement": ("待采购", "act-procure"),
+    }
+    norm_actions = [a for a in raw_actions if isinstance(a, dict) and str(a.get("title", "")).strip()]
+    norm_actions.sort(key=lambda a: kind_order.get(str(a.get("kind", "decision")).lower(), 9))
+    action_cards = []
+    for a in norm_actions:
+        k = str(a.get("kind", "decision")).lower()
+        k_lbl, k_cls = kind_meta.get(k, ("待处理", "act-decision"))
+        a_title = html.escape(str(a.get("title", "")))
+        a_detail = html.escape(str(a.get("detail", "")))
+        a_blocks = str(a.get("blocks", "")).strip()
+        a_owner = str(a.get("owner", "")).strip()
+        meta_bits = []
+        if a_blocks:
+            meta_bits.append(f"影响：{html.escape(a_blocks)}")
+        if a_owner:
+            meta_bits.append(f"负责：{html.escape(a_owner)}")
+        meta_html = f'<div class="act-meta">{" · ".join(meta_bits)}</div>' if meta_bits else ""
+        detail_html = f'<p class="act-detail">{a_detail}</p>' if a_detail else ""
+        action_cards.append(
+            f'<div class="act-item {k_cls}">'
+            f'<div class="act-head"><span class="act-tag {k_cls}">{k_lbl}</span><strong>{a_title}</strong></div>'
+            f'{detail_html}{meta_html}</div>'
+        )
+    action_banner_html = (
+        f'<section class="action-banner" aria-label="Pending Decisions and Blockers">'
+        f'<div class="action-banner-h">'
+        f'<h2 class="action-banner-title">⚡ 重要待办与待拍板决策（Action Required）</h2>'
+        f'<span class="badge badge-warn">{len(action_cards)} 项待处理</span>'
+        f'</div>'
+        f'<div class="action-grid">{"".join(action_cards)}</div>'
+        f'</section>'
+    ) if action_cards else ""
 
     # Optional Stage 0 PRD Summary HTML
     prd_cards = []
@@ -386,12 +526,31 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
             f'{meta_foot}'
             f'</div></article>'
         )
-    concept_gallery_html = (
+    id_subblocks = []
+    if concept_cards:
+        id_subblocks.append(f'<div class="concept-grid">{"".join(concept_cards)}</div>')
+    if ortho_uri:
+        sep_style = "margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);" if id_subblocks else ""
+        id_subblocks.append(
+            f'<div style="{sep_style}">'
+            f'<h4 style="margin:0 0 8px;font-size:13.5px;color:var(--muted);">Stage 1B 正交三视图标定卡（FRONT | SIDE | TOP）</h4>'
+            f'<div class="svg-stage"><img src="{ortho_uri}" alt="Orthographic 3-View Reference Sheet" style="max-width:100%;height:auto;border-radius:8px;"/></div>'
+            f'</div>'
+        )
+    if concept_svg:
+        sep_style = "margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);" if id_subblocks else ""
+        id_subblocks.append(
+            f'<div style="{sep_style}">'
+            f'<h4 style="margin:0 0 8px;font-size:13.5px;color:var(--muted);">多视角概念草图</h4>'
+            f'<div class="svg-stage">{concept_svg}</div>'
+            f'</div>'
+        )
+    id_section_html = (
         f'<section class="sec"><div class="sec-h">'
-        f'<h2 class="sec-title"><span class="sec-num">ID</span> 外观与工业设计方案对比（Stage 1 Concept Options）</h2>'
-        f'<span style="font-size:12px;color:var(--muted);">点击卡片对比风格与制造权衡，拍板后进入参数化 3D 建模</span></div>'
-        f'<div class="concept-grid">{"".join(concept_cards)}</div></section>'
-    ) if concept_cards else ""
+        f'<h2 class="sec-title"><span class="sec-num">01</span> 外观与工业设计定型（概念方案 + 正交三视图）</h2>'
+        f'<span style="font-size:12px;color:var(--muted);">Stage 1 外观方案对比与正交三视图标定，拍板后进入参数化 3D 建模</span></div>'
+        f'{"".join(id_subblocks)}</section>'
+    ) if id_subblocks else ""
 
     # Warn when 3D parts + PCB/hardware exist without context_volumes (prevents empty-shell 3D viewports)
     if parts_payload and not context_volumes and (pcb or hardware_items):
@@ -404,7 +563,38 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
 
     # Progressive placeholders for 3D Viewport and PCB when not yet built
     has_parts = len(parts_payload) > 0
-    has_pcb = bool(fcu_svg)
+
+    # Build multi-board or single-board PCB HTML blocks (v1.4.5)
+    is_multi_board = len(pcb_boards) > 1
+    pcb_board_bar_html = ""
+    if is_multi_board:
+        b_pills = [f'<button class="board-btn active" data-board="all" type="button">全部板卡 ({len(pcb_boards)})</button>']
+        for b_info in pcb_boards:
+            b_pills.append(
+                f'<button class="board-btn" data-board="{html.escape(b_info["id"])}" type="button">{html.escape(b_info["name"])}</button>'
+            )
+        pcb_board_bar_html = '<div class="pcb-board-bar" role="group" aria-label="PCB Boards">' + "".join(b_pills) + '</div>'
+
+    pcb_groups_html_list: list[str] = []
+    for b_idx, b_info in enumerate(pcb_boards):
+        b_id_esc = html.escape(b_info["id"])
+        b_hdr_html = ""
+        if is_multi_board:
+            b_desc_html = f'<span>{html.escape(b_info["desc"])}</span>' if b_info["desc"] else ""
+            b_hdr_html = f'<div class="pcb-board-hdr"><strong>{html.escape(b_info["name"])}</strong>{b_desc_html}</div>'
+        fcu_id_attr = ' id="paneFcu"' if b_idx == 0 else ''
+        bcu_id_attr = ' id="paneBcu"' if b_idx == 0 else ''
+        fcu_body = b_info["fcu_svg"] or "<p style='color:#71717A;'>未提供 F.Cu 蓝图</p>"
+        bcu_body = b_info["bcu_svg"] or "<p style='color:#71717A;'>未提供 B.Cu 蓝图</p>"
+        pcb_groups_html_list.append(
+            f'<div class="pcb-board-group" data-board-id="{b_id_esc}">'
+            f'{b_hdr_html}'
+            f'<div class="pcb-board-grid pcb-dual">'
+            f'<div class="pcb-pane pane-fcu"{fcu_id_attr}><h4>F.Cu 顶层覆铜 + 丝印 + 板框</h4><div class="svg-stage">{fcu_body}</div></div>'
+            f'<div class="pcb-pane pane-bcu"{bcu_id_attr}><h4>B.Cu 底层覆铜 + 板框</h4><div class="svg-stage">{bcu_body}</div></div>'
+            f'</div></div>'
+        )
+    pcb_groups_html = "".join(pcb_groups_html_list)
 
     ctx_btn_html = '<button id="btnContext" type="button" class="on">参考壳/板卡</button>' if context_volumes else '' 
     step_panel_html = """
@@ -429,18 +619,30 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
     </div>
     """ if assembly_steps else ""
 
-    sch_section_html = f"""
+    section_cut_html = (
+        '<div style="margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);">'
+        '<h4 style="margin:0 0 8px;font-size:13.5px;color:var(--muted);">1:1 真实 STL 工程剖面图（壁厚 / 轴插入 / 接口穿孔核验）</h4>'
+        f'<div class="svg-stage">{section_svg}</div></div>'
+    ) if section_svg else ""
+
+    sch_subblock_html = (
+        '<div style="margin-bottom:16px;padding-bottom:14px;border-bottom:1px dashed var(--line);">'
+        '<h4 style="margin:0 0 8px;font-size:13.5px;color:var(--muted);">KiCad 原生电路原理图（板内电气逻辑 · kicad-cli sch export svg）</h4>'
+        f'<div class="svg-stage">{sch_svg}</div></div>'
+    ) if sch_svg else ""
+
+    wiring_section_html = f"""
   <section class="sec">
     <div class="sec-h">
-      <h2 class="sec-title"><span class="sec-num">02A</span> KiCad 原生电路原理图（板内电气逻辑）</h2>
-      <span style="font-size:12px;color:var(--muted);">由 kicad-cli sch export svg 原生导出，与板外线束接线图独立分离</span>
+      <h2 class="sec-title"><span class="sec-num">04</span> 电子工程标准接线图（板外线束与接插件）</h2>
+      <span style="font-size:12px;color:var(--muted);">板外线束、供电与接插件连接关系，与板内 KiCad 原理图独立分离</span>
     </div>
-    <div class="svg-stage">{sch_svg}</div>
+    <div class="svg-stage">{wiring_svg}</div>
   </section>
-    """ if sch_svg else ""
+    """ if wiring_svg else ""
 
     page = f"""<!DOCTYPE html>
-<!-- fab-cockpit-builder:v1.4.2-living-cad -->
+<!-- fab-cockpit-builder:v1.4.5-living-cad -->
 <html lang="{html.escape(m.get('language', 'zh-CN'))}">
 <head>
 <meta charset="utf-8">
@@ -473,6 +675,25 @@ html[data-theme="dark"] {{
 }}
 #fabThemeBtn:hover {{ border-color: var(--accent); }}
 .stage-bar {{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }}
+.action-banner {{ background: var(--card); border: 1.5px solid var(--accent); border-left: 6px solid var(--accent); border-radius: 16px; padding: 18px 22px; margin-bottom: 22px; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.10); }}
+.action-banner-h {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }}
+.action-banner-title {{ margin: 0; font-size: 16px; font-weight: 800; color: var(--ink); }}
+.action-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }}
+.act-item {{ background: var(--surface-soft); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 10px 12px; font-size: 13px; }}
+.act-item.act-blocker {{ border-left-color: #DC2626; }}
+.act-item.act-decision {{ border-left-color: #D97706; }}
+.act-item.act-verify {{ border-left-color: #2563EB; }}
+.act-item.act-procure {{ border-left-color: #0F766E; }}
+.act-head {{ display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 4px; }}
+.act-tag {{ display: inline-block; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; color: #FFFFFF; }}
+.act-tag.act-blocker {{ background: #DC2626; }}
+.act-tag.act-decision {{ background: #D97706; }}
+.act-tag.act-verify {{ background: #2563EB; }}
+.act-tag.act-procure {{ background: #0F766E; }}
+.act-detail {{ margin: 0 0 6px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }}
+.act-meta {{ font-size: 11.5px; font-weight: 600; color: var(--ink); opacity: 0.78; }}
+html[data-theme="dark"] .action-banner {{ background: #1B1813; border-color: var(--accent); box-shadow: 0 6px 20px rgba(0,0,0,0.4); }}
+html[data-theme="dark"] .act-item {{ background: var(--surface-soft); border-color: var(--line); }}
 .stage-pill {{ display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--line); background: var(--surface-soft); color: var(--muted); }}
 .stage-pill.st-done {{ background: var(--green-soft); color: var(--green); border-color: var(--green); }}
 .stage-pill.st-cur {{ background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }}
@@ -579,6 +800,13 @@ h1 {{ margin: 4px 0 8px; font-size: 28px; line-height: 1.2; }}
 .tab-btn.active {{ background: var(--ink); color: #FFFFFF; }}
 .svg-stage {{ border: 1px solid var(--line); border-radius: 12px; background: #FFFFFF; padding: 14px; overflow: auto; text-align: center; }}
 .svg-stage svg {{ max-width: 100%; height: auto; display: inline-block; }}
+.pcb-board-bar {{ display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }}
+.board-btn {{ background: var(--surface-soft); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; }}
+.board-btn:hover {{ border-color: var(--accent); }}
+.board-btn.active {{ background: var(--teal); color: #FFFFFF; border-color: var(--teal); }}
+.pcb-board-group + .pcb-board-group {{ margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); }}
+.pcb-board-hdr {{ display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; font-size: 13.5px; }}
+.pcb-board-hdr span {{ font-size: 12px; color: var(--muted); }}
 .pcb-dual {{ display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }}
 @media (max-width: 820px) {{ .pcb-dual {{ grid-template-columns: 1fr; }} }}
 .pcb-pane {{ border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: #FFFFFF; }}
@@ -624,6 +852,8 @@ html[data-theme="dark"] .step-btns button.active {{ background: var(--teal); col
 html[data-theme="dark"] .step-nav button.primary {{ background: var(--teal); color: #0B1117; border-color: var(--teal); }}
 html[data-theme="dark"] .tab-btn {{ background: var(--card); color: var(--ink); border-color: var(--line); }}
 html[data-theme="dark"] .tab-btn.active {{ background: var(--accent); color: #111827; border-color: var(--accent); }}
+html[data-theme="dark"] .board-btn {{ background: var(--card); color: var(--ink); border-color: var(--line); }}
+html[data-theme="dark"] .board-btn.active {{ background: var(--teal); color: #0B1117; border-color: var(--teal); }}
 html[data-theme="dark"] .badge {{ border-color: var(--line); }}
 html[data-theme="dark"] .badge-ok {{ background: var(--green-soft); color: var(--green); border-color: var(--green); }}
 html[data-theme="dark"] .badge-warn {{ background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }}
@@ -650,12 +880,13 @@ html[data-theme="dark"] .svg-stage {{ background: #FFFFFF; border-color: #30363D
     {stage_bar_html}
   </section>
 
+  {action_banner_html}
   {prd_section_html}
-  {concept_gallery_html}
+  {id_section_html}
 
   <section class="sec">
     <div class="sec-h">
-      <h2 class="sec-title"><span class="sec-num">01</span> 交互式 3D 装配视口（WebGL 硬件深度缓冲 · 真 STL 离线渲染）</h2>
+      <h2 class="sec-title"><span class="sec-num">02</span> 3D 机械结构装配与 1:1 工程剖面（WebGL 硬件深度缓冲 · 真 STL）</h2>
       <span style="font-size:12px;color:var(--muted);">左键旋转 · 右键/Shift平移 · 滚轮缩放 · 点击/双击零件聚焦独显</span>
     </div>
     {"" if has_parts else '<div class="pending-stage"><strong>⏳ 等待 Stage 3 点亮 · 3D 参数化结构装配</strong>完成外观方案拍板与实测尺寸锁参后，AI 将生成流形封闭 STL 并自动点亮本交互式 WebGL 3D 视口。</div>'}
@@ -702,42 +933,32 @@ html[data-theme="dark"] .svg-stage {{ background: #FFFFFF; border-color: #30363D
       </div>
     </div>
     {step_panel_html}
+    {section_cut_html}
   </section>
-
-  {sch_section_html}
 
   <section class="sec">
     <div class="sec-h">
-      <h2 class="sec-title"><span class="sec-num">02</span> KiCad 原生双面覆铜 PCB 蓝图（F.Cu / B.Cu）</h2>
+      <h2 class="sec-title"><span class="sec-num">03</span> 电路原理图与双面覆铜 PCB 蓝图（KiCad 9 原生导出）</h2>
       <div class="tabs">
         <button class="tab-btn active" data-pcb="dual" type="button">双面并排</button>
         <button class="tab-btn" data-pcb="fcu" type="button">仅 F.Cu 顶层</button>
         <button class="tab-btn" data-pcb="bcu" type="button">仅 B.Cu 底层</button>
       </div>
     </div>
+    {sch_subblock_html}
     <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">{html.escape(str(pcb.get("title", "KiCad 9 原生导出覆铜蓝图")))}</p>
     {"" if has_pcb else '<div class="pending-stage"><strong>⏳ 等待 Stage 3–4 点亮 · KiCad 9 双面覆铜 PCB 蓝图</strong>完成原理图 ERC 与 2 层 PCB 布线铺铜（DRC 0 错误）后，F.Cu / B.Cu 蓝图与 Gerber 制造包将自动点亮。</div>'}
-    <div id="pcbView" class="pcb-dual" style="{'' if has_pcb else 'display:none;'}">
-      <div class="pcb-pane" id="paneFcu"><h4>F.Cu 顶层覆铜 + 丝印 + 板框</h4><div class="svg-stage">{fcu_svg}</div></div>
-      <div class="pcb-pane" id="paneBcu"><h4>B.Cu 底层覆铜 + 板框</h4><div class="svg-stage">{bcu_svg or "<p style='color:#71717A;'>未提供 B.Cu 蓝图</p>"}</div></div>
+    {pcb_board_bar_html}
+    <div id="pcbView" style="{'' if has_pcb else 'display:none;'}">
+      {pcb_groups_html}
     </div>
   </section>
 
-  {"" if not (wiring_svg or concept_svg or section_svg or ortho_uri) else f'''
-  <section class="sec">
-    <div class="sec-h">
-      <h2 class="sec-title"><span class="sec-num">03</span> 电子工程接线图与工程剖面 / 概念图</h2>
-    </div>
-    {f"<h4 style='margin:0 0 8px;font-size:13px;color:var(--muted);'>电子工程标准接线图（板外线束与接插件）</h4><div class='svg-stage' style='margin-bottom:14px;'>{wiring_svg}</div>" if wiring_svg else ""}
-    {f"<h4 style='margin:0 0 8px;font-size:13px;color:var(--muted);'>1:1 真实 STL 工程剖面图（壁厚 / 轴插入 / 接口穿孔核验）</h4><div class='svg-stage' style='margin-bottom:14px;'>{section_svg}</div>" if section_svg else ""}
-    {f"<h4 style='margin:0 0 8px;font-size:13px;color:var(--muted);'>Stage 1B 正交三视图标定卡（FRONT | SIDE | TOP）</h4><div class='svg-stage' style='margin-bottom:14px;'><img src='{ortho_uri}' alt='Orthographic 3-View Reference Sheet' style='max-width:100%;height:auto;border-radius:8px;'/></div>" if ortho_uri else ""}
-    {f"<h4 style='margin:0 0 8px;font-size:13px;color:var(--muted);'>多视角概念草图</h4><div class='svg-stage'>{concept_svg}</div>" if concept_svg else ""}
-  </section>
-  '''}
+  {wiring_section_html}
 
   <section class="sec">
     <div class="sec-h">
-      <h2 class="sec-title"><span class="sec-num">04</span> 引脚映射表与 1:1 物料清单（BOM）</h2>
+      <h2 class="sec-title"><span class="sec-num">05</span> 引脚映射表与 1:1 物料清单（BOM）</h2>
     </div>
     {f"<table><thead><tr><th>引脚</th><th>网络信号</th><th>连接器件</th><th>备注</th></tr></thead><tbody>{pins_html}</tbody></table>" if pins_html else ""}
     {f"<h4 style='margin:18px 0 8px;font-size:14px;'>物料清单（BOM）</h4><table><thead><tr>{bom_thead}</tr></thead><tbody>{bom_tbody}</tbody></table>" if bom_thead else ""}
@@ -745,7 +966,7 @@ html[data-theme="dark"] .svg-stage {{ background: #FFFFFF; border-color: #30363D
 
   <section class="sec">
     <div class="sec-h">
-      <h2 class="sec-title"><span class="sec-num">05</span> G1–G5 现场制造验收单与源文件下载</h2>
+      <h2 class="sec-title"><span class="sec-num">06</span> G1–G5 现场制造验收单与源文件下载</h2>
     </div>
     <div class="chk-list" id="chkList">{chk_html}</div>
     <h4 style="margin:18px 0 10px;font-size:14px;">全部制造与工程文件（相对路径本地交付）</h4>
@@ -894,6 +1115,10 @@ PARTS.forEach((p, idx) => {{
 }});
 CTX_VOLS.forEach(v => {{
   const d = ctxVolumeDims(v);
+  v._dims = d;
+  v.size = [d.sx, d.sy, d.sz];
+  maxCellW = Math.max(maxCellW, d.sx);
+  maxCellD = Math.max(maxCellD, d.sy);
   gMin[0] = Math.min(gMin[0], d.cx-d.sx/2); gMax[0] = Math.max(gMax[0], d.cx+d.sx/2);
   gMin[1] = Math.min(gMin[1], d.cy-d.sy/2); gMax[1] = Math.max(gMax[1], d.cy+d.sy/2);
   gMin[2] = Math.min(gMin[2], d.cz-d.sz/2); gMax[2] = Math.max(gMax[2], d.cz+d.sz/2);
@@ -901,18 +1126,31 @@ CTX_VOLS.forEach(v => {{
 const gCenter = [(gMin[0]+gMax[0])/2, (gMin[1]+gMax[1])/2, (gMin[2]+gMax[2])/2];
 const gSpan = Math.max(20, Math.hypot(gMax[0]-gMin[0], gMax[1]-gMin[1], gMax[2]-gMin[2]));
 
-// Precompute Knolling Matrix layout (flat grid resting on Z = gMin[2])
-const mCols = Math.max(1, Math.ceil(Math.sqrt(PARTS.length)));
-const mRows = Math.max(1, Math.ceil(PARTS.length / mCols));
-const cellX = maxCellW + 18, cellY = maxCellD + 18;
-PARTS.forEach((p, idx) => {{
-  const col = idx % mCols, row = Math.floor(idx / mCols);
-  const tx = gCenter[0] + (col - (mCols - 1) / 2) * cellX;
-  const ty = gCenter[1] + ((mRows - 1) / 2 - row) * cellY;
-  const b = p.bbox;
-  p.matrixShift = [tx - (b[0]+b[1])/2, ty - (b[2]+b[3])/2, gMin[2] - b[4]];
-}});
-const matrixSpan = Math.max(gSpan, Math.hypot(mCols * cellX, mRows * cellY) * 0.95);
+// Compute Knolling Matrix layout (includes both STL PARTS and CTX_VOLS PCBs/COTS when showCtx is ON)
+let matrixSpan = gSpan;
+function recomputeMatrixLayout(includeCtx) {{
+  const items = includeCtx ? [...PARTS, ...CTX_VOLS] : [...PARTS];
+  if (!items.length) {{ matrixSpan = gSpan; return; }}
+  let cw = 20, cd = 20;
+  items.forEach(it => {{ cw = Math.max(cw, it.size[0]); cd = Math.max(cd, it.size[1]); }});
+  const mCols = Math.max(1, Math.ceil(Math.sqrt(items.length)));
+  const mRows = Math.max(1, Math.ceil(items.length / mCols));
+  const cellX = cw + 16, cellY = cd + 16;
+  items.forEach((it, idx) => {{
+    const col = idx % mCols, row = Math.floor(idx / mCols);
+    const tx = gCenter[0] + (col - (mCols - 1) / 2) * cellX;
+    const ty = gCenter[1] + ((mRows - 1) / 2 - row) * cellY;
+    if (it.bbox) {{
+      const b = it.bbox;
+      it.matrixShift = [tx - (b[0]+b[1])/2, ty - (b[2]+b[3])/2, gMin[2] - b[4]];
+    }} else if (it._dims) {{
+      const d = it._dims;
+      it.matrixShift = [tx - d.cx, ty - d.cy, gMin[2] - (d.cz - d.sz/2)];
+    }}
+  }});
+  matrixSpan = Math.max(gSpan, Math.hypot(mCols * cellX, mRows * cellY) * 0.95);
+}}
+recomputeMatrixLayout(true);
 
 function partMatchesToken(p, tok) {{
   const t = String(tok || '').toLowerCase();
@@ -1238,6 +1476,13 @@ function render3D(pickMode = false) {{
   }}
   gl.disable(gl.POLYGON_OFFSET_FILL);
 
+  if (showCtx && matrixMode && !soloId) {{
+    for (const v of CTX_VOLS) {{
+      const vs = v.matrixShift || [0,0,0];
+      drawMesh(v.vBuf, v.nBuf, v.vCount, vs, [v.rgb[0], v.rgb[1], v.rgb[2], Math.max(v.alpha, 0.88)], false);
+      drawMesh(v.eBuf, null, v.eCount, vs, [v.rgb[0]*0.45, v.rgb[1]*0.45, v.rgb[2]*0.45, 0.85], true);
+    }}
+  }}
   gl.depthMask(false);
   for (const [p, shift, alpha] of transparent) {{
     drawMesh(p.vBuf, p.nBuf, p.vCount, shift, [p.rgb[0], p.rgb[1], p.rgb[2], alpha], false, 0.0);
@@ -1324,7 +1569,7 @@ function exitSoloAndReset(resetAngles = false) {{
 }}
 
 // Build categorized part & hardware catalog with eye & solo-focus buttons
-const CAT_LABELS = {{ printed: '3D 打印与结构件', electronics: '外购电子与模组', fasteners: '标准五金紧固件' }};
+const CAT_LABELS = {{ printed: '3D 打印与结构件', pcb: '自制 PCB 板卡', electronics: '外购电子与模组', fasteners: '标准五金紧固件' }};
 const partList = document.getElementById('partList');
 
 function renderPartList() {{
@@ -1332,7 +1577,7 @@ function renderPartList() {{
   const btnShowAll = document.getElementById('btnShowAll');
   if (btnShowAll) btnShowAll.style.display = hiddenIds.size ? 'inline-block' : 'none';
   const curStepNum = (activeStepIdx >= 0 && STEPS[activeStepIdx]) ? (STEPS[activeStepIdx].step ?? (activeStepIdx + 1)) : null;
-  const groups = {{ printed: [], electronics: [], fasteners: [] }};
+  const groups = {{ printed: [], pcb: [], electronics: [], fasteners: [] }};
   PARTS.forEach(p => {{ (groups[p.category] || groups.printed).push({{ ...p, _isStl: true }}); }});
   HW_ITEMS.forEach(h => {{ (groups[h.category || 'fasteners'] || groups.fasteners).push({{ ...h, _isStl: false }}); }});
 
@@ -1569,7 +1814,13 @@ document.getElementById('explodeRange').oninput = e => {{ explode = e.target.val
 document.getElementById('btnEdges').onclick = e => {{ showEdges = !showEdges; e.target.classList.toggle('on', showEdges); render3D(); }};
 document.getElementById('btnGhost').onclick = e => {{ ghost = !ghost; e.target.classList.toggle('on', ghost); render3D(); }};
 const btnCtx = document.getElementById('btnContext');
-if (btnCtx) btnCtx.onclick = e => {{ showCtx = !showCtx; e.target.classList.toggle('on', showCtx); render3D(); }};
+if (btnCtx) btnCtx.onclick = e => {{
+  showCtx = !showCtx;
+  e.target.classList.toggle('on', showCtx);
+  recomputeMatrixLayout(showCtx);
+  if (matrixMode) animateCamTo([...gCenter], matrixSpan * 1.42, null, null);
+  else render3D();
+}};
 
 document.getElementById('btnMatrix').onclick = e => {{
   stopPlay();
@@ -1622,18 +1873,33 @@ window.addEventListener('keydown', e => {{
 
 window.addEventListener('resize', () => render3D());
 
-// PCB view tabs
+// PCB view tabs + multi-board selector (v1.4.5)
+let pcbLayerMode = 'dual';
+let pcbBoardFilter = 'all';
+function applyPcbView() {{
+  document.querySelectorAll('.pcb-board-group').forEach(g => {{
+    g.style.display = (pcbBoardFilter === 'all' || g.dataset.boardId === pcbBoardFilter) ? 'block' : 'none';
+  }});
+  document.querySelectorAll('.pcb-board-grid').forEach(grid => {{
+    grid.className = (pcbLayerMode === 'dual') ? 'pcb-board-grid pcb-dual' : 'pcb-board-grid';
+  }});
+  document.querySelectorAll('.pane-fcu').forEach(p => {{ p.style.display = (pcbLayerMode === 'bcu') ? 'none' : 'block'; }});
+  document.querySelectorAll('.pane-bcu').forEach(p => {{ p.style.display = (pcbLayerMode === 'fcu') ? 'none' : 'block'; }});
+}}
 document.querySelectorAll('.tab-btn').forEach(btn => {{
   btn.onclick = () => {{
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    const mode = btn.dataset.pcb;
-    const view = document.getElementById('pcbView');
-    const fcu = document.getElementById('paneFcu');
-    const bcu = document.getElementById('paneBcu');
-    view.className = (mode === 'dual') ? 'pcb-dual' : '';
-    fcu.style.display = (mode === 'bcu') ? 'none' : 'block';
-    bcu.style.display = (mode === 'fcu') ? 'none' : 'block';
+    pcbLayerMode = btn.dataset.pcb;
+    applyPcbView();
+  }};
+}});
+document.querySelectorAll('.board-btn').forEach(btn => {{
+  btn.onclick = () => {{
+    document.querySelectorAll('.board-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    pcbBoardFilter = btn.dataset.board;
+    applyPcbView();
   }};
 }});
 
@@ -1684,6 +1950,12 @@ if (PARTS.length) {{
     out_html = out_path.resolve() if out_path else (guide_dir / "index.html")
     out_html.parent.mkdir(parents=True, exist_ok=True)
     out_html.write_text(inject_html(page), encoding="utf-8")
+    if out_html.stat().st_size > 6 * 1024 * 1024:
+        print(
+            f"[FAB-COCKPIT][WARN] Compiled cockpit HTML is {out_html.stat().st_size / (1024 * 1024):.2f} MB (> 6 MB budget). "
+            f"Check inline bitmap sizes or STL triangle density.",
+            file=sys.stderr,
+        )
     return out_html
 
 
@@ -1697,7 +1969,7 @@ def main() -> int:
     if len(args) >= 3 and args[1] in ("-o", "--output"):
         out_arg = Path(args[2])
     out = compile_cockpit(manifest_arg, out_arg)
-    print(f"[FAB-COCKPIT] Compiled standardized WebGL v1.4.2 Living CAD cockpit: {out} ({out.stat().st_size:,d} bytes)")
+    print(f"[FAB-COCKPIT] Compiled standardized WebGL v1.4.5 Living CAD cockpit: {out} ({out.stat().st_size:,d} bytes)")
     return 0
 
 

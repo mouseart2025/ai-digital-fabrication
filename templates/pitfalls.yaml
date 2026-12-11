@@ -1,0 +1,42 @@
+# Project Engineering Pitfalls & Executable Invariants Ledger (log/pitfalls.yaml)
+#
+# 双层经验闭环 · 第一层（项目内防重复踩坑）：
+# 1. 踩坑即写（Write-on-Fail）：每次门禁 FAIL、结构干涉、实测偏差或人工打回，修复前先追加一条 PIT-XXX，
+#    并优先在 `log/check_pitfalls.py` 中补上可执行的回归检查函数（`invariant_rule.check`）。
+# 2. 改版必读（Read-before-Build）：每次启动 revN 改版或切换 AI 模型继续开发前，先通读全部
+#    `invariant_rule.statement` 并跑一遍 `python3 log/check_pitfalls.py`。
+# 3. 结项收割（Stage 5B）：项目收尾时运行 `python3 scripts/harvest_lessons.py <project_dir> --bundle`
+#    自动筛出 `scope: repo_candidate` 经验，经人类确认后反哺主仓库（LSN / catalog / gate / cockpit / template）。
+
+schema: fab-pitfalls/v1
+project: "__PROJECT_SLUG__"
+updated: "__DATE__"
+
+usage:
+  before_every_revision: "先通读 entries[].invariant_rule.statement，并运行 python3 log/check_pitfalls.py 确认 0 FAIL。"
+  at_project_close: "运行 python3 scripts/harvest_lessons.py <project_dir> --bundle 汇总 repo_candidate，经用户确认后回流主仓库。"
+  status_values: [open, fixed, watching, template]
+  scope_values: [project_only, repo_candidate]
+  target_asset_values: [lesson, catalog, gate, cockpit, template]
+  detected_by_values: [agent_gate, user_review, physical_test]
+
+entries:
+  # 示例条目（status: template 会被 harvest_lessons.py 自动忽略；开始记录真实问题后可删除或保留参考）：
+  - id: "PIT-000"
+    stage: "S3-CAD"
+    title: "示例：编码器短轴未插入旋钮盲孔或壁厚穿透"
+    date: "__DATE__"
+    status: "template"
+    symptom: "示例：编码器 15mm 轴仅够到碗底，进入旋钮 0mm。"
+    root_cause: "示例：误以金属壳底而非安装顶面作为轴长起算基准。"
+    fix: "示例：按 catalog/seeed-cots 实测基准重算轴向堆叠，并补上 assert_shaft_engagement() 断言。"
+    invariant_rule:
+      statement: "每次导出 STL 前必须通过真实轴插入深度 >= 5mm 与最小顶壁残厚 >= 1.8mm 断言。"
+      kind: "cad_assert"
+      check: "shaft_fit_margin"
+      automatable: true
+    scope: "project_only"
+    target_asset: "lesson"
+    target_path: ""
+    evidence: "E1"
+    detected_by: "agent_gate"

@@ -16,7 +16,9 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -26,11 +28,61 @@ from pathlib import Path
 from typing import Any
 
 
+def _find_executable(names: tuple[str, ...], fallback_paths: tuple[Path, ...]) -> str | None:
+    for name in names:
+        found = shutil.which(name)
+        if found:
+            return found
+    for cand in fallback_paths:
+        if cand.is_file() and os.access(cand, os.X_OK):
+            return str(cand)
+    return None
+
+
 def _find_toolchains() -> dict[str, str | None]:
+    home = Path.home()
     return {
-        "pio": shutil.which("pio") or shutil.which("platformio"),
-        "arduino_cli": shutil.which("arduino-cli"),
+        "pio": _find_executable(
+            ("pio", "platformio"),
+            (
+                home / ".platformio" / "penv" / "bin" / "pio",
+                home / ".platformio" / "penv" / "bin" / "platformio",
+                Path("/opt/homebrew/bin/pio"),
+                Path("/usr/local/bin/pio"),
+                home / ".local" / "bin" / "pio",
+            ),
+        ),
+        "arduino_cli": _find_executable(
+            ("arduino-cli",),
+            (
+                Path("/opt/homebrew/bin/arduino-cli"),
+                Path("/usr/local/bin/arduino-cli"),
+                home / ".local" / "bin" / "arduino-cli",
+            ),
+        ),
         "cxx": shutil.which("clang++") or shutil.which("g++") or shutil.which("c++"),
+    }
+
+
+def _check_pio_artifact_freshness(fw_dir: Path, watched_files: list[Path]) -> dict[str, Any]:
+    """Verify `.pio/build/*/firmware.bin` (or .elf/.hex) exists, is non-empty, and is not older than sources."""
+    build_root = fw_dir / ".pio" / "build"
+    if not build_root.is_dir():
+        return {"found": False, "is_fresh": False, "path": None, "size_bytes": 0}
+    candidates: list[Path] = []
+    for ext in ("firmware.bin", "firmware.hex", "firmware.elf"):
+        candidates.extend(sorted(build_root.glob(f"*/{ext}")))
+    if not candidates:
+        return {"found": False, "is_fresh": False, "path": None, "size_bytes": 0}
+    newest = max(candidates, key=lambda p: p.stat().st_mtime)
+    size_bytes = newest.stat().st_size
+    latest_src_mtime = max((p.stat().st_mtime for p in watched_files if p.exists()), default=0.0)
+    is_fresh = size_bytes > 0 and (newest.stat().st_mtime + 2.0 >= latest_src_mtime)
+    return {
+        "found": True,
+        "is_fresh": is_fresh,
+        "path": str(newest.relative_to(fw_dir)),
+        "size_bytes": size_bytes,
     }
 
 
@@ -104,9 +156,12 @@ def run_firmware_gate(workspace_dir: Path, fqbn: str = "esp32:esp32:XIAO_ESP32S3
     if not fw_dir.exists():
         return {"status": "EMPTY", "source_files": [], "error": "Missing firmware/ directory"}
 
-    ino_files = sorted(fw_dir.rglob("*.ino"))
-    cpp_files = sorted(fw_dir.rglob("*.cpp"))
-    h_files = sorted(fw_dir.rglob("*.h")) + sorted(fw_dir.rglob("*.hpp"))
+    def _not_pio_internal(p: Path) -> bool:
+        return ".pio" not in p.relative_to(fw_dir).parts
+
+    ino_files = [p for p in sorted(fw_dir.rglob("*.ino")) if _not_pio_internal(p)]
+    cpp_files = [p for p in sorted(fw_dir.rglob("*.cpp")) if _not_pio_internal(p)]
+    h_files = [p for p in sorted(fw_dir.rglob("*.h")) + sorted(fw_dir.rglob("*.hpp")) if _not_pio_internal(p)]
     pio_ini = fw_dir / "platformio.ini"
     all_src = ino_files + cpp_files + h_files
 
@@ -127,15 +182,23 @@ def run_firmware_gate(workspace_dir: Path, fqbn: str = "esp32:esp32:XIAO_ESP32S3
     # 2. Real MCU compilation if PlatformIO / arduino-cli is installed
     compile_status = "SKIPPED_NO_TOOLCHAIN"
     compiler_used = None
+    compiler_path = None
     compile_log = ""
+    artifact_info: dict[str, Any] | None = None
 
     if pio_ini.exists() and toolchains["pio"]:
         compiler_used = "platformio"
+        compiler_path = toolchains["pio"]
         res = subprocess.run([toolchains["pio"], "run", "-d", str(fw_dir)], capture_output=True, text=True)
-        compile_status = "PASS" if res.returncode == 0 else "FAIL"
         compile_log = (res.stdout + "\n" + res.stderr).strip()[-600:]
+        if res.returncode == 0:
+            artifact_info = _check_pio_artifact_freshness(fw_dir, all_src + [pio_ini])
+            compile_status = "PASS" if artifact_info["is_fresh"] else "FAIL_STALE_ARTIFACT"
+        else:
+            compile_status = "FAIL"
     elif ino_files and toolchains["arduino_cli"]:
         compiler_used = "arduino-cli"
+        compiler_path = toolchains["arduino_cli"]
         sketch_dir = ino_files[0].parent
         res = subprocess.run(
             [toolchains["arduino_cli"], "compile", "--fqbn", fqbn, str(sketch_dir)],
@@ -145,7 +208,7 @@ def run_firmware_gate(workspace_dir: Path, fqbn: str = "esp32:esp32:XIAO_ESP32S3
         compile_status = "PASS" if res.returncode == 0 else "FAIL"
         compile_log = (res.stdout + "\n" + res.stderr).strip()[-600:]
 
-    if compile_status == "FAIL" or sil_res["status"] in ("FAIL", "COMPILE_FAIL", "TIMEOUT"):
+    if compile_status in ("FAIL", "FAIL_STALE_ARTIFACT") or sil_res["status"] in ("FAIL", "COMPILE_FAIL", "TIMEOUT"):
         overall = "FAIL"
     elif compile_status == "PASS":
         overall = "PASS"
@@ -165,19 +228,40 @@ def run_firmware_gate(workspace_dir: Path, fqbn: str = "esp32:esp32:XIAO_ESP32S3
         "source_count": len(all_src),
         "source_files": [str(p.relative_to(ws)) for p in all_src[:12]],
         "compiler_used": compiler_used,
+        "compiler_path": compiler_path,
         "compile_status": compile_status,
+        "firmware_artifact": artifact_info,
         "compile_log_tail": compile_log,
         "install_hint": "Install `brew install arduino-cli` (and `arduino-cli core install esp32:esp32`) or `pip install platformio` to enable real MCU compilation.",
     }
 
 
 def main() -> int:
-    if len(sys.argv) < 2:
-        print("Usage: python3 tools/fab_gates/firmware_gate.py <workspace_dir>", file=sys.stderr)
-        return 2
-    res = run_firmware_gate(Path(sys.argv[1]))
+    parser = argparse.ArgumentParser(description="Firmware Compile, SIL Host Unit-Test & Static Sanity Gate")
+    parser.add_argument("workspace_dir", help="Project workspace directory containing firmware/")
+    parser.add_argument("--fqbn", default="esp32:esp32:XIAO_ESP32S3", help="Arduino CLI FQBN (when compiling .ino)")
+    parser.add_argument(
+        "--require-compile",
+        action="store_true",
+        help="Require real MCU compilation (exit 1 on PASS_SIL_HOST or SKIPPED_NO_TOOLCHAIN)",
+    )
+    parser.add_argument(
+        "--allow-no-toolchain",
+        action="store_true",
+        help="Allow SKIPPED_NO_TOOLCHAIN without SIL tests to exit 0 (not recommended for release)",
+    )
+    args = parser.parse_args()
+
+    res = run_firmware_gate(Path(args.workspace_dir), fqbn=args.fqbn)
     print(json.dumps(res, ensure_ascii=False, indent=2))
-    return 0 if res["status"] in ("PASS", "PASS_SIL_HOST", "SKIPPED_NO_TOOLCHAIN") else 1
+    status = res["status"]
+    if args.require_compile:
+        return 0 if status == "PASS" else 1
+    if status in ("PASS", "PASS_SIL_HOST"):
+        return 0
+    if status == "SKIPPED_NO_TOOLCHAIN" and args.allow_no_toolchain:
+        return 0
+    return 1
 
 
 if __name__ == "__main__":
