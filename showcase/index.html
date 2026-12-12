@@ -128,6 +128,7 @@
     }
     .card.featured { border: 2px solid var(--accent); }
     .card-thumb {
+      position: relative;
       display: block;
       width: 100%;
       aspect-ratio: 16 / 9;
@@ -142,7 +143,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      transition: transform 0.2s ease;
+      transition: transform 0.25s ease, opacity 0.25s ease;
     }
     .card-thumb:hover img {
       transform: scale(1.03);
@@ -151,6 +152,50 @@
       object-fit: contain;
       background: #FFFFFF;
       padding: 6px;
+    }
+    .card-thumb.dual .thumb-cad {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      background: #F5F2EB;
+      pointer-events: none;
+    }
+    .card-thumb.dual:hover .thumb-cad,
+    .card-thumb.dual:focus-visible .thumb-cad {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .card-thumb.dual:hover .thumb-render,
+    .card-thumb.dual:focus-visible .thumb-render {
+      opacity: 0;
+    }
+    .thumb-badge {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      z-index: 2;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #FFFFFF;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, background 0.2s ease;
+    }
+    .thumb-badge.cad-label {
+      opacity: 0;
+      background: rgba(15, 118, 110, 0.88);
+    }
+    .card-thumb.dual:hover .thumb-badge.render-label,
+    .card-thumb.dual:focus-visible .thumb-badge.render-label {
+      opacity: 0;
+    }
+    .card-thumb.dual:hover .thumb-badge.cad-label,
+    .card-thumb.dual:focus-visible .thumb-badge.cad-label {
+      opacity: 1;
     }
     .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .tag {
@@ -282,7 +327,12 @@
 
       <article class="card featured">
         <div>
-          <a class="card-thumb cockpit-link" data-base="knob-light-pomodoro/index.html" href="knob-light-pomodoro/index.html"><img src="thumbs/thumb-knob-light-pomodoro.png" alt="Lantern Light-Column Pomodoro Timer" loading="lazy" /></a>
+          <a class="card-thumb dual cockpit-link" data-base="knob-light-pomodoro/index.html" href="knob-light-pomodoro/index.html">
+            <img class="thumb-render" src="thumbs/thumb-knob-light-pomodoro.jpg" alt="Lantern Light-Column Pomodoro Timer (Selected ID Render)" loading="lazy" />
+            <img class="thumb-cad" src="thumbs/thumb-knob-light-pomodoro-3d.png" alt="Lantern Light-Column Pomodoro Timer (3D CAD Model)" loading="lazy" />
+            <span class="thumb-badge render-label" data-en="ID Render · Hover for 3D CAD">选定效果图 · 悬停看 3D 实模</span>
+            <span class="thumb-badge cad-label" data-en="3D CAD Assembly">3D 装配实模</span>
+          </a>
           <div class="tag-row">
             <span class="tag ok" data-en="First v1.5 Multi-Page Cockpit · v0.8.7">首个 v1.5 多页驾驶舱 · v0.8.7</span>
             <span class="tag v12" data-en="3-Board PCB + 4-Page Offline Pack">三板并列 PCB + 4 页离线联跳</span>
@@ -303,7 +353,12 @@
 
       <article class="card featured">
         <div>
-          <a class="card-thumb cockpit-link" data-base="pomodoro-knob/index.html" href="pomodoro-knob/index.html"><img src="thumbs/thumb-pomodoro-knob.png" alt="Silent Desktop Pomodoro Timer Knob" loading="lazy" /></a>
+          <a class="card-thumb dual cockpit-link" data-base="pomodoro-knob/index.html" href="pomodoro-knob/index.html">
+            <img class="thumb-render" src="thumbs/thumb-pomodoro-knob.jpg" alt="Silent Desktop Pomodoro Timer Knob (Selected ID Render)" loading="lazy" />
+            <img class="thumb-cad" src="thumbs/thumb-pomodoro-knob-3d.png" alt="Silent Desktop Pomodoro Timer Knob (3D CAD Model)" loading="lazy" />
+            <span class="thumb-badge render-label" data-en="ID Render · Hover for 3D CAD">选定效果图 · 悬停看 3D 实模</span>
+            <span class="thumb-badge cad-label" data-en="3D CAD Assembly">3D 装配实模</span>
+          </a>
           <div class="tag-row">
             <span class="tag ok" data-en="Human + AI Co-Design · v0.8.1">人机渐进共创 · v0.8.1</span>
             <span class="tag v12" data-en="fab_pcb 2L Compiler + Multi-Concept">fab_pcb 声明式 PCB + 3 方案画廊</span>
