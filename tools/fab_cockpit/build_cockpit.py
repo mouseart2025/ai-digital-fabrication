@@ -1,17 +1,14 @@
 #!/usr/bin/env python3
-"""Standardized Offline Hardware Cockpit Compiler v1.4 (Chaihuo Makerspace x Seeed Studio).
+"""Standardized Offline Hardware Cockpit Compiler v1.5 (Chaihuo Makerspace x Seeed Studio).
 
 Compiles a declarative `guide/cockpit-manifest.json` + genuine engineering assets
-(binary STLs, optional translucent context volumes for laser panels/PCB/COTS,
-optional KiCad schematic SVG, KiCad-exported F.Cu/B.Cu SVGs, wiring SVG,
-concept SVG, BOM CSV) into a unified, 100% offline, zero-CDN `guide/index.html`
-powered by a native WebGL 1.0 CAD viewport featuring:
-  - 3-point studio Blinn-Phong + Fresnel shading with automatic CAD crease-edge overlay
-  - Pixel-accurate 3D canvas click-to-pick & double-click-to-isolate
-  - Solo / Isolate single-part inspection with smooth camera focus & dynamic orbit pivot
-  - Right-drag / Shift+drag pan, zoom, XYZ orientation gizmo, and keyboard shortcuts (F/I/H/E/R)
-  - Per-part visibility eye toggle, Knolling Parts Matrix Mode, and Step-by-Step Assembly Guide
-  - Separated 3-drawing electronics review (Schematic + Dual-Layer PCB + Wiring)
+into a 100% offline, zero-CDN multi-page hardware cockpit (`guide/index.html`,
+`guide/manufacturing.html`, and styled sibling `guide/doc-*.html` pages):
+  - Native WebGL 1.0 CAD viewport (Blinn-Phong + Fresnel, crease edges, 3D picking, solo, matrix, steps)
+  - Separated 3-drawing electronics review (Schematic + Multi-Board Dual-Layer PCB + Wiring)
+  - Explicit Manufacturing Readiness Gate (READY / CONDITIONAL GO / NOT READY) + standalone Manufacturing Plan
+  - Path-deduplicated 6-group Delivery File Matrix (3D Print STLs vs PCB Ref STLs, Gerber, KiCad, Firmware, Docs)
+  - Dedicated formatted HTML subpages for PRD, Firmware & Flashing Guide, and other Markdown docs
 
 Usage:
     python3 tools/fab_cockpit/build_cockpit.py <workspace>/guide/cockpit-manifest.json
@@ -308,61 +305,138 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
     ortho_uri = _embed_image_data_uri(_resolve_asset(guide_dir, m["ortho_image"])[0]) if m.get("ortho_image") else ""
     bom_hdr, bom_rows = _read_bom_rows(_resolve_asset(guide_dir, m["bom_csv"])[0]) if m.get("bom_csv") else ([], [])
 
-    # Safe downloads (inline markdown docs instead of raw .md href)
-    safe_downloads = []
-    inline_docs = []
-    for d in m.get("downloads", []):
-        href = d.get("href", "")
+    # Ensure sibling helper modules are importable regardless of cwd
+    _tool_dir = str(Path(__file__).resolve().parent)
+    if _tool_dir not in sys.path:
+        sys.path.insert(0, _tool_dir)
+    from cockpit_i18n import inject_html  # local sibling module
+    from subpages import (
+        _classify_download,
+        _is_pcb_reference_part,
+        build_manufacturing_plan_html,
+        build_markdown_subpage_html,
+        compute_manufacturing_readiness,
+        format_file_size,
+        render_delivery_matrix_html,
+        slugify_doc_filename,
+    )
+
+    # Normalize gerber_zip paths on pcb_boards so manufacturing.html links stay valid
+    for b_info in pcb_boards:
+        b_raw = dict(b_info.get("raw") or {})
+        if b_raw.get("gerber_zip"):
+            gp, gsh = _resolve_asset(guide_dir, str(b_raw["gerber_zip"]))
+            if gp.exists():
+                b_raw["gerber_zip"] = gsh
+        b_info["raw"] = b_raw
+
+    out_html = out_path.resolve() if out_path else (guide_dir / "index.html")
+    out_html.parent.mkdir(parents=True, exist_ok=True)
+    index_href = out_html.name
+
+    # Collect Markdown docs (compiled to standalone sibling HTML pages) & deduplicated delivery files
+    delivery_entries: list[dict[str, Any]] = []
+    seen_paths: set[Path] = set()
+    compiled_docs: list[dict[str, Any]] = []
+    used_doc_files: set[str] = {index_href, "manufacturing.html"}
+    seen_doc_paths: set[Path] = set()
+
+    def _add_delivery(
+        tgt: Path,
+        safe_href: str,
+        label: str,
+        kind: str = "file",
+        explicit_group: str = "",
+        explicit_role: str = "",
+        is_page: bool = False,
+    ) -> None:
+        rp = tgt.resolve()
+        if rp in seen_paths or not tgt.exists():
+            return
+        seen_paths.add(rp)
+        grp, role = _classify_download(safe_href, label, kind, explicit_group, explicit_role)
+        delivery_entries.append({
+            "label": label,
+            "href": safe_href,
+            "display_path": safe_href,
+            "group": grp,
+            "role": role,
+            "size": format_file_size(tgt),
+            "is_page": is_page,
+        })
+
+    def _register_md_doc(tgt: Path, safe_href: str, label: str, explicit_role: str = "") -> None:
+        rp = tgt.resolve()
+        if rp in seen_doc_paths or not tgt.exists():
+            return
+        seen_doc_paths.add(rp)
+        html_name = slugify_doc_filename(label, tgt, used_doc_files)
+        compiled_docs.append({
+            "label": label,
+            "src_path": tgt,
+            "src_href": safe_href,
+            "html_name": html_name,
+            "role": explicit_role,
+            "content": tgt.read_text(encoding="utf-8", errors="ignore"),
+        })
+
+    for d in list(m.get("docs", [])) + list(m.get("downloads", [])):
+        if not isinstance(d, dict):
+            continue
+        href = str(d.get("href") or d.get("path") or "").strip()
         if not href:
             continue
         tgt, safe_href = _resolve_asset(guide_dir, href)
         if not tgt.exists():
             continue
+        lbl = str(d.get("label") or d.get("title") or tgt.name)
         if href.lower().endswith(".md"):
-            inline_docs.append({
-                "label": d.get("label", tgt.name),
-                "content": tgt.read_text(encoding="utf-8", errors="ignore"),
-            })
+            _register_md_doc(tgt, safe_href, lbl, str(d.get("role", "")))
         else:
-            safe_downloads.append({"label": d.get("label", tgt.name), "href": safe_href, "kind": d.get("kind", "file")})
+            _add_delivery(
+                tgt,
+                safe_href,
+                lbl,
+                kind=str(d.get("kind", "file")),
+                explicit_group=str(d.get("group", "")),
+                explicit_role=str(d.get("role", "")),
+            )
 
-    seen_hrefs = {d["href"] for d in safe_downloads}
     pcb_dl_fields = (
-        ("kicad_sch", "KiCad 原理图源文件 (.kicad_sch)"),
-        ("schematic_svg", "电路原理图 SVG"),
-        ("kicad_pcb", "KiCad PCB 源文件"),
-        ("kicad_dru", "KiCad DRU 规则"),
-        ("gerber_zip", "Gerber 制造包 ZIP"),
-        ("fcu_svg", "F.Cu 顶层蓝图 SVG"),
-        ("bcu_svg", "B.Cu 底层蓝图 SVG"),
+        ("kicad_sch", "KiCad 原理图源文件 (.kicad_sch)", "pcb"),
+        ("schematic_svg", "电路原理图 SVG", "pcb"),
+        ("kicad_pcb", "KiCad PCB 源文件", "pcb"),
+        ("kicad_dru", "KiCad DRU 规则", "pcb"),
+        ("gerber_zip", "Gerber 制造包 ZIP", "gerber"),
+        ("fcu_svg", "F.Cu 顶层蓝图 SVG", "pcb"),
+        ("bcu_svg", "B.Cu 底层蓝图 SVG", "pcb"),
     )
-    for k, lbl in pcb_dl_fields:
+    for k, lbl, dk in pcb_dl_fields:
         h = pcb.get(k)
         if h:
             hp, sh = _resolve_asset(guide_dir, h)
-            if sh not in seen_hrefs and hp.exists():
-                safe_downloads.append({"label": lbl, "href": sh, "kind": "pcb"})
-                seen_hrefs.add(sh)
+            _add_delivery(hp, sh, lbl, kind=dk)
     if raw_boards:
         for b_info in pcb_boards:
             b_raw = b_info["raw"]
             b_lbl = b_info["name"]
-            for k, lbl in pcb_dl_fields:
+            for k, lbl, dk in pcb_dl_fields:
                 h = b_raw.get(k)
                 if h:
                     hp, sh = _resolve_asset(guide_dir, h)
-                    if sh not in seen_hrefs and hp.exists():
-                        safe_downloads.append({"label": f"{b_lbl} · {lbl}", "href": sh, "kind": "pcb"})
-                        seen_hrefs.add(sh)
+                    _add_delivery(hp, sh, f"{b_lbl} · {lbl}", kind=dk)
     if m.get("bom_csv"):
         bp, sh = _resolve_asset(guide_dir, m["bom_csv"])
-        if sh not in seen_hrefs and bp.exists():
-            safe_downloads.append({"label": "1:1 物料清单 BOM (CSV)", "href": sh, "kind": "bom"})
-            seen_hrefs.add(sh)
+        _add_delivery(bp, sh, "1:1 物料清单 BOM (CSV)", kind="bom")
     for p in parts_payload:
-        if p["href"] not in seen_hrefs:
-            safe_downloads.append({"label": f"STL · {p['name']} ({p['file']})", "href": p["href"], "kind": "stl"})
-            seen_hrefs.add(p["href"])
+        sp, sh = _resolve_asset(guide_dir, p["href"])
+        is_ref = _is_pcb_reference_part(p)
+        _add_delivery(
+            sp,
+            sh,
+            f"STL · {p['name']} ({p['file']})",
+            kind="pcb_ref" if is_ref else "stl",
+        )
 
     badge_html = "".join(
         f'<span class="badge badge-{html.escape(b.get("tone","ok"))}">{html.escape(b.get("label",""))}</span>'
@@ -383,15 +457,6 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
         f'<span class="chk-gate">{html.escape(str(c.get("gate", f"G{i+1}")))}</span>'
         f'<span>{html.escape(str(c.get("item", "")))}</span></label>'
         for i, c in enumerate(checklist)
-    )
-    dl_html = "".join(
-        f'<a class="dl-chip" href="{html.escape(d["href"])}" download>{html.escape(d["label"])}</a>'
-        for d in safe_downloads
-    )
-    inline_docs_html = "".join(
-        f'<details class="doc-fold"><summary>{html.escape(doc["label"])}</summary>'
-        f'<pre class="doc-pre">{html.escape(doc["content"])}</pre></details>'
-        for doc in inline_docs
     )
 
     parts_json = json.dumps(parts_payload, ensure_ascii=False)
@@ -462,6 +527,114 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
         f'<div class="action-grid">{"".join(action_cards)}</div>'
         f'</section>'
     ) if action_cards else ""
+
+    # v1.5 Manufacturing Readiness Gate + Standalone Subpages (manufacturing.html + doc-*.html)
+    readiness = compute_manufacturing_readiness(cur_stage, norm_actions, parts_payload, pcb_boards, m)
+    doc_href_map = {d["src_path"].name.lower(): d["html_name"] for d in compiled_docs}
+    firmware_doc_href = next((d["html_name"] for d in compiled_docs if d["html_name"] == "doc-firmware.html"), "")
+
+    def _nav_for(active_file: str) -> list[tuple[str, str, bool]]:
+        items: list[tuple[str, str, bool]] = [("制造计划与工艺卡", "manufacturing.html", active_file == "manufacturing.html")]
+        for d in compiled_docs:
+            short = d["label"].split("（")[0].split("(")[0].strip()
+            if len(short) > 18:
+                short = short[:17] + "…"
+            items.append((short, d["html_name"], active_file == d["html_name"]))
+        return items
+
+    generated_subpages: list[Path] = []
+    mfg_file = out_html.parent / "manufacturing.html"
+    mfg_html = build_manufacturing_plan_html(
+        project_title=title,
+        version=version,
+        manifest=m,
+        readiness=readiness,
+        parts_payload=parts_payload,
+        pcb_boards=pcb_boards,
+        bom_hdr=bom_hdr,
+        bom_rows=bom_rows,
+        hardware_items=hardware_items,
+        assembly_steps=assembly_steps,
+        checklist=checklist,
+        storage_key=storage_key,
+        index_href=index_href,
+        nav_items=_nav_for("manufacturing.html"),
+        firmware_doc_href=firmware_doc_href,
+        lang=str(m.get("language", "zh-CN")),
+    )
+    mfg_file.write_text(inject_html(mfg_html), encoding="utf-8")
+    generated_subpages.append(mfg_file)
+
+    for d in compiled_docs:
+        sub_file = out_html.parent / d["html_name"]
+        sub_html = build_markdown_subpage_html(
+            doc_label=d["label"],
+            src_display_path=d["src_href"],
+            md_text=d["content"],
+            project_title=title,
+            version=version,
+            index_href=index_href,
+            nav_items=_nav_for(d["html_name"]),
+            doc_href_map=doc_href_map,
+            lang=str(m.get("language", "zh-CN")),
+        )
+        sub_file.write_text(inject_html(sub_html), encoding="utf-8")
+        generated_subpages.append(sub_file)
+
+    # Add companion subpages into the Delivery Matrix so users see them cleanly indexed
+    delivery_entries.insert(0, {
+        "label": "制造计划与工艺卡（Manufacturing Plan）",
+        "href": "manufacturing.html",
+        "display_path": "guide/manufacturing.html",
+        "group": "docs",
+        "role": "独立页面：是否可制造判定、分批计划、3D 打印/PCB 下单与限流通电指引",
+        "size": format_file_size(mfg_file),
+        "is_page": True,
+    })
+    for d in compiled_docs:
+        sub_file = out_html.parent / d["html_name"]
+        grp, role = _classify_download(d["html_name"], d["label"], "doc", "", d["role"])
+        delivery_entries.append({
+            "label": d["label"],
+            "href": d["html_name"],
+            "display_path": f"guide/{d['html_name']}（源自 {d['src_href']}）",
+            "group": grp,
+            "role": role,
+            "size": format_file_size(sub_file),
+            "is_page": True,
+        })
+
+    delivery_matrix_html = render_delivery_matrix_html(delivery_entries)
+
+    # Readiness Gate Banner + Companion Subpage Strip right below Hero
+    r_go_html = "".join(f"<li>{html.escape(x)}</li>" for x in readiness["can_start_now"][:3])
+    r_wait_html = "".join(f"<li>{html.escape(x)}</li>" for x in readiness["gated_items"][:3])
+    r_cols = []
+    if r_go_html:
+        r_cols.append(f'<div class="rg-col rg-go"><strong>✅ 现在即可启动</strong><ul>{r_go_html}</ul></div>')
+    if r_wait_html:
+        r_cols.append(f'<div class="rg-col rg-wait"><strong>⏳ 需核验/采买后再定稿</strong><ul>{r_wait_html}</ul></div>')
+    r_cols_html = f'<div class="rg-cols">{"".join(r_cols)}</div>' if r_cols else ""
+
+    subpage_links = [
+        f'<a class="subpage-link subpage-primary" href="manufacturing.html">📋 打开完整制造计划与工艺卡 →</a>'
+    ]
+    for d in compiled_docs:
+        subpage_links.append(
+            f'<a class="subpage-link" href="{html.escape(d["html_name"])}">📄 {html.escape(d["label"])} →</a>'
+        )
+    readiness_banner_html = (
+        f'<section class="readiness-banner rg-{readiness["status"]}" aria-label="Manufacturing Readiness Gate">'
+        f'<div class="rg-top">'
+        f'<div><span class="rg-badge">{html.escape(readiness["badge"])}</span>'
+        f'<h2 class="rg-title">{html.escape(readiness["headline"])}</h2>'
+        f'<p class="rg-summary">{html.escape(readiness["summary"])}</p></div>'
+        f'<a class="rg-cta" href="manufacturing.html">查看完整制造计划 →</a>'
+        f'</div>'
+        f'{r_cols_html}'
+        f'<div class="subpage-bar"><span class="subpage-bar-lbl">独立工程子页：</span>{"".join(subpage_links)}</div>'
+        f'</section>'
+    )
 
     # Optional Stage 0 PRD Summary HTML
     prd_cards = []
@@ -642,7 +815,7 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
     """ if wiring_svg else ""
 
     page = f"""<!DOCTYPE html>
-<!-- fab-cockpit-builder:v1.4.5-living-cad -->
+<!-- fab-cockpit-builder:v1.5-multipage-cad -->
 <html lang="{html.escape(m.get('language', 'zh-CN'))}">
 <head>
 <meta charset="utf-8">
@@ -818,12 +991,45 @@ code {{ background: #F4F4F5; padding: 1px 5px; border-radius: 4px; font-size: 12
 .chk-list {{ display: flex; flex-direction: column; gap: 8px; }}
 .chk-row {{ display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; background: var(--bg); font-size: 13px; }}
 .chk-gate {{ font-weight: 800; background: var(--ink); color: #FFF; padding: 2px 7px; border-radius: 6px; font-size: 11px; }}
-.dl-grid {{ display: flex; flex-wrap: wrap; gap: 8px; }}
-.dl-chip {{ text-decoration: none; color: var(--ink); background: var(--bg); border: 1.5px solid var(--ink); border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 700; }}
-.dl-chip:hover {{ background: var(--accent-soft); }}
-.doc-fold {{ margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--bg); }}
-.doc-fold summary {{ font-weight: 700; cursor: pointer; font-size: 13px; }}
-.doc-pre {{ white-space: pre-wrap; font-size: 12px; overflow-x: auto; max-height: 360px; margin: 10px 0 0; }}
+/* v1.5 Manufacturing Readiness Gate & Structured Delivery Matrix */
+.readiness-banner {{ border-radius: 16px; padding: 18px 22px; margin-bottom: 22px; border: 2px solid var(--ink); background: var(--card); }}
+.readiness-banner.rg-ready {{ background: var(--green-soft); border-color: var(--green); }}
+.readiness-banner.rg-conditional {{ background: var(--accent-soft); border-color: var(--accent); }}
+.readiness-banner.rg-blocked {{ background: #FEE2E2; border-color: #DC2626; }}
+.rg-top {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }}
+.rg-badge {{ display: inline-block; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--card); border: 1.5px solid currentColor; margin-bottom: 6px; }}
+.rg-ready .rg-badge {{ color: var(--green); }}
+.rg-conditional .rg-badge {{ color: #92400E; }}
+.rg-blocked .rg-badge {{ color: #DC2626; }}
+.rg-title {{ margin: 2px 0 4px; font-size: 17px; font-weight: 800; color: var(--ink); }}
+.rg-summary {{ margin: 0; font-size: 13px; color: var(--ink); opacity: 0.88; }}
+.rg-cta {{ text-decoration: none; background: var(--ink); color: #FFFFFF; border-radius: 10px; padding: 9px 15px; font-size: 13px; font-weight: 800; white-space: nowrap; align-self: center; }}
+.rg-cta:hover {{ opacity: 0.9; }}
+.rg-cols {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 12px; }}
+.rg-col {{ background: rgba(255,255,255,0.78); border: 1px solid rgba(24,24,27,0.12); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; }}
+.rg-col ul {{ margin: 4px 0 0; padding-left: 18px; }}
+.rg-col li {{ margin: 2px 0; }}
+.subpage-bar {{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(24,24,27,0.22); }}
+.subpage-bar-lbl {{ font-size: 12px; font-weight: 700; color: var(--ink); opacity: 0.8; }}
+.subpage-link {{ text-decoration: none; font-size: 12.5px; font-weight: 700; color: var(--ink); background: var(--card); border: 1.5px solid var(--ink); border-radius: 999px; padding: 4px 12px; }}
+.subpage-link:hover {{ background: var(--accent-soft); }}
+.subpage-link.subpage-primary {{ background: var(--teal); color: #FFFFFF; border-color: var(--teal); }}
+.table-wrap {{ overflow-x: auto; }}
+.dl-group {{ margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); }}
+.dl-group-h {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 14px; background: var(--surface-soft); border-bottom: 1px solid var(--line); font-size: 13.5px; }}
+.dl-group-h span {{ font-size: 12px; color: var(--muted); }}
+.dl-table th {{ font-size: 12px; color: var(--muted); }}
+.dl-table td {{ vertical-align: middle; }}
+.dl-path {{ margin-top: 3px; }}
+.dl-path code {{ font-size: 11.5px; word-break: break-all; }}
+.dl-role {{ font-size: 12.5px; color: var(--muted); }}
+.dl-role-warn {{ color: #B45309; font-weight: 700; }}
+.dl-col-size {{ white-space: nowrap; font-size: 12px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }}
+.dl-col-act {{ white-space: nowrap; text-align: right; }}
+.dl-btn {{ display: inline-block; text-decoration: none; color: var(--ink); background: var(--bg); border: 1.5px solid var(--ink); border-radius: 7px; padding: 4px 10px; font-size: 12px; font-weight: 700; }}
+.dl-btn:hover {{ background: var(--accent-soft); }}
+.dl-btn-page {{ background: var(--teal); color: #FFFFFF; border-color: var(--teal); }}
+.dl-btn-page:hover {{ opacity: 0.92; background: var(--teal); color: #FFFFFF; }}
 /* Studio Dark Mode Overrides (v1.4.1 — placed after base rules for guaranteed contrast) */
 html[data-theme="dark"] .hero, html[data-theme="dark"] .sec {{ border-color: #30363D; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }}
 html[data-theme="dark"] .meta-box, html[data-theme="dark"] .part-list-wrap, html[data-theme="dark"] .step-panel, html[data-theme="dark"] .pcb-pane, html[data-theme="dark"] .prd-box, html[data-theme="dark"] .concept-card, html[data-theme="dark"] .pending-stage, html[data-theme="dark"] .doc-fold {{ background: var(--surface-soft); border-color: var(--line); }}
@@ -861,6 +1067,22 @@ html[data-theme="dark"] .sec-num {{ background: var(--accent-soft); color: var(-
 html[data-theme="dark"] .chk-gate {{ background: var(--accent); color: #111827; }}
 html[data-theme="dark"] code {{ background: var(--code-bg); color: #FDE68A; }}
 html[data-theme="dark"] .svg-stage {{ background: #FFFFFF; border-color: #30363D; }}
+html[data-theme="dark"] .readiness-banner.rg-ready {{ background: #0D2A20; border-color: var(--green); }}
+html[data-theme="dark"] .readiness-banner.rg-conditional {{ background: #261D0D; border-color: var(--accent); }}
+html[data-theme="dark"] .readiness-banner.rg-blocked {{ background: #2E1117; border-color: #F87171; }}
+html[data-theme="dark"] .rg-conditional .rg-badge {{ color: var(--accent); }}
+html[data-theme="dark"] .rg-blocked .rg-badge {{ color: #F87171; }}
+html[data-theme="dark"] .rg-cta {{ background: var(--accent); color: #111827; }}
+html[data-theme="dark"] .rg-col {{ background: rgba(22, 27, 34, 0.78); border-color: var(--line); }}
+html[data-theme="dark"] .subpage-bar {{ border-top-color: var(--line); }}
+html[data-theme="dark"] .subpage-link {{ background: var(--card); color: var(--ink); border-color: var(--line); }}
+html[data-theme="dark"] .subpage-link:hover {{ border-color: var(--accent); background: #21262D; }}
+html[data-theme="dark"] .subpage-link.subpage-primary {{ background: var(--teal); color: #0B1117; border-color: var(--teal); }}
+html[data-theme="dark"] .dl-group {{ background: var(--card); border-color: var(--line); }}
+html[data-theme="dark"] .dl-role-warn {{ color: #FBBF24; }}
+html[data-theme="dark"] .dl-btn {{ background: var(--surface-soft); color: var(--ink); border-color: var(--line); }}
+html[data-theme="dark"] .dl-btn:hover {{ border-color: var(--accent); background: #21262D; }}
+html[data-theme="dark"] .dl-btn-page {{ background: var(--teal); color: #0B1117; border-color: var(--teal); }}
 </style>
 </head>
 <body>
@@ -880,6 +1102,7 @@ html[data-theme="dark"] .svg-stage {{ background: #FFFFFF; border-color: #30363D
     {stage_bar_html}
   </section>
 
+  {readiness_banner_html}
   {action_banner_html}
   {prd_section_html}
   {id_section_html}
@@ -966,12 +1189,13 @@ html[data-theme="dark"] .svg-stage {{ background: #FFFFFF; border-color: #30363D
 
   <section class="sec">
     <div class="sec-h">
-      <h2 class="sec-title"><span class="sec-num">06</span> G1–G5 现场制造验收单与源文件下载</h2>
+      <h2 class="sec-title"><span class="sec-num">06</span> G1–G5 现场制造验收单与分类交付清单</h2>
+      <a class="dl-btn dl-btn-page" href="manufacturing.html">打开完整制造计划 →</a>
     </div>
     <div class="chk-list" id="chkList">{chk_html}</div>
-    <h4 style="margin:18px 0 10px;font-size:14px;">全部制造与工程文件（相对路径本地交付）</h4>
-    <div class="dl-grid">{dl_html}</div>
-    {inline_docs_html}
+    <h4 style="margin:20px 0 6px;font-size:14.5px;">全部制造与工程文件（按用途分组 · 相对路径本地交付）</h4>
+    <p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);">PRD、固件烧录指引与制造计划已编译为独立离线子页；3D 打印件与 PCB 装配参考模型已分组隔离，避免误打印。</p>
+    {delivery_matrix_html}
   </section>
 </div>
 
@@ -1946,9 +2170,6 @@ if (PARTS.length) {{
 </body>
 </html>
 """
-    from cockpit_i18n import inject_html  # local sibling module
-    out_html = out_path.resolve() if out_path else (guide_dir / "index.html")
-    out_html.parent.mkdir(parents=True, exist_ok=True)
     out_html.write_text(inject_html(page), encoding="utf-8")
     if out_html.stat().st_size > 6 * 1024 * 1024:
         print(
@@ -1956,6 +2177,8 @@ if (PARTS.length) {{
             f"Check inline bitmap sizes or STL triangle density.",
             file=sys.stderr,
         )
+    sub_names = ", ".join(p.name for p in generated_subpages)
+    print(f"[FAB-COCKPIT] Companion subpages ({len(generated_subpages)}): {sub_names}")
     return out_html
 
 
@@ -1969,7 +2192,7 @@ def main() -> int:
     if len(args) >= 3 and args[1] in ("-o", "--output"):
         out_arg = Path(args[2])
     out = compile_cockpit(manifest_arg, out_arg)
-    print(f"[FAB-COCKPIT] Compiled standardized WebGL v1.4.5 Living CAD cockpit: {out} ({out.stat().st_size:,d} bytes)")
+    print(f"[FAB-COCKPIT] Compiled standardized WebGL v1.5 Multi-Page CAD cockpit: {out} ({out.stat().st_size:,d} bytes)")
     return 0
 
 

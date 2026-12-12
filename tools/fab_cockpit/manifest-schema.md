@@ -1,11 +1,14 @@
-# 统一驾驶舱数据契约（`guide/cockpit-manifest.json` · v1.4）
+# 统一驾驶舱数据契约（`guide/cockpit-manifest.json` · v1.5）
 
 > **核心原则**：Builder Agent **不再从零手写前端 HTML / CSS / 3D / PCB 渲染器**。  
 > Agent 只需产出标准化工程资产 + 本 JSON 清单，然后执行：
 > ```bash
 > python3 tools/fab_cockpit/build_cockpit.py <workspace>/guide/cockpit-manifest.json
 > ```
-> 即可编译出柴火创客空间 × Seeed 统一视觉规范、100% 离线可用的 `guide/index.html`（内置 **6 阶段渐进式活文档进度条、Stage 0 骨架编译、Stage 1 多外观方案画廊、暗房/浅色图纸双主题切换、WebGL 1.0 硬件深度缓冲、零件矩阵平铺模式、分类零件清单、分步装配引导、原理图 + 双面 PCB + 接线图三图分离展示**）。
+> 即可编译出柴火创客空间 × Seeed 统一视觉规范、100% 离线可用的**多页面驾驶舱套装**：
+> - `guide/index.html`：主驾驶舱（6 阶段进度条、**制造就绪判定卡**、待办决策、外观方案、WebGL 1.0 3D 视口与零件矩阵、原理图 + 多板 PCB + 接线图、BOM 与 **6 分组分类交付矩阵**）；
+> - `guide/manufacturing.html`：独立**制造计划与工艺卡**（分批启动路线图、已隔离 PCB 参考模型的 3D 打印工艺表、PCB 下单参数、BOM 采购、限流通电与与主页 `localStorage` 同步的 G1–G5 验收单）；
+> - `guide/doc-*.html`（如 `doc-prd.html`、`doc-firmware.html`）：由 `downloads` / `docs` 中的 `.md` 源文档自动编译的独立格式化离线阅读子页（共享深浅主题与返回导航，主页不再堆砌原始 Markdown `<pre>`）。
 
 ## 标准结构（v1.4 · 支持 Stage 0–5 渐进式点亮）
 
@@ -125,34 +128,47 @@
     {"gate": "G4", "item": "全状态机触发与保护恢复测试"},
     {"gate": "G5", "item": "整机免胶水装配与 30 分钟连续烤机"}
   ],
+  "manufacturing_plan": {
+    "can_start_now": ["可选覆写：批次 A 现在即可启动的任务列表（留空则由编译器自动推导）"],
+    "gated_items": ["可选覆写：批次 B 需等实物核验/采购后定稿的任务列表"],
+    "print_jobs": [
+      {"name": "底座", "stl": "../design/exports/base.stl", "material": "深灰 PLA", "orientation": "底面平放", "settings": "0.2mm / 3 墙 / 20% 填充", "qty": 1}
+    ],
+    "pcb_orders": [
+      {"name": "主板 (Ø54)", "spec": "2L FR-4 · 1.6mm · 1oz · 喷锡", "qty": "5 片", "gerber_zip": "../electronics/pcb/main-gerber.zip"}
+    ],
+    "bringup_steps": ["可选覆写：焊接、限流通电与固件烧录顺序步骤"]
+  },
   "downloads": [
-    {"label": "一页纸 PRD", "href": "../prd.md", "kind": "doc"},
-    {"label": "6 目录制造总包 ZIP", "href": "../delivery.zip", "kind": "zip"}
+    {"label": "一页纸 PRD", "href": "../prd.md", "kind": "doc", "role": "独立页面阅读：产品定位、状态机与需求边界"},
+    {"label": "固件说明与烧录指引", "href": "../firmware/README.md", "kind": "doc"},
+    {"label": "6 目录制造总包 ZIP", "href": "../delivery.zip", "kind": "zip", "group": "docs", "role": "一键归档全部制造与工程文件"}
   ]
 }
 ```
 
-## 统一章节序列（v1.4.3 · `00` → `06` 严格按工程推进顺序排列）
+## 统一章节序列（v1.5 · 制造就绪门控 + `00`→`06` + 独立离线子页）
 
 | 编号 | 章节名称 | 绑定 Manifest 字段 | 渲染策略 |
 | :--- | :--- | :--- | :--- |
+| **就绪卡** | 🟢/🟡/🔴 制造就绪判定与独立子页入口 | 自动由 `stage` + `pending_actions` + `../log/pitfalls.yaml`（`status: open`）推导 | 置顶明示 `READY` / `CONDITIONAL GO` / `NOT READY`，并给出 `manufacturing.html` 与全部 `doc-*.html` 快捷入口 |
 | **顶栏** | ⚡ 重要待办与待拍板决策 | `pending_actions` + 自动读取 `../log/pitfalls.yaml`（`status: open`） | 有待办即置顶显示（`blocker / decision / verify / procurement`），清零后自动隐藏 |
-| **`00`** | 需求基线与边界（Stage 0 PRD） | `prd_summary` | 有值即显示 |
+| **`00`** | 需求基线与边界（Stage 0 PRD） | `prd_summary` | 有值即显示；完整 PRD 在 `doc-prd.html` 阅读 |
 | **`01`** | 外观与工业设计定型（概念方案 + 正交三视图） | `concept_options`、`ortho_image`、`concept_svg` | 任一存在即显示；三视图标定卡紧接概念方案下方展开 |
 | **`02`** | 3D 机械结构装配与 1:1 工程剖面 | `parts`、`context_volumes`、`assembly_steps`、`section_svg` | Stage 3 前显示占位；`section_svg` 紧接 3D 视口下方展开 |
-| **`03`** | 电路原理图与双面覆铜 PCB 蓝图 | `pcb.schematic_svg`、`pcb.fcu_svg`、`pcb.bcu_svg` | 板内原理图与 F.Cu/B.Cu 双面蓝图收口在同一板卡章节 |
+| **`03`** | 电路原理图与双面覆铜 PCB 蓝图 | `pcb.schematic_svg`、`pcb.fcu_svg`、`pcb.bcu_svg`、`pcb.boards` | 板内原理图与多板 F.Cu/B.Cu 双面蓝图收口在同一板卡章节 |
 | **`04`** | 电子工程标准接线图（板外线束与接插件） | `wiring_svg` | 仅当存在板外线束图时显示，与板内原理图、工程剖面彻底解耦 |
 | **`05`** | 引脚映射表与 1:1 物料清单（BOM） | `pins`、`bom_csv` | 始终保留 |
-| **`06`** | G1–G5 现场制造验收单与源文件下载 | `checklist`、`downloads` | 始终保留；`.md` 自动内联折叠 |
+| **`06`** | G1–G5 现场制造验收单与分类交付清单 | `checklist`、`downloads`（支持可选 `group` / `role`） | 按路径去重并自动分为 6 大工艺组（3D 打印 STL / Gerber / KiCad 源码 / 固件 / BOM 与参考模型 / 文档子页），附相对路径、用途与文件大小 |
 
 ## 硬约束（编译器自动校验）
 
 1. **三图独立分离**：
    - `pcb.schematic_svg`（推荐由 `kicad-cli sch export svg` 导出）：负责**板内电路原理图**（归属 `03`）；
-   - `pcb.fcu_svg` / `pcb.bcu_svg`（强制由 `kicad-cli pcb export svg` 导出）：负责**双面覆铜 PCB 蓝图**（归属 `03`，严禁手画简笔画 PCB）；
+   - `pcb.fcu_svg` / `pcb.bcu_svg` 或 `pcb.boards[]`（强制由 `kicad-cli pcb export svg` 导出）：负责**双面覆铜 PCB 蓝图**（归属 `03`，严禁手画简笔画 PCB）；
    - `wiring_svg`（推荐由 `tools/fab_wiring/render_wiring.py` 生成）：负责**板外线束与接插件接线图**（独立归属 `04`）。
 2. **内部 PCB / 关键模组 / 紧固件 `context_volumes` 必填（禁止空壳 3D 视口）**：
-   - 凡项目包含 `parts` 且同时包含 `pcb` 或 `hardware_items`（开发板、编码器、灯环、传感器、M2/M3 螺钉/螺柱），**必须**在 `context_volumes` 中按真实装配坐标填入内部 PCB（圆形板用 `"shape": "cylinder"` + `diameter_mm` + `height_mm`）、关键外购模组与典型螺钉/铜柱参考体，确保用户开启幽灵透视（Ghost）或参考壳/板卡开关时能看清整机内部空间落位；若留空，编译器将输出 `[FAB-COCKPIT][WARN]`。
+   - 凡项目包含 `parts` 且同时包含 `pcb` 或 `hardware_items`，**必须**在 `context_volumes` 中按真实装配坐标填入内部 PCB（圆形板用 `"shape": "cylinder"` + `diameter_mm` + `height_mm`）、关键外购模组与典型螺钉/铜柱参考体；若留空，编译器将输出 `[FAB-COCKPIT][WARN]`。
 3. **零配置零件矩阵 + 声明式分步引导**：所有项目自动获得右上角「零件矩阵：关/开」平铺模式；填写 `assembly_steps`、`parts[].category/step` 与 `hardware_items` 后自动激活分步装配引导条与「已装 / 本步 / 第 N 步」状态徽章。
-4. **禁止裸 `.md` 链接**：`downloads` 中若指向 `.md` 文档，编译器自动渲染为页内折叠区，不输出裸 `.md` `href`（确保 100% 通过 `package_gate.py`）。
-5. **100% 离线自包含**：所有 STL 网格、原理图/PCB/接线图/概念图 SVG 与 BOM CSV 全部内联进单一 `guide/index.html`，无任何外部 CDN 依赖。
+4. **多页面离线文档与禁止裸 `.md` 链接**：`downloads` / `docs` 中指向 `.md` 的文档由编译器自动编译为同级 `guide/doc-*.html` 格式化离线子页（并在 `guide/manufacturing.html` 生成完整制造计划）；主页不输出裸 `.md` 链接也不堆砌原始 Markdown `<pre>`，`package_gate.py` 会连同所有同级子页一并校验 0 断链。打包 6 目录制造 ZIP 时须一并收录 `guide/*.html`。
+5. **100% 离线自包含**：所有 STL 网格、原理图/PCB/接线图/概念图 SVG、BOM CSV 与子页样式/交互脚本全部离线内联，无任何外部 CDN 依赖。

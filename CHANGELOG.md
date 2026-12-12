@@ -4,6 +4,19 @@ All notable changes to the **AI Digital Fabrication** foundation are documented 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses Semantic Versioning (`0.x.y` during E2 digital verification; `1.0.0` upon the first full E3 physical fabrication & caliper-calibrated loop).
 
+## [0.8.7] - 2026-12-12
+
+### Added
+- **Multi-Page Offline Cockpit Architecture (`v1.5`)** (`tools/fab_cockpit/subpages.py`, `tools/fab_cockpit/build_cockpit.py`, `tools/fab_cockpit/cockpit_i18n.py`, `tools/fab_cockpit/manifest-schema.md`):
+  - **Standalone Markdown Subpages (`guide/doc-*.html`)**: `.md` documents declared in `downloads` / `docs` (such as `prd.md` and `firmware/README.md`) are automatically compiled via a zero-dependency Markdown→HTML renderer into styled offline sibling pages (`guide/doc-prd.html`, `guide/doc-firmware.html`) with TOC jump links, shared Dark/Light theme sync, and a sticky "← 返回驾驶舱主页" top bar — replacing raw `<details><pre class="doc-pre">` Markdown dumps on `guide/index.html`.
+  - **Explicit Manufacturing Readiness Gate (`READY` / `CONDITIONAL GO` / `NOT READY`)**: derives an authoritative Go / Conditional / No-Go verdict banner right below the Hero from `stage`, `pending_actions`, and `status: open` entries in `../log/pitfalls.yaml`, splitting Batch A (can start now) vs Batch B (gated pending caliper/procurement verification) with one-click CTA to `manufacturing.html`.
+  - **Standalone Manufacturing Plan (`guide/manufacturing.html`)**: generates a 6-section fabrication playbook covering readiness verdict & phased roadmap, printable-only 3D print job sheet (strictly isolating PCB reference STLs), PCB ordering spec table, 1:1 BOM procurement table, soldering/flashing/current-limited bring-up steps, and an assembly + G1–G5 checklist synced with `index.html` via `localStorage` (supports optional `manufacturing_plan` overrides in `cockpit-manifest.json`).
+  - **Path-Deduplicated 6-Group Delivery Matrix**: replaces the flat `.dl-grid` chip soup in Section `06` with a structured 6-group table (`01 · 3D 打印件 STL` → `06 · 工程文档、制造计划与避坑账本`) deduplicated by `Path.resolve()`, displaying filename, relative path `<code>`, destination/purpose role (explicitly flagging PCB reference STLs with `⚠️ 勿直接打印`), file size, and Download / Read actions.
+- **Sibling Subpage Link Auditing** (`tools/fab_gates/package_gate.py`): `check_html_links()` now checks all relative links by default (including same-directory sibling `.html` subpages) and recursively audits every linked sibling subpage in workspace mode (`subpages_checked` / `subpage_audits`).
+
+### Changed
+- **Stage 5 Multi-Page Packaging Contract** (`AGENTS.md`, `tools/fab_cockpit/manifest-schema.md`): updated Stage 5 to compile and bundle `guide/*.html` (`index.html` + `manufacturing.html` + `doc-*.html`) in final 6-folder delivery ZIPs.
+
 ## [0.8.6] - 2026-12-10
 
 ### Added
