@@ -119,9 +119,9 @@ def discover_adapters(adapters_root: Path = ADAPTERS_ROOT) -> list[dict[str, Any
     return results
 
 
-def _run_version_probe(binary: str, version_args: list[str]) -> str | None:
+def _run_version_probe(binary: str, version_args: list[str]) -> tuple[bool, str | None]:
     if not version_args:
-        return None
+        return True, None
     try:
         r = subprocess.run(
             [binary, *version_args],
@@ -130,9 +130,10 @@ def _run_version_probe(binary: str, version_args: list[str]) -> str | None:
             timeout=5,
         )
         out = (r.stdout.strip() or r.stderr.strip()).splitlines()
-        return out[0][:120] if out else f"exit={r.returncode}"
+        msg = out[0][:120] if out else f"exit={r.returncode}"
+        return (r.returncode == 0), msg
     except Exception:
-        return None
+        return False, None
 
 
 def _expand_path(p: str) -> str:
@@ -177,11 +178,18 @@ def probe_adapter(adapter: dict[str, Any], sys_name: str | None = None) -> dict[
                 found_bin = Path(expanded).name
                 break
 
+    available = bool(found_path)
     version_str: str | None = None
     if found_path:
         v_args = list(probe_cfg.get("version_args") or ["--version"])
         if probe_cfg.get("run_version_probe", True):
-            version_str = _run_version_probe(found_path, v_args)
+            probe_ok, version_str = _run_version_probe(found_path, v_args)
+            if not probe_ok:
+                # Reject OS stub shims (e.g., macOS /usr/bin/java without a JDK)
+                available = False
+                found_path = None
+                found_bin = None
+                version_str = None
 
     hints = adapter.get("install_hints") or {}
     hint = str(hints.get(os_name) or hints.get("default") or "")
@@ -200,11 +208,11 @@ def probe_adapter(adapter: dict[str, Any], sys_name: str | None = None) -> dict[
         "fallback_to": adapter["fallback_to"],
         "has_skill_md": bool(adapter.get("_has_skill_md", False)),
         "validation_errors": list(adapter.get("_validation_errors") or []),
-        "available": bool(found_path),
+        "available": available,
         "detected_binary": found_bin or "",
         "detected_path": found_path or "",
         "detected_version": version_str or "",
-        "install_hint": "" if found_path else hint,
+        "install_hint": "" if available else hint,
     }
 
 

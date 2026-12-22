@@ -20,6 +20,9 @@ jobs:
       - name: Run full release & engineering pre-flight gate (CI mode)
         run: python3 scripts/check_release.py --ci
 
+      - name: Run multi-track project scaffold unit tests
+        run: python3 -m unittest scripts/test_init_project.py -v
+
       - name: Run environment diagnostics (doctor.py)
         run: python3 scripts/doctor.py
 
@@ -63,3 +66,23 @@ jobs:
             -I projects/01-fab-genome/firmware/include \
             -o /tmp/test_mimosa_fsm
           /tmp/test_mimosa_fsm
+
+  visual-regression:
+    name: Headless WebGL Cockpit Visual Regression (V1-V6)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Playwright & Chromium
+        run: |
+          python3 -m pip install --upgrade pip playwright
+          python3 -m playwright install --with-deps chromium
+
+      - name: Run V1-V6 headless WebGL audit on showcase cockpits
+        run: python3 tools/fab_gates/cockpit_visual_regression.py --audit-showcases

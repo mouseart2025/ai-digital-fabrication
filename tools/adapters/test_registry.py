@@ -82,6 +82,35 @@ class TestAdapterRegistry(unittest.TestCase):
         maker_ids = {a["id"] for a in maker_only["adapters"]}
         self.assertEqual(maker_ids, {"easyeda_cli", "freerouting_cli", "slicer_cli"})
 
+    def test_nonzero_version_probe_stub_marked_unavailable(self) -> None:
+        from unittest import mock
+        from tools.adapters.registry import probe_adapter
+
+        fake_adapter = {
+            "id": "freerouting_cli",
+            "name": "FreeRouting CLI",
+            "domain": "pcb",
+            "capabilities": ["pcb.autoroute"],
+            "profiles": ["maker-pro"],
+            "license": "GPL-3.0",
+            "isolation": "subprocess",
+            "fallback_to": "tools/fab_pcb/router.py",
+            "probe": {"binaries": ["java"], "version_args": ["-version"]},
+            "install_hints": {"Darwin": "brew install --cask temurin"},
+        }
+        fake_proc = mock.MagicMock(
+            returncode=1,
+            stdout="",
+            stderr="The operation couldn't be completed. Unable to locate a Java Runtime.",
+        )
+        with mock.patch("tools.adapters.registry.shutil.which", return_value="/usr/bin/java"), \
+             mock.patch("tools.adapters.registry.subprocess.run", return_value=fake_proc):
+            res = probe_adapter(fake_adapter, sys_name="Darwin")
+
+        self.assertFalse(res["available"])
+        self.assertEqual(res["detected_path"], "")
+        self.assertIn("temurin", res["install_hint"])
+
 
 if __name__ == "__main__":
     unittest.main()
