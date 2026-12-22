@@ -4,6 +4,22 @@ All notable changes to the **AI Digital Fabrication** foundation are documented 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses Semantic Versioning (`0.x.y` during E2 digital verification; `1.0.0` upon the first full E3 physical fabrication & caliper-calibrated loop).
 
+## [0.18.0] - 2026-12-22
+
+### Added & Improved (Gate Orchestration, Tool Access, LCSC Suggestions & FabLab Adapters)
+- **Full Gate Orchestration (`tools/fab_gates/fab_check.py`, `visual_gate.py`)**:
+  - Wired `uav_gate` (auto-discovered via `design/uav-spec.json`) and `visual_gate` (auto-run whenever `guide/index.html` or `design/exports/*.stl` exist) directly into `fab_check.py` (21/22 non-test gates wired; only `stl_gate` remains subsumed by `dfm_gate`).
+  - Fixed `visual_gate.py` so pure-mechanical / non-PCB projects pass cleanly without requiring `pcb_fcu` SVG, and added `.hud-stack` non-overlap layout verification when `KINEMATICS` is embedded.
+- **Assembly Tool-Access Corridor & Connector Plug Envelopes (`tools/fab_gates/cots_clearance_gate.py`)**:
+  - Added **`COTS-TOOL-01`** ray-bundle check for `manifest["tool_access"]` entries (screwdriver / hex-key / heat-set iron approach corridors, automatically excluding later-step parts).
+  - Extended `_default_port_corridor()` with plug + strain-relief corridors for `JST_XH` (`10.0×7.5×14.0 mm`), `JST_PH` (`8.0×6.0×12.0 mm`), `XT30` (`11.0×6.0×16.0 mm`), and `Grove` (`9.5×6.0×14.0 mm`).
+- **JLCPCB SMT Default LCSC Suggestions (`tools/fab_pcb/smt_export.py`)**:
+  - Added `DEFAULT_LCSC_CATALOG` + `suggest_lcsc_part(fp_type, value)` for common maker SMD parts (`ULN2003A`→`C7512`, `AMS1117-3.3`→`C6186`, `SS34`→`C8678`, `1N5819`→`C8598`, `AO3401A`→`C15127`, `WS2812B`→`C114586`, common `0805`/`0603` R/C), emitting `suggested_lcsc` in `smt_readiness` + warning hints while preserving strict `ready_for_jlcpcb_smt` truthfulness (`auto_fill_lcsc=False` default, opt-in `True`).
+- **FabLab-Full Executable Adapter Bridges & Complete `SKILL.md` Coverage (`tools/adapters/`)**:
+  - Added pure-stdlib, read-only-default executable `bridge.py` + `SKILL.md` for `ngspice_cli` (SPICE batch simulation + `.meas`/`.op` log parser + static ERC fallback), `vpype_cli` (2D laser `linemerge`/`linesort` + SVG vector audit fallback), and `sculta_cli` (unified adapter wrapper delegating to `tools/fab_cad/sculta_bridge.py` with GPL-3.0 subprocess isolation), raising coverage to **7/7 `SKILL.md`** and **5/7 executable bridges**.
+- **Contract & Tests (`AGENTS.md`, unit tests)**:
+  - Documented `COTS-TOOL-01` (`tool_access`), `LOW_Z_INTERIOR_OVERHANG` / `FDM_MICRO_PARTS_LT_1CM3` / `FRAGILE_VERTICAL_PIN` warning resolution rules, and `v0.18.0` adapter bridges in `AGENTS.md`, and added unit tests across `test_fab_check.py`, `test_cots_clearance_gate.py`, `test_smt_export.py`, and `tools/adapters/test_fablab_bridges.py`.
+
 ## [0.17.3] - 2026-12-21
 
 ### Added & Improved (Mechanical Motion Simulator & Step-by-Step Assembly Pipeline)

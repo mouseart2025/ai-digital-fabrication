@@ -146,5 +146,24 @@ class TestSMTExport(unittest.TestCase):
         self.assertEqual(normalize_angle(450.5), 90.5)
 
 
+    def test_suggest_lcsc_part_and_auto_fill_opt_in(self) -> None:
+        from tools.fab_pcb.smt_export import export_jlcpcb_smt, suggest_lcsc_part
+
+        self.assertEqual(suggest_lcsc_part("SOIC16", "ULN2003A")[0], "C7512")
+        self.assertEqual(suggest_lcsc_part("SOT223", "AMS1117-3.3")[0], "C6186")
+        self.assertEqual(suggest_lcsc_part("SMD_0805", "10k")[0], "C17414")
+
+        manifest = _sample_manifest()
+        del manifest["components"][1]["lcsc"]  # R1 = SMD_0805 330R -> C17630
+        with tempfile.TemporaryDirectory() as tmp:
+            res_strict = export_jlcpcb_smt(manifest["components"], Path(tmp), "demo", auto_fill_lcsc=False)
+            self.assertFalse(res_strict["ready_for_jlcpcb_smt"])
+            self.assertEqual(res_strict["suggested_lcsc"]["R1"]["lcsc"], "C17630")
+
+            res_auto = export_jlcpcb_smt(manifest["components"], Path(tmp), "demo", auto_fill_lcsc=True)
+            self.assertTrue(res_auto["ready_for_jlcpcb_smt"])
+            self.assertEqual(res_auto["missing_lcsc_refs"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

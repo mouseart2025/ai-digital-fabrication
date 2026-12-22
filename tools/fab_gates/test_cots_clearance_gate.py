@@ -386,5 +386,57 @@ class TestCotsClearanceGate(unittest.TestCase):
             self.assertEqual(report["summary"]["warned"], 1)
 
 
+    def test_tool_access_corridor_pass_and_fail(self) -> None:
+        """COTS-TOOL-01: screwdriver approach corridor must detect obstructing earlier-step walls."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            _write_binary_stl(tdir / "base.stl", _box_tris(-20.0, 20.0, -20.0, 20.0, 0.0, 3.0))
+            _write_binary_stl(tdir / "roof.stl", _box_tris(-10.0, 10.0, -10.0, 10.0, 15.0, 18.0))
+            manifest = {
+                "title": "Tool Access Fixture",
+                "parts": [
+                    {"id": "base", "name": "Base", "stl": "base.stl", "step": 1},
+                    {"id": "roof", "name": "Overhanging Roof", "stl": "roof.stl", "step": 1},
+                ],
+                "context_volumes": [],
+                "tool_access": [
+                    {
+                        "name": "M3 Corner Screw (Clear)",
+                        "point": [15.0, 0.0, 3.0],
+                        "direction": [0.0, 0.0, 1.0],
+                        "diameter_mm": 6.0,
+                        "depth_mm": 35.0,
+                        "step": 2,
+                    },
+                    {
+                        "name": "M3 Center Screw (Blocked by Roof)",
+                        "point": [0.0, 0.0, 3.0],
+                        "direction": [0.0, 0.0, 1.0],
+                        "diameter_mm": 6.0,
+                        "depth_mm": 35.0,
+                        "step": 2,
+                    },
+                ],
+            }
+            mpath = tdir / "cockpit-manifest.json"
+            mpath.write_text(json.dumps(manifest), encoding="utf-8")
+            report = run_gate(mpath)
+            self.assertEqual(report["overall"], "FAIL", json.dumps(report, indent=2))
+            tool_checks = {c["target"]: c for c in report["checks"] if c["id"] == "COTS-TOOL-01"}
+            self.assertEqual(tool_checks["M3 Corner Screw (Clear)"]["status"], "PASS")
+            self.assertEqual(tool_checks["M3 Center Screw (Blocked by Roof)"]["status"], "FAIL")
+            self.assertEqual(tool_checks["M3 Center Screw (Blocked by Roof)"]["blocking_part"], "Overhanging Roof")
+
+    def test_jst_xh_default_port_corridor_recognized(self) -> None:
+        from tools.fab_gates.cots_clearance_gate import _default_port_corridor
+
+        w, h, d = _default_port_corridor({"id": "jst_xh_4p"})
+        self.assertGreaterEqual(w, 10.0)
+        self.assertGreaterEqual(d, 14.0)
+        w2, h2, d2 = _default_port_corridor({"id": "xt30_power"})
+        self.assertGreaterEqual(w2, 11.0)
+        self.assertGreaterEqual(d2, 16.0)
+
+
 if __name__ == "__main__":
     unittest.main()

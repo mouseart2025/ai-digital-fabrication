@@ -240,23 +240,34 @@ def run_visual_gate(workspace_dir: Path) -> dict[str, Any]:
     html_audit: dict[str, Any] = {"exists": html_path.exists()}
     if html_path.exists():
         htxt = html_path.read_text(encoding="utf-8", errors="ignore")
+        has_kin = "const KINEMATICS = {" in htxt
         html_audit.update({
             "uses_standard_cockpit_builder": "fab-cockpit-builder:" in htxt,
             "has_embedded_svg": "<svg" in htxt,
             "has_3d_canvas": bool(re.search(r"<canvas\b|THREE\.|WebGL", htxt, re.IGNORECASE)),
             "has_kicad_svg_pcb": bool(re.search(r"F\.Cu|B\.Cu|kicad|KiCad", htxt)),
             "has_nan_svg_bug": bool(re.search(r'\b(?:x|y|width|height|d)="[^"]*NaN', htxt)),
+            "has_kinematics": has_kin,
+            "has_hud_stack_layout": ("hud-stack" in htxt) if has_kin else True,
         })
 
     # Overall status:
-    # - FAIL if any rendered PNG is blank/broken, pcb_fcu SVG is missing, or NaN SVG bug exists
-    # - PASS if pcb_fcu rendered cleanly and non-blank
+    # - FAIL if any rendered PNG is blank/broken, NaN SVG bug exists, or PCB project lacks pcb_fcu SVG
+    # - PASS if pcb_fcu rendered cleanly OR (non-PCB project and dfm_multiview/cockpit_3d/section passed)
     # - SKIPPED_NO_RENDERER if source SVGs exist & pass static audit, but local rasterizer is unavailable
+    has_pcb_project = bool(
+        list((ws / "electronics" / "pcb").glob("*.kicad_pcb"))
+        if (ws / "electronics" / "pcb").is_dir()
+        else []
+    )
     failed = [k for k, v in shots.items() if str(v.get("status", "")).startswith("FAIL")]
     pcb_status = shots.get("pcb_fcu", {}).get("status")
-    if failed or pcb_status == "MISSING_SOURCE" or html_audit.get("has_nan_svg_bug"):
+    any_passed = any(v.get("status") == "PASS" for v in shots.values())
+    if failed or html_audit.get("has_nan_svg_bug"):
         overall = "FAIL"
-    elif pcb_status == "PASS":
+    elif pcb_status == "MISSING_SOURCE" and (has_pcb_project or not any_passed):
+        overall = "FAIL"
+    elif pcb_status == "PASS" or (not has_pcb_project and any_passed):
         overall = "PASS"
     else:
         overall = "SKIPPED_NO_RENDERER"

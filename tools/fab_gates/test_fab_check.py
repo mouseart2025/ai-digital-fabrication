@@ -283,5 +283,28 @@ class TestFabCheck(unittest.TestCase):
             self.assertIn("`box.stl`", md)
 
 
+    def test_visual_gate_and_uav_gate_wired_in_fab_check(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "design" / "exports").mkdir(parents=True)
+            _write_watertight_cube_stl(root / "design" / "exports" / "frame.stl", size=30.0)
+            (root / "design" / "uav-spec.json").write_text(
+                json.dumps(
+                    {
+                        "name": "tiny-whoop",
+                        "frame": {"prop_size_inch": 2.5, "wheelbase_mm": 115.0, "arm_thickness_mm": 3.0},
+                        "power": {"cells": 2, "battery_mah": 450, "c_rating": 60, "esc_max_a": 12},
+                        "motors": {"count": 4, "kv": 8000, "max_current_a": 8.0, "max_thrust_g": 120.0},
+                        "weights_g": {"auw_g": 120.0},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            res = run_fab_check(root)
+            self.assertIn("visual_gate", res["gates"])
+            self.assertIn("uav_gate", res["gates"])
+            self.assertNotEqual(res["gates"]["visual_gate"]["status"], "FAIL")
+
+
 if __name__ == "__main__":
     unittest.main()

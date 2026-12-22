@@ -41,6 +41,52 @@ POLARIZED_FOOTPRINTS: set[str] = {
     "WS2812B_5050",
 }
 
+# Verified common JLCPCB Basic/Extended LCSC part number suggestions for high-frequency maker parts.
+DEFAULT_LCSC_CATALOG: dict[tuple[str, str], tuple[str, str]] = {
+    ("SMD_0805", "100NF"): ("C49678", "100nF 50V 0805 X7R Basic"),
+    ("SMD_0805", "0.1UF"): ("C49678", "100nF 50V 0805 X7R Basic"),
+    ("SMD_0805", "10UF"): ("C15850", "10uF 25V 0805 X5R Basic"),
+    ("SMD_0805", "22UF"): ("C45783", "22uF 16V 0805 X5R Basic"),
+    ("SMD_0805", "10K"): ("C17414", "10kΩ 1% 0805 Basic"),
+    ("SMD_0805", "4.7K"): ("C17673", "4.7kΩ 1% 0805 Basic"),
+    ("SMD_0805", "1K"): ("C17513", "1kΩ 1% 0805 Basic"),
+    ("SMD_0805", "330R"): ("C17630", "330Ω 1% 0805 Basic"),
+    ("SMD_0805", "330"): ("C17630", "330Ω 1% 0805 Basic"),
+    ("SMD_0805", "100K"): ("C149504", "100kΩ 1% 0805 Basic"),
+    ("SMD_0603", "100NF"): ("C14663", "100nF 50V 0603 X7R Basic"),
+    ("SMD_0603", "10K"): ("C25804", "10kΩ 1% 0603 Basic"),
+    ("SMD_0603", "4.7K"): ("C23162", "4.7kΩ 1% 0603 Basic"),
+    ("SMD_0603", "1K"): ("C21190", "1kΩ 1% 0603 Basic"),
+    ("SMD_0603", "330R"): ("C23138", "330Ω 1% 0603 Basic"),
+    ("SOD_123", "1N5819"): ("C8598", "1N5819W SOD-123 Basic"),
+    ("SOD_123", "1N5819W"): ("C8598", "1N5819W SOD-123 Basic"),
+    ("SOT23_3", "AO3401A"): ("C15127", "AO3401A P-MOS SOT-23 Basic"),
+    ("SOT23_3", "AO3400A"): ("C20917", "AO3400A N-MOS SOT-23 Basic"),
+    ("WS2812B_5050", "WS2812B"): ("C114586", "WS2812B-B 5050 RGB LED"),
+    ("SOIC_16", "ULN2003A"): ("C7512", "ULN2003ADR SOP-16 Basic"),
+    ("SOP_16", "ULN2003A"): ("C7512", "ULN2003ADR SOP-16 Basic"),
+}
+
+_VALUE_KEYWORD_LCSC: tuple[tuple[str, str, str], ...] = (
+    ("ULN2003", "C7512", "ULN2003ADR SOP-16 Basic"),
+    ("AMS1117-3.3", "C6186", "AMS1117-3.3 SOT-223 Basic"),
+    ("SS34", "C8678", "SS34 SMA Schottky Basic"),
+    ("AO3401", "C15127", "AO3401A SOT-23 Basic"),
+    ("WS2812", "C114586", "WS2812B-B 5050"),
+)
+
+
+def suggest_lcsc_part(fp_type: str, value: str) -> tuple[str, str] | None:
+    """Return (lcsc_code, description) for common JLCPCB Basic/Maker SMD parts, or None."""
+    canon = _canonical_type(fp_type)
+    val_norm = re.sub(r"\s+", "", str(value or "")).upper().replace("Ω", "R").replace("OHM", "R")
+    if (canon, val_norm) in DEFAULT_LCSC_CATALOG:
+        return DEFAULT_LCSC_CATALOG[(canon, val_norm)]
+    for kw, code, desc in _VALUE_KEYWORD_LCSC:
+        if kw in val_norm:
+            return (code, desc)
+    return None
+
 _LCSC_PATTERN = re.compile(r"^C\d{4,}$")
 _NATURAL_REF_PATTERN = re.compile(r"^([A-Za-z_]+)(\d+)(.*)$")
 
@@ -132,6 +178,7 @@ def export_jlcpcb_smt(
     out_dir: Path,
     board_name: str,
     include_tht_in_cpl: bool = False,
+    auto_fill_lcsc: bool = False,
 ) -> dict[str, Any]:
     """Export JLCPCB-compatible BOM and CPL CSV files and return readiness summary."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -144,6 +191,7 @@ def export_jlcpcb_smt(
     dnp_excluded: list[str] = []
     missing_lcsc_refs: list[str] = []
     invalid_lcsc_refs: list[str] = []
+    suggested_lcsc: dict[str, dict[str, str]] = {}
     polarized_refs: list[str] = []
 
     for item in placed:
@@ -161,10 +209,17 @@ def export_jlcpcb_smt(
         else:
             tht_items.append(item)
 
-    # Validate LCSC part numbers on SMD components (and any THT with lcsc supplied)
+    # Validate LCSC part numbers on SMD components (and suggest defaults from DEFAULT_LCSC_CATALOG)
     for item in smd_items:
         ref = str(item["ref"])
         lcsc = str(item.get("lcsc", "") or "").strip().upper()
+        if not lcsc:
+            sug = suggest_lcsc_part(str(item.get("type", "")), str(item.get("value", "")))
+            if sug is not None:
+                suggested_lcsc[ref] = {"lcsc": sug[0], "desc": sug[1]}
+                if auto_fill_lcsc:
+                    item["lcsc"] = sug[0]
+                    lcsc = sug[0]
         if not lcsc:
             missing_lcsc_refs.append(ref)
         elif not _LCSC_PATTERN.match(lcsc):
@@ -226,10 +281,16 @@ def export_jlcpcb_smt(
 
     warnings: list[str] = []
     if missing_lcsc_refs:
+        matched = [
+            f"{r}->{suggested_lcsc[r]['lcsc']}"
+            for r in sorted(missing_lcsc_refs, key=_natural_ref_key)
+            if r in suggested_lcsc
+        ]
+        sug_hint = f" Suggested JLCPCB LCSC: {', '.join(matched)}." if matched else ""
         warnings.append(
             f"SMT BOM missing `lcsc` part numbers for {len(missing_lcsc_refs)} SMD component(s): "
             f"{', '.join(sorted(missing_lcsc_refs, key=_natural_ref_key))}. "
-            "Add `\"lcsc\": \"Cxxxxx\"` in pcb-manifest.json before JLCPCB PCBA upload."
+            "Add `\"lcsc\": \"Cxxxxx\"` in pcb-manifest.json before JLCPCB PCBA upload." + sug_hint
         )
     if invalid_lcsc_refs:
         warnings.append(
@@ -259,6 +320,7 @@ def export_jlcpcb_smt(
         "cpl_rows": len(cpl_rows),
         "missing_lcsc_refs": sorted(missing_lcsc_refs, key=_natural_ref_key),
         "invalid_lcsc_refs": invalid_lcsc_refs,
+        "suggested_lcsc": suggested_lcsc,
         "ready_for_jlcpcb_smt": ready,
         "warnings": warnings,
     }

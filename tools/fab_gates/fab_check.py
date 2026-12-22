@@ -65,6 +65,13 @@ from tools.fab_gates.package_gate import check_html_links
 from tools.fab_gates.pinmap_gate import evaluate_pinmap
 from tools.fab_gates.power_gate import check_power_spec
 from tools.fab_gates.thermal_gate import check_thermal_spec
+from tools.fab_gates.uav_gate import (
+    check_betaflight_dump,
+    check_bom_csv as check_uav_bom_csv,
+    check_stl_uav_geometry,
+    check_uav_physics_spec,
+)
+from tools.fab_gates.visual_gate import run_visual_gate
 from tools.fab_gates.wiring_gate import evaluate_wiring_manifest
 
 DOMAIN_SPEC_GATES: tuple[tuple[str, str, Callable[[dict[str, Any]], dict[str, Any]]], ...] = (
@@ -176,6 +183,17 @@ def discover_project_artifacts(project_dir: Path) -> dict[str, Any]:
         root / "laser-spec.json",
     ])
 
+    uav_spec = _first_existing([
+        root / "design" / "uav-spec.json",
+        root / "uav-spec.json",
+    ])
+
+    bf_dump = _first_existing([
+        root / "firmware" / "bf_dump.txt",
+        root / "firmware" / "betaflight_dump.txt",
+        root / "design" / "bf_dump.txt",
+    ])
+
     cockpit_html = _first_existing([
         root / "guide" / "index.html",
         root / "cockpit" / "index.html",
@@ -231,6 +249,8 @@ def discover_project_artifacts(project_dir: Path) -> dict[str, Any]:
         "pinmap": pinmap,
         "wiring_manifest": wiring_manifest,
         "laser_spec": laser_spec,
+        "uav_spec": uav_spec,
+        "bf_dump": bf_dump,
         "kicad_pcbs": kicad_pcbs,
         "kicad_schs": kicad_schs,
         "cockpit_html": cockpit_html,
@@ -565,6 +585,68 @@ def run_fab_check(
             "status": st_p,
             "errors": errs_p,
             "warnings": warns_p,
+        }
+
+    # 11b. UAV Gate (auto-triggered when design/uav-spec.json exists)
+    if artifacts["uav_spec"] is not None:
+        uav_data = json.loads(artifacts["uav_spec"].read_text(encoding="utf-8"))
+        uav_errors: list[str] = []
+        uav_warnings: list[str] = []
+        _pm, p_fail, p_warn = check_uav_physics_spec(uav_data)
+        uav_errors.extend(p_fail)
+        uav_warnings.extend(p_warn)
+        frame_stl_name = uav_data.get("frame_stl")
+        if frame_stl_name and artifacts["stl_dir"] is not None:
+            cand_stl = artifacts["stl_dir"] / str(frame_stl_name)
+            if cand_stl.is_file() and uav_data.get("motors_xy_mm"):
+                geom = check_stl_uav_geometry(
+                    cand_stl,
+                    motors_xy=[tuple(m) for m in uav_data["motors_xy_mm"]],
+                    prop_diameter_mm=float(uav_data.get("prop_diameter_mm", 40.0)),
+                    prop_z_mm=float(uav_data.get("prop_z_mm", 28.0)),
+                    guard_z_band=tuple(uav_data["guard_z_band_mm"]) if "guard_z_band_mm" in uav_data else None,
+                )
+                uav_errors.extend(geom.get("failures", []))
+                uav_warnings.extend(geom.get("warnings", []))
+        if artifacts["bom_csv"] is not None:
+            b_fail, b_warn = check_uav_bom_csv(artifacts["bom_csv"])
+            uav_errors.extend(b_fail)
+            uav_warnings.extend(b_warn)
+        if artifacts["bf_dump"] is not None:
+            _bfm, bf_fail, bf_warn = check_betaflight_dump(artifacts["bf_dump"])
+            uav_errors.extend(bf_fail)
+            uav_warnings.extend(bf_warn)
+        gates["uav_gate"] = {
+            "status": "FAIL" if uav_errors else ("WARN" if uav_warnings else "PASS"),
+            "errors": uav_errors,
+            "warnings": uav_warnings,
+        }
+
+    # 11c. Visual QA Gate (auto-runs when cockpit HTML or STL exports exist)
+    if artifacts["cockpit_html"] is not None or stl_files:
+        raw_vis = run_visual_gate(project_dir)
+        vis_st_raw = str(raw_vis.get("status", "PASS")).upper()
+        vis_errors: list[str] = []
+        vis_warnings: list[str] = []
+        for k, v in (raw_vis.get("shots") or {}).items():
+            sst = str(v.get("status", "")).upper()
+            if sst.startswith("FAIL"):
+                vis_errors.append(f"Visual shot '{k}' failed ({sst}).")
+            elif sst == "SKIPPED_NO_RENDERER":
+                vis_warnings.append(f"Visual shot '{k}' skipped (no local SVG rasterizer).")
+        ca = raw_vis.get("cockpit_audit") or {}
+        if ca.get("has_nan_svg_bug"):
+            vis_errors.append("Cockpit HTML contains NaN SVG attribute bug.")
+        if ca.get("has_kinematics") and not ca.get("has_hud_stack_layout", True):
+            vis_warnings.append("Cockpit embeds KINEMATICS without .hud-stack non-overlap layout.")
+        if vis_st_raw == "FAIL" and not vis_errors:
+            vis_errors.append("Visual gate reported FAIL (missing required visual artifact).")
+        vis_status = "FAIL" if vis_errors else ("WARN" if vis_warnings else "PASS")
+        gates["visual_gate"] = {
+            "status": vis_status,
+            "raw_status": vis_st_raw,
+            "errors": vis_errors,
+            "warnings": vis_warnings,
         }
 
     # 12. KiCad PCB DRC & Schematic ERC Gate (strictly read-only: refill_zones=False)

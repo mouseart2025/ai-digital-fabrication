@@ -638,8 +638,14 @@ def _default_port_corridor(port: dict[str, Any]) -> tuple[float, float, float]:
 
     if "usb" in kind or "usb" in pid:
         w, h, length = 11.0, 6.5, 18.0
+    elif "jst_xh" in kind or "xh" in pid:
+        w, h, length = 10.0, 7.5, 14.0
+    elif "jst_ph" in kind or "jst" in kind or "ph" in pid:
+        w, h, length = 8.0, 6.0, 12.0
+    elif "xt30" in kind or "xt30" in pid:
+        w, h, length = 11.0, 6.0, 16.0
     elif "grove" in kind or pid.startswith(("d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8", "d9", "i2c", "uart")):
-        w, h, length = 9.5, 6.0, 12.0
+        w, h, length = 9.5, 6.0, 14.0
     elif "button" in kind or "switch" in kind or "btn" in pid:
         w, h, length = 4.0, 4.0, 8.0
     else:
@@ -1339,6 +1345,76 @@ def run_gate(
                             ),
                         }
                     )
+
+    # --- Check 6: COTS-TOOL-01 (Fastener / Screwdriver / Heat-Set Tool Access Corridor) ---
+    tool_items = [t for t in (manifest.get("tool_access") or []) if isinstance(t, dict)]
+    if tool_items and printed_parts:
+        for titem in tool_items:
+            tname = str(titem.get("name") or titem.get("id") or "fastener_access")
+            tpos_raw = titem.get("pos") or titem.get("position") or titem.get("point")
+            if not isinstance(tpos_raw, list) or len(tpos_raw) != 3:
+                continue
+            tpos = (float(tpos_raw[0]), float(tpos_raw[1]), float(tpos_raw[2]))
+            tax_raw = titem.get("axis") or titem.get("direction") or "+z"
+            if isinstance(tax_raw, list) and len(tax_raw) == 3:
+                tax = _norm((float(tax_raw[0]), float(tax_raw[1]), float(tax_raw[2])))
+            else:
+                tax = AXIS_MAP.get(str(tax_raw).lower(), (0.0, 0.0, 1.0))
+            tool_d = float(titem.get("tool_d_mm", titem.get("diameter_mm", 6.0)))
+            reach_mm = float(titem.get("reach_mm", titem.get("depth_mm", 25.0)))
+            t_step = titem.get("step")
+            t_ignore = {str(x) for x in (titem.get("ignore_parts") or [])}
+            t_parts = [
+                p for p in printed_parts
+                if p["id"] not in t_ignore and p["name"] not in t_ignore
+                and not (t_step is not None and p.get("step") is not None and p["step"] > t_step)
+            ]
+            ref_u = (0.0, 1.0, 0.0) if abs(tax[0]) > 0.5 else (1.0, 0.0, 0.0)
+            tu = _norm(_cross(tax, ref_u))
+            tv = _norm(_cross(tax, tu))
+            tr = (tool_d * 0.5) * 0.85
+            t_offsets = [(0.0, 0.0)] + [
+                (tr * math.cos(2.0 * math.pi * k / 8.0), tr * math.sin(2.0 * math.pi * k / 8.0))
+                for k in range(8)
+            ]
+            earliest_hit: float | None = None
+            blocking_part: str | None = None
+            hit_pt: tuple[float, float, float] | None = None
+            for ou, ov in t_offsets:
+                ro = _add(tpos, _add(_scale_v(tu, ou), _scale_v(tv, ov)))
+                for part in t_parts:
+                    t = _ray_hits_mesh(ro, tax, part["tris_np"], 0.5, reach_mm)
+                    if t is not None and (earliest_hit is None or t < earliest_hit):
+                        earliest_hit = t
+                        blocking_part = part["name"]
+                        hit_pt = _add(ro, _scale_v(tax, t))
+            if earliest_hit is not None:
+                checks.append(
+                    {
+                        "id": "COTS-TOOL-01",
+                        "target": tname,
+                        "status": "FAIL",
+                        "measured_mm": round(earliest_hit, 3),
+                        "required_mm": round(reach_mm, 2),
+                        "blocking_part": blocking_part,
+                        "hit_xyz_mm": [round(v, 2) for v in hit_pt] if hit_pt else None,
+                        "detail": (
+                            f"Tool access '{tname}' (Ø{tool_d:.1f}mm driver corridor) blocked by "
+                            f"'{blocking_part}' at {earliest_hit:.2f} mm (requires >= {reach_mm:.1f} mm clear)"
+                        ),
+                    }
+                )
+            else:
+                checks.append(
+                    {
+                        "id": "COTS-TOOL-01",
+                        "target": tname,
+                        "status": "PASS",
+                        "measured_mm": round(reach_mm, 2),
+                        "required_mm": round(reach_mm, 2),
+                        "detail": f"Tool access '{tname}' (Ø{tool_d:.1f}mm x {reach_mm:.1f}mm corridor) unobstructed",
+                    }
+                )
 
     passed = sum(1 for c in checks if c["status"] == "PASS")
     warned = sum(1 for c in checks if c["status"] == "WARN")
