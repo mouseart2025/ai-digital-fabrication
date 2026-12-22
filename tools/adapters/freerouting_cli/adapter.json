@@ -1,0 +1,32 @@
+{
+  "id": "freerouting_cli",
+  "name": "FreeRouting Headless PCB Autorouter (Specctra DSN/SES)",
+  "domain": "eda",
+  "capabilities": [
+    "eda.autoroute_dsn_ses",
+    "eda.multilayer_route"
+  ],
+  "profiles": ["maker-pro", "fablab-full"],
+  "license": "GPL-3.0",
+  "isolation": "subprocess",
+  "read_only_default": true,
+  "min_version": "2.0",
+  "recommended_version": "2.1+",
+  "fallback_to": "tools/fab_pcb/router.py (built-in 2-layer A* auto-router)",
+  "probe": {
+    "binaries": ["freerouting", "java"],
+    "env_vars": ["FREEROUTING_JAR", "FREEROUTING_BIN"],
+    "extra_paths": {
+      "Darwin": ["/Applications/freerouting.app/Contents/MacOS/freerouting", "/opt/homebrew/bin/freerouting"],
+      "Linux": ["/usr/local/bin/freerouting", "/usr/bin/freerouting"]
+    },
+    "version_args": ["--version"],
+    "run_version_probe": true
+  },
+  "install_hints": {
+    "Darwin": "从 https://github.com/freerouting/freerouting/releases 下载 freerouting.jar 并设置 FREEROUTING_JAR（需 Java 25+），或使用官方 Docker 镜像",
+    "Linux": "下载 freerouting.jar 设置 FREEROUTING_JAR（需 Java 25+），或 docker run ghcr.io/freerouting/freerouting",
+    "Windows": "从 https://github.com/freerouting/freerouting/releases 下载安装包或 JAR 并设置 FREEROUTING_JAR",
+    "default": "安装 FreeRouting CLI / JAR 或官方 Docker 镜像，以启用 Specctra DSN→SES 外部高密自动布线"
+  }
+}

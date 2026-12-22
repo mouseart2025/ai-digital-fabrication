@@ -51,6 +51,7 @@ from tools.fab_pcb.router import (
     Segment,
     Via,
 )
+from tools.fab_pcb.dsn_export import export_specctra_dsn, parse_specctra_ses
 from tools.fab_pcb.smt_export import export_jlcpcb_smt
 
 
@@ -286,7 +287,13 @@ def _emit_dru(clearance: float, min_track: float, via_size: float, via_drill: fl
 """
 
 
-def build_kicad_pcb(manifest: dict[str, Any], out_dir: Path, skip_kicad: bool = False) -> dict[str, Any]:
+def build_kicad_pcb(
+    manifest: dict[str, Any],
+    out_dir: Path,
+    skip_kicad: bool = False,
+    export_dsn: bool = False,
+    import_ses: Path | None = None,
+) -> dict[str, Any]:
     """Compile a declarative pcb-manifest.json into a verified KiCad 9 package."""
     out_dir.mkdir(parents=True, exist_ok=True)
     board_name = str(manifest.get("name", "board")).strip()
@@ -414,46 +421,73 @@ def build_kicad_pcb(manifest: dict[str, Any], out_dir: Path, skip_kicad: bool = 
         nid = get_net_id(m_net)
         router.vias.append(Via(float(mv["x"]), float(mv["y"]), via_size, via_drill, nid, m_net))
 
-    # Sort nets: route shorter/fewer-pin signal nets first, then power nets
-    nets_to_route: list[tuple[int, float, str]] = []
-    for n_name, p_list in net_pads.items():
-        if len(p_list) < 2:
-            continue
-        if gnd_pour and n_name == gnd_net:
-            continue  # Handled by F.Cu + B.Cu GND copper pours + SMD stitching vias
-        xs = [p.x for p in p_list]
-        ys = [p.y for p in p_list]
-        bbox_span = (max(xs) - min(xs)) + (max(ys) - min(ys))
-        is_pwr = 1 if n_name in power_nets else 0
-        nets_to_route.append((is_pwr, bbox_span, n_name))
-    nets_to_route.sort()
+    # Optional Specctra .dsn export (includes any manual pre-routes before autorouting)
+    dsn_path: Path | None = None
+    if export_dsn:
+        dsn_text = export_specctra_dsn(
+            board_name=board_name,
+            outline=outline,
+            placed=placed,
+            net_pads=net_pads,
+            rules=rules,
+            segments=router.segments,
+            vias=router.vias,
+        )
+        dsn_path = out_dir / f"{board_name}.dsn"
+        dsn_path.write_text(dsn_text, encoding="utf-8")
 
     failed_routes: list[str] = []
-    for _, _, n_name in nets_to_route:
-        w = power_w if n_name in power_nets else signal_w
-        fails = router.route_net_mst(net_pads[n_name], net_map[n_name], n_name, w)
-        failed_routes.extend(fails)
-
-    # Retry failed routes with finer grid if needed
-    if failed_routes and grid_mm > 0.35:
-        router_fine = PCBAutoRouter(
-            outline=outline,
-            pads=all_pads,
-            grid_mm=0.35,
-            clearance_mm=clearance,
-            edge_clearance_mm=edge_cl,
-            via_size_mm=via_size,
-            via_drill_mm=via_drill,
+    ses_warnings: list[str] = []
+    if import_ses is not None:
+        ses_text = Path(import_ses).read_text(encoding="utf-8")
+        ses_segs, ses_vias, ses_warnings = parse_specctra_ses(
+            ses_text,
+            net_map,
+            default_via_size=via_size,
+            default_via_drill=via_drill,
         )
-        # Route longest/hardest nets first on retry
-        retry_order = list(reversed(nets_to_route))
-        retry_fails: list[str] = []
-        for _, _, n_name in retry_order:
+        router.segments.extend(ses_segs)
+        router.vias.extend(ses_vias)
+    else:
+        # Sort nets: route shorter/fewer-pin signal nets first, then power nets
+        nets_to_route: list[tuple[int, float, str]] = []
+        for n_name, p_list in net_pads.items():
+            if len(p_list) < 2:
+                continue
+            if gnd_pour and n_name == gnd_net:
+                continue  # Handled by F.Cu + B.Cu GND copper pours + SMD stitching vias
+            xs = [p.x for p in p_list]
+            ys = [p.y for p in p_list]
+            bbox_span = (max(xs) - min(xs)) + (max(ys) - min(ys))
+            is_pwr = 1 if n_name in power_nets else 0
+            nets_to_route.append((is_pwr, bbox_span, n_name))
+        nets_to_route.sort()
+
+        for _, _, n_name in nets_to_route:
             w = power_w if n_name in power_nets else signal_w
-            retry_fails.extend(router_fine.route_net_mst(net_pads[n_name], net_map[n_name], n_name, w))
-        if len(retry_fails) < len(failed_routes):
-            router = router_fine
-            failed_routes = retry_fails
+            fails = router.route_net_mst(net_pads[n_name], net_map[n_name], n_name, w)
+            failed_routes.extend(fails)
+
+        # Retry failed routes with finer grid if needed
+        if failed_routes and grid_mm > 0.35:
+            router_fine = PCBAutoRouter(
+                outline=outline,
+                pads=all_pads,
+                grid_mm=0.35,
+                clearance_mm=clearance,
+                edge_clearance_mm=edge_cl,
+                via_size_mm=via_size,
+                via_drill_mm=via_drill,
+            )
+            # Route longest/hardest nets first on retry
+            retry_order = list(reversed(nets_to_route))
+            retry_fails: list[str] = []
+            for _, _, n_name in retry_order:
+                w = power_w if n_name in power_nets else signal_w
+                retry_fails.extend(router_fine.route_net_mst(net_pads[n_name], net_map[n_name], n_name, w))
+            if len(retry_fails) < len(failed_routes):
+                router = router_fine
+                failed_routes = retry_fails
 
     # Stitch SMD GND pads into B.Cu GND plane when gnd_pour is active
     gnd_warnings: list[str] = []
@@ -616,8 +650,10 @@ def build_kicad_pcb(manifest: dict[str, Any], out_dir: Path, skip_kicad: bool = 
         "segments_f_cu": f_segs,
         "segments_b_cu": b_segs,
         "vias": len(router.vias),
+        "dsn": str(dsn_path) if dsn_path is not None else None,
+        "imported_ses": str(Path(import_ses).resolve()) if import_ses is not None else None,
         "failed_routes": failed_routes,
-        "warnings": audit_warnings + gnd_warnings + smt_info["warnings"],
+        "warnings": audit_warnings + gnd_warnings + ses_warnings + smt_info["warnings"],
     }
 
     if skip_kicad:
@@ -722,11 +758,19 @@ def main() -> int:
     parser.add_argument("manifest", help="Path to pcb-manifest.json")
     parser.add_argument("-o", "--output", required=True, help="Output directory for .kicad_pcb, Gerbers, SVGs, and DRC report")
     parser.add_argument("--skip-kicad", action="store_true", help="Only emit .kicad_pcb/.kicad_dru without invoking kicad-cli")
+    parser.add_argument("--export-dsn", action="store_true", help="Export Specctra .dsn for external autorouters (FreeRouting / EasyEDA Pro)")
+    parser.add_argument("--import-ses", default=None, help="Import routed traces/vias from a Specctra .ses session file instead of built-in A* router")
     args = parser.parse_args()
 
     manifest_path = Path(args.manifest).resolve()
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    result = build_kicad_pcb(manifest, Path(args.output).resolve(), skip_kicad=args.skip_kicad)
+    result = build_kicad_pcb(
+        manifest,
+        Path(args.output).resolve(),
+        skip_kicad=args.skip_kicad,
+        export_dsn=args.export_dsn,
+        import_ses=Path(args.import_ses).resolve() if args.import_ses else None,
+    )
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return 0 if result.get("status") in ("PASS", "COMPILED") else 1
 

@@ -47,12 +47,91 @@ def find_kicad_cli() -> str | None:
     return None
 
 
+def detect_kicad_version(kicad_cli: str) -> tuple[str | None, tuple[int, int, int] | None]:
+    """Return `(raw_version, (major, minor, patch))` from `kicad-cli --version`."""
+    try:
+        r = subprocess.run([kicad_cli, "--version"], capture_output=True, text=True, timeout=5)
+        raw = (r.stdout.strip() or r.stderr.strip()).splitlines()
+        first = raw[0].strip() if raw else ""
+        m = re.search(r"(\d+)\.(\d+)(?:\.(\d+))?", first)
+        if m:
+            tup = (int(m.group(1)), int(m.group(2)), int(m.group(3) or 0))
+            return first, tup
+        return (first or None), None
+    except Exception:
+        return None, None
+
+
+def probe_kipy_headless() -> dict[str, Any]:
+    """Probe `kicad-python` (`kipy`) availability & >= 0.9.0 headless IPC readiness (KiCad 11)."""
+    try:
+        import importlib.metadata as _im
+        ver = _im.version("kicad-python")
+        m = re.search(r"(\d+)\.(\d+)", ver)
+        meets = (int(m.group(1)), int(m.group(2))) >= (0, 9) if m else False
+        return {"installed": True, "version": ver, "supports_headless_ipc": meets}
+    except Exception:
+        return {"installed": False, "version": None, "supports_headless_ipc": False}
+
+
 def find_kicad_python(kicad_cli: str) -> str | None:
+    """Cross-platform probe for a Python interpreter with KiCad SWIG `pcbnew` (KiCad 9/10)."""
     cli_path = Path(kicad_cli).resolve()
-    py_mac = cli_path.parent.parent / "Frameworks" / "Python.framework" / "Versions" / "Current" / "bin" / "python3"
-    if py_mac.is_file() and os.access(py_mac, os.X_OK):
-        return str(py_mac)
+    candidates: list[Path] = [
+        cli_path.parent.parent / "Frameworks" / "Python.framework" / "Versions" / "Current" / "bin" / "python3",
+        cli_path.parent / "python.exe",
+        Path("/usr/bin/python3"),
+    ]
+    for cand in candidates:
+        if not (cand.is_file() and os.access(cand, os.X_OK)):
+            continue
+        if "KiCad.app" in str(cand) or cand.name.lower() == "python.exe":
+            return str(cand)
+        try:
+            chk = subprocess.run([str(cand), "-c", "import pcbnew"], capture_output=True, text=True, timeout=5)
+            if chk.returncode == 0:
+                return str(cand)
+        except Exception:
+            continue
     return None
+
+
+def refill_zones_headless(
+    pcb_path: Path,
+    kicad_cli: str,
+    kicad_major: int | None,
+) -> tuple[str, str]:
+    """3-tier version-aware zone fill: kipy (KiCad 11+) -> pcbnew SWIG (KiCad 9/10) -> cli_refill_only."""
+    if kicad_major is not None and kicad_major >= 11:
+        kipy_info = probe_kipy_headless()
+        if kipy_info["supports_headless_ipc"]:
+            code = (
+                "import sys; from kipy import KiCad; "
+                "kc = KiCad(headless=True, file_path=sys.argv[1]); "
+                "b = kc.get_board(); b.refill_zones(); b.save(); "
+                "print('kipy_headless=ok')"
+            )
+            r = subprocess.run([sys.executable, "-c", code, str(pcb_path)], capture_output=True, text=True)
+            if r.returncode == 0:
+                return "kipy_headless", r.stdout.strip() or "ok"
+            return "cli_refill_only", f"kipy_warn:{r.returncode}"
+        return "cli_refill_only", "kicad11_no_kipy_0.9+"
+
+    kicad_py = find_kicad_python(kicad_cli)
+    if kicad_py:
+        code = (
+            "import pcbnew, sys; "
+            "b = pcbnew.LoadBoard(sys.argv[1]); "
+            "ok = pcbnew.ZONE_FILLER(b).Fill(b.Zones()); "
+            "b.Save(sys.argv[1]); "
+            "print(f'zones={len(b.Zones())} filled={ok}')"
+        )
+        z_res = subprocess.run([kicad_py, "-c", code, str(pcb_path)], capture_output=True, text=True)
+        if z_res.returncode == 0:
+            return "pcbnew_swig", z_res.stdout.strip()
+        return "cli_refill_only", f"warn:{z_res.returncode}"
+
+    return "cli_refill_only", "no_swig_python" 
 
 
 def check_trace_angles(pcb_path: Path, tol_deg: float = 0.5, max_zigzags: int = 8) -> dict[str, Any]:
@@ -297,20 +376,16 @@ def run_kicad_gate(pcb_path: Path, refill_zones: bool = True) -> dict[str, Any]:
             "install_hint": "Install KiCad 9.0+ from https://www.kicad.org/download/ to enable native ZONE_FILLER & DRC.",
         }
 
-    kicad_py = find_kicad_python(kicad_cli)
+    kicad_ver_raw, kicad_ver_tuple = detect_kicad_version(kicad_cli)
+    kicad_major = kicad_ver_tuple[0] if kicad_ver_tuple else None
+
+    zone_fill_backend = "skipped"
     zone_info = "skipped"
-    if refill_zones and kicad_py:
-        code = (
-            "import pcbnew, sys; "
-            "b = pcbnew.LoadBoard(sys.argv[1]); "
-            "ok = pcbnew.ZONE_FILLER(b).Fill(b.Zones()); "
-            "b.Save(sys.argv[1]); "
-            "print(f'zones={len(b.Zones())} filled={ok}')"
-        )
-        z_res = subprocess.run([kicad_py, "-c", code, str(pcb_path)], capture_output=True, text=True)
-        zone_info = z_res.stdout.strip() if z_res.returncode == 0 else f"warn:{z_res.returncode}"
+    if refill_zones:
+        zone_fill_backend, zone_info = refill_zones_headless(pcb_path, kicad_cli, kicad_major)
 
     # Isolated TemporaryDirectory guarantees no stale /tmp/drc.json false PASS
+    # Always pass --refill-zones so DRC evaluates filled zones even without SWIG pcbnew (KiCad 10/11)
     with tempfile.TemporaryDirectory(prefix="fab_kicad_drc_") as tmpd:
         drc_json = Path(tmpd) / "drc.json"
         res = subprocess.run(
@@ -319,6 +394,7 @@ def run_kicad_gate(pcb_path: Path, refill_zones: bool = True) -> dict[str, Any]:
                 "--format", "json",
                 "--severity-all",
                 "--units", "mm",
+                "--refill-zones",
                 "--output", str(drc_json),
                 str(pcb_path),
             ],
@@ -370,6 +446,8 @@ def run_kicad_gate(pcb_path: Path, refill_zones: bool = True) -> dict[str, Any]:
         "status": "PASS" if full_passed else "FAIL",
         "drc_passed": drc_passed,
         "file": pcb_path.name,
+        "kicad_version": kicad_ver_raw,
+        "zone_fill_backend": zone_fill_backend,
         "zone_fill": zone_info,
         "errors": len(errors),
         "error_breakdown": dict(err_counts),
