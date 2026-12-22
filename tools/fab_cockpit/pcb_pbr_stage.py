@@ -24,6 +24,8 @@ def build_pbr_cockpit_html(
     *,
     title: str,
     subtitle: str,
+    project_id: str = "pcb-pbr-board",
+    version: str = "1.0.0",
     eyebrow_left: str = "AI DIGITAL FABRICATION · PCB PBR COCKPIT",
     eyebrow_right: str = "WEBGL 1.0 · OFFLINE",
     badge_chip: str = "黑油白墨沉金",
@@ -34,6 +36,7 @@ def build_pbr_cockpit_html(
     qa_cards: list[dict[str, Any]] | None = None,
     assembly_steps: list[dict[str, Any]] | None = None,
     embed_mode: bool = False,
+    full_url: str = "",
     disclaimer: str = "数字渲染预览 · 非实物签样",
 ) -> str:
     """Compile a self-contained single-file WebGL 1.0 PBR + 9-Layer Exploded Stack HTML page."""
@@ -65,6 +68,9 @@ def build_pbr_cockpit_html(
     )
 
     payload = {
+        "id": project_id,
+        "version": version,
+        "full_url": full_url,
         "title": title,
         "process_mode": process_mode,
         "embed_mode": embed_mode,
@@ -233,6 +239,7 @@ _HTML_SHELL = r"""<!DOCTYPE html>
     <div class="top-left-hud">
       <button class="hud-pill" id="btnTheme">深色工程视图</button>
       <button class="hud-pill" id="btnSweep">45° 沉金扫光</button>
+      <button class="hud-pill" id="btnOpenFull" style="display:none">完整驾驶舱 ↗</button>
     </div>
     <div class="top-right-hud"><div class="watermark">__DISCLAIMER__</div></div>
 
@@ -588,7 +595,19 @@ function drawBoard(pv,base,cam,sw){
   if(isVis('F_components')) drawComps(pv,base,cam,'F',3.8*gap);
 }
 
-let last=performance.now();
+let last=performance.now(), sentReady=false;
+function emitHost(type, payload){
+  if(window.parent && window.parent !== window){
+    window.parent.postMessage({ type, payload }, '*');
+  }
+}
+function emitState(){
+  emitHost('fusion:cockpit:state', {
+    id: PAYLOAD.id, view: state.view, explode: Math.round(state.texplode*100),
+    explodeMode: state.explodeMode, powerOn: state.powerOn, sweepOn: state.sweepOn,
+    theme: document.body.classList.contains('dark') ? 'dark' : 'light'
+  });
+}
 function loop(now){
   const dt=Math.min(0.05,(now-last)/1000); last=now;
   drawSimFrame(dt);
@@ -612,9 +631,19 @@ function loop(now){
   } else {
     drawBoard(pv,mMul(mRotX(state.rx),mRotY(state.ry)),cam,sw);
   }
+  if(!sentReady){ sentReady=true; emitHost('fusion:cockpit:ready', { id: PAYLOAD.id, process: PAYLOAD.process_mode, version: PAYLOAD.version }); }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+
+if(PAYLOAD.embed_mode){
+  const openBtn=document.getElementById('btnOpenFull');
+  openBtn.style.display='inline-block';
+  openBtn.onclick=()=>{
+    emitHost('fusion:cockpit:openFull', { id: PAYLOAD.id, url: PAYLOAD.full_url || window.location.href });
+    if(PAYLOAD.full_url && window.parent === window) window.open(PAYLOAD.full_url, '_blank');
+  };
+}
 
 function setView(v){
   state.view=v; state.whiteMode=0; state.tpanX=0; state.tpanY=0;
@@ -624,6 +653,7 @@ function setView(v){
   else if(v==='back'){state.trx=0.06;state.try_=Math.PI;state.tzoom=1.08;}
   else if(v==='nfc'){state.trx=0.08;state.try_=Math.PI;state.tzoom=2.0;state.tpanY=16;}
   else if(v==='white30'){state.trx=0;state.try_=0;state.tzoom=1.12;state.whiteMode=1;state.sweepOn=false;}
+  emitState();
 }
 document.querySelectorAll('.dock button[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 const expBar=document.getElementById('explodeBar'),expSlider=document.getElementById('explodeSlider'),expPct=document.getElementById('explodePct'),drawer=document.getElementById('layerDrawer');
@@ -631,6 +661,7 @@ function updateExp(val){
   const v=Math.max(0,Math.min(100,val)); expSlider.value=v; expPct.textContent=Math.round(v)+'%';
   state.texplode=v<4?0:v/100;
   drawer.classList.toggle('show',state.explodeOpen&&state.explodeMode==='process'&&v>=4);
+  emitState();
 }
 document.getElementById('btnExplode').onclick=()=>{
   state.explodeOpen=!state.explodeOpen; document.getElementById('btnExplode').classList.toggle('active',state.explodeOpen);
@@ -642,9 +673,9 @@ expSlider.oninput=e=>updateExp(Number(e.target.value));
 expSlider.onchange=e=>{if(Number(e.target.value)<4)updateExp(0);};
 document.querySelectorAll('.explode-bar .seg button').forEach(b=>b.onclick=()=>{state.explodeMode=b.dataset.emode;document.querySelectorAll('.explode-bar .seg button').forEach(x=>x.classList.toggle('active',x===b));updateExp(Number(expSlider.value));});
 document.getElementById('btnAllLayers').onclick=()=>{state.soloLayer=null;PAYLOAD.layers.forEach(l=>state.layerVis[l.id]=true);renderLayers();};
-document.getElementById('btnPower').onclick=e=>{state.powerOn=!state.powerOn;e.target.classList.toggle('active',state.powerOn);};
-document.getElementById('btnTheme').onclick=e=>{document.body.classList.toggle('dark');e.target.textContent=document.body.classList.contains('dark')?'浅色文创视图':'深色工程视图';};
-document.getElementById('btnSweep').onclick=e=>{state.sweepOn=!state.sweepOn;e.target.style.background=state.sweepOn?'var(--ink)':'';e.target.style.color=state.sweepOn?'var(--panel)':'';if(state.sweepOn){state.trx=0.42;state.try_=-0.68;state.whiteMode=0;}};
+document.getElementById('btnPower').onclick=e=>{state.powerOn=!state.powerOn;e.target.classList.toggle('active',state.powerOn);emitState();};
+document.getElementById('btnTheme').onclick=e=>{document.body.classList.toggle('dark');e.target.textContent=document.body.classList.contains('dark')?'浅色文创视图':'深色工程视图';emitState();};
+document.getElementById('btnSweep').onclick=e=>{state.sweepOn=!state.sweepOn;e.target.style.background=state.sweepOn?'var(--ink)':'';e.target.style.color=state.sweepOn?'var(--panel)':'';if(state.sweepOn){state.trx=0.42;state.try_=-0.68;state.whiteMode=0;}emitState();};
 document.getElementById('btnZoomIn').onclick=()=>state.tzoom=Math.min(4.2,state.tzoom*1.22);
 document.getElementById('btnZoomOut').onclick=()=>state.tzoom=Math.max(0.55,state.tzoom/1.22);
 document.querySelectorAll('.tab-btn').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab-btn').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab-pane').forEach(p=>p.classList.toggle('active',p.id==='tab-'+b.dataset.tab));});
@@ -658,23 +689,43 @@ document.getElementById('btnA').onclick=()=>simState.scene=(simState.scene+1)%SC
 document.getElementById('btnB').onclick=()=>simState.ledOn=!simState.ledOn;
 document.getElementById('btnAuto').onclick=e=>{simState.auto=!simState.auto;e.target.classList.toggle('active',simState.auto);};
 
-// postMessage Embed Protocol (prepped for external community embeds)
+// postMessage Embed Protocol (badge.imydeep.com contract v1)
+function handleEmbedCommand(action, value, mode){
+  if(action==='setView' && value) setView(value);
+  else if(action==='setExplode'){
+    const num=Number(value)||0;
+    state.explodeOpen=num>0;
+    expBar.classList.toggle('show',state.explodeOpen);
+    document.getElementById('btnExplode').classList.toggle('active',state.explodeOpen);
+    if(mode) state.explodeMode=mode;
+    if(state.explodeOpen && state.view==='dual'){ setView('front'); state.trx=0.56; state.try_=-0.52; state.tzoom=0.92; }
+    updateExp(num);
+  } else if(action==='setPower'){
+    state.powerOn=Boolean(value);
+    document.getElementById('btnPower').classList.toggle('active',state.powerOn);
+    emitState();
+  } else if(action==='setTheme'){
+    const dk=(value==='dark');
+    document.body.classList.toggle('dark',dk);
+    document.getElementById('btnTheme').textContent=dk?'浅色文创视图':'深色工程视图';
+    emitState();
+  } else if(action==='setSweep'){
+    state.sweepOn=Boolean(value);
+    const b=document.getElementById('btnSweep');
+    b.style.background=state.sweepOn?'var(--ink)':''; b.style.color=state.sweepOn?'var(--panel)':'';
+    if(state.sweepOn){state.trx=0.42;state.try_=-0.68;state.whiteMode=0;}
+    emitState();
+  }
+}
 window.addEventListener('message', e => {
   const msg = e.data;
   if (!msg || typeof msg !== 'object') return;
-  if (msg.type === 'setView' && msg.view) setView(msg.view);
-  else if (msg.type === 'setExplode') {
-    state.explodeOpen = Number(msg.value) > 0;
-    expBar.classList.toggle('show', state.explodeOpen);
-    document.getElementById('btnExplode').classList.toggle('active', state.explodeOpen);
-    if (msg.mode) state.explodeMode = msg.mode;
-    updateExp(Number(msg.value) || 0);
-  } else if (msg.type === 'setPower') {
-    state.powerOn = Boolean(msg.on);
-    document.getElementById('btnPower').classList.toggle('active', state.powerOn);
-  } else if (msg.type === 'setTheme') {
-    document.body.classList.toggle('dark', msg.theme === 'dark');
-  }
+  if (msg.type === 'fusion:cockpit:command' && msg.payload) {
+    handleEmbedCommand(msg.payload.action, msg.payload.value, msg.payload.mode);
+  } else if (msg.type === 'setView') handleEmbedCommand('setView', msg.view);
+  else if (msg.type === 'setExplode') handleEmbedCommand('setExplode', msg.value, msg.mode);
+  else if (msg.type === 'setPower') handleEmbedCommand('setPower', msg.on);
+  else if (msg.type === 'setTheme') handleEmbedCommand('setTheme', msg.theme);
 });
 
 let drag=null;

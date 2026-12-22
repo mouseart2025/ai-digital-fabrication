@@ -120,13 +120,17 @@ class TestPcbPbrEngine(unittest.TestCase):
             html = stage.build_pbr_cockpit_html(
                 title="Test PCB",
                 subtitle="40x20mm",
+                project_id="test-pcb-v1",
                 mesh=mesh,
                 components=[],
                 textures_b64=textures_b64,
                 embed_mode=True,
+                full_url="https://example.com/cockpit",
             )
-            self.assertIn("digital" if False else "数字渲染预览 · 非实物签样", html)
-            self.assertIn("window.addEventListener('message'", html)
+            self.assertIn("数字渲染预览 · 非实物签样", html)
+            self.assertIn("fusion:cockpit:ready", html)
+            self.assertIn("fusion:cockpit:command", html)
+            self.assertIn("fusion:cockpit:openFull", html)
             self.assertIn('class="embed"', html)
 
 
