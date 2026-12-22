@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Multi-Track Project Scaffold Generator for ai-digital-fabrication (v0.18.0+).
+"""Multi-Track Project Scaffold Generator for ai-digital-fabrication (v0.19.0+).
 
 Creates a standardized Fab Academy + AI Digital Fabrication project directory
 with track-specific starter specs (`fdm`, `laser`, `hybrid`, `uav`), pre-populated

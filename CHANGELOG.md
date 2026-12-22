@@ -4,6 +4,25 @@ All notable changes to the **AI Digital Fabrication** foundation are documented 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses Semantic Versioning (`0.x.y` during E2 digital verification; `1.0.0` upon the first full E3 physical fabrication & caliper-calibrated loop).
 
+## [0.19.0] - 2026-12-22
+
+### Added & Improved (Single-Source EDA, 8/8 Executable Adapters, Zero-Flake Visual Regression & Multi-Track Scaffolds)
+- **Single-Source Electronics Compiler & Netlist Parity (`tools/fab_pcb/compile_electronics.py`, `research/RES-0025`)**:
+  - Added pure-stdlib `fab-electronics/v1` compiler emitting synchronized `schematic-manifest.json` + `pcb-manifest.json` from a single `electronics-manifest.json` source of truth, eliminating schematic-to-PCB drift.
+  - Added **`SCH-PCB-01`** netlist parity checker comparing `fab_sch` and `fab_pcb` refdes, pin-to-net mappings, and values.
+- **Specctra DSN/SES Auto-Routing Loop & GPL-Isolated FreeRouting Adapter (`tools/fab_pcb/dsn_export.py`, `build_pcb.py`, `tools/adapters/freerouting_cli/`)**:
+  - Built pure-Python Specctra `.dsn` exporter and `.ses` importer wired into `build_pcb.py` (`--export-dsn` / `--import-ses`) for high-density / 4-layer external auto-routing.
+  - Added GPL-3.0 subprocess-isolated `tools/adapters/freerouting_cli/` (`adapter.json`, `SKILL.md`, `bridge.py`), expanding the `maker-pro` profile to 3 adapters.
+- **KiCad 9/10/11 Three-Tier Headless Gate (`tools/fab_gates/kicad_gate.py`)**:
+  - Upgraded `kicad_gate.py` with version-aware 3-tier headless backend discovery (`Tier 1`: KiCad 11+ headless IPC API → `Tier 2`: `kicad-cli` + `--refill-zones` → `Tier 3`: legacy SWIG `pcbnew` fallback with deprecation telemetry).
+- **8/8 Executable Adapter Bridges & Zero-Flake WebGL Cockpit Visual Regression (`tools/adapters/image_to_3d/`, `tools/adapters/laser_slicer/`, `tools/fab_gates/cockpit_visual_regression.py`, `research/RES-0026`)**:
+  - Completed the final two executable bridges (`image_to_3d/bridge.py` with unit-cube `[-1, 1]` normalization guard; `laser_slicer/bridge.py` with AGPL-3.0 `lamina` subprocess isolation + pure-stdlib fallback), reaching **8/8 adapters** with `adapter.json` + `SKILL.md` + `bridge.py`.
+  - Added **`cockpit_visual_regression.py`** enforcing deterministic V1–V6 headless Chromium WebGL invariants (zero console/page errors, non-blank canvas, non-overlapping `.hud-stack`, theme toggle, step switching) instead of brittle cross-OS golden PNG diffs.
+- **CI Alignment, COTS 3D Binding & Multi-Track Project Scaffolder (`.github/workflows/validate.yml`, `catalog/`, `scripts/init_project.py`)**:
+  - Aligned GitHub Actions CI with `python3 scripts/check_release.py --ci`.
+  - Bound 10 exact 1-to-1 COTS YAML cards to `.glb` models (`7 → 17` bound) and geometry-calibrated 3 high-frequency XIAO hats (`53/85` calibrated models, `451` verified ports, `85/85 PASS`).
+  - Upgraded `scripts/init_project.py` with `--track fdm|laser|hybrid|uav`, `--output-dir`, starter `bom.csv`, and `electronics/electronics-manifest.json` (+ `scripts/test_init_project.py`), and closed legacy `Q-0002`/`Q-0003`/`Q-0004` in `knowledge/research-queue.md`.
+
 ## [0.18.0] - 2026-12-22
 
 ### Added & Improved (Gate Orchestration, Tool Access, LCSC Suggestions & FabLab Adapters)
