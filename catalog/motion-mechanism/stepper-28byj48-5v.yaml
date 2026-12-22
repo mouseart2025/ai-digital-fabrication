@@ -34,3 +34,12 @@ kicad_footprint:
   pitch_mm: 2.5
   drill_mm: 0.8
   pad_mm: 1.4
+
+model_3d:
+  id: "stepper-28byj48"
+  glb: "generic/stepper-28byj48/stepper-28byj48.glb"
+  meta: "generic/stepper-28byj48/stepper-28byj48.meta.json"
+  bbox_zup_mm: [42.0, 31.9, 29.0]
+  glb_size_kb: 28.19
+  glb_tris: 0
+  source: "ai-digital-fabrication parametric glTF 2.0 (Z-Up -> glTF Y-Up)"

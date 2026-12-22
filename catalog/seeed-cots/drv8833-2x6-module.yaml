@@ -33,3 +33,12 @@ kicad_footprint:
   row_spacing_mm: 10.16
   drill_mm: 0.9
   pad_mm: 1.5
+
+model_3d:
+  id: "driver-drv8833"
+  glb: "generic/driver-drv8833/driver-drv8833.glb"
+  meta: "generic/driver-drv8833/driver-drv8833.meta.json"
+  bbox_zup_mm: [18.5, 16.0, 3.2]
+  glb_size_kb: 15.02
+  glb_tris: 0
+  source: "ai-digital-fabrication parametric glTF 2.0 (Z-Up -> glTF Y-Up)"

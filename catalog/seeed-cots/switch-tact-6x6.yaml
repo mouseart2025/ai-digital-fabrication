@@ -32,3 +32,12 @@ kicad_footprint:
   pitch_mm: 6.5
   drill_mm: 1.0
   pad_mm: 1.6
+
+model_3d:
+  id: "tact-switch-6x6"
+  glb: "generic/tact-switch-6x6/tact-switch-6x6.glb"
+  meta: "generic/tact-switch-6x6/tact-switch-6x6.meta.json"
+  bbox_zup_mm: [7.4, 6.0, 5.0]
+  glb_size_kb: 26.65
+  glb_tris: 0
+  source: "ai-digital-fabrication parametric glTF 2.0 (Z-Up -> glTF Y-Up)"

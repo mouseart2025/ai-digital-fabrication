@@ -35,3 +35,12 @@ kicad_footprint:
   pitch_mm: 2.54
   drill_mm: 1.0
   pad_mm: 1.7
+
+model_3d:
+  id: "servo-mg996r"
+  glb: "generic/servo-mg996r/servo-mg996r.glb"
+  meta: "generic/servo-mg996r/servo-mg996r.meta.json"
+  bbox_zup_mm: [54.5, 20.0, 42.9]
+  glb_size_kb: 25.75
+  glb_tris: 0
+  source: "ai-digital-fabrication parametric glTF 2.0 (Z-Up -> glTF Y-Up)"

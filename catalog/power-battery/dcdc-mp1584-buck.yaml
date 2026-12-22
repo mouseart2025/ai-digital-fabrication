@@ -52,3 +52,12 @@ conflicts:
       - "板框与最高元件高度（电位器/电感顶高）"
       - "焊盘坐标与孔径、电位器调节行程"
       - "默认分压电阻取值（评估改固定电阻方案）"
+
+model_3d:
+  id: "buck-mp1584"
+  glb: "generic/buck-mp1584/buck-mp1584.glb"
+  meta: "generic/buck-mp1584/buck-mp1584.meta.json"
+  bbox_zup_mm: [22.0, 17.0, 4.2]
+  glb_size_kb: 20.2
+  glb_tris: 0
+  source: "ai-digital-fabrication parametric glTF 2.0 (Z-Up -> glTF Y-Up)"

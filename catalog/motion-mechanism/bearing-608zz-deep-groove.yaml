@@ -32,3 +32,12 @@ kicad_footprint:
   pitch_mm: 0.0
   drill_mm: 0.0
   pad_mm: 0.0
+
+model_3d:
+  id: "bearing-608zz"
+  glb: "generic/bearing-608zz/bearing-608zz.glb"
+  meta: "generic/bearing-608zz/bearing-608zz.meta.json"
+  bbox_zup_mm: [22.0, 22.0, 7.0]
+  glb_size_kb: 29.05
+  glb_tris: 0
+  source: "ai-digital-fabrication parametric glTF 2.0 (Z-Up -> glTF Y-Up)"

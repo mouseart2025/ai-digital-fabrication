@@ -38,3 +38,12 @@ kicad_footprint:
   pitch_mm: 0.5
   drill_mm: 0.0
   pad_mm: 0.3
+
+model_3d:
+  id: "2-9-monochrome-epaper-display-296x128-px"
+  glb: "seeed/2-9-monochrome-epaper-display-296x128-px/2-9-monochrome-epaper-display-296x128-px.glb"
+  meta: "seeed/2-9-monochrome-epaper-display-296x128-px/2-9-monochrome-epaper-display-296x128-px.meta.json"
+  bbox_zup_mm: [93.14, 36.75, 1.27]
+  glb_size_kb: 99.2
+  glb_tris: 0
+  source: "Seeed Studio Official GrabCAD (normalized Z-Up -> glTF Y-Up)"

@@ -212,6 +212,7 @@ def _check_git_hygiene(allow_dirty: bool) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Release pre-flight gate for ai-digital-fabrication")
     parser.add_argument("--allow-dirty", action="store_true", help="Warn instead of failing on uncommitted git edits")
+    parser.add_argument("--ci", action="store_true", help="CI mode: run all engineering gates and skip local git_hygiene check")
     parser.add_argument("--skip-tests", action="store_true", help="Skip unittest discovery across tools/")
     parser.add_argument("--json", action="store_true", help="Print JSON report")
     args = parser.parse_args()
@@ -234,7 +235,8 @@ def main() -> int:
                 extra_pythonpaths=[REPO_ROOT, *test_dirs],
             )
         )
-    checks.append(_check_git_hygiene(allow_dirty=args.allow_dirty))
+    if not args.ci:
+        checks.append(_check_git_hygiene(allow_dirty=args.allow_dirty))
 
     overall_pass = all(c["status"] == "PASS" for c in checks)
     report = {

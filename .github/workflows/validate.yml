@@ -17,14 +17,11 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Run full release & engineering pre-flight gate (CI mode)
+        run: python3 scripts/check_release.py --ci
+
       - name: Run environment diagnostics (doctor.py)
         run: python3 scripts/doctor.py
-
-      - name: Validate COTS hardware catalog cards
-        run: python3 scripts/validate_catalog.py
-
-      - name: Validate markdown links, frontmatter & evidence gates
-        run: python3 scripts/validate_repo.py
 
       - name: Validate Fab Genome schemas & cross-field boundaries
         run: python3 projects/01-fab-genome/generators/validate_genome.py

@@ -32,3 +32,12 @@ kicad_footprint:
   pitch_mm: 2.5
   drill_mm: 1.0
   pad_mm: 1.7
+
+model_3d:
+  id: "rotary-encoder-ec11"
+  glb: "generic/rotary-encoder-ec11/rotary-encoder-ec11.glb"
+  meta: "generic/rotary-encoder-ec11/rotary-encoder-ec11.meta.json"
+  bbox_zup_mm: [12.0, 13.8, 20.0]
+  glb_size_kb: 21.47
+  glb_tris: 0
+  source: "ai-digital-fabrication parametric glTF 2.0 (Z-Up -> glTF Y-Up)"

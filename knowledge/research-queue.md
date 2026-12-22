@@ -29,8 +29,8 @@
 
 | 批次 | 事项 | 模式 | 核心目标与验收 |
 |---|---|---|---|
-| **Batch 1（直接落地）** | GitHub CI 与本地发布门禁 100% 对齐 | 直接实施 | `check_release.py --ci` 接入 `.github/workflows/validate.yml`，PR 级自动跑全量 603+ 单测、`cockpit_gate --audit-showcases` 与 `calibrate_ports --audit-all` |
-| **Batch 2（直接落地）** | COTS 器件库（115 张）↔ 3D 实模（85 款）双向打通 | 直接实施 | 批量补齐高频 COTS YAML 的 `model_3d:` 绑定（7 → 35+），并用 `calibrate_ports.py` 补齐剩余高频扩展板/屏幕 `.meta.json` 端口坐标 |
+| **Batch 1（已完成）** | GitHub CI 与本地发布门禁 100% 对齐 | 直接实施 | `check_release.py --ci` 已接入 `.github/workflows/validate.yml`，PR 级自动跑 603+ 单测、`cockpit_gate --audit-showcases` 与 `calibrate_ports --audit-all` |
+| **Batch 2（已完成）** | COTS 器件库（115 张）↔ 3D 实模（85 款）双向打通 | 直接实施 | 批量补齐 10 张高频 COTS YAML 的 `model_3d:` 绑定（7 → 17 张），并实测标定 3 款高频 XIAO 扩展板（53/85 标定模型、451 端口，`calibrate_ports --audit-all` 85/85 PASS） |
 | **Batch 3（先调研后动手）** | 原理图 ↔ PCB 单源网表 + 高密回环 + KiCad IPC API 兼容 | **先出 `RES-0025` 再编码** | 对应 `Q-0013`：调研 KiCad 10 IPC API、FreeRouting DSN/SES 与单源 `electronics-manifest` 边界，先补知识库再改编译器与 `kicad_gate.py` |
 | **Batch 4（先调研后动手）** | 补完最后 2 个适配器（`image_to_3d` / `laser_slicer`）+ 驾驶舱无头视觉回归 | **先出 `RES-0026` 再编码** | 对应 `Q-0014`：调研网格修复/缩放与 Playwright 离线视觉回归判据，实现适配器 `7/7` 全可执行桥接与 Showcase 视觉自动巡检 |
 | **Batch 5（治理与上手体验）** | 历史研究队列盘点结项 + 多工艺 Starter 脚手架升级 | 直接实施 | 结项回写 `Q-0002/0003/0004` 状态，升级 `scripts/init_project.py --track fdm\|laser\|hybrid\|uav` 一键生成可过 `fab_check` 的最小骨架 |

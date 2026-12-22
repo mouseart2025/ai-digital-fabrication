@@ -130,9 +130,204 @@
     ],
     "unit_scale_applied": 1000.0
   },
-  "ports": [],
+  "ports": [
+    {
+      "id": "D0",
+      "aliases": [
+        "A0",
+        "GPIO0"
+      ],
+      "pos_mm": [
+        -7.62,
+        7.62,
+        1.59
+      ],
+      "axis": "+z",
+      "kind": "gpio"
+    },
+    {
+      "id": "D1",
+      "aliases": [
+        "A1",
+        "GPIO1"
+      ],
+      "pos_mm": [
+        -7.62,
+        5.08,
+        1.59
+      ],
+      "axis": "+z",
+      "kind": "gpio"
+    },
+    {
+      "id": "D2",
+      "aliases": [
+        "A2",
+        "GPIO2"
+      ],
+      "pos_mm": [
+        -7.62,
+        2.54,
+        1.59
+      ],
+      "axis": "+z",
+      "kind": "gpio"
+    },
+    {
+      "id": "D3",
+      "aliases": [
+        "A3",
+        "GPIO3"
+      ],
+      "pos_mm": [
+        -7.62,
+        0.0,
+        1.59
+      ],
+      "axis": "+z",
+      "kind": "gpio"
+    },
+    {
+      "id": "D4",
+      "aliases": [
+        "SDA",
+        "I2C_SDA"
+      ],
+      "pos_mm": [
+        -7.62,
+        -2.54,
+        1.59
+      ],
+      "axis": "+z",
+      "kind": "i2c"
+    },
+    {
+      "id": "D5",
+      "aliases": [
+        "SCL",
+        "I2C_SCL"
+      ],
+      "pos_mm": [
+        -7.62,
+        -5.08,
+        1.59
+      ],
+      "axis": "+z",
+      "kind": "i2c"
+    },
+    {
+      "id": "D6",
+      "aliases": [
+        "TX",
+        "UART_TX"
+      ],
+      "pos_mm": [
+        -7.62,
+        -7.62,
+        1.59
+      ],
+      "axis": "+z",
+      "kind": "uart"
+    },
+    {
+      "id": "5V",
+      "aliases": [
+        "VBUS"
+      ],
+      "pos_mm": [
+        7.62,
+        7.62,
+        1.59
+      ],
+      "axis": "+z",
+      "kind": "5v"
+    },
+    {
+      "id": "GND",
+      "aliases": [
+        "GROUND"
+      ],
+      "pos_mm": [
+        7.62,
+        5.08,
+        1.59
+      ],
+      "axis": "+z",
+      "kind": "gnd"
+    },
+    {
+      "id": "3V3",
+      "aliases": [
+        "VCC_3V3"
+      ],
+      "pos_mm": [
+        7.62,
+        2.54,
+        1.59
+      ],
+      "axis": "+z",
+      "kind": "3v3"
+    },
+    {
+      "id": "D10",
+      "aliases": [
+        "MOSI",
+        "SPI_MOSI"
+      ],
+      "pos_mm": [
+        7.62,
+        0.0,
+        1.59
+      ],
+      "axis": "+z",
+      "kind": "spi"
+    },
+    {
+      "id": "D9",
+      "aliases": [
+        "MISO",
+        "SPI_MISO"
+      ],
+      "pos_mm": [
+        7.62,
+        -2.54,
+        1.59
+      ],
+      "axis": "+z",
+      "kind": "spi"
+    },
+    {
+      "id": "D8",
+      "aliases": [
+        "SCK",
+        "SPI_SCK"
+      ],
+      "pos_mm": [
+        7.62,
+        -5.08,
+        1.59
+      ],
+      "axis": "+z",
+      "kind": "spi"
+    },
+    {
+      "id": "D7",
+      "aliases": [
+        "RX",
+        "UART_RX"
+      ],
+      "pos_mm": [
+        7.62,
+        -7.62,
+        1.59
+      ],
+      "axis": "+z",
+      "kind": "uart"
+    }
+  ],
   "compliance": {
     "status": "PASS",
-    "warnings": []
+    "warnings": [],
+    "calibration_source": "glb_submesh_measured"
   }
 }
