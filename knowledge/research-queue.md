@@ -22,6 +22,18 @@
 | Q-0010 | P2 | AI-08、AI-09 | 如何表示结论冲突、版本替代、经验失效和资源弃用，而不丢失历史？ | 冲突／替代关系的最小数据示例 | queued |
 | Q-0011 | P1 | AI-04、FA-02、FA-03 | 如何将「AI 30 秒 WOW 外观流 + 有机外衣/参数化 COTS 内胆混合管线」与真实 Image-to-3D 网格（自动水密抽壳、锥形免内撑承插口、QEM 减面）整合进主线？ | 已完成 [RES-0020](../research/RES-0020-ai-wow-id-and-hybrid-organic-shell-pipeline.md)、[EXP-0104](../experiments/EXP-0104-star-nightlight-hybrid-shell.md)（E3 实物闭环）、[EXP-0105](../experiments/EXP-0105-cloud-nightlight-hybrid-reuse.md)（云朵跨形态零改模复用）、通用引擎 `tools/fab_cad/organic_shell.py`、可选适配器 `tools/adapters/image_to_3d/`、`dfm_gate.py` 低 Z 内腔悬垂告警与 `build_cockpit.py` 浏览器 CMF/透视内胆升级，[LSN-0033](lessons/LSN-0033-hybrid-organic-shell-and-parametric-cots-chassis-e3.md) 已晋级 `validated_pattern` | validated |
 | Q-0012 | P2 | AI-02、AI-04、FA-01 | 能否用 1 MB 零依赖路径追踪引擎 [Bndrwe/bob](https://github.com/bndrwe/bob)（兼容 Sculta-Pipe）作为 `tools/adapters/` 可选离线写实渲染器，补齐 Stage 1 `clay_fallback` 无生图 API 时的工业设计渲染短板？ | 已在独立 Linux x86_64 沙盒完成 `v0.1.8`（1.1 MB）四组实测：XIAO 底座 `38.7 ms` / `shell(2.6)` 方盒 `6.9 ms` / 渐开线齿轮对 `9.2 ms`（内置 `clearance=0.0838 mm`）均全水密且 **100% 通过 `dfm_gate.py`**；但 960×720@64spp 2 核渲染需 `24–46 s`、`units("mm")` 下木纹/灯光尺度需手动调教，且仍缺 `darwin-arm64`/`win64` 二进制与 STEP 导出。结论：**不并入主线**，保留为 `SRC-BOB` 观察项，待跨平台二进制就绪或云端 Linux 服务端需要时再通过 `tools/adapters/` 接入 | watch |
+| Q-0013 | P1 | AI-02、AI-04、FA-05 | 如何实现 `fab_sch` ↔ `fab_pcb` 单源网表同源编译、高密/差分/4 层 PCB 外部布线器回环（FreeRouting DSN/SES / EasyEDA Pro），并平滑应对 KiCad 10/11 废弃 SWIG `pcbnew` 向 IPC API 迁移？ | 先调研并产出 `RES-0025`（KiCad IPC API / 单源网表 / 外部自动布线器架构选型），再动手改造 `tools/fab_pcb/` 与 `kicad_gate.py` | queued |
+| Q-0014 | P2 | AI-04、AI-05、FA-01 | 如何构建零脆弱性的驾驶舱无头浏览器视觉回归（WebGL 首帧非白屏、暗/浅色对比度、按钮截断）与 `image_to_3d` / `laser_slicer` 适配器网格清洗闭环？ | 先调研并产出 `RES-0026`（Playwright 离线视觉回归判据 + `image_to_3d`/`lamina` 桥接边界），再落地代码与 CI | queued |
+
+## v0.18.0 后非实物工程演进排期（按顺序推进）
+
+| 批次 | 事项 | 模式 | 核心目标与验收 |
+|---|---|---|---|
+| **Batch 1（直接落地）** | GitHub CI 与本地发布门禁 100% 对齐 | 直接实施 | `check_release.py --ci` 接入 `.github/workflows/validate.yml`，PR 级自动跑全量 603+ 单测、`cockpit_gate --audit-showcases` 与 `calibrate_ports --audit-all` |
+| **Batch 2（直接落地）** | COTS 器件库（115 张）↔ 3D 实模（85 款）双向打通 | 直接实施 | 批量补齐高频 COTS YAML 的 `model_3d:` 绑定（7 → 35+），并用 `calibrate_ports.py` 补齐剩余高频扩展板/屏幕 `.meta.json` 端口坐标 |
+| **Batch 3（先调研后动手）** | 原理图 ↔ PCB 单源网表 + 高密回环 + KiCad IPC API 兼容 | **先出 `RES-0025` 再编码** | 对应 `Q-0013`：调研 KiCad 10 IPC API、FreeRouting DSN/SES 与单源 `electronics-manifest` 边界，先补知识库再改编译器与 `kicad_gate.py` |
+| **Batch 4（先调研后动手）** | 补完最后 2 个适配器（`image_to_3d` / `laser_slicer`）+ 驾驶舱无头视觉回归 | **先出 `RES-0026` 再编码** | 对应 `Q-0014`：调研网格修复/缩放与 Playwright 离线视觉回归判据，实现适配器 `7/7` 全可执行桥接与 Showcase 视觉自动巡检 |
+| **Batch 5（治理与上手体验）** | 历史研究队列盘点结项 + 多工艺 Starter 脚手架升级 | 直接实施 | 结项回写 `Q-0002/0003/0004` 状态，升级 `scripts/init_project.py --track fdm\|laser\|hybrid\|uav` 一键生成可过 `fab_check` 的最小骨架 |
 
 ## 入队规则
 
