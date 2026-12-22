@@ -278,7 +278,7 @@
         <button class="lang-btn active" id="btnZh" type="button">中文</button>
         <button class="lang-btn" id="btnEn" type="button">English</button>
       </div>
-      <div class="kicker">Chaihuo Makerspace × Seeed Studio · AI Digital Fabrication v0.15.1</div>
+      <div class="kicker">Chaihuo Makerspace × Seeed Studio · AI Digital Fabrication v0.17.3</div>
       <h1 data-en="AI Digital Fabrication Showcase">AI 数字制造成果陈列馆</h1>
       <p class="sub" data-en="These are not concept renders—they are real engineering deliverables built by human makers and AI Agents on our Fab Academy hard-gate foundation: interactive offline WebGL 3D assemblies, one-click Parts Matrix, step-by-step assembly guides, native KiCad 9 schematics, and 2-layer copper-pour PCB blueprints.">
         这里展示的不是概念渲染图，而是由人类创客与 AI Agent 基于同一套 Fab Academy 硬门禁底座生成的真实工程交付包：
@@ -306,12 +306,38 @@
     <section class="grid">
       <article class="card featured">
         <div>
+          <a class="card-thumb dual cockpit-link" data-base="aerodial-weather-dial/index.html" href="aerodial-weather-dial/index.html">
+            <img class="thumb-render" src="thumbs/thumb-aerodial-weather-dial.jpg" alt="AeroDial Analog Air-Quality &amp; Weather Gauge (Selected ID Render)" loading="lazy" />
+            <img class="thumb-cad" src="thumbs/thumb-aerodial-weather-dial-3d.png" alt="AeroDial Analog Air-Quality &amp; Weather Gauge (3D Clay Massing)" loading="lazy" />
+            <span class="thumb-badge render-label" data-en="ID Render · Hover for 3D Massing">选定效果图 · 悬停看 3D 体量</span>
+            <span class="thumb-badge cad-label" data-en="v0.17.3 Motion Sim + Step Focus">v0.17.3 运动模拟 + 分步聚焦</span>
+          </a>
+          <div class="tag-row">
+            <span class="tag ok" data-en="First v0.17.3 Full-Stack · 6/6 Cockpit Gate PASS">首个 v0.17.3 全栈范例 · 6/6 驾驶舱门禁通过</span>
+            <span class="tag v12" data-en="Auto Motion Sim + 2L PCB + Laser Dial">自动运动模拟 + 2 层 PCB + 激光表盘</span>
+          </div>
+          <h3 data-en="AeroDial · Analog Air-Quality &amp; Weather Gauge">AeroDial · 指针式空气质量温湿度气象仪</h3>
+          <p data-en="First full-stack v0.17.3 showcase: 10 watertight PETG STLs with 28BYJ-48 z18/z54 gear train (3:1, auto-discovered WebGL motion simulator with auto-play &amp; coupled readouts), 608ZZ Ø22.16 mm PETG bearing seat, laser-cut dial face, custom 2-layer KiCad 9 carrier PCB (0 DRC errors, JST XH-5P), and 27-wire 3D harness.">首个 v0.17.3 全栈标杆：10 件水密 PETG 打印件与 28BYJ-48 z18/z54 指针齿轮传动（3:1，自动注入 WebGL 运动模拟滑块 + 自动演示 + 耦合读数）、608ZZ Ø22.16 mm PETG 轴承座、激光雕刻刻度表盘、自制 2 层 KiCad 9 载板 PCB（0 DRC 错误 · JST XH-5P）与 27 条 3D 走线。</p>
+          <ul class="metrics">
+            <li data-en="&lt;strong&gt;Mechanics &amp; Motion&lt;/strong&gt;: 10 PETG STLs (123.82 g · 12h 11m E2) · 2 coupled revolute joints (z18→z54, -1/3 ratio) · 0 COTS collisions"><strong>结构与运动</strong>：10 件 PETG STL（E2 估算 123.82 g · 12h 11m）· 2 组联动关节（z18→z54，-1/3 速比）· COTS 0 干涉</li>
+            <li data-en="&lt;strong&gt;PCB &amp; Laser&lt;/strong&gt;: 2-layer KiCad 9 FR-4 carrier (XIAO ESP32-C3 + ULN2003A + SHT40 + OLED) · 0 DRC errors · 27-wire 3D harness · laser dial"><strong>PCB 与激光</strong>：2 层 KiCad 9 载板（XIAO ESP32-C3 + ULN2003A + SHT40 + OLED）· DRC 0 错误 · 27 条 3D 线束 · 激光雕刻表盘</li>
+            <li data-en="&lt;strong&gt;Interactive &amp; Docs&lt;/strong&gt;: Motion slider + Auto-Play + Step Focus + Slice panel · 4 pages (&lt;a href=&quot;aerodial-weather-dial/manufacturing.html&quot;&gt;MFG&lt;/a&gt; · &lt;a href=&quot;aerodial-weather-dial/doc-prd.html&quot;&gt;PRD&lt;/a&gt; · &lt;a href=&quot;aerodial-weather-dial/doc-firmware.html&quot;&gt;FW&lt;/a&gt;)"><strong>交互与多页文档</strong>：运动模拟滑块 + 自动演示 + 聚焦本步 + 切片估算 · 内置离线子页（<a href="aerodial-weather-dial/manufacturing.html">制造计划</a> · <a href="aerodial-weather-dial/doc-prd.html">需求书</a> · <a href="aerodial-weather-dial/doc-firmware.html">固件指引</a>）</li>
+          </ul>
+        </div>
+        <div class="card-foot">
+          <a class="open-link cockpit-link" data-base="aerodial-weather-dial/index.html" data-en="Open v2.1 Cockpit →" href="aerodial-weather-dial/index.html">打开 v2.1 驾驶舱 →</a>
+          <span class="meta-note" data-en="aerodial-weather-dial · v0.17.3 Motion + PCB">aerodial-weather-dial · v0.17.3 运动模拟 + PCB</span>
+        </div>
+      </article>
+
+      <article class="card featured">
+        <div>
           <a class="card-thumb cockpit-link" data-base="dosedial-6/index.html" href="dosedial-6/index.html">
             <img src="thumbs/thumb-dosedial-6.png" alt="DoseDial 6 Desktop 6-Slot Pill Carousel (3D CAD Assembly)" loading="lazy" />
           </a>
           <div class="tag-row">
-            <span class="tag ok" data-en="Full-Stack Mechatronics · v0.17.0 · 8/8 + PCB DRC PASS">全栈机电软 · v0.17.0 · 8/8 门禁 + PCB 0 错误</span>
-            <span class="tag v12" data-en="2-Layer KiCad PCB + Slice Estimates + 4 Pages">2 层 KiCad PCB + 切片估算 + 4 页联跳</span>
+            <span class="tag ok" data-en="Full-Stack Mechatronics · v0.17.3 · 6/6 Cockpit Gate PASS">全栈机电软 · v0.17.3 升级 · 6/6 驾驶舱门禁通过</span>
+            <span class="tag v12" data-en="Auto Motion Sim + 2L PCB + Slice Estimates">自动运动模拟 + 2 层 PCB + 切片估算</span>
           </div>
           <h3 data-en="DoseDial 6 · Desktop 6-Slot Timed Pill Carousel">DoseDial 6 · 桌面 6 格定时补剂转盘盒</h3>
           <p data-en="First full-stack v0.17.0 mechatronics showcase: 10 watertight support-free PETG STLs, 28BYJ-48 Double-D pinion + full 60T indexing ring (3:1), 608ZZ hub-bearing tower stack, KW12 homing switch, custom 2-layer KiCad 9 carrier PCB (0 DRC errors), XIAO ESP32-C3 firmware, and live slice-estimate cockpit.">首个 v0.17.0 全栈机电软范例：10 件水密免支撑 PETG 打印件、28BYJ-48 双面扁轴小齿轮 + 完整 60 齿分度环（3:1）、608ZZ 轮毂轴承塔轴、KW12 限位归零、自制 2 层 KiCad 9 载板 PCB（0 DRC 错误）、XIAO ESP32-C3 固件与新版切片估算驾驶舱。</p>
@@ -323,7 +349,7 @@
         </div>
         <div class="card-foot">
           <a class="open-link cockpit-link" data-base="dosedial-6/index.html" data-en="Open v2.1 Cockpit →" href="dosedial-6/index.html">打开 v2.1 驾驶舱 →</a>
-          <span class="meta-note" data-en="dosedial-6 · v0.17.0 Full-Stack PASS">dosedial-6 · v0.17.0 全栈门禁通过</span>
+          <span class="meta-note" data-en="dosedial-6 · v0.17.3 Motion + PCB">dosedial-6 · v0.17.3 运动模拟 + PCB</span>
         </div>
       </article>
 
