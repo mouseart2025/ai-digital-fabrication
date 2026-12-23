@@ -152,13 +152,15 @@ def _compute_vertex_normals(
 def load_glb_for_stage(
     glb_path: Path,
     *,
-    pos_scale: float = 100.0,
+    pos_scale: float | None = None,
     align_bottom_center: bool = True,
 ) -> dict[str, Any]:
     """Parse a binary `.glb` into compact Z-up indexed submeshes for WebGL 1.0.
 
     Coordinates are converted from glTF Y-up `(x, y, z)` to PCB-stage Z-up `(x, -z, y)`
     with bottom resting at `z = 0` and XY centered at `(0, 0)` when `align_bottom_center=True`.
+    When `pos_scale` is None, automatically chooses up to `1000.0` (0.001 mm = 1 µm precision)
+    capped safely for Int16 range so thin coplanar decals/silkscreen never collapse together.
     """
     raw = glb_path.read_bytes()
     if len(raw) < 20:
@@ -272,6 +274,20 @@ def load_glb_for_stage(
     oy = (min_y + max_y) * 0.5 if align_bottom_center else 0.0
     oz = min_z if align_bottom_center else 0.0
 
+    # Auto-select Int16 quantization scale up to 1000.0 (0.001 mm = 1 µm precision)
+    # without overflowing Int16 (±32767), preventing thin silkscreen/decal collapse
+    max_abs = max(
+        abs(min_x - ox),
+        abs(max_x - ox),
+        abs(min_y - oy),
+        abs(max_y - oy),
+        abs(min_z - oz),
+        abs(max_z - oz),
+        1e-3,
+    )
+    eff_scale = float(pos_scale) if pos_scale is not None else min(1000.0, math.floor(32000.0 / max_abs))
+    eff_scale = max(10.0, eff_scale)
+
     # Encode submeshes compactly (WebGL 1.0 Uint16 index limit = 65535 verts per submesh)
     submeshes: list[dict[str, Any]] = []
     total_tris = 0
@@ -283,9 +299,9 @@ def load_glb_for_stage(
         pos_buf = bytearray(n_verts * 3 * 2)
         nrm_buf = bytearray(n_verts * 3)
         for i, ((vx, vy, vz), (nx, ny, nz)) in enumerate(zip(p["verts"], p["norms"])):
-            ix = max(-32767, min(32767, int(round((vx - ox) * pos_scale))))
-            iy = max(-32767, min(32767, int(round((vy - oy) * pos_scale))))
-            iz = max(-32767, min(32767, int(round((vz - oz) * pos_scale))))
+            ix = max(-32767, min(32767, int(round((vx - ox) * eff_scale))))
+            iy = max(-32767, min(32767, int(round((vy - oy) * eff_scale))))
+            iz = max(-32767, min(32767, int(round((vz - oz) * eff_scale))))
             struct.pack_into("<hhh", pos_buf, i * 6, ix, iy, iz)
             struct.pack_into(
                 "<bbb",
@@ -311,7 +327,7 @@ def load_glb_for_stage(
 
     return {
         "id": glb_path.stem,
-        "pos_scale": pos_scale,
+        "pos_scale": eff_scale,
         "bbox_zup_mm": [
             round(max_x - min_x, 3),
             round(max_y - min_y, 3),

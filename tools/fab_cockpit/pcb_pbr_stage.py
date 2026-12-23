@@ -421,7 +421,7 @@ const solidProg = prog(`
   varying vec3 vN; varying vec3 vWP;
   void main() { vWP=(uModel*vec4(aPos,1.0)).xyz; vN=normalize((uModel*vec4(aNorm,0.0)).xyz); gl_Position=uMVP*vec4(aPos,1.0); }
 `, `
-  precision mediump float; uniform vec4 uColor; uniform vec3 uCamPos; uniform float uMetal; uniform float uEmissive;
+  precision highp float; uniform vec4 uColor; uniform vec3 uCamPos; uniform float uMetal; uniform float uEmissive;
   varying vec3 vN; varying vec3 vWP;
   void main() {
     vec3 N=normalize(vN), V=normalize(uCamPos-vWP), L=normalize(vec3(0.45,0.65,0.75));
@@ -587,7 +587,9 @@ function drawComps(pv,base,cam,sideFilter,zExtra){
       const sc=c.model_scale?mScale(c.model_scale[0],c.model_scale[1],c.model_scale[2]):mIdent();
       const mod=mMul(base,mMul(mTrans(wx,wy,zSurf),mMul(rot,mMul(flip,sc))));
       const mvp=mMul(pv,mod);
+      gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
       for(const sub of subs) drawIndexedSol(sub,mvp,mod,cam,sub.rgba,sub.metal,0);
+      gl.disable(gl.CULL_FACE);
     } else {
       const rr=(c.rot||0)*Math.PI/180;
       const mod=mMul(base,mMul(mMul(mTrans(wx,wy,zb),mRotZ(isB?rr:-rr)),mScale(c.w,c.d,c.h)));
@@ -661,7 +663,7 @@ function loop(now){
   if(canvas.width!==Math.round(cw*dpr)||canvas.height!==Math.round(ch*dpr)){canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr);}
   gl.viewport(0,0,canvas.width,canvas.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
   const span=Math.max(W,H), dist=(state.view==='dual'?span*2.35:span*1.58)/state.zoom;
-  const pv=mMul(mPersp(36*Math.PI/180,canvas.width/canvas.height,2,1400),mTrans(state.panX,state.panY,-dist));
+  const pv=mMul(mPersp(36*Math.PI/180,canvas.width/canvas.height,Math.max(2,dist*0.12),dist+span*4.5),mTrans(state.panX,state.panY,-dist));
   const cam=new Float32Array([-state.panX,-state.panY,dist]);
   const sw=state.sweepOn?now*0.0014:0;
   if(state.view==='dual'){

@@ -186,8 +186,10 @@ class TestPcbPbrEngine(unittest.TestCase):
             model_library={"xiao-nrf52840": model},
             embed_mode=True,
         )
+        self.assertGreaterEqual(model["pos_scale"], 1000.0)
         self.assertIn("xiao-nrf52840", html)
         self.assertIn("drawIndexedSol", html)
+        self.assertIn("gl.enable(gl.CULL_FACE)", html)
 
 
 if __name__ == "__main__":
