@@ -33,6 +33,7 @@ def build_pbr_cockpit_html(
     mesh: dict[str, Any],
     components: list[dict[str, Any]],
     textures_b64: dict[str, str],
+    model_library: dict[str, Any] | None = None,
     qa_cards: list[dict[str, Any]] | None = None,
     assembly_steps: list[dict[str, Any]] | None = None,
     embed_mode: bool = False,
@@ -76,6 +77,7 @@ def build_pbr_cockpit_html(
         "embed_mode": embed_mode,
         "mesh": mesh,
         "components": components,
+        "models": model_library or {},
         "textures": {
             "B_albedo": textures_b64["B_albedo"],
             "B_mrha": textures_b64["B_mrha"],
@@ -489,6 +491,21 @@ const unitCube=(()=>{
 })();
 const quadMesh={pos:mkBuf([-.5,-.5,0,.5,-.5,0,.5,.5,0,-.5,-.5,0,.5,.5,0,-.5,.5,0]),uv:mkBuf([0,1,1,1,1,0,0,1,1,0,0,0]),count:6};
 function hexRgb(h){const v=parseInt(h.slice(1),16);return[(v>>16&255)/255,(v>>8&255)/255,(v&255)/255];}
+function b64ToBytes(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+const glModels={};
+for(const [mid,md] of Object.entries(PAYLOAD.models||{})){
+  const sc=md.pos_scale||100;
+  glModels[mid]=(md.submeshes||[]).map(sm=>{
+    const pb=b64ToBytes(sm.pos_b64), nb=b64ToBytes(sm.nrm_b64), ib=b64ToBytes(sm.idx_b64);
+    const pi=new Int16Array(pb.buffer,pb.byteOffset,pb.byteLength/2);
+    const ni=new Int8Array(nb.buffer,nb.byteOffset,nb.byteLength);
+    const pf=new Float32Array(pi.length); for(let i=0;i<pi.length;i++) pf[i]=pi[i]/sc;
+    const nf=new Float32Array(ni.length); for(let i=0;i<ni.length;i++) nf[i]=ni[i]/127;
+    const idx=new Uint16Array(ib.buffer,ib.byteOffset,ib.byteLength/2);
+    const ebo=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ebo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);
+    return {pos:mkBuf(pf),norm:mkBuf(nf),ebo,count:sm.idx_count,rgba:sm.rgba,metal:sm.metal};
+  });
+}
 
 const state={view:'dual',rx:0.14,ry:-0.10,trx:0.14,try_:-0.10,zoom:1.0,tzoom:1.0,panX:0,panY:0,tpanX:0,tpanY:0,explodeOpen:false,explodeMode:'process',explode:0,texplode:0,powerOn:true,sweepOn:false,whiteMode:0,hoverLayer:null,soloLayer:null,layerVis:{}};
 PAYLOAD.layers.forEach(l=>state.layerVis[l.id]=true);
@@ -533,6 +550,17 @@ function drawSol(mesh,mvp,mod,cam,rgba,met=0.1,em=0){
   gl.uniform1f(gl.getUniformLocation(solidProg,'uMetal'),met);gl.uniform1f(gl.getUniformLocation(solidProg,'uEmissive'),em);
   gl.drawArrays(gl.TRIANGLES,0,mesh.count);
 }
+function drawIndexedSol(sub,mvp,mod,cam,rgba,met=0.1,em=0){
+  gl.useProgram(solidProg);
+  const p=gl.getAttribLocation(solidProg,'aPos'),n=gl.getAttribLocation(solidProg,'aNorm');
+  gl.bindBuffer(gl.ARRAY_BUFFER,sub.pos);gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,3,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ARRAY_BUFFER,sub.norm);gl.enableVertexAttribArray(n);gl.vertexAttribPointer(n,3,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,sub.ebo);
+  gl.uniformMatrix4fv(gl.getUniformLocation(solidProg,'uMVP'),false,mvp);gl.uniformMatrix4fv(gl.getUniformLocation(solidProg,'uModel'),false,mod);
+  gl.uniform3fv(gl.getUniformLocation(solidProg,'uCamPos'),cam);gl.uniform4fv(gl.getUniformLocation(solidProg,'uColor'),rgba);
+  gl.uniform1f(gl.getUniformLocation(solidProg,'uMetal'),met);gl.uniform1f(gl.getUniformLocation(solidProg,'uEmissive'),em);
+  gl.drawElements(gl.TRIANGLES,sub.count,gl.UNSIGNED_SHORT,0);
+}
 function drawSht(mesh,tx,mvp,al=1,tn=0){
   gl.useProgram(sheetProg);
   const p=gl.getAttribLocation(sheetProg,'aPos'),u=gl.getAttribLocation(sheetProg,'aUV');
@@ -549,14 +577,26 @@ function drawComps(pv,base,cam,sideFilter,zExtra){
     if(c.side!==sideFilter) continue;
     const isB=c.side==='B', zSign=isB?1:-1, wx=-c.x, wy=c.y;
     const lift=(state.explodeMode==='assembly'&&state.explode>0.01)?((c.step===1?0:(c.step===2?12:22))*state.explode):0;
-    const zb=zSign*(T/2+c.h/2+zExtra+lift);
-    const rr=(c.rot||0)*Math.PI/180;
-    const mod=mMul(base,mMul(mMul(mTrans(wx,wy,zb),mRotZ(isB?rr:-rr)),mScale(c.w,c.d,c.h)));
-    const lit=c.kind==='led'&&state.powerOn&&simState.ledOn;
-    drawSol(unitCube,mMul(pv,mod),mod,cam,[...hexRgb(c.color),1],c.kind==='xiao'?0.55:0.15,lit?0.85:0);
-    if(c.kind==='xiao'){
-      const usb=mMul(base,mMul(mTrans(wx,wy-c.d*0.36,zb+zSign*0.6),mScale(9.0,7.2,3.2)));
-      drawSol(unitCube,mMul(pv,usb),usb,cam,[0.78,0.82,0.86,1],0.92,0);
+    const zSurf=zSign*(T/2+zExtra+lift);
+    const zb=zSurf+zSign*(c.h/2);
+    const subs=c.model_id?glModels[c.model_id]:null;
+    if(subs && subs.length){
+      const flip=isB?mIdent():mRotX(Math.PI);
+      const deg=(c.model_rot!=null)?c.model_rot:(isB?(c.rot||0):-(c.rot||0));
+      const rot=mRotZ(deg*Math.PI/180);
+      const sc=c.model_scale?mScale(c.model_scale[0],c.model_scale[1],c.model_scale[2]):mIdent();
+      const mod=mMul(base,mMul(mTrans(wx,wy,zSurf),mMul(rot,mMul(flip,sc))));
+      const mvp=mMul(pv,mod);
+      for(const sub of subs) drawIndexedSol(sub,mvp,mod,cam,sub.rgba,sub.metal,0);
+    } else {
+      const rr=(c.rot||0)*Math.PI/180;
+      const mod=mMul(base,mMul(mMul(mTrans(wx,wy,zb),mRotZ(isB?rr:-rr)),mScale(c.w,c.d,c.h)));
+      const lit=c.kind==='led'&&state.powerOn&&simState.ledOn;
+      drawSol(unitCube,mMul(pv,mod),mod,cam,[...hexRgb(c.color),1],c.kind==='xiao'?0.55:0.15,lit?0.85:0);
+      if(c.kind==='xiao'){
+        const usb=mMul(base,mMul(mTrans(wx,wy-c.d*0.36,zb+zSign*0.6),mScale(9.0,7.2,3.2)));
+        drawSol(unitCube,mMul(pv,usb),usb,cam,[0.78,0.82,0.86,1],0.92,0);
+      }
     }
     if(c.kind==='screen'&&state.powerOn){
       const sc=mMul(base,mMul(mTrans(wx,wy,zb+c.h/2+0.08),mScale(22.2,11.1,1)));

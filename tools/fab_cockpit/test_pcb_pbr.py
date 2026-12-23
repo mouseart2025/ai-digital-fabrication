@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
+from tools.fab_cockpit import glb_mesh_loader as glb_loader
 from tools.fab_cockpit import pcb_pbr_compiler as pbr
 from tools.fab_cockpit import pcb_pbr_stage as stage
 
@@ -132,6 +133,61 @@ class TestPcbPbrEngine(unittest.TestCase):
             self.assertIn("fusion:cockpit:command", html)
             self.assertIn("fusion:cockpit:openFull", html)
             self.assertIn('class="embed"', html)
+
+    def test_glb_model_loader_and_stage_embedding(self) -> None:
+        repo_root = Path(__file__).resolve().parents[2]
+        xiao_glb = repo_root / "catalog/models/seeed/xiao-nrf52840/xiao-nrf52840.glb"
+        if not xiao_glb.exists():
+            self.skipTest("catalog xiao-nrf52840.glb not present")
+
+        model = glb_loader.load_glb_for_stage(xiao_glb)
+        self.assertGreater(model["tris"], 1000)
+        self.assertGreaterEqual(len(model["submeshes"]), 4)
+        self.assertAlmostEqual(model["bbox_zup_mm"][0], 22.48, delta=1.5)
+        self.assertAlmostEqual(model["bbox_zup_mm"][1], 17.78, delta=1.5)
+
+        html = stage.build_pbr_cockpit_html(
+            title="Test GLB Stage",
+            subtitle="XIAO nRF52840",
+            project_id="test-glb-v1",
+            mesh={
+                "width_mm": 40.0,
+                "height_mm": 20.0,
+                "thickness_mm": 1.6,
+                "center_mm": [0.0, 0.0],
+                "pts": [[-20, -10], [20, -10], [20, 10], [-20, 10]],
+                "tris": [[0, 1, 2], [0, 2, 3]],
+                "holes": [],
+            },
+            components=[
+                {
+                    "ref": "U1",
+                    "side": "F",
+                    "x": 0.0,
+                    "y": 0.0,
+                    "rot": 0.0,
+                    "w": 21.0,
+                    "d": 17.5,
+                    "h": 4.6,
+                    "kind": "xiao",
+                    "color": "#1e293b",
+                    "step": 2,
+                    "model_id": "xiao-nrf52840",
+                    "model_rot": -90,
+                }
+            ],
+            textures_b64={
+                k: ""
+                for k in (
+                    "B_albedo", "B_mrha", "F_albedo", "F_mrha",
+                    "B_cu", "B_mask", "B_silk", "F_cu", "F_mask", "F_silk",
+                )
+            },
+            model_library={"xiao-nrf52840": model},
+            embed_mode=True,
+        )
+        self.assertIn("xiao-nrf52840", html)
+        self.assertIn("drawIndexedSol", html)
 
 
 if __name__ == "__main__":
