@@ -352,6 +352,132 @@ class TestBuildCockpitSliceEstimates(unittest.TestCase):
             self.assertEqual(kin_chk["status"], "PASS")
             self.assertEqual(step_chk["status"], "PASS")
 
+    def test_gate_c_evidence_tiers_3way_lens_layers_and_hotspots(self) -> None:
+        """PRD v0.4 Gate C: 5-tier Evidence Badge, SSOT DAG pill, 3-way lens, L1/L2/L3 HUD, and 3D hotspots."""
+        self.assertEqual(build_cockpit.compute_evidence_tier(1, None, None, False)["tier"], 0)
+        self.assertEqual(build_cockpit.compute_evidence_tier(3, None, None, True)["tier"], 1)
+        self.assertEqual(
+            build_cockpit.compute_evidence_tier(4, {"overall_status": "PASS"}, None, True)["tier"], 2
+        )
+        self.assertEqual(
+            build_cockpit.compute_evidence_tier(
+                4,
+                {"overall_status": "PASS", "slice_estimates": {"source": "slicer_cli"}},
+                None,
+                True,
+            )["tier"],
+            3,
+        )
+        self.assertEqual(
+            build_cockpit.compute_evidence_tier(
+                4,
+                {"overall_status": "PASS"},
+                {"verified": True, "measurements": [{"id": "m1", "measured_mm": 20.1}]},
+                True,
+            )["tier"],
+            4,
+        )
+        # Stale E3 record must NOT claim Tier 4
+        self.assertEqual(
+            build_cockpit.compute_evidence_tier(
+                4,
+                {"overall_status": "PASS", "evidence_level": "E3_measured"},
+                {"verified": True, "stale": True, "measurements": [{"id": "m1"}]},
+                True,
+            )["tier"],
+            2,
+        )
+
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            report = {
+                "overall_status": "WARN",
+                "evidence_level": "E2_calc",
+                "summary": {
+                    "gates_run": 2,
+                    "gates_passed": 1,
+                    "gates_warned": 1,
+                    "gates_failed": 0,
+                    "total_errors": 0,
+                    "total_warnings": 1,
+                },
+                "gates": {
+                    "dfm_gate": {
+                        "status": "WARN",
+                        "errors": [],
+                        "warnings": ["thin wall"],
+                        "files": [
+                            {
+                                "file": "housing.stl",
+                                "wall_thickness": {
+                                    "hotspots": [
+                                        {"severity": "WARN", "thickness_mm": 1.05, "xyz_mm": [10.0, 5.0, 8.0]}
+                                    ]
+                                },
+                            }
+                        ],
+                    },
+                    "cots_clearance_gate": {
+                        "status": "FAIL",
+                        "checks": [
+                            {
+                                "id": "COTS-PORT-01",
+                                "port_id": "USB_C",
+                                "status": "FAIL",
+                                "hit_xyz_mm": [12.0, 0.0, 4.2],
+                                "blocking_part": "主壳体",
+                            }
+                        ],
+                    },
+                },
+            }
+            manifest_path = _create_workspace(ws, report=report)
+            png_1x1 = (
+                b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
+                b"\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\nIDATx\x9cc\x00\x01"
+                b"\x00\x00\x05\x00\x01\r\n-\xb4\x00\x00\x00\x00IEND\xaeB`\x82"
+            )
+            img_dir = ws / "guide" / "images"
+            img_dir.mkdir(parents=True, exist_ok=True)
+            (img_dir / "opt_a.png").write_bytes(png_1x1)
+            (img_dir / "opt_a_clay.png").write_bytes(png_1x1)
+            (img_dir / "opt_a_xray.png").write_bytes(png_1x1)
+
+            mf = json.loads(manifest_path.read_text(encoding="utf-8"))
+            mf["parts"][0]["layer"] = "L3"
+            mf["parts"][1]["name"] = "OLED 功能岛边框"
+            mf["ssot_dag"] = {"e3_stale": True, "dirty_nodes": ["e3_record"]}
+            mf["concept_options"] = [
+                {
+                    "title": "方案 A · 斜面终端",
+                    "image": "images/opt_a.png",
+                    "clay_image": "images/opt_a_clay.png",
+                    "xray_image": "images/opt_a_xray.png",
+                    "selected": True,
+                }
+            ]
+            manifest_path.write_text(json.dumps(mf, ensure_ascii=False, indent=2), encoding="utf-8")
+
+            out_html = build_cockpit.compile_cockpit(manifest_path)
+            txt = out_html.read_text(encoding="utf-8")
+
+            self.assertIn('data-evidence-tier="2"', txt)
+            self.assertIn("Tier 2 · 几何仿真", txt)
+            self.assertIn("SSOT DAG · E3 待复测", txt)
+            self.assertIn("concept-lens-bar", txt)
+            self.assertIn("概念效果图", txt)
+            self.assertIn("1:1 灰模骨架", txt)
+            self.assertIn("L1+L2 硬件透视", txt)
+            self.assertIn("btnLayerL1", txt)
+            self.assertIn("btnLayerL2", txt)
+            self.assertIn("btnLayerL3", txt)
+            self.assertIn("diagHotspotBar", txt)
+            self.assertIn("USB_C", txt)
+            self.assertIn("薄壁 1.05mm", txt)
+
+            audit = cockpit_gate.audit_cockpit_html(out_html, allow_parent_links=True)
+            self.assertEqual(audit.get("status"), "PASS", f"cockpit_gate failed: {audit.get('checks')}")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -13,3 +13,9 @@ This directory defines the **read-only adversarial benchmark contract** for `too
 - `POS-WALL-01`: Valid `2.6 mm` hollow box with `90°` sharp corners and `1.5 mm` outer chamfers → `MIN_WALL_THICKNESS` **PASS** (0 false positives).
 - `NEG-TWIN-01`: SKU `104020208` (`40 × 20 × 11.5 mm`) YAML bound to generic `27.3 × 27.8 × 4.0 mm` `.glb` → `validate_catalog` **FAIL** (`TWIN-SKU-01` / `TWIN-BBOX-01`).
 - `LIC-IMG3D-01`: `image_to_3d` open-weights license compliance guard (`TRELLIS.2` MIT clean vs `Hunyuan3D` / `PartField` / `RMBG-1.4` warnings).
+
+## Gate C Coverage
+- `NEG-ISLAND-01`: Unknown island kind flagged `unverified_island`; un-cut sloped wall fails viewing-frustum aperture probe (`occluded_rays > 0`).
+- `NEG-DAG-01`: Appearance-only edit (`appearance.color`) cache-hits `pcb`/`firmware` and recomputes only `concept_render` + `cockpit`.
+- `NEG-DAG-02`: Geometry parameter edit (`corner_radius_mm`) automatically marks verified `e3_record` as `stale`; raw B-Rep `face_*` reference rejected by `DATUM-02`.
+- `NEG-BOOL-01`: `SingleSessionBooleanCompiler` cutout produces watertight 1-component STL (`open_edges == 0`, `non_manifold_edges == 0`) and passes aperture probe.

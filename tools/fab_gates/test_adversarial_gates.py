@@ -371,5 +371,125 @@ class TestAdversarialGatesGateB(unittest.TestCase):
         self.assertTrue(any("CC-BY-NC" in w for w in rm_w), rm_w)
 
 
+class TestAdversarialGatesGateC(unittest.TestCase):
+    """Gate C adversarial contracts: Functional Islands, SSOT DAG staleness, and Single-Session Booleans."""
+
+    def test_neg_island_01_unknown_kind_and_occluded_aperture_must_fail(self) -> None:
+        """NEG-ISLAND-01: Unknown island kind flagged unverified_island; un-cut sloped wall fails aperture probe."""
+        from tools.fab_cad.functional_islands import (
+            OrientedBox,
+            SingleSessionBooleanCompiler,
+            build_functional_island,
+            compose_transform_4x4,
+            verify_island_aperture_clear,
+        )
+        from tools.fab_cad.organic_shell import read_binary_stl_triangles
+
+        T = compose_transform_4x4((0.0, 0.0, 20.0), (25.0, 0.0, 0.0))
+        unknown = build_functional_island("u1", "mystery_sensor_99", "front.center", T)
+        self.assertEqual(unknown.status, "unverified_island")
+        self.assertIsNone(unknown.cutout_solid)
+
+        oled = build_functional_island("oled_1", "oled_096", "front.center", T, panel_thickness_mm=4.0)
+        solid_panel = OrientedBox(
+            role="shell",
+            local_center_mm=(0.0, 0.0, -2.0),
+            size_xyz_mm=(56.0, 40.0, 4.0),
+            transform_4x4=oled.transform_4x4,
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            stl_p = Path(tmp) / "occluded_panel.stl"
+            SingleSessionBooleanCompiler().union_box(solid_panel).compile_to_stl(stl_p, voxel_mm=1.2)
+            probe = verify_island_aperture_clear(oled, read_binary_stl_triangles(stl_p))
+            self.assertEqual(probe["status"], "FAIL")
+            self.assertGreater(probe["occluded_rays"], 0)
+
+    def test_neg_dag_01_color_edit_must_not_dirty_pcb_or_firmware(self) -> None:
+        """NEG-DAG-01: Appearance-only edit must cache-hit PCB/firmware and only recompute render/cockpit."""
+        import copy
+        from tools.fab_ssot.dag import SSOTDagEngine
+
+        spec = {
+            "skeleton": {"variant_id": "A", "w_mm": 90.0, "d_mm": 70.0, "h_mm": 95.0},
+            "appearance": {"color": "#E07A22", "cmf": "matte_pla", "corner_radius_mm": 4.0},
+            "interfaces": {"usbc": "+x"},
+            "instances": [{"id": "btn_1", "kind": "tact_switch_6x6"}],
+            "datums": {"front.center": [0, 35, 50]},
+            "electronics": {"mcu": "xiao-esp32c6"},
+            "pcb": {"layers": 2},
+            "firmware": {"framework": "arduino"},
+            "manufacturing": {"printer_profile": "bambu_a1"},
+        }
+        eng = SSOTDagEngine()
+        st1, _, _ = eng.execute_build(spec)
+        spec2 = copy.deepcopy(spec)
+        spec2["appearance"]["color"] = "#1D4ED8"
+        st2, plan2, _ = eng.execute_build(spec2, prev_state=st1)
+        self.assertEqual(set(plan2.recompute_nodes), {"concept_render", "cockpit"})
+        self.assertIn("pcb", plan2.cache_hit_nodes)
+        self.assertIn("firmware", plan2.cache_hit_nodes)
+        self.assertEqual(st2.recompute_counts["pcb"], 1)
+
+    def test_neg_dag_02_geometry_change_must_invalidate_e3_record(self) -> None:
+        """NEG-DAG-02: Any geometry hash change (e.g. corner_radius_mm) must mark verified E3 record stale."""
+        import copy
+        from tools.fab_ssot.dag import SSOTDagEngine, validate_semantic_datums
+
+        spec = {
+            "skeleton": {"variant_id": "A", "w_mm": 90.0, "d_mm": 70.0, "h_mm": 95.0},
+            "appearance": {"color": "#E07A22", "cmf": "matte_pla", "corner_radius_mm": 4.0},
+            "interfaces": {"usbc": "+x"},
+            "instances": [{"id": "btn_1", "kind": "tact_switch_6x6"}],
+            "datums": {"front.center": [0, 35, 50]},
+            "electronics": {"mcu": "xiao-esp32c6"},
+            "pcb": {"layers": 2},
+            "firmware": {"framework": "arduino"},
+            "manufacturing": {"printer_profile": "bambu_a1"},
+        }
+        eng = SSOTDagEngine()
+        st1, _, _ = eng.execute_build(spec)
+        st1 = eng.record_e3_verified(st1)
+        self.assertEqual(st1.e3_status, "valid")
+
+        spec2 = copy.deepcopy(spec)
+        spec2["appearance"]["corner_radius_mm"] = 9.0
+        st2, _, _ = eng.execute_build(spec2, prev_state=st1)
+        self.assertEqual(st2.e3_status, "stale")
+        errs = validate_semantic_datums(spec2["datums"], [{"id": "btn_1", "datum": "face_17"}])
+        self.assertTrue(any("DATUM-02" in e for e in errs), errs)
+
+    def test_neg_bool_01_single_session_boolean_produces_watertight_manifold_stl(self) -> None:
+        """NEG-BOOL-01: SingleSessionBooleanCompiler cutout produces 0 open/non-manifold edges & clear aperture."""
+        from tools.fab_cad.functional_islands import (
+            OrientedBox,
+            SingleSessionBooleanCompiler,
+            build_functional_island,
+            compose_transform_4x4,
+            verify_island_aperture_clear,
+        )
+        from tools.fab_cad.organic_shell import read_binary_stl_triangles
+        from tools.fab_gates.dfm_gate import analyze_stl_dfm
+
+        T = compose_transform_4x4((0.0, 0.0, 18.0), (20.0, 0.0, 0.0))
+        island = build_functional_island("usbc_1", "usbc_port", "rear.usbc", T, panel_thickness_mm=4.0)
+        panel = OrientedBox(
+            role="shell",
+            local_center_mm=(0.0, 0.0, -2.0),
+            size_xyz_mm=(44.0, 30.0, 4.0),
+            transform_4x4=island.transform_4x4,
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            stl_p = Path(tmp) / "usbc_cut.stl"
+            SingleSessionBooleanCompiler().union_box(panel).apply_island(island, include_mount=False).compile_to_stl(
+                stl_p, voxel_mm=1.0
+            )
+            dfm = analyze_stl_dfm(stl_p, check_wall_thickness=False)
+            self.assertEqual(dfm["open_edges"], 0)
+            self.assertEqual(dfm["non_manifold_edges"], 0)
+            self.assertEqual(dfm["connected_components"], 1)
+            probe = verify_island_aperture_clear(island, read_binary_stl_triangles(stl_p))
+            self.assertEqual(probe["status"], "PASS", probe)
+
+
 if __name__ == "__main__":
     unittest.main()

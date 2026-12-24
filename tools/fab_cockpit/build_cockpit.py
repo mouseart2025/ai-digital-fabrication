@@ -782,6 +782,166 @@ def _load_fab_check_and_e3_html(
     )
 
 
+def _infer_part_layer(p: dict[str, Any]) -> str:
+    """Classify a part into L1 (Core/Electronics), L2 (Functional Island), or L3 (Outer Shell)."""
+    explicit = str(p.get("layer", "")).strip().upper()
+    if explicit in ("L1", "L2", "L3"):
+        return explicit
+    cat = str(p.get("category", "")).strip().lower()
+    blob = f"{p.get('id', '')} {p.get('name', '')} {p.get('stl', '')} {cat}".lower()
+    if cat in ("pcb", "electronics", "cots", "hardware") or any(
+        k in blob for k in ("core", "chassis", "sled", "bracket", "tray", "inner", "pcb", "骨架", "内胆", "支架", "托盘")
+    ):
+        return "L1"
+    if any(
+        k in blob
+        for k in ("island", "bezel", "cap", "knob", "port", "vent", "lightpipe", "button", "switch", "功能岛", "按键", "旋钮", "边框", "导光")
+    ):
+        return "L2"
+    return "L3"
+
+
+def _load_e3_records(guide_dir: Path, m: dict[str, Any]) -> dict[str, Any] | None:
+    """Load optional E3 caliper measurement record from manifest or project root."""
+    raw = m.get("e3_record")
+    if isinstance(raw, dict):
+        return raw
+    candidates = []
+    if isinstance(raw, str) and raw.strip():
+        candidates.append(_resolve_asset(guide_dir, raw.strip())[0])
+    candidates.extend([
+        guide_dir.parent / "e3-caliper-record.json",
+        guide_dir.parent / "design" / "e3-caliper-record.json",
+    ])
+    for p in candidates:
+        if p.exists() and p.is_file():
+            try:
+                data = json.loads(p.read_text(encoding="utf-8"))
+                if isinstance(data, dict):
+                    return data
+            except Exception:
+                pass
+    return None
+
+
+def compute_evidence_tier(
+    cur_stage: int,
+    report_data: dict[str, Any] | None,
+    e3_data: dict[str, Any] | None,
+    has_parts: bool,
+) -> dict[str, Any]:
+    """Compute the honest 5-tier Evidence Badge (PRD v0.4 Section 3.4).
+
+    Tier 0: 语法就绪 (Stage 0-2, no STL)
+    Tier 1: 结构组装 (STLs present or Stage >= 3, no passing gate report yet)
+    Tier 2: 几何仿真 (Automated gate report PASS/WARN)
+    Tier 3: 切片验证 (Real slicer_cli G-code verified without FAIL)
+    Tier 4: 实物实证 (Fresh E3 caliper / physical assembly record)
+    """
+    overall = str((report_data or {}).get("overall_status", "")).upper()
+    ev_level = str((report_data or {}).get("evidence_level", "")).strip()
+    e3_stale = bool((e3_data or {}).get("stale", False))
+    has_e3_meas = bool(
+        e3_data
+        and not e3_stale
+        and (e3_data.get("measurements") or e3_data.get("records") or e3_data.get("verified"))
+    )
+    if has_e3_meas or (ev_level == "E3_measured" and not e3_stale):
+        return {"tier": 4, "label": "Tier 4 · 实物实证", "tone": "ok", "detail": "已完成 E3 实物打印与卡尺/首件装配实测"}
+    se = (report_data or {}).get("slice_estimates")
+    if isinstance(se, dict) and str(se.get("source", "")) == "slicer_cli" and overall != "FAIL":
+        return {"tier": 3, "label": "Tier 3 · 切片验证", "tone": "ok", "detail": "已通过真实切片机 CLI 生成 G-code 验证"}
+    if isinstance(report_data, dict) and overall in ("PASS", "WARN"):
+        return {"tier": 2, "label": "Tier 2 · 几何仿真", "tone": "info", "detail": f"已通过自动化几何/DFM 门禁仿真（{overall}）"}
+    if has_parts or cur_stage >= 3:
+        return {"tier": 1, "label": "Tier 1 · 结构组装", "tone": "warn", "detail": "已生成 3D 装配网格，待运行自动化门禁仿真"}
+    return {"tier": 0, "label": "Tier 0 · 语法就绪", "tone": "warn", "detail": "概念与工程约束阶段，尚未生成实体网格"}
+
+
+def _load_ssot_dag_badge(guide_dir: Path, m: dict[str, Any]) -> str:
+    """Render optional SSOT Merkle DAG incremental status pill."""
+    dag_data: dict[str, Any] | None = None
+    if isinstance(m.get("ssot_dag"), dict):
+        dag_data = m["ssot_dag"]
+    else:
+        cand = guide_dir.parent / "design" / "ssot-dag.json"
+        if cand.exists() and cand.is_file():
+            try:
+                loaded = json.loads(cand.read_text(encoding="utf-8"))
+                if isinstance(loaded, dict):
+                    dag_data = loaded
+            except Exception:
+                pass
+    if not dag_data:
+        return ""
+    if dag_data.get("e3_stale"):
+        return '<span class="badge badge-warn" data-ssot-status="e3_stale" title="上游几何哈希已变更，历史 E3 实测记录需复测">SSOT DAG · E3 待复测</span>'
+    dirty = dag_data.get("dirty_nodes") or []
+    if dirty:
+        return f'<span class="badge badge-warn" data-ssot-status="dirty" title="待增量重算节点：{html.escape(", ".join(map(str, dirty[:6])))}">SSOT DAG · {len(dirty)} 节点待更新</span>'
+    return '<span class="badge badge-info" data-ssot-status="clean" title="所有工程字段哈希已同步">SSOT DAG · 增量同步</span>'
+
+
+def _extract_diagnostic_hotspots(m: dict[str, Any], report_data: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Collect 3D spatial diagnostic hotspots from manifest and fab-check-report gates."""
+    out: list[dict[str, Any]] = []
+
+    def _add(hid: str, label: str, sev: str, xyz: Any, detail: str = "") -> None:
+        if not (isinstance(xyz, (list, tuple)) and len(xyz) == 3):
+            return
+        try:
+            pt = [round(float(xyz[0]), 2), round(float(xyz[1]), 2), round(float(xyz[2]), 2)]
+        except (TypeError, ValueError):
+            return
+        s = "fail" if str(sev).lower() in ("fail", "error", "critical") else "warn"
+        out.append({"id": hid, "label": label, "severity": s, "xyz_mm": pt, "detail": detail})
+
+    for idx, h in enumerate(m.get("diagnostic_hotspots") or []):
+        if isinstance(h, dict):
+            _add(
+                str(h.get("id") or f"diag-{idx + 1}"),
+                str(h.get("label") or h.get("title") or f"诊断点 #{idx + 1}"),
+                str(h.get("severity") or "fail"),
+                h.get("xyz_mm") or h.get("point_mm"),
+                str(h.get("detail") or ""),
+            )
+
+    gates = (report_data or {}).get("gates") if isinstance(report_data, dict) else None
+    if isinstance(gates, dict):
+        dfm = gates.get("dfm_gate")
+        if isinstance(dfm, dict):
+            for fobj in (dfm.get("files") or []):
+                if not isinstance(fobj, dict):
+                    continue
+                fname = str(fobj.get("file") or "part")
+                wt = fobj.get("wall_thickness") if isinstance(fobj.get("wall_thickness"), dict) else {}
+                for hi, hs in enumerate((wt.get("hotspots") or [])[:6]):
+                    if isinstance(hs, dict):
+                        t_mm = hs.get("thickness_mm")
+                        det = f"{fname} 法向壁厚 {t_mm} mm" if t_mm is not None else fname
+                        _add(
+                            f"dfm-{fname}-{hi}",
+                            f"薄壁 {t_mm}mm" if t_mm is not None else f"薄壁 ({fname})",
+                            str(hs.get("severity") or "fail"),
+                            hs.get("xyz_mm") or hs.get("point_mm"),
+                            det,
+                        )
+        cots = gates.get("cots_clearance_gate")
+        if isinstance(cots, dict):
+            for ci, chk in enumerate(cots.get("checks") or []):
+                if isinstance(chk, dict) and str(chk.get("status", "")).upper() in ("FAIL", "WARN"):
+                    xyz = chk.get("hit_xyz_mm") or chk.get("xyz_mm")
+                    if xyz:
+                        _add(
+                            str(chk.get("id") or f"cots-{ci}"),
+                            str(chk.get("port_id") or chk.get("id") or "接口干涉"),
+                            str(chk.get("status") or "fail"),
+                            xyz,
+                            str(chk.get("detail") or chk.get("blocking_part") or ""),
+                        )
+    return out[:24]
+
+
 def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
     manifest_path = manifest_path.resolve()
     guide_dir = manifest_path.parent
@@ -841,6 +1001,7 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
             "color": p.get("color", palette[idx % len(palette)]),
             "opacity": round(part_opacity, 3),
             "category": p.get("category", "printed"),
+            "layer": _infer_part_layer(p),
             "step": p.get("step"),
             "process": p.get("process", "FDM 3D 打印"),
             "qty": p.get("qty", 1),
@@ -1159,6 +1320,15 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
         else None
     )
     fab_check_html = _load_fab_check_and_e3_html(guide_dir, m, report_data=fab_check_report)
+    e3_data = _load_e3_records(guide_dir, m)
+    ev_tier = compute_evidence_tier(cur_stage, fab_check_report, e3_data, has_parts=bool(parts_payload))
+    tier_badge_html = (
+        f'<span class="badge badge-{ev_tier["tone"]} badge-tier-{ev_tier["tier"]}" '
+        f'data-evidence-tier="{ev_tier["tier"]}" title="{html.escape(ev_tier["detail"])}">'
+        f'{html.escape(ev_tier["label"])}</span>'
+    )
+    ssot_badge_html = _load_ssot_dag_badge(guide_dir, m)
+    diagnostic_hotspots = _extract_diagnostic_hotspots(m, fab_check_report)
 
     parts_json = json.dumps(parts_payload, ensure_ascii=False)
     ctx_json = json.dumps(context_volumes, ensure_ascii=False)
@@ -1166,6 +1336,7 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
     steps_json = json.dumps(assembly_steps, ensure_ascii=False)
     wiring3d_json = json.dumps(wiring_3d_payload, ensure_ascii=False)
     kinematics_json = json.dumps(kinematics_payload, ensure_ascii=False)
+    hotspots_json = json.dumps(diagnostic_hotspots, ensure_ascii=False)
     storage_key = f"fab_cockpit_chk_{case_id or title}"
 
     # 6-Stage Progressive Stepper HTML
@@ -1410,8 +1581,23 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
         if opt.get("image"):
             img_p, _ = _resolve_asset(guide_dir, opt["image"])
             uri = _embed_image_data_uri(img_p)
+            clay_uri = _embed_image_data_uri(_resolve_asset(guide_dir, opt["clay_image"])[0]) if opt.get("clay_image") else ""
+            xray_uri = _embed_image_data_uri(_resolve_asset(guide_dir, opt["xray_image"])[0]) if opt.get("xray_image") else ""
             if uri:
-                img_html = f'<div class="concept-img"><img src="{uri}" alt="{html.escape(c_title)}" loading="lazy" /></div>'
+                lens_btns = []
+                if clay_uri or xray_uri:
+                    lens_btns.append('<button type="button" class="lens-btn active" data-lens="render">概念效果图</button>')
+                    if clay_uri:
+                        lens_btns.append('<button type="button" class="lens-btn" data-lens="clay">1:1 灰模骨架</button>')
+                    if xray_uri:
+                        lens_btns.append('<button type="button" class="lens-btn" data-lens="xray">L1+L2 硬件透视</button>')
+                lens_bar = f'<div class="concept-lens-bar" role="group" aria-label="三联审图模式">{"".join(lens_btns)}</div>' if lens_btns else ""
+                data_attrs = f' data-src-render="{uri}"'
+                if clay_uri:
+                    data_attrs += f' data-src-clay="{clay_uri}"'
+                if xray_uri:
+                    data_attrs += f' data-src-xray="{xray_uri}"'
+                img_html = f'<div class="concept-img"><img src="{uri}"{data_attrs} alt="{html.escape(c_title)}" loading="lazy" />{lens_bar}</div>'
         style_tag = f'<span class="badge badge-info">{html.escape(str(opt.get("style", "")))}</span>' if opt.get("style") else ""
         rec_tag = '<span class="badge badge-ok">推荐方案</span>' if opt.get("recommended") else ""
         sel_tag = '<span class="badge badge-warn">已选定</span>' if opt.get("selected") else ""
@@ -1837,8 +2023,16 @@ html[data-theme="dark"] .act-item {{ background: var(--surface-soft); border-col
 .concept-card {{ background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; transition: border-color .15s, transform .15s; cursor: pointer; }}
 .concept-card:hover {{ transform: translateY(-2px); border-color: var(--accent); }}
 .concept-card.selected {{ border: 2px solid var(--teal); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14); }}
-.concept-img {{ aspect-ratio: 4 / 3; background: var(--surface-soft); overflow: hidden; border-bottom: 1px solid var(--line); }}
+.concept-img {{ position: relative; aspect-ratio: 4 / 3; background: var(--surface-soft); overflow: hidden; border-bottom: 1px solid var(--line); }}
 .concept-img img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
+.concept-lens-bar {{ position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; gap: 4px; flex-wrap: wrap; background: rgba(15, 23, 42, 0.74); backdrop-filter: blur(6px); padding: 4px; border-radius: 8px; }}
+.lens-btn {{ border: 0; background: transparent; color: #E2E8F0; font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 6px; cursor: pointer; transition: background .15s, color .15s; }}
+.lens-btn:hover {{ background: rgba(255,255,255,0.14); }}
+.lens-btn.active {{ background: #F59E0B; color: #111827; }}
+.diag-hud {{ background: rgba(127, 29, 29, 0.86) !important; border: 1px solid rgba(248, 113, 113, 0.45); flex-wrap: wrap; gap: 6px; align-items: center; }}
+.diag-chip {{ border: 1px solid rgba(254, 202, 202, 0.45); background: rgba(185, 28, 28, 0.55); color: #FEF2F2; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; cursor: pointer; }}
+.diag-chip.warn {{ background: rgba(180, 83, 9, 0.55); border-color: rgba(253, 230, 138, 0.45); }}
+.diag-chip.active {{ background: #EF4444; color: #fff; box-shadow: 0 0 0 2px rgba(254, 202, 202, 0.7); }}
 .concept-body {{ padding: 14px 16px; display: flex; flex-direction: column; flex: 1; }}
 .concept-body h3 {{ margin: 0 0 6px; font-size: 16px; }}
 .concept-desc {{ margin: 0 0 10px; font-size: 13px; color: var(--muted); }}
@@ -2217,7 +2411,7 @@ html[data-theme="dark"] .fc-iss-warn {{ color: #FCD34D; }}
     <div class="kicker">柴火创客空间 × Seeed Studio · 数字制造交互驾驶舱 ({html.escape(version)})</div>
     <h1{(' data-en-title="' + html.escape(title_en, quote=True) + '"') if title_en else ''}>{html.escape(title)}</h1>
     <p class="sub">{html.escape(subtitle)}</p>
-    <div class="badges">{badge_html}</div>
+    <div class="badges">{tier_badge_html}{ssot_badge_html}{badge_html}</div>
     <div class="meta-grid">
       <div class="meta-box"><div class="meta-k">适用场景</div><div class="meta-v">{html.escape(str(msum.get("audience", "创客空间 / 桌面互动")))}</div></div>
       <div class="meta-box"><div class="meta-k">所需制造设备</div><div class="meta-v">{equip_html}</div></div>
@@ -2291,6 +2485,7 @@ html[data-theme="dark"] .fc-iss-warn {{ color: #FCD34D; }}
           <button type="button" id="btnClipClose">关闭</button>
         </div>
         <div class="hud-stack">
+          <div id="diagHotspotBar" class="hud diag-hud" style="display:none;"></div>
           <div id="kinHud" class="hud kin-hud" style="display:none;flex-wrap:wrap;gap:8px;align-items:center;"></div>
           <div class="hud">
             <label>爆炸 <input id="explodeRange" type="range" min="0" max="100" value="0" style="width:74px;vertical-align:middle;"></label>
@@ -2301,6 +2496,10 @@ html[data-theme="dark"] .fc-iss-warn {{ color: #FCD34D; }}
             {ctx_btn_html}
             <select id="cmfPreset" title="浏览器实时 CMF 材质预演"><option value="original">CMF: 原设</option><option value="matte_pla">磨砂白 PLA</option><option value="warm_diffuser">半透暖光</option><option value="walnut">胡桃木</option><option value="matte_metal">哑光金属</option></select>
             <button id="btnXray" type="button" title="一键透视外壳查看内部 COTS 实模">透视内胆</button>
+            <button id="btnLayerL1" type="button" class="on" data-layer="L1" title="切换 L1 核心骨架/电子层">L1</button>
+            <button id="btnLayerL2" type="button" class="on" data-layer="L2" title="切换 L2 功能岛/精密接口层">L2</button>
+            <button id="btnLayerL3" type="button" class="on" data-layer="L3" title="切换 L3 外壳美学层">L3</button>
+            <button id="btnHotspots" type="button" style="display:none;" title="显示或隐藏 3D 空间诊断热点">🔴 诊断热点</button>
             <span id="hudInfo" style="margin-left:auto;color:#D4D4D8;"></span>
           </div>
         </div>
@@ -2359,6 +2558,7 @@ const HW_ITEMS = {hw_json};
 const STEPS = {steps_json};
 const WIRING_3D = {wiring3d_json};
 const KINEMATICS = {kinematics_json};
+const DIAG_HOTSPOTS = {hotspots_json};
 const IDENT_ROT = new Float32Array([1,0,0, 0,1,0, 0,0,1]);
 const ZERO_VEC = [0,0,0];
 const IDENT_XF = {{ R: IDENT_ROT, T: ZERO_VEC }};
@@ -2655,9 +2855,13 @@ let target = [...gCenter];
 let yaw = 0.72, pitch = 0.45, dist = gSpan * 1.42, explode = 0.0;
 let explodeMode = 'axial'; // 'axial' (Z) | 'radial'
 let globalOpacity = 1.0;
+PARTS.forEach(p => {{ p.layer = p.layer || 'L3'; }});
+CTX_VOLS.forEach(v => {{ v.layer = v.layer || 'L1'; }});
 let orthoMode = false;
 let ghost = false, showCtx = true, showEdges = true, matrixMode = false;
 let cmfPreset = 'original', xrayMode = false;
+const layerVis = {{ L1: true, L2: true, L3: true }};
+let showHotspots = true, activeHotspotIdx = -1;
 const CMF_PRESETS = {{
   original: null,
   matte_pla: {{ rgb: [0.93, 0.92, 0.89], alpha: 1.0, matParams: [0.06, 12.0, 0.0] }},
@@ -3106,6 +3310,7 @@ function renderPickBuffer() {{
 
   ALL_3D.forEach((it, idx) => {{
     if (it._isCtx && !showCtx) return;
+    if (it.layer && layerVis[it.layer] === false) return;
     const gid = itemGroupId(it);
     if (hiddenIds.has(gid)) return;
     if (soloId && gid !== soloId) return;
@@ -3191,6 +3396,7 @@ function render3D() {{
 
   for (const it of ALL_3D) {{
     if (it._isCtx && !showCtx) continue;
+    if (it.layer && layerVis[it.layer] === false) continue;
     const gid = itemGroupId(it);
     if (hiddenIds.has(gid)) continue;
     if (soloId && gid !== soloId) continue;
@@ -3298,6 +3504,33 @@ function render3D() {{
     gl.enable(gl.DEPTH_TEST);
   }}
 
+  if (showHotspots && Array.isArray(DIAG_HOTSPOTS) && DIAG_HOTSPOTS.length) {{
+    gl.disable(gl.DEPTH_TEST);
+    const hsBase = Math.max(1.8, gSpan * 0.022);
+    DIAG_HOTSPOTS.forEach((h, hIdx) => {{
+      const pt = h && h.xyz_mm;
+      if (!Array.isArray(pt) || pt.length !== 3) return;
+      const isAct = hIdx === activeHotspotIdx;
+      const r = isAct ? hsBase * 1.6 : hsBase;
+      const col = h.severity === 'warn'
+        ? (isAct ? [0.99, 0.78, 0.14, 1.0] : [0.96, 0.62, 0.04, 0.92])
+        : (isAct ? [1.0, 0.24, 0.24, 1.0] : [0.94, 0.18, 0.18, 0.94]);
+      const [x, y, z] = pt;
+      drawDynLines([
+        x-r,y,z, x+r,y,z, x,y-r,z, x,y+r,z, x,y,z-r, x,y,z+r,
+        x-r*0.55,y-r*0.55,z-r*0.55, x+r*0.55,y-r*0.55,z-r*0.55,
+        x+r*0.55,y-r*0.55,z-r*0.55, x+r*0.55,y+r*0.55,z-r*0.55,
+        x+r*0.55,y+r*0.55,z-r*0.55, x-r*0.55,y+r*0.55,z-r*0.55,
+        x-r*0.55,y+r*0.55,z-r*0.55, x-r*0.55,y-r*0.55,z-r*0.55,
+        x-r*0.55,y-r*0.55,z+r*0.55, x+r*0.55,y-r*0.55,z+r*0.55,
+        x+r*0.55,y-r*0.55,z+r*0.55, x+r*0.55,y+r*0.55,z+r*0.55,
+        x+r*0.55,y+r*0.55,z+r*0.55, x-r*0.55,y+r*0.55,z+r*0.55,
+        x-r*0.55,y+r*0.55,z+r*0.55, x-r*0.55,y-r*0.55,z+r*0.55
+      ], col);
+    }});
+    gl.enable(gl.DEPTH_TEST);
+  }}
+
   drawGizmo();
 
   let modeTag = matrixMode ? '矩阵平铺' : (curStepNum !== null ? `第 ${{curStepNum}}/${{STEPS.length}} 步` : (orthoMode ? '正交装配' : '透视装配'));
@@ -3340,6 +3573,7 @@ function raycastSurface3D(clientX, clientY) {{
   let bestT = 1e18, bestPt = null;
   for (const it of ALL_3D) {{
     if (it._isCtx && !showCtx) continue;
+    if (it.layer && layerVis[it.layer] === false) continue;
     const gid = itemGroupId(it);
     if (hiddenIds.has(gid)) continue;
     if (soloId && gid !== soloId) continue;
@@ -3967,6 +4201,44 @@ if (btnXray) btnXray.onclick = e => {{
   }}
   render3D();
 }};
+document.querySelectorAll('button[data-layer]').forEach(btn => {{
+  btn.onclick = () => {{
+    const ly = btn.dataset.layer;
+    if (!ly) return;
+    layerVis[ly] = !layerVis[ly];
+    btn.classList.toggle('on', layerVis[ly]);
+    pickDirty = true;
+    render3D();
+  }};
+}});
+const btnHotspots = document.getElementById('btnHotspots');
+const diagBar = document.getElementById('diagHotspotBar');
+if (Array.isArray(DIAG_HOTSPOTS) && DIAG_HOTSPOTS.length && btnHotspots && diagBar) {{
+  btnHotspots.style.display = '';
+  btnHotspots.classList.toggle('on', showHotspots);
+  diagBar.style.display = 'flex';
+  diagBar.innerHTML = '<span style="color:#FECACA;font-size:11px;font-weight:700;">🔴 空间诊断热点</span>' + DIAG_HOTSPOTS.map((h, i) =>
+    `<button type="button" class="diag-chip ${{h.severity === 'warn' ? 'warn' : ''}}" data-diag-idx="${{i}}" title="${{String(h.detail || '').replace(/"/g, '&quot;')}}">${{h.label}}</button>`
+  ).join('');
+  btnHotspots.onclick = () => {{
+    showHotspots = !showHotspots;
+    btnHotspots.classList.toggle('on', showHotspots);
+    diagBar.style.display = showHotspots ? 'flex' : 'none';
+    render3D();
+  }};
+  diagBar.querySelectorAll('.diag-chip').forEach(chip => {{
+    chip.onclick = () => {{
+      const idx = Number(chip.dataset.diagIdx);
+      const h = DIAG_HOTSPOTS[idx];
+      if (!h || !Array.isArray(h.xyz_mm)) return;
+      activeHotspotIdx = idx;
+      showHotspots = true;
+      btnHotspots.classList.add('on');
+      diagBar.querySelectorAll('.diag-chip').forEach(c => c.classList.toggle('active', c === chip));
+      animateCamTo(h.xyz_mm, Math.max(22, gSpan * 0.42), null, null);
+    }};
+  }});
+}}
 const btnCtx = document.getElementById('btnContext');
 if (btnCtx) btnCtx.onclick = e => {{
   showCtx = !showCtx; e.target.classList.toggle('on', showCtx);
@@ -4249,11 +4521,22 @@ document.querySelectorAll('[data-chk]').forEach(cb => {{
   if (q === 'dark' || (!q && savedT === 'dark')) applyTheme('dark');
 }})();
 
-// Interactive Concept Option card highlight
+// Interactive Concept Option card highlight + Stage 1 3-way inspection lens
 document.querySelectorAll('.concept-card').forEach(card => {{
   card.addEventListener('click', () => {{
     document.querySelectorAll('.concept-card').forEach(c => c.classList.remove('selected'));
     card.classList.add('selected');
+  }});
+  const img = card.querySelector('.concept-img img');
+  card.querySelectorAll('.lens-btn').forEach(btn => {{
+    btn.addEventListener('click', ev => {{
+      ev.stopPropagation();
+      if (!img) return;
+      const mode = btn.dataset.lens;
+      const key = mode === 'clay' ? 'srcClay' : (mode === 'xray' ? 'srcXray' : 'srcRender');
+      if (img.dataset[key]) img.src = img.dataset[key];
+      card.querySelectorAll('.lens-btn').forEach(b => b.classList.toggle('active', b === btn));
+    }});
   }});
 }});
 
