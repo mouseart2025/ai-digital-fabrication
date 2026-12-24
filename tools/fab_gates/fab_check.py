@@ -433,12 +433,29 @@ def run_fab_check(
         st = "PASS" if raw_dfm.get("status") == "PASS" else "FAIL"
         if st == "PASS" and dfm_warnings:
             st = "WARN"
+        dfm_hotspots: list[dict[str, Any]] = []
+        for fobj in (raw_dfm.get("files") or []):
+            if not isinstance(fobj, dict):
+                continue
+            fname = str(fobj.get("file") or "part")
+            wt = fobj.get("wall_thickness") if isinstance(fobj.get("wall_thickness"), dict) else {}
+            for hs in (wt.get("hotspots") or [])[:3]:
+                if isinstance(hs, dict) and (hs.get("xyz_mm") or hs.get("point_mm")):
+                    t_mm = hs.get("thickness_mm")
+                    dfm_hotspots.append({
+                        "file": fname,
+                        "label": f"{fname}: 薄壁 {t_mm}mm" if t_mm is not None else f"{fname}: 薄壁",
+                        "severity": str(hs.get("severity") or "fail").lower(),
+                        "xyz_mm": hs.get("xyz_mm") or hs.get("point_mm"),
+                        "detail": f"{fname} 法向壁厚 {t_mm} mm" if t_mm is not None else fname,
+                    })
         gates["dfm_gate"] = {
             "status": st,
             "errors": dfm_errors,
             "warnings": dfm_warnings,
             "stl_count": len(stl_files),
             "orientations_loaded": len(orientations) if orientations else 0,
+            "hotspots": dfm_hotspots[:24],
         }
 
     # 2. Mech Gate (mech-spec.json + STL kinematics + BOM cross-check)
@@ -475,10 +492,23 @@ def run_fab_check(
     if cockpit_manifest is not None and _manifest_has_context_volumes(cockpit_manifest):
         raw_cots = run_cots_clearance_gate(cockpit_manifest)
         st, errs, warns = _normalize_gate_result(raw_cots)
+        cots_hotspots: list[dict[str, Any]] = []
+        for chk in (raw_cots.get("checks") or []):
+            if isinstance(chk, dict) and str(chk.get("status", "")).upper() in ("FAIL", "WARN"):
+                xyz = chk.get("hit_xyz_mm") or chk.get("xyz_mm")
+                if xyz:
+                    cots_hotspots.append({
+                        "id": str(chk.get("id") or "COTS"),
+                        "label": str(chk.get("port_id") or chk.get("id") or "接口干涉"),
+                        "severity": str(chk.get("status") or "fail").lower(),
+                        "xyz_mm": xyz,
+                        "detail": str(chk.get("detail") or chk.get("blocking_part") or ""),
+                    })
         gates["cots_clearance_gate"] = {
             "status": st,
             "errors": errs,
             "warnings": warns,
+            "hotspots": cots_hotspots[:16],
         }
 
     # 5. Budget Gate (only when explicit budget-spec.json is present)

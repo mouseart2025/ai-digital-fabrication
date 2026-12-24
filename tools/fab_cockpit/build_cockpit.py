@@ -938,6 +938,15 @@ def _extract_diagnostic_hotspots(m: dict[str, Any], report_data: dict[str, Any] 
     if isinstance(gates, dict):
         dfm = gates.get("dfm_gate")
         if isinstance(dfm, dict):
+            for hi, hs in enumerate(dfm.get("hotspots") or []):
+                if isinstance(hs, dict):
+                    _add(
+                        f"dfm-hs-{hi}",
+                        str(hs.get("label") or hs.get("file") or "薄壁隐患"),
+                        str(hs.get("severity") or "fail"),
+                        hs.get("xyz_mm") or hs.get("point_mm"),
+                        str(hs.get("detail") or ""),
+                    )
             for fobj in (dfm.get("files") or []):
                 if not isinstance(fobj, dict):
                     continue
@@ -956,6 +965,15 @@ def _extract_diagnostic_hotspots(m: dict[str, Any], report_data: dict[str, Any] 
                         )
         cots = gates.get("cots_clearance_gate")
         if isinstance(cots, dict):
+            for ci, hs in enumerate(cots.get("hotspots") or []):
+                if isinstance(hs, dict):
+                    _add(
+                        str(hs.get("id") or f"cots-hs-{ci}"),
+                        str(hs.get("label") or "接口干涉"),
+                        str(hs.get("severity") or "fail"),
+                        hs.get("xyz_mm") or hs.get("hit_xyz_mm"),
+                        str(hs.get("detail") or ""),
+                    )
             for ci, chk in enumerate(cots.get("checks") or []):
                 if isinstance(chk, dict) and str(chk.get("status", "")).upper() in ("FAIL", "WARN"):
                     xyz = chk.get("hit_xyz_mm") or chk.get("xyz_mm")
