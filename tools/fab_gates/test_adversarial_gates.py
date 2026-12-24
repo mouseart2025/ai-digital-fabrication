@@ -491,5 +491,82 @@ class TestAdversarialGatesGateC(unittest.TestCase):
             self.assertEqual(probe["status"], "PASS", probe)
 
 
+class TestAdversarialGatesGateD(unittest.TestCase):
+    """Gate D adversarial contracts: ISO 52902 Calibration, E3 7-Step Acceptance, and MUSE 3-Tier Funnel."""
+
+    def test_neg_cal_01_coupon_watertight_and_out_of_spec_deform_warns(self) -> None:
+        """NEG-CAL-01: ISO 52902 coupon is watertight 1-component ~4g; >2% bridge sag / >0.5mm droop triggers WARN."""
+        from tools.fab_cad.fdm_calibration import (
+            CaliperMeasurements,
+            compute_printer_profile,
+            generate_iso52902_coupon,
+        )
+        from tools.fab_gates.dfm_gate import analyze_stl_dfm
+
+        with tempfile.TemporaryDirectory() as tmp:
+            stl_p = Path(tmp) / "coupon.stl"
+            meta = generate_iso52902_coupon(stl_p, voxel_mm=0.9)
+            self.assertLessEqual(meta["estimated_mass_g_pla"], 6.0)
+            dfm = analyze_stl_dfm(stl_p, check_wall_thickness=False)
+            self.assertEqual(dfm["open_edges"], 0)
+            self.assertEqual(dfm["non_manifold_edges"], 0)
+            self.assertEqual(dfm["connected_components"], 1)
+
+        prof = compute_printer_profile(
+            CaliperMeasurements(
+                printer="Test Printer",
+                material="PLA",
+                bridge_sag_mm=0.32,
+                overhang_droop_mm=0.65,
+            )
+        )
+        self.assertEqual(prof["status"], "WARN")
+        self.assertTrue(any("CAL-BRIDGE-01" in w for w in prof["warnings"]))
+        self.assertTrue(any("CAL-OVERHANG-01" in w for w in prof["warnings"]))
+
+    def test_neg_e3_01_incomplete_or_stale_e3_must_not_grant_tier4(self) -> None:
+        """NEG-E3-01: <20 connector cycles, reaming required, or mismatched geometry hash MUST block Tier 4."""
+        from tools.fab_gates.e3_acceptance import E3AcceptanceInput, evaluate_e3_acceptance
+
+        base = E3AcceptanceInput(
+            project_id="aerodial",
+            ssot_revision=2,
+            geometry_sha256="hash_v2",
+            printer="Bambu Lab A1",
+            material="PLA Matte",
+            printer_profile_bound=True,
+            overhang_droop_mm=0.15,
+            bridge_sag_pct=0.8,
+            fastener_zero_reaming=True,
+            connector_cycles_tested=15,  # < 20 -> FAIL
+            connector_binding_or_cracking=False,
+            functional_islands_passed=True,
+            serviceability_passed=True,
+            measurements=[{"feature": "m3", "measured_mm": 3.12}],
+            first_print_success=True,
+        )
+        rec_short = evaluate_e3_acceptance(base, expected_geometry_sha256="hash_v2")
+        self.assertFalse(rec_short["verified"])
+        self.assertNotEqual(rec_short["evidence_tier"], 4)
+
+        base.connector_cycles_tested = 20
+        rec_stale = evaluate_e3_acceptance(base, expected_geometry_sha256="hash_v3_changed")
+        self.assertFalse(rec_stale["verified"])
+        self.assertTrue(rec_stale["stale"])
+        self.assertNotEqual(rec_stale["evidence_tier"], 4)
+
+    def test_neg_funnel_01_strict_veto_cascade_zeroes_downstream_scores(self) -> None:
+        """NEG-FUNNEL-01: MUSE 3-tier funnel must strictly zero Funnel C when Funnel A or B fails."""
+        from tools.fab_gates.muse_funnel import FunnelMetrics, evaluate_muse_funnel
+
+        r_a = evaluate_muse_funnel(FunnelMetrics(case_id="neg-a", non_manifold_edges=2, silhouette_iou=0.99))
+        self.assertEqual(r_a["funnel_a"]["status"], "FAIL")
+        self.assertEqual(r_a["overall_score"], 0.0)
+
+        r_b = evaluate_muse_funnel(FunnelMetrics(case_id="neg-b", island_aperture_ok=False, silhouette_iou=0.99))
+        self.assertEqual(r_b["funnel_b"]["status"], "FAIL")
+        self.assertEqual(r_b["overall_score"], 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()

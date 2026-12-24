@@ -824,30 +824,58 @@ def _load_e3_records(guide_dir: Path, m: dict[str, Any]) -> dict[str, Any] | Non
     return None
 
 
+def _load_printer_profile(guide_dir: Path, m: dict[str, Any]) -> dict[str, Any] | None:
+    """Load optional ISO/ASTM 52902 calibrated printer_profile.json."""
+    raw = m.get("printer_profile")
+    if isinstance(raw, dict):
+        return raw
+    candidates = []
+    if isinstance(raw, str) and raw.strip():
+        candidates.append(_resolve_asset(guide_dir, raw.strip())[0])
+    candidates.extend([
+        guide_dir.parent / "design" / "printer_profile.json",
+        guide_dir.parent / "printer_profile.json",
+    ])
+    for p in candidates:
+        if p.exists() and p.is_file():
+            try:
+                data = json.loads(p.read_text(encoding="utf-8"))
+                if isinstance(data, dict):
+                    return data
+            except Exception:
+                pass
+    return None
+
+
 def compute_evidence_tier(
     cur_stage: int,
     report_data: dict[str, Any] | None,
     e3_data: dict[str, Any] | None,
     has_parts: bool,
+    printer_profile: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Compute the honest 5-tier Evidence Badge (PRD v0.4 Section 3.4).
+    """Compute the honest 5-tier Evidence Badge (PRD v0.4 Section 3.2).
 
     Tier 0: 语法就绪 (Stage 0-2, no STL)
     Tier 1: 结构组装 (STLs present or Stage >= 3, no passing gate report yet)
     Tier 2: 几何仿真 (Automated gate report PASS/WARN)
-    Tier 3: 切片验证 (Real slicer_cli G-code verified without FAIL)
-    Tier 4: 实物实证 (Fresh E3 caliper / physical assembly record)
+    Tier 3: 公差校准 / 切片验证 (Bound ISO 52902 printer_profile.json or real slicer_cli)
+    Tier 4: 实物实证 (Fresh E3 caliper / 7-step physical acceptance record)
     """
     overall = str((report_data or {}).get("overall_status", "")).upper()
     ev_level = str((report_data or {}).get("evidence_level", "")).strip()
     e3_stale = bool((e3_data or {}).get("stale", False))
+    e3_explicit_false = isinstance(e3_data, dict) and ("verified" in e3_data) and (e3_data.get("verified") is False)
     has_e3_meas = bool(
         e3_data
         and not e3_stale
+        and not e3_explicit_false
         and (e3_data.get("measurements") or e3_data.get("records") or e3_data.get("verified"))
     )
-    if has_e3_meas or (ev_level == "E3_measured" and not e3_stale):
+    if has_e3_meas or (ev_level == "E3_measured" and not e3_stale and not e3_explicit_false):
         return {"tier": 4, "label": "Tier 4 · 实物实证", "tone": "ok", "detail": "已完成 E3 实物打印与卡尺/首件装配实测"}
+    if isinstance(printer_profile, dict) and printer_profile.get("calibrated") and overall != "FAIL":
+        return {"tier": 3, "label": "Tier 3 · 公差校准", "tone": "ok", "detail": "已绑定本机 ISO/ASTM 52902 实测公差档案"}
     se = (report_data or {}).get("slice_estimates")
     if isinstance(se, dict) and str(se.get("source", "")) == "slicer_cli" and overall != "FAIL":
         return {"tier": 3, "label": "Tier 3 · 切片验证", "tone": "ok", "detail": "已通过真实切片机 CLI 生成 G-code 验证"}
@@ -1321,7 +1349,14 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
     )
     fab_check_html = _load_fab_check_and_e3_html(guide_dir, m, report_data=fab_check_report)
     e3_data = _load_e3_records(guide_dir, m)
-    ev_tier = compute_evidence_tier(cur_stage, fab_check_report, e3_data, has_parts=bool(parts_payload))
+    printer_profile = _load_printer_profile(guide_dir, m)
+    ev_tier = compute_evidence_tier(
+        cur_stage,
+        fab_check_report,
+        e3_data,
+        has_parts=bool(parts_payload),
+        printer_profile=printer_profile,
+    )
     tier_badge_html = (
         f'<span class="badge badge-{ev_tier["tone"]} badge-tier-{ev_tier["tier"]}" '
         f'data-evidence-tier="{ev_tier["tier"]}" title="{html.escape(ev_tier["detail"])}">'

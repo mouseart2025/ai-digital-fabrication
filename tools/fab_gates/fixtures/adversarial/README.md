@@ -19,3 +19,8 @@ This directory defines the **read-only adversarial benchmark contract** for `too
 - `NEG-DAG-01`: Appearance-only edit (`appearance.color`) cache-hits `pcb`/`firmware` and recomputes only `concept_render` + `cockpit`.
 - `NEG-DAG-02`: Geometry parameter edit (`corner_radius_mm`) automatically marks verified `e3_record` as `stale`; raw B-Rep `face_*` reference rejected by `DATUM-02`.
 - `NEG-BOOL-01`: `SingleSessionBooleanCompiler` cutout produces watertight 1-component STL (`open_edges == 0`, `non_manifold_edges == 0`) and passes aperture probe.
+
+## Gate D Coverage
+- `NEG-CAL-01`: ISO/ASTM 52902 calibration coupon STL is watertight, 2-manifold, 1-component, `~4 g`; out-of-spec bridge sag (`> 2%`) or overhang droop (`> 0.5 mm`) triggers `CAL-BRIDGE-01` / `CAL-OVERHANG-01` WARN.
+- `NEG-E3-01`: Incomplete 7-step E3 physical record (`< 20` connector cycles) or mismatched `geometry_sha256` (`stale`) strictly blocks `Tier 4 · 实物实证`.
+- `NEG-FUNNEL-01`: MUSE 3-tier funnel strictly zeroes Funnel C score (`0.0`) whenever Funnel A (topology) or Funnel B (DFM/SSOT) fails.
