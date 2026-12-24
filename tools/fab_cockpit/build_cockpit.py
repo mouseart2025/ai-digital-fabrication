@@ -2479,7 +2479,7 @@ html[data-theme="dark"] .fc-iss-warn {{ color: #FCD34D; }}
   {prd_section_html}
   {id_section_html}
 
-  <section class="sec">
+  <section class="sec" id="sec-3d">
     <div class="sec-h">
       <h2 class="sec-title"><span class="sec-num">02</span> 3D 机械结构装配与 1:1 工程剖面（WebGL 硬件深度缓冲 · 真 STL）</h2>
       <span style="font-size:12px;color:var(--muted);">左键旋转 · 右键/Shift平移 · 滚轮/双指缩放 · O正交 · X剖切 · M测距</span>

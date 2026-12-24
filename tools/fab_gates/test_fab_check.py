@@ -329,6 +329,30 @@ class TestFabCheck(unittest.TestCase):
             self.assertTrue(res["gates"]["mech_gate"].get("static_enclosure"))
             self.assertEqual(res["gates"]["mech_gate"]["errors"], [])
 
+    def test_firmware_gate_compile_failure_is_forwarded_to_errors(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "firmware" / "src").mkdir(parents=True)
+            (root / "firmware" / "src" / "main.cpp").write_text("void setup(){} void loop(){}\n", encoding="utf-8")
+            fake_fw = {
+                "status": "FAIL",
+                "compile_status": "FAIL",
+                "compiler_used": "platformio",
+                "compile_log_tail": "Error: This board doesn't support arduino framework!",
+                "host_sil_tests": {"status": "PASS", "test_file": "test/test_fsm.cpp", "output_tail": "OK"},
+                "static_checks": {"status": "PASS", "errors": [], "warnings": []},
+                "mech_consistency": {"status": "SKIPPED", "errors": [], "warnings": []},
+                "pinmap_consistency": {"status": "SKIPPED", "warnings": []},
+                "source_count": 1,
+            }
+            with mock.patch("tools.fab_gates.fab_check.run_firmware_gate", return_value=fake_fw):
+                res = run_fab_check(root)
+            fw = res["gates"]["firmware_gate"]
+            self.assertEqual(fw["status"], "FAIL")
+            self.assertEqual(fw["compile_status"], "FAIL")
+            self.assertTrue(fw["errors"], "Expected non-empty errors when compile_status=FAIL")
+            self.assertTrue(any("FW-COMPILE" in e and "platformio" in e for e in fw["errors"]))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -256,12 +256,16 @@ def build_functional_island(
 
     cw, ch = spec.cutout_xy_mm
     mw, mh = spec.mount_xy_mm
-    cut_depth = max(panel_thickness_mm + 4.0, spec.recess_depth_mm + 4.0)
+    outward = max(4.0, panel_thickness_mm * 0.5)
+    inward = max(panel_thickness_mm + 4.0, spec.recess_depth_mm + 4.0)
+    cut_depth = outward + inward
 
-    # Local frame: z=0 on outer panel surface, +Z outward, -Z into enclosure interior
+    # Local frame: z=0 on outer panel surface, +Z outward, -Z into enclosure interior.
+    # Extend cleanly along local Z (+outward / -inward) so curved organic shells are pierced
+    # cleanly without ever bloating XY cutout dimensions.
     cutout = OrientedBox(
         role="cutout",
-        local_center_mm=(0.0, 0.0, -cut_depth * 0.25),
+        local_center_mm=(0.0, 0.0, (outward - inward) * 0.5),
         size_xyz_mm=(cw, ch, cut_depth),
         transform_4x4=t_tuple,
     )
@@ -448,6 +452,7 @@ class SingleSessionBooleanCompiler:
     def __init__(self, prefer_manifold3d: bool = True) -> None:
         self._ops: list[tuple[str, Any]] = []
         self._sdf_bounds: list[tuple[tuple[float, float, float], tuple[float, float, float]]] = []
+        self._islands: list[FunctionalIsland] = []
         self._has_non_box_ops: bool = False
         self._prefer_manifold = bool(prefer_manifold3d and HAS_MANIFOLD3D)
 
@@ -510,11 +515,53 @@ class SingleSessionBooleanCompiler:
         """Apply an L2 Functional Island (union mount boss first, then subtract through-cutout)."""
         if island.status != "verified_wave1":
             raise ValueError(f"Cannot compile unverified_island '{island.instance_id}' ({island.kind})")
+        self._islands.append(island)
         if include_mount and island.mount_solid is not None:
             self.union_box(island.mount_solid)
         if island.cutout_solid is not None:
             self.subtract_box(island.cutout_solid)
         return self
+
+    def check_island_spacing(self, min_ligament_mm: float = 1.2) -> list[str]:
+        """Detect overlapping or thin-ligament (< min_ligament_mm) adjacent island cutouts."""
+        aabbs: list[tuple[FunctionalIsland, np.ndarray, np.ndarray]] = []
+        for isl in self._islands:
+            box = isl.cutout_solid
+            if box is None:
+                continue
+            T = np.asarray(box.transform_4x4, dtype=np.float64)
+            hx, hy, hz = box.size_xyz_mm[0] * 0.5, box.size_xyz_mm[1] * 0.5, box.size_xyz_mm[2] * 0.5
+            cx, cy, cz = box.local_center_mm
+            corners = np.array(
+                [
+                    (T @ np.array([cx + sx, cy + sy, cz + sz, 1.0]))[:3]
+                    for sx in (-hx, hx)
+                    for sy in (-hy, hy)
+                    for sz in (-hz, hz)
+                ],
+                dtype=np.float64,
+            )
+            aabbs.append((isl, corners.min(axis=0), corners.max(axis=0)))
+
+        warnings: list[str] = []
+        for i in range(len(aabbs)):
+            isl_a, amin, amax = aabbs[i]
+            for j in range(i + 1, len(aabbs)):
+                isl_b, bmin, bmax = aabbs[j]
+                gap = np.maximum(0.0, np.maximum(amin - bmax, bmin - amax))
+                sep = float(np.linalg.norm(gap))
+                if sep <= 1e-6:
+                    warnings.append(
+                        f"Island cutouts '{isl_a.instance_id}' and '{isl_b.instance_id}' overlap "
+                        f"(0.00 mm ligament < {min_ligament_mm:.2f} mm); risk of shredding panel wall."
+                    )
+                elif sep < min_ligament_mm:
+                    warnings.append(
+                        f"Island cutouts '{isl_a.instance_id}' and '{isl_b.instance_id}' leave thin wall "
+                        f"ligament {sep:.2f} mm < {min_ligament_mm:.2f} mm; increase spacing or merge into "
+                        f"a single continuous slot."
+                    )
+        return warnings
 
     def compile_to_stl(
         self,
@@ -523,12 +570,14 @@ class SingleSessionBooleanCompiler:
         bounds_min: tuple[float, float, float] | None = None,
         bounds_max: tuple[float, float, float] | None = None,
         voxel_mm: float = 1.0,
-        max_grid_dim: int = 96,
+        max_grid_dim: int = 128,
         header_text: str = "AI-Fab Single-Session Boolean",
     ) -> dict[str, Any]:
         """Materialize the final watertight 2-manifold STL exactly once at session end."""
         if not self._ops:
             raise ValueError("SingleSessionBooleanCompiler has 0 operations")
+
+        spacing_warnings = self.check_island_spacing()
 
         if self._prefer_manifold and not self._has_non_box_ops:
             acc = None
@@ -548,6 +597,7 @@ class SingleSessionBooleanCompiler:
                 "engine": self.engine,
                 "operations": len(self._ops),
                 "triangles": int(len(faces)),
+                "spacing_warnings": spacing_warnings,
                 "stl": str(out_stl),
             }
 
@@ -580,6 +630,10 @@ class SingleSessionBooleanCompiler:
         shape = tuple(
             max(20, min(int(max_grid_dim), int(round((hi - lo) / voxel_mm)) + 1))
             for lo, hi in zip(bounds_min, bounds_max)
+        )
+        effective_voxel_mm = round(
+            max((hi - lo) / max(1, dim - 1) for lo, hi, dim in zip(bounds_min, bounds_max, shape)),
+            4,
         )
 
         def combined_sdf(X: np.ndarray, Y: np.ndarray, Z: np.ndarray) -> np.ndarray:
@@ -614,5 +668,7 @@ class SingleSessionBooleanCompiler:
             "operations": len(self._ops),
             "triangles": int(len(faces)),
             "grid_shape": list(shape),
+            "effective_voxel_mm": effective_voxel_mm,
+            "spacing_warnings": spacing_warnings,
             "stl": str(out_stl),
         }

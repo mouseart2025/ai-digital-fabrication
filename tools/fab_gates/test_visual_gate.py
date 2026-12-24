@@ -107,6 +107,20 @@ class TestVisualGate(unittest.TestCase):
             self.assertTrue(rep["cockpit_audit"]["uses_standard_cockpit_builder"])
             self.assertTrue((ws / "guide" / "_qa_shots" / "visual_qa_report.json").is_file())
 
+    def test_cockpit_screenshot_uri_anchors_to_3d_viewport(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            p1 = Path(td) / "with_sec3d.html"
+            p1.write_text('<section id="sec-3d"><div id="viewportGrid"><canvas id="cad3d"></canvas></div></section>', encoding="utf-8")
+            self.assertTrue(vg._cockpit_screenshot_uri(p1).endswith("#sec-3d"))
+
+            p2 = Path(td) / "legacy_vp.html"
+            p2.write_text('<div id="viewportGrid"><canvas id="cad3d"></canvas></div>', encoding="utf-8")
+            self.assertTrue(vg._cockpit_screenshot_uri(p2).endswith("#viewportGrid"))
+
+            p3 = Path(td) / "plain.html"
+            p3.write_text("<html><body>hello</body></html>", encoding="utf-8")
+            self.assertEqual(vg._cockpit_screenshot_uri(p3), p3.as_uri())
+
 
 if __name__ == "__main__":
     unittest.main()

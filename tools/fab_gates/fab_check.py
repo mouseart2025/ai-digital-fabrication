@@ -577,13 +577,33 @@ def run_fab_check(
         for w in sc.get("warnings", []) + mc.get("warnings", []) + pc.get("warnings", []):
             if w not in warns:
                 warns.append(w)
+        comp_st = str(raw_fw.get("compile_status") or "").upper()
+        if comp_st in ("FAIL", "FAIL_STALE_ARTIFACT"):
+            compiler = raw_fw.get("compiler_used") or "mcu_compiler"
+            tail = str(raw_fw.get("compile_log_tail") or "").strip()
+            snippet = " ".join(tail.splitlines()[-3:])[-220:] if tail else "no compiler output captured"
+            msg = f"[FW-COMPILE] {compiler} compile_status={comp_st}: {snippet}"
+            if msg not in errs:
+                errs.append(msg)
+        sil_res = raw_fw.get("host_sil_tests") or {}
+        sil_st = str(sil_res.get("status") or "").upper()
+        if sil_st in ("FAIL", "COMPILE_FAIL", "TIMEOUT"):
+            tfile = sil_res.get("test_file") or "host_test"
+            stail = str(sil_res.get("output_tail") or "").strip()
+            ssnippet = " ".join(stail.splitlines()[-2:])[-200:] if stail else sil_st
+            msg = f"[FW-SIL] {tfile} status={sil_st}: {ssnippet}"
+            if msg not in errs:
+                errs.append(msg)
         if errs:
             st = "FAIL"
+        elif st == "FAIL":
+            errs.append(f"[FW-GATE] firmware_gate failed (raw_status={raw_fw.get('status')}).")
         elif warns and st == "PASS":
             st = "WARN"
         gates["firmware_gate"] = {
             "status": st,
             "raw_status": raw_fw.get("status"),
+            "compile_status": raw_fw.get("compile_status"),
             "errors": errs,
             "warnings": warns,
             "source_count": raw_fw.get("source_count", 0),

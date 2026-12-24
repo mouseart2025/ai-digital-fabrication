@@ -130,6 +130,19 @@ def _find_first(ws: Path, patterns: list[str]) -> Path | None:
     return None
 
 
+def _cockpit_screenshot_uri(html_path: Path) -> str:
+    """Return a file:// URI anchored to the 3D WebGL viewport section when present."""
+    base_uri = html_path.as_uri()
+    try:
+        htxt = html_path.read_text(encoding="utf-8", errors="ignore")
+    except Exception:
+        return base_uri
+    for anchor in ("sec-3d", "viewportGrid", "cad3d"):
+        if f'id="{anchor}"' in htxt or f"id='{anchor}'" in htxt:
+            return f"{base_uri}#{anchor}"
+    return base_uri
+
+
 def run_visual_gate(workspace_dir: Path) -> dict[str, Any]:
     """Render visual QA PNGs and inspect cockpit visual structural integrity."""
     ws = workspace_dir.resolve()
@@ -208,18 +221,19 @@ def run_visual_gate(workspace_dir: Path) -> dict[str, Any]:
     else:
         shots["dfm_multiview"] = {"status": "MISSING_OPTIONAL"}
 
-    # Optional headless Chrome screenshot of guide/index.html
+    # Optional headless Chrome screenshot of guide/index.html (anchored to 3D viewport when present)
     html_path = ws / "guide" / "index.html"
     chrome = _find_chrome()
     if html_path.exists() and chrome:
         out_png = qa_dir / "05-cockpit-3d.png"
+        target_uri = _cockpit_screenshot_uri(html_path)
         subprocess.run(
             [
                 chrome, "--headless=new",
                 "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
                 "--enable-webgl", "--ignore-gpu-blocklist",
                 "--window-size=1440,1080", "--virtual-time-budget=4000",
-                f"--screenshot={out_png}", html_path.as_uri(),
+                f"--screenshot={out_png}", target_uri,
             ],
             capture_output=True,
         )
@@ -228,11 +242,12 @@ def run_visual_gate(workspace_dir: Path) -> dict[str, Any]:
             shots["cockpit_3d"] = {
                 "status": "PASS" if info.get("non_blank") else "FAIL_BLANK",
                 "backend": "chrome-headless",
+                "target_uri": target_uri,
                 "png": str(out_png.relative_to(ws)),
                 **info,
             }
         else:
-            shots["cockpit_3d"] = {"status": "FAIL_RENDER"}
+            shots["cockpit_3d"] = {"status": "FAIL_RENDER", "target_uri": target_uri}
     else:
         shots["cockpit_3d"] = {"status": "SKIPPED_NO_BROWSER"}
 

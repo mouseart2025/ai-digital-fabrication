@@ -141,6 +141,34 @@ class TestFunctionalIslands(unittest.TestCase):
             self.assertEqual(dfm_l["open_edges"], 0)
             self.assertEqual(dfm_l["non_manifold_edges"], 0)
             self.assertEqual(dfm_l["connected_components"], 1)
+            self.assertIn("effective_voxel_mm", res_l)
+            self.assertEqual(res_l["spacing_warnings"], [])
+
+    def test_island_spacing_guard_and_z_extension_without_xy_bloat(self) -> None:
+        # 6x6 mm WS2812B cutouts placed at 6.4 mm pitch -> 0.4 mm ligament < 1.2 mm triggers warning
+        led0 = build_functional_island(
+            "led_0", "ws2812b_lightpipe", "front.row", compose_transform_4x4((0.0, 0.0, 0.0)), panel_thickness_mm=4.0
+        )
+        led1 = build_functional_island(
+            "led_1", "ws2812b_lightpipe", "front.row", compose_transform_4x4((6.4, 0.0, 0.0)), panel_thickness_mm=4.0
+        )
+        # Cutout XY must stay exact (6.0, 6.0) while Z extends cleanly outward (+4 mm) and inward (-8 mm)
+        self.assertEqual(led0.cutout_solid.size_xyz_mm[:2], (6.0, 6.0))
+        self.assertGreaterEqual(led0.cutout_solid.size_xyz_mm[2], 12.0)
+
+        comp = SingleSessionBooleanCompiler().apply_island(led0, include_mount=False).apply_island(led1, include_mount=False)
+        warns = comp.check_island_spacing(min_ligament_mm=1.2)
+        self.assertEqual(len(warns), 1)
+        self.assertIn("thin wall ligament 0.40 mm", warns[0])
+
+        # Overlapping cutouts -> 0.00 mm overlap warning
+        led_ov = build_functional_island(
+            "led_ov", "ws2812b_lightpipe", "front.row", compose_transform_4x4((3.0, 0.0, 0.0)), panel_thickness_mm=4.0
+        )
+        comp_ov = SingleSessionBooleanCompiler().apply_island(led0, include_mount=False).apply_island(led_ov, include_mount=False)
+        warns_ov = comp_ov.check_island_spacing(min_ligament_mm=1.2)
+        self.assertEqual(len(warns_ov), 1)
+        self.assertIn("overlap", warns_ov[0])
 
 
 if __name__ == "__main__":
