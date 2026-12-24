@@ -439,16 +439,31 @@ def run_fab_check(
                 continue
             fname = str(fobj.get("file") or "part")
             wt = fobj.get("wall_thickness") if isinstance(fobj.get("wall_thickness"), dict) else {}
-            for hs in (wt.get("hotspots") or [])[:3]:
-                if isinstance(hs, dict) and (hs.get("xyz_mm") or hs.get("point_mm")):
-                    t_mm = hs.get("thickness_mm")
-                    dfm_hotspots.append({
-                        "file": fname,
-                        "label": f"{fname}: 薄壁 {t_mm}mm" if t_mm is not None else f"{fname}: 薄壁",
-                        "severity": str(hs.get("severity") or "fail").lower(),
-                        "xyz_mm": hs.get("xyz_mm") or hs.get("point_mm"),
-                        "detail": f"{fname} 法向壁厚 {t_mm} mm" if t_mm is not None else fname,
-                    })
+            kept_pts: list[tuple[float, float, float]] = []
+            for hs in (wt.get("hotspots") or []):
+                if not isinstance(hs, dict):
+                    continue
+                xyz = hs.get("xyz_mm") or hs.get("point_mm")
+                if not (isinstance(xyz, (list, tuple)) and len(xyz) == 3):
+                    continue
+                pt = (float(xyz[0]), float(xyz[1]), float(xyz[2]))
+                # Spatial clustering: keep only distinct defect zones (>= 6.0 mm apart per part)
+                if any(
+                    ((pt[0] - q[0]) ** 2 + (pt[1] - q[1]) ** 2 + (pt[2] - q[2]) ** 2) < 36.0
+                    for q in kept_pts
+                ):
+                    continue
+                kept_pts.append(pt)
+                t_mm = hs.get("thickness_mm")
+                dfm_hotspots.append({
+                    "file": fname,
+                    "label": f"{fname}: 薄壁 {t_mm}mm" if t_mm is not None else f"{fname}: 薄壁",
+                    "severity": str(hs.get("severity") or "fail").lower(),
+                    "xyz_mm": [round(pt[0], 2), round(pt[1], 2), round(pt[2], 2)],
+                    "detail": f"{fname} 法向壁厚 {t_mm} mm" if t_mm is not None else fname,
+                })
+                if len(kept_pts) >= 2:
+                    break
         gates["dfm_gate"] = {
             "status": st,
             "errors": dfm_errors,
