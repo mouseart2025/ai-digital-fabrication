@@ -80,6 +80,68 @@ class TestFunctionalIslands(unittest.TestCase):
             self.assertEqual(dfm["non_manifold_edges"], 0)
             self.assertEqual(dfm["connected_components"], 1)
 
+    def test_organic_pebble_clamshell_with_wave1_islands(self) -> None:
+        """Organic L3 ellipsoid shell + clip_halfspace clamshell split + Wave-1 OLED & USB-C cutouts."""
+        from tools.fab_cad.organic_shell import sd_ellipsoid
+
+        rx, ry, rz = 46.0, 34.0, 24.0
+        wall = 3.0
+        seam_z = 22.0
+
+        def hollow_pebble(X: np.ndarray, Y: np.ndarray, Z: np.ndarray) -> np.ndarray:
+            d_outer = sd_ellipsoid(X, Y, Z, 0.0, 0.0, rz, rx, ry, rz)
+            d_inner = sd_ellipsoid(X, Y, Z, 0.0, 0.0, rz, rx - wall, ry - wall, rz - wall)
+            d_shell = np.maximum(d_outer, -d_inner)
+            # Flat bottom base at z >= 0
+            return np.maximum(d_shell, -Z)
+
+        # Top OLED island centered at top crown (0, 0, 2*rz), outward +Z
+        T_oled = compose_transform_4x4((0.0, 0.0, 2.0 * rz), (0.0, 0.0, 0.0))
+        oled = build_functional_island("oled_top", "oled_096", "top_shell.crown", T_oled, panel_thickness_mm=6.0)
+
+        # Rear USB-C island placed on actual ellipsoid rear wall at z=16.0 (near equator, below seam_z=22.0)
+        usbc_z = 16.0
+        usbc_y_wall = ry * float(np.sqrt(max(0.0, 1.0 - ((usbc_z - rz) / rz) ** 2)))
+        T_usbc = compose_transform_4x4((0.0, usbc_y_wall, usbc_z), (-90.0, 0.0, 0.0))
+        usbc = build_functional_island("usbc_rear", "usbc_port", "lower_shell.rear", T_usbc, panel_thickness_mm=8.0)
+
+        bmin = (-rx - 2.0, -ry - 2.0, -1.0)
+        bmax = (rx + 2.0, ry + 2.0, 2.0 * rz + 2.0)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            upper_stl = Path(tmp) / "pebble_upper.stl"
+            lower_stl = Path(tmp) / "pebble_lower.stl"
+
+            res_u = (
+                SingleSessionBooleanCompiler()
+                .union_sdf(hollow_pebble, bmin, bmax)
+                .clip_halfspace((0.0, 0.0, -1.0), -seam_z)
+                .apply_island(oled, include_mount=False)
+                .compile_to_stl(upper_stl, voxel_mm=1.1, max_grid_dim=96)
+            )
+            self.assertEqual(res_u["engine"], "single_session_sdf_kuhn")
+            probe_oled = verify_island_aperture_clear(oled, read_binary_stl_triangles(upper_stl))
+            self.assertEqual(probe_oled["status"], "PASS", probe_oled)
+            dfm_u = analyze_stl_dfm(upper_stl, check_wall_thickness=False)
+            self.assertEqual(dfm_u["open_edges"], 0)
+            self.assertEqual(dfm_u["non_manifold_edges"], 0)
+            self.assertEqual(dfm_u["connected_components"], 1)
+
+            res_l = (
+                SingleSessionBooleanCompiler()
+                .union_sdf(hollow_pebble, bmin, bmax)
+                .clip_halfspace((0.0, 0.0, 1.0), seam_z)
+                .apply_island(usbc, include_mount=False)
+                .compile_to_stl(lower_stl, voxel_mm=1.1, max_grid_dim=96)
+            )
+            self.assertEqual(res_l["engine"], "single_session_sdf_kuhn")
+            probe_usbc = verify_island_aperture_clear(usbc, read_binary_stl_triangles(lower_stl))
+            self.assertEqual(probe_usbc["status"], "PASS", probe_usbc)
+            dfm_l = analyze_stl_dfm(lower_stl, check_wall_thickness=False)
+            self.assertEqual(dfm_l["open_edges"], 0)
+            self.assertEqual(dfm_l["non_manifold_edges"], 0)
+            self.assertEqual(dfm_l["connected_components"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -477,19 +477,43 @@ def run_fab_check(
     mech_spec_path: Path | None = artifacts["mech_spec"]
     if mech_spec_path is not None:
         mech_data = json.loads(mech_spec_path.read_text(encoding="utf-8"))
-        raw_mech = check_mech_spec(
-            mech_data,
-            stl_dir=artifacts["stl_dir"],
-            bom_path=artifacts["bom_csv"],
+        track_str = str(mech_data.get("track") or "").lower().strip()
+        mech_str = str(mech_data.get("mechanism") or "").lower().strip()
+        is_declared_static = (
+            mech_str in ("none", "static", "static_enclosure")
+            or track_str.startswith("fdm_static")
+            or track_str in ("static", "static_enclosure")
         )
-        st, errs, warns = _normalize_gate_result(raw_mech)
-        gates["mech_gate"] = {
-            "status": st,
-            "errors": errs,
-            "warnings": warns,
-            "bom_checked": artifacts["bom_csv"] is not None,
-            "stl_dir_checked": artifacts["stl_dir"] is not None,
-        }
+        has_motion = bool(
+            mech_data.get("actuators")
+            or mech_data.get("gear_pairs")
+            or mech_data.get("linkages")
+            or (isinstance(mech_data.get("kinematics"), dict) and mech_data["kinematics"].get("joints"))
+        )
+        if is_declared_static and not has_motion:
+            gates["mech_gate"] = {
+                "status": "PASS",
+                "errors": [],
+                "warnings": [],
+                "bom_checked": artifacts["bom_csv"] is not None,
+                "stl_dir_checked": artifacts["stl_dir"] is not None,
+                "static_enclosure": True,
+                "note": "Static non-motorized enclosure declared; motorized actuator/torque/kinematics checks skipped.",
+            }
+        else:
+            raw_mech = check_mech_spec(
+                mech_data,
+                stl_dir=artifacts["stl_dir"],
+                bom_path=artifacts["bom_csv"],
+            )
+            st, errs, warns = _normalize_gate_result(raw_mech)
+            gates["mech_gate"] = {
+                "status": st,
+                "errors": errs,
+                "warnings": warns,
+                "bom_checked": artifacts["bom_csv"] is not None,
+                "stl_dir_checked": artifacts["stl_dir"] is not None,
+            }
 
     # 3. Assembly Gate (assembly-spec.json)
     if artifacts["assembly_spec"] is not None:

@@ -305,6 +305,30 @@ class TestFabCheck(unittest.TestCase):
             self.assertIn("uav_gate", res["gates"])
             self.assertNotEqual(res["gates"]["visual_gate"]["status"], "FAIL")
 
+    def test_static_non_motorized_enclosure_mech_gate_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "design" / "exports").mkdir(parents=True)
+            _write_watertight_cube_stl(root / "design" / "exports" / "shell.stl", size=24.0)
+            (root / "design" / "mech-spec.json").write_text(
+                json.dumps(
+                    {
+                        "track": "fdm_static_enclosure",
+                        "mechanism": "none",
+                        "actuators": [],
+                        "gear_pairs": [],
+                        "bearings_and_shafts": [],
+                        "linkages": [],
+                        "kinematics": {"joints": [], "couplings": []},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            res = run_fab_check(root)
+            self.assertEqual(res["gates"]["mech_gate"]["status"], "PASS")
+            self.assertTrue(res["gates"]["mech_gate"].get("static_enclosure"))
+            self.assertEqual(res["gates"]["mech_gate"]["errors"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -435,22 +435,75 @@ def _box_to_manifold(box: OrientedBox) -> Any:
 
 
 class SingleSessionBooleanCompiler:
-    """Chained CSG compiler that executes all operations in ONE in-memory session and exports STL once."""
+    """Chained CSG compiler that executes all operations in ONE in-memory session and exports STL once.
+
+    Supports both rigid-transformed `OrientedBox` primitives (L2 Functional Islands)
+    and arbitrary analytical L3 organic SDF callables + half-space clamshell splits
+    (`union_sdf`, `subtract_sdf`, `clip_halfspace`). When only box operations are
+    present and `manifold3d` is installed, uses `manifold3d`; whenever organic SDF
+    or half-space operations are present, executes the entire chain in one unified
+    analytical SDF + Kuhn Marching Tetrahedra + Simulation of Simplicity session.
+    """
 
     def __init__(self, prefer_manifold3d: bool = True) -> None:
-        self._ops: list[tuple[str, OrientedBox]] = []
-        self._use_manifold = bool(prefer_manifold3d and HAS_MANIFOLD3D)
+        self._ops: list[tuple[str, Any]] = []
+        self._sdf_bounds: list[tuple[tuple[float, float, float], tuple[float, float, float]]] = []
+        self._has_non_box_ops: bool = False
+        self._prefer_manifold = bool(prefer_manifold3d and HAS_MANIFOLD3D)
 
     @property
     def engine(self) -> str:
-        return "manifold3d" if self._use_manifold else "single_session_sdf_kuhn"
+        if self._prefer_manifold and not self._has_non_box_ops:
+            return "manifold3d"
+        return "single_session_sdf_kuhn"
 
     def union_box(self, box: OrientedBox) -> "SingleSessionBooleanCompiler":
-        self._ops.append(("union", box))
+        self._ops.append(("union_box", box))
         return self
 
     def subtract_box(self, box: OrientedBox) -> "SingleSessionBooleanCompiler":
-        self._ops.append(("subtract", box))
+        self._ops.append(("subtract_box", box))
+        return self
+
+    def union_sdf(
+        self,
+        sdf_fn: Callable[[np.ndarray, np.ndarray, np.ndarray], np.ndarray],
+        bounds_min: tuple[float, float, float] | None = None,
+        bounds_max: tuple[float, float, float] | None = None,
+    ) -> "SingleSessionBooleanCompiler":
+        """Union an arbitrary analytical L3 organic SDF callable `f(X, Y, Z) -> d_mm`."""
+        self._has_non_box_ops = True
+        self._ops.append(("union_sdf", sdf_fn))
+        if bounds_min is not None and bounds_max is not None:
+            self._sdf_bounds.append((tuple(float(v) for v in bounds_min), tuple(float(v) for v in bounds_max)))
+        return self
+
+    def subtract_sdf(
+        self,
+        sdf_fn: Callable[[np.ndarray, np.ndarray, np.ndarray], np.ndarray],
+    ) -> "SingleSessionBooleanCompiler":
+        """Subtract an arbitrary analytical SDF callable `f(X, Y, Z) -> d_mm`."""
+        self._has_non_box_ops = True
+        self._ops.append(("subtract_sdf", sdf_fn))
+        return self
+
+    def clip_halfspace(
+        self,
+        normal_xyz: tuple[float, float, float],
+        offset_d: float,
+    ) -> "SingleSessionBooleanCompiler":
+        """Intersect with half-space `n · p - offset_d <= 0` for clean clamshell splits.
+
+        Examples:
+          - Lower shell (`z <= seam_z`): `clip_halfspace((0, 0, 1), seam_z)`
+          - Upper shell (`z >= seam_z`): `clip_halfspace((0, 0, -1), -seam_z)`
+        """
+        nx, ny, nz = (float(normal_xyz[0]), float(normal_xyz[1]), float(normal_xyz[2]))
+        norm = math.sqrt(nx * nx + ny * ny + nz * nz)
+        if norm < 1e-12:
+            raise ValueError("clip_halfspace normal_xyz must be non-zero")
+        self._has_non_box_ops = True
+        self._ops.append(("clip_halfspace", (nx / norm, ny / norm, nz / norm, float(offset_d) / norm)))
         return self
 
     def apply_island(self, island: FunctionalIsland, *, include_mount: bool = True) -> "SingleSessionBooleanCompiler":
@@ -470,21 +523,22 @@ class SingleSessionBooleanCompiler:
         bounds_min: tuple[float, float, float] | None = None,
         bounds_max: tuple[float, float, float] | None = None,
         voxel_mm: float = 1.0,
+        max_grid_dim: int = 96,
         header_text: str = "AI-Fab Single-Session Boolean",
     ) -> dict[str, Any]:
         """Materialize the final watertight 2-manifold STL exactly once at session end."""
         if not self._ops:
             raise ValueError("SingleSessionBooleanCompiler has 0 operations")
 
-        if self._use_manifold:
+        if self._prefer_manifold and not self._has_non_box_ops:
             acc = None
             for op, box in self._ops:
                 m = _box_to_manifold(box)
                 if acc is None:
                     acc = m
-                elif op == "union":
+                elif op == "union_box":
                     acc = acc + m
-                elif op == "subtract":
+                elif op == "subtract_box":
                     acc = acc - m
             mesh = acc.to_mesh()
             verts = np.asarray(mesh.vert_properties[:, :3], dtype=np.float64)
@@ -499,36 +553,54 @@ class SingleSessionBooleanCompiler:
 
         # Zero-dependency single-session analytical SDF + Kuhn Marching Tetrahedra
         if bounds_min is None or bounds_max is None:
-            pts = []
-            for _op, box in self._ops:
-                T = np.asarray(box.transform_4x4, dtype=np.float64)
-                hx, hy, hz = box.size_xyz_mm[0] * 0.5, box.size_xyz_mm[1] * 0.5, box.size_xyz_mm[2] * 0.5
-                cx, cy, cz = box.local_center_mm
-                for sx in (-hx, hx):
-                    for sy in (-hy, hy):
-                        for sz in (-hz, hz):
-                            p_w = T @ np.array([cx + sx, cy + sy, cz + sz, 1.0])
-                            pts.append(p_w[:3])
+            pts: list[np.ndarray] = []
+            for bmin, bmax in self._sdf_bounds:
+                pts.append(np.asarray(bmin, dtype=np.float64))
+                pts.append(np.asarray(bmax, dtype=np.float64))
+            for op, payload in self._ops:
+                if op in ("union_box", "subtract_box"):
+                    box: OrientedBox = payload
+                    T = np.asarray(box.transform_4x4, dtype=np.float64)
+                    hx, hy, hz = box.size_xyz_mm[0] * 0.5, box.size_xyz_mm[1] * 0.5, box.size_xyz_mm[2] * 0.5
+                    cx, cy, cz = box.local_center_mm
+                    for sx in (-hx, hx):
+                        for sy in (-hy, hy):
+                            for sz in (-hz, hz):
+                                p_w = T @ np.array([cx + sx, cy + sy, cz + sz, 1.0])
+                                pts.append(p_w[:3])
+            if not pts:
+                raise ValueError(
+                    "compile_to_stl requires explicit bounds_min/bounds_max when no box or bounded union_sdf is present"
+                )
             arr = np.asarray(pts, dtype=np.float64)
             pad = max(3.0, voxel_mm * 3.0)
             bounds_min = tuple(float(v) for v in (arr.min(axis=0) - pad))
             bounds_max = tuple(float(v) for v in (arr.max(axis=0) + pad))
 
         shape = tuple(
-            max(20, min(84, int(round((hi - lo) / voxel_mm)) + 1))
+            max(20, min(int(max_grid_dim), int(round((hi - lo) / voxel_mm)) + 1))
             for lo, hi in zip(bounds_min, bounds_max)
         )
 
         def combined_sdf(X: np.ndarray, Y: np.ndarray, Z: np.ndarray) -> np.ndarray:
             d: np.ndarray | None = None
-            for op, box in self._ops:
-                db = _sd_oriented_box(X, Y, Z, box)
-                if d is None:
-                    d = db
-                elif op == "union":
-                    d = np.minimum(d, db)
-                elif op == "subtract":
-                    d = np.maximum(d, -db)
+            for op, payload in self._ops:
+                if op == "union_box":
+                    db = _sd_oriented_box(X, Y, Z, payload)
+                    d = db if d is None else np.minimum(d, db)
+                elif op == "subtract_box":
+                    db = _sd_oriented_box(X, Y, Z, payload)
+                    d = -db if d is None else np.maximum(d, -db)
+                elif op == "union_sdf":
+                    ds = np.asarray(payload(X, Y, Z), dtype=np.float64)
+                    d = ds if d is None else np.minimum(d, ds)
+                elif op == "subtract_sdf":
+                    ds = np.asarray(payload(X, Y, Z), dtype=np.float64)
+                    d = -ds if d is None else np.maximum(d, -ds)
+                elif op == "clip_halfspace":
+                    nx, ny, nz, od = payload
+                    dc = nx * X + ny * Y + nz * Z - od
+                    d = dc if d is None else np.maximum(d, dc)
             assert d is not None
             # Simulation of Simplicity: keep grid vertices strictly away from 0-isosurface
             # so float32 STL export never collapses two distinct edge vertices onto one point.
