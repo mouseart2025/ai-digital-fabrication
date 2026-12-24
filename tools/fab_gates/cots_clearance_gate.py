@@ -636,25 +636,39 @@ def _default_port_corridor(port: dict[str, Any]) -> tuple[float, float, float]:
     kind = str(port.get("kind") or "").lower()
     pid = str(port.get("id") or "").lower()
 
-    if "usb" in kind or "usb" in pid:
-        w, h, length = 11.0, 6.5, 18.0
+    is_usb = "usb" in kind or "usb" in pid
+    is_grove = "grove" in kind or pid.startswith(("d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8", "d9", "i2c", "uart"))
+
+    if is_usb:
+        # Molded USB-C plug overmold envelope (14.0 x 8.2 mm) x 18.0 mm straight corridor
+        w, h, length = 14.0, 8.2, 18.0
     elif "jst_xh" in kind or "xh" in pid:
         w, h, length = 10.0, 7.5, 14.0
     elif "jst_ph" in kind or "jst" in kind or "ph" in pid:
         w, h, length = 8.0, 6.0, 12.0
     elif "xt30" in kind or "xt30" in pid:
         w, h, length = 11.0, 6.0, 16.0
-    elif "grove" in kind or pid.startswith(("d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8", "d9", "i2c", "uart")):
-        w, h, length = 9.5, 6.0, 14.0
+    elif is_grove:
+        # Grove 4-pin plug + cable bend clearance requires >= 16.0 mm straight corridor
+        w, h, length = 9.5, 6.0, 16.0
     elif "button" in kind or "switch" in kind or "btn" in pid:
         w, h, length = 4.0, 4.0, 8.0
     else:
         w, h, length = 6.0, 6.0, 12.0
 
     if isinstance(plug, list) and len(plug) == 2:
-        w, h = float(plug[0]), float(plug[1])
+        pw, ph = float(plug[0]), float(plug[1])
+        if is_usb and not port.get("allow_slim_plug"):
+            # Enforce molded USB-C overmold floor even on legacy 11.0x6.5 meta.json cards
+            w, h = max(pw, 14.0), max(ph, 8.2)
+        else:
+            w, h = pw, ph
     if isinstance(corridor, (int, float)):
-        length = float(corridor)
+        clen = float(corridor)
+        if is_grove and not port.get("allow_short_corridor"):
+            length = max(clen, 16.0)
+        else:
+            length = clen
     return w, h, length
 
 
@@ -702,14 +716,18 @@ def _check_port_corridor(
     world_u = _norm(_cross(world_v, world_ax))
 
     w, h, corridor_mm = _default_port_corridor(port)
-    # Use 85% of nominal plug envelope for ray bundle to avoid grazing chamfer edges
-    hw = (w * 0.5) * 0.9
-    hh = (h * 0.5) * 0.9
+    # Full plug-body swept corridor probe: inset by only 0.15 mm (<= 10% for tiny ports)
+    # so corner-clipping cutouts (e.g. 0.2 mm encroachment on 14.0x8.2 mm USB-C) cannot pass.
+    edge_inset = min(0.15, w * 0.1, h * 0.1)
+    hw = max(0.05, w * 0.5 - edge_inset)
+    hh = max(0.05, h * 0.5 - edge_inset)
     offsets = [
         (0.0, 0.0),
         (-hw, -hh), (0.0, -hh), (hw, -hh),
         (-hw, 0.0), (hw, 0.0),
         (-hw, hh), (0.0, hh), (hw, hh),
+        (-hw * 0.5, -hh * 0.5), (hw * 0.5, -hh * 0.5),
+        (-hw * 0.5, hh * 0.5), (hw * 0.5, hh * 0.5),
     ]
 
     t_start = 0.5
@@ -731,6 +749,7 @@ def _check_port_corridor(
             "status": "FAIL",
             "measured_mm": round(earliest_hit, 3),
             "required_mm": round(corridor_mm, 2),
+            "corridor_size_mm": [round(w, 2), round(h, 2), round(corridor_mm, 2)],
             "blocking_part": blocking_part,
             "hit_xyz_mm": [round(v, 2) for v in hit_point] if hit_point else None,
             "world_port_xyz_mm": [round(v, 2) for v in world_pos],
@@ -744,6 +763,7 @@ def _check_port_corridor(
         "status": "PASS",
         "measured_mm": round(corridor_mm, 2),
         "required_mm": round(corridor_mm, 2),
+        "corridor_size_mm": [round(w, 2), round(h, 2), round(corridor_mm, 2)],
         "world_port_xyz_mm": [round(v, 2) for v in world_pos],
         "world_axis": [round(v, 3) for v in world_ax],
         "detail": f"Port '{port['id']}' ({w:.1f}x{h:.1f}mm x {corridor_mm:.1f}mm corridor) unobstructed",

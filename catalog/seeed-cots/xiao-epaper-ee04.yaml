@@ -7,10 +7,10 @@ evidence_level: "E1_wiki_only"
 extends: "bases/xiao-series-base.yaml"
 
 envelope_mm:
-  length: 55.0
-  width: 30.0
+  length: 80.0
+  width: 43.84
   thickness_pcb: 1.2
-  max_height_with_components: 7.0
+  max_height_with_components: 9.02
   notes: "集成 XIAO ESP32-S3 Plus、24-pin & 50-pin 0.5mm FPC 墨水屏接口、锂电充电与 3 个用户侧按键；具体孔距与板边在紧配外壳前建议核对官方图纸或实物卡尺。"
 
 mounting_holes:

@@ -47,3 +47,4 @@ model_3d:
   glb_size_kb: 99.2
   glb_tris: 0
   source: "Seeed Studio Official GrabCAD (normalized Z-Up -> glTF Y-Up)"
+  bbox_override_reason: "Official Seeed STEP/GLB includes the 14.1 mm extended FPC ribbon tail beyond the 79.0 mm glass panel."

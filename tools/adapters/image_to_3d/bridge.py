@@ -75,6 +75,28 @@ class ImageTo3DResult:
     error: str | None = None
 
 
+RESTRICTED_BACKEND_WARNINGS: tuple[tuple[str, str], ...] = (
+    (
+        "hunyuan",
+        "LICENSE_NOTICE: Hunyuan3D 2.1 uses Tencent Community License (territorial exclusions: EU/UK/South Korea; MAU cap). Prefer MIT-licensed TRELLIS.2 (`trellis2-cli`) for global commercial deployments.",
+    ),
+    (
+        "partfield",
+        "LICENSE_NOTICE: PartField is licensed under NVIDIA Non-Commercial License and must not be enabled as a commercial default.",
+    ),
+    (
+        "rmbg",
+        "LICENSE_NOTICE: briaai/RMBG-1.4 is CC-BY-NC-4.0 (non-commercial); replace foreground segmentation weights before commercial use.",
+    ),
+)
+
+
+def check_backend_license_warnings(backend_name: str) -> list[str]:
+    """Return compliance warnings if an Image-to-3D backend uses restricted/non-commercial weights."""
+    low = (backend_name or "").lower()
+    return [msg for token, msg in RESTRICTED_BACKEND_WARNINGS if token in low]
+
+
 def probe_image_to_3d_cli(manifest_path: Path | None = None) -> ImageTo3DProbe:
     """Strictly read-only probe for local Image-to-3D CLI or BYOK env keys."""
     mpath = manifest_path or (_THIS_DIR / "adapter.json")
@@ -82,26 +104,37 @@ def probe_image_to_3d_cli(manifest_path: Path | None = None) -> ImageTo3DProbe:
     hints = manifest.get("install_hints") or {}
     hint = str(hints.get("macos") or hints.get("linux") or "")
 
-    byok_keys = [k for k in ("TRIPO_API_KEY", "MESHY_API_KEY", "HUNYUAN3D_ENDPOINT") if os.environ.get(k)]
+    byok_keys = [k for k in ("TRELLIS2_ENDPOINT", "TRIPO_API_KEY", "MESHY_API_KEY", "HUNYUAN3D_ENDPOINT") if os.environ.get(k)]
+    lic_warnings: list[str] = []
+    if "HUNYUAN3D_ENDPOINT" in byok_keys:
+        lic_warnings.append(
+            "LICENSE_NOTICE: HUNYUAN3D_ENDPOINT detected — Hunyuan3D 2.1 uses Tencent Community License "
+            "(excludes EU/UK/South Korea, MAU cap). Prefer MIT-licensed TRELLIS.2 for unrestricted commercial use."
+        )
 
     cli_env = os.environ.get("IMAGE_TO_3D_CLI")
     if cli_env and os.path.isfile(cli_env) and os.access(cli_env, os.X_OK):
+        bname = Path(cli_env).name
+        lic_warnings.extend(check_backend_license_warnings(bname))
         return ImageTo3DProbe(
             available=True,
             binary=cli_env,
-            backend=Path(cli_env).name,
+            backend=bname,
             byok_env_present=byok_keys,
+            warnings=lic_warnings,
             fallback_to=str(manifest.get("fallback_to", FALLBACK_TOOL)),
         )
 
-    for bname in ("hunyuan3d-cli", "tripo-cli", "meshy-cli"):
+    for bname in ("trellis2-cli", "tripo-cli", "meshy-cli", "hunyuan3d-cli"):
         hit = shutil.which(bname)
         if hit:
+            lic_warnings.extend(check_backend_license_warnings(bname))
             return ImageTo3DProbe(
                 available=True,
                 binary=hit,
                 backend=bname,
                 byok_env_present=byok_keys,
+                warnings=lic_warnings,
                 fallback_to=str(manifest.get("fallback_to", FALLBACK_TOOL)),
             )
 
@@ -295,7 +328,7 @@ class ImageTo3DBridge:
             dur_ms = int((time.monotonic() - t0) * 1000)
             ok = (proc.returncode == 0) and out_mesh.is_file()
             hygiene: MeshHygiene | None = None
-            warnings: list[str] = []
+            warnings: list[str] = check_backend_license_warnings(Path(binary).name)
             if ok and out_mesh.suffix.lower() == ".stl":
                 hygiene = inspect_stl_mesh(out_mesh, target_height_mm=target_height_mm)
                 if hygiene.looks_unit_cube:

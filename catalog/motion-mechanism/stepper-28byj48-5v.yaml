@@ -43,3 +43,4 @@ model_3d:
   glb_size_kb: 28.19
   glb_tris: 0
   source: "ai-digital-fabrication parametric glTF 2.0 (Z-Up -> glTF Y-Up)"
+  bbox_override_reason: "GLB includes 42.0 mm mounting-ear flange span and 31.9 mm blue wire-exit boss around the 28.0 mm motor can."

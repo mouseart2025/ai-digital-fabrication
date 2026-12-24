@@ -1,6 +1,6 @@
 {
   "id": "image_to_3d",
-  "name": "Image-to-3D Organic Shell Adapter (Hunyuan3D / Tripo / Meshy CLI)",
+  "name": "Image-to-3D Organic Shell Adapter (TRELLIS.2 MIT / Tripo / Meshy / Hunyuan3D CLI)",
   "domain": "cad",
   "capabilities": [
     "cad.image_to_3d_mesh",
@@ -9,7 +9,37 @@
   "profiles": [
     "fablab-full"
   ],
-  "license": "Apache-2.0 / Commercial-API-BYOK",
+  "license": "MIT (TRELLIS.2 preferred) / Commercial-API-BYOK",
+  "license_policy": {
+    "preferred_open_weights": [
+      {
+        "model": "TRELLIS.2-4B",
+        "license": "MIT",
+        "commercial_safe": true,
+        "notes": "Preferred self-hosted open-weights backend for commercial and global deployments (RES-0027)."
+      }
+    ],
+    "restricted_weights_warnings": [
+      {
+        "model": "Hunyuan3D-2.1",
+        "license": "Tencent Community License",
+        "commercial_safe": false,
+        "notes": "Territorial exclusions (EU/UK/South Korea) and MAU caps; never ship as silent default."
+      },
+      {
+        "model": "PartField",
+        "license": "NVIDIA Non-Commercial",
+        "commercial_safe": false,
+        "notes": "Non-commercial research only; blocked for commercial defaults."
+      },
+      {
+        "model": "briaai/RMBG-1.4",
+        "license": "CC-BY-NC-4.0",
+        "commercial_safe": false,
+        "notes": "Non-commercial background removal weights often auto-downloaded by TripoSG/PartCrafter; replace with commercial-safe segmentation."
+      }
+    ]
+  },
   "isolation": "subprocess",
   "read_only_default": true,
   "min_version": "0.1.0",
@@ -17,12 +47,14 @@
   "fallback_to": "tools/fab_cad/organic_shell.py",
   "probe": {
     "binaries": [
-      "hunyuan3d-cli",
+      "trellis2-cli",
       "tripo-cli",
-      "meshy-cli"
+      "meshy-cli",
+      "hunyuan3d-cli"
     ],
     "env_vars": [
       "IMAGE_TO_3D_CLI",
+      "TRELLIS2_ENDPOINT",
       "TRIPO_API_KEY",
       "MESHY_API_KEY",
       "HUNYUAN3D_ENDPOINT"
@@ -34,8 +66,8 @@
     "run_version_probe": true
   },
   "install_hints": {
-    "macos": "Optional: install a local/BYOK Image-to-3D CLI (hunyuan3d-cli / tripo-cli / meshy-cli) or set IMAGE_TO_3D_CLI, then pipe its raw STL into tools/fab_cad/organic_shell.py:build_organic_shell_from_stl().",
-    "linux": "Optional: install a local/BYOK Image-to-3D CLI or set IMAGE_TO_3D_CLI; core repo falls back cleanly to pure-NumPy 3D SDF in tools/fab_cad/organic_shell.py.",
+    "macos": "Optional: install MIT-licensed trellis2-cli (preferred open-weights) or a BYOK CLI (tripo-cli / meshy-cli), or set IMAGE_TO_3D_CLI, then pipe its raw STL into tools/fab_cad/organic_shell.py:build_organic_shell_from_stl().",
+    "linux": "Optional: install trellis2-cli (MIT preferred) or set IMAGE_TO_3D_CLI; core repo falls back cleanly to pure-NumPy 3D SDF in tools/fab_cad/organic_shell.py.",
     "windows": "Optional: configure IMAGE_TO_3D_CLI or BYOK API key; otherwise use tools/fab_cad/organic_shell.py directly with zero external dependencies."
   }
 }

@@ -24,6 +24,22 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
+try:
+    import numpy as np  # type: ignore
+
+    HAS_NUMPY = True
+except Exception:
+    np = None  # type: ignore
+    HAS_NUMPY = False
+
+try:
+    import trimesh  # type: ignore
+
+    HAS_TRIMESH = True
+except Exception:
+    trimesh = None  # type: ignore
+    HAS_TRIMESH = False
+
 
 def _qpt(pt: tuple[float, float, float], ndigits: int = 4) -> tuple[int, int, int]:
     s = 10 ** ndigits
@@ -69,9 +85,363 @@ def load_print_orientations(path: Path) -> dict[str, tuple[float, float, float]]
     return out
 
 
+
+def _ray_tri_intersect_py(
+    origin: tuple[float, float, float],
+    direction: tuple[float, float, float],
+    v0: tuple[float, float, float],
+    v1: tuple[float, float, float],
+    v2: tuple[float, float, float],
+) -> float | None:
+    """Pure-Python Möller–Trumbore ray-triangle intersection returning t > 1e-4 or None."""
+    e1x, e1y, e1z = v1[0] - v0[0], v1[1] - v0[1], v1[2] - v0[2]
+    e2x, e2y, e2z = v2[0] - v0[0], v2[1] - v0[1], v2[2] - v0[2]
+    px = direction[1] * e2z - direction[2] * e2y
+    py = direction[2] * e2x - direction[0] * e2z
+    pz = direction[0] * e2y - direction[1] * e2x
+    det = e1x * px + e1y * py + e1z * pz
+    if abs(det) < 1e-9:
+        return None
+    inv_det = 1.0 / det
+    tx, ty, tz = origin[0] - v0[0], origin[1] - v0[1], origin[2] - v0[2]
+    u = (tx * px + ty * py + tz * pz) * inv_det
+    if u < -1e-6 or u > 1.0 + 1e-6:
+        return None
+    qx = ty * e1z - tz * e1y
+    qy = tz * e1x - tx * e1z
+    qz = tx * e1y - ty * e1x
+    v = (direction[0] * qx + direction[1] * qy + direction[2] * qz) * inv_det
+    if v < -1e-6 or u + v > 1.0 + 1e-6:
+        return None
+    t = (e2x * qx + e2y * qy + e2z * qz) * inv_det
+    return t if t > 1e-4 else None
+
+
+def analyze_wall_thickness(
+    valid_tris: list[tuple[tuple[float, float, float], tuple[float, float, float], tuple[float, float, float]]],
+    normals: list[tuple[float, float, float]],
+    tri_vids: list[tuple[int, int, int]],
+    *,
+    min_wall_fail_mm: float = 0.8,
+    min_wall_warn_mm: float = 1.2,
+    cone_angle_deg: float = 15.0,
+    opposing_dot_max: float = -0.25,
+    max_samples: int = 500,
+) -> dict[str, Any]:
+    """True normal wall-thickness audit using adaptive cone + 1-ring exclusion + opposing-normal filter.
+
+    Tri-state per sampled face:
+      - ``pass``: true opposing-wall normal thickness >= ``min_wall_warn_mm``
+      - ``thin_wall``: true opposing-wall normal thickness < ``min_wall_warn_mm`` (FAIL if < ``min_wall_fail_mm``)
+      - ``uncovered``: no valid opposing-normal hit (never falsely flagged as thin wall)
+
+    Pure Python/NumPy core with optional MIT ``trimesh`` BVH acceleration on large meshes (>2000 tris).
+    Never imports GPL ``pymeshlab``.
+    """
+    n_valid = len(valid_tris)
+    if n_valid == 0:
+        return {
+            "engine": "python",
+            "status": "UNCOVERED",
+            "sampled_faces": 0,
+            "pass_faces": 0,
+            "thin_wall_faces": 0,
+            "uncovered_faces": 0,
+            "min_wall_mm": None,
+            "fail_threshold_mm": round(min_wall_fail_mm, 3),
+            "warn_threshold_mm": round(min_wall_warn_mm, 3),
+            "hotspots": [],
+        }
+
+    # Build 1-ring vertex-to-face adjacency to exclude adjacent faces at sharp corners & chamfers
+    vert_to_faces: dict[int, list[int]] = defaultdict(list)
+    for fi, (ia, ib, ic) in enumerate(tri_vids):
+        vert_to_faces[ia].append(fi)
+        vert_to_faces[ib].append(fi)
+        vert_to_faces[ic].append(fi)
+
+    # Deterministic face sampling
+    if n_valid <= max_samples:
+        sample_indices = list(range(n_valid))
+    else:
+        stride = n_valid / float(max_samples)
+        sample_indices = [int(k * stride) for k in range(max_samples)]
+
+    cos_c = math.cos(math.radians(cone_angle_deg))
+    sin_c = math.sin(math.radians(cone_angle_deg))
+
+    def _cone_dirs(nx: float, ny: float, nz: float) -> list[tuple[tuple[float, float, float], float]]:
+        inw = (-nx, -ny, -nz)
+        # Tangent basis (u, v) orthogonal to inward normal
+        ref = (0.0, 1.0, 0.0) if abs(inw[0]) > 0.7 else (1.0, 0.0, 0.0)
+        ux = inw[1] * ref[2] - inw[2] * ref[1]
+        uy = inw[2] * ref[0] - inw[0] * ref[2]
+        uz = inw[0] * ref[1] - inw[1] * ref[0]
+        ul = math.sqrt(ux * ux + uy * uy + uz * uz) or 1.0
+        ux, uy, uz = ux / ul, uy / ul, uz / ul
+        vx = inw[1] * uz - inw[2] * uy
+        vy = inw[2] * ux - inw[0] * uz
+        vz = inw[0] * uy - inw[1] * ux
+        dirs = [(inw, 1.0)]
+        for sx, sy in ((1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)):
+            dx = inw[0] * cos_c + (sx * ux + sy * vx) * sin_c
+            dy = inw[1] * cos_c + (sx * uy + sy * vy) * sin_c
+            dz = inw[2] * cos_c + (sx * uz + sy * vz) * sin_c
+            dl = math.sqrt(dx * dx + dy * dy + dz * dz) or 1.0
+            dirs.append(((dx / dl, dy / dl, dz / dl), cos_c))
+        return dirs
+
+    engine = "python"
+    min_wall: float | None = None
+    pass_faces = 0
+    thin_fail_faces = 0
+    thin_warn_faces = 0
+    uncovered_faces = 0
+    hotspots: list[dict[str, Any]] = []
+
+    use_trimesh_bvh = False
+    tm_intersector = None
+    if HAS_TRIMESH and HAS_NUMPY and n_valid > 2000:
+        try:
+            tm_verts = np.asarray(valid_tris, dtype=np.float64).reshape(-1, 3)
+            tm_faces = np.arange(n_valid * 3, dtype=np.int64).reshape(-1, 3)
+            tm_mesh = trimesh.Trimesh(vertices=tm_verts, faces=tm_faces, process=False)
+            tm_intersector = tm_mesh.ray
+            use_trimesh_bvh = True
+            engine = "trimesh_bvh"
+        except Exception:
+            use_trimesh_bvh = False
+            tm_intersector = None
+
+    if use_trimesh_bvh and tm_intersector is not None and HAS_NUMPY:
+        # Batch all cone rays through trimesh BVH
+        norm_arr = np.asarray(normals, dtype=np.float64)
+        ray_origins_list: list[tuple[float, float, float]] = []
+        ray_dirs_list: list[tuple[float, float, float]] = []
+        ray_meta: list[tuple[int, float]] = []  # (sample_slot, cos_proj)
+        sample_centroids: list[tuple[float, float, float]] = []
+        sample_excl: list[set[int]] = []
+
+        for slot, fi in enumerate(sample_indices):
+            v0, v1, v2 = valid_tris[fi]
+            cx = (v0[0] + v1[0] + v2[0]) / 3.0
+            cy = (v0[1] + v1[1] + v2[1]) / 3.0
+            cz = (v0[2] + v1[2] + v2[2]) / 3.0
+            sample_centroids.append((cx, cy, cz))
+            nx, ny, nz = normals[fi]
+            orig = (cx - 1e-3 * nx, cy - 1e-3 * ny, cz - 1e-3 * nz)
+            ia, ib, ic = tri_vids[fi]
+            excl = set(vert_to_faces[ia]) | set(vert_to_faces[ib]) | set(vert_to_faces[ic])
+            sample_excl.append(excl)
+            for dvec, cproj in _cone_dirs(nx, ny, nz):
+                ray_origins_list.append(orig)
+                ray_dirs_list.append(dvec)
+                ray_meta.append((slot, cproj))
+
+        ro_arr = np.asarray(ray_origins_list, dtype=np.float64)
+        rd_arr = np.asarray(ray_dirs_list, dtype=np.float64)
+        locs, idx_ray, idx_tri = tm_intersector.intersects_location(ro_arr, rd_arr, multiple_hits=True)
+        best_per_slot: list[float | None] = [None] * len(sample_indices)
+        for loc, r_i, t_j in zip(locs, idx_ray, idx_tri):
+            slot, cproj = ray_meta[int(r_i)]
+            fi = sample_indices[slot]
+            tj = int(t_j)
+            if tj in sample_excl[slot]:
+                continue
+            if float(np.dot(norm_arr[fi], norm_arr[tj])) >= opposing_dot_max:
+                continue
+            dist = float(np.linalg.norm(loc - ro_arr[int(r_i)]))
+            if dist <= 1e-4:
+                continue
+            thick = dist * cproj
+            cur = best_per_slot[slot]
+            if cur is None or thick < cur:
+                best_per_slot[slot] = thick
+
+        for slot, thick in enumerate(best_per_slot):
+            if thick is None:
+                uncovered_faces += 1
+                continue
+            if min_wall is None or thick < min_wall:
+                min_wall = thick
+            if thick < min_wall_fail_mm:
+                thin_fail_faces += 1
+                hotspots.append({
+                    "point_mm": [round(v, 2) for v in sample_centroids[slot]],
+                    "thickness_mm": round(thick, 3),
+                    "severity": "FAIL",
+                })
+            elif thick < min_wall_warn_mm:
+                thin_warn_faces += 1
+                hotspots.append({
+                    "point_mm": [round(v, 2) for v in sample_centroids[slot]],
+                    "thickness_mm": round(thick, 3),
+                    "severity": "WARN",
+                })
+            else:
+                pass_faces += 1
+
+    elif HAS_NUMPY:
+        engine = "numpy"
+        tris_arr = np.asarray(valid_tris, dtype=np.float64)
+        v0_all = tris_arr[:, 0, :]
+        e1_all = tris_arr[:, 1, :] - v0_all
+        e2_all = tris_arr[:, 2, :] - v0_all
+        norm_arr = np.asarray(normals, dtype=np.float64)
+
+        for fi in sample_indices:
+            v0, v1, v2 = valid_tris[fi]
+            cx = (v0[0] + v1[0] + v2[0]) / 3.0
+            cy = (v0[1] + v1[1] + v2[1]) / 3.0
+            cz = (v0[2] + v1[2] + v2[2]) / 3.0
+            nx, ny, nz = normals[fi]
+            orig = np.array([cx - 1e-3 * nx, cy - 1e-3 * ny, cz - 1e-3 * nz], dtype=np.float64)
+            ia, ib, ic = tri_vids[fi]
+            excl = set(vert_to_faces[ia]) | set(vert_to_faces[ib]) | set(vert_to_faces[ic])
+
+            # Pre-filter to opposing-normal faces not in 1-ring
+            opp_mask = (norm_arr @ norm_arr[fi]) < opposing_dot_max
+            for ef in excl:
+                opp_mask[ef] = False
+            cand_idx = np.flatnonzero(opp_mask)
+            if len(cand_idx) == 0:
+                uncovered_faces += 1
+                continue
+
+            cv0 = v0_all[cand_idx]
+            ce1 = e1_all[cand_idx]
+            ce2 = e2_all[cand_idx]
+            tvec = orig - cv0
+
+            best_thick: float | None = None
+            for dvec, cproj in _cone_dirs(nx, ny, nz):
+                d = np.array(dvec, dtype=np.float64)
+                pvec = np.cross(d, ce2)
+                det = np.einsum("ij,ij->i", ce1, pvec)
+                m = np.abs(det) > 1e-9
+                if not np.any(m):
+                    continue
+                inv_det = np.zeros_like(det)
+                inv_det[m] = 1.0 / det[m]
+                u = np.einsum("ij,ij->i", tvec, pvec) * inv_det
+                m &= (u >= -1e-6) & (u <= 1.0 + 1e-6)
+                if not np.any(m):
+                    continue
+                qvec = np.cross(tvec, ce1)
+                v = np.einsum("ij,j->i", qvec, d) * inv_det
+                m &= (v >= -1e-6) & (u + v <= 1.0 + 1e-6)
+                if not np.any(m):
+                    continue
+                t = np.einsum("ij,ij->i", ce2, qvec) * inv_det
+                m &= t > 1e-4
+                if not np.any(m):
+                    continue
+                thick = float(np.min(t[m])) * cproj
+                if best_thick is None or thick < best_thick:
+                    best_thick = thick
+
+            if best_thick is None:
+                uncovered_faces += 1
+                continue
+            if min_wall is None or best_thick < min_wall:
+                min_wall = best_thick
+            if best_thick < min_wall_fail_mm:
+                thin_fail_faces += 1
+                hotspots.append({
+                    "point_mm": [round(cx, 2), round(cy, 2), round(cz, 2)],
+                    "thickness_mm": round(best_thick, 3),
+                    "severity": "FAIL",
+                })
+            elif best_thick < min_wall_warn_mm:
+                thin_warn_faces += 1
+                hotspots.append({
+                    "point_mm": [round(cx, 2), round(cy, 2), round(cz, 2)],
+                    "thickness_mm": round(best_thick, 3),
+                    "severity": "WARN",
+                })
+            else:
+                pass_faces += 1
+    else:
+        # Pure Python fallback
+        for fi in sample_indices:
+            v0, v1, v2 = valid_tris[fi]
+            cx = (v0[0] + v1[0] + v2[0]) / 3.0
+            cy = (v0[1] + v1[1] + v2[1]) / 3.0
+            cz = (v0[2] + v1[2] + v2[2]) / 3.0
+            nx, ny, nz = normals[fi]
+            orig = (cx - 1e-3 * nx, cy - 1e-3 * ny, cz - 1e-3 * nz)
+            ia, ib, ic = tri_vids[fi]
+            excl = set(vert_to_faces[ia]) | set(vert_to_faces[ib]) | set(vert_to_faces[ic])
+            cand_indices = [
+                j for j in range(n_valid)
+                if j not in excl and (nx * normals[j][0] + ny * normals[j][1] + nz * normals[j][2]) < opposing_dot_max
+            ]
+            if not cand_indices:
+                uncovered_faces += 1
+                continue
+            best_thick = None
+            for dvec, cproj in _cone_dirs(nx, ny, nz):
+                for j in cand_indices:
+                    t = _ray_tri_intersect_py(orig, dvec, valid_tris[j][0], valid_tris[j][1], valid_tris[j][2])
+                    if t is not None:
+                        thick = t * cproj
+                        if best_thick is None or thick < best_thick:
+                            best_thick = thick
+            if best_thick is None:
+                uncovered_faces += 1
+                continue
+            if min_wall is None or best_thick < min_wall:
+                min_wall = best_thick
+            if best_thick < min_wall_fail_mm:
+                thin_fail_faces += 1
+                hotspots.append({
+                    "point_mm": [round(cx, 2), round(cy, 2), round(cz, 2)],
+                    "thickness_mm": round(best_thick, 3),
+                    "severity": "FAIL",
+                })
+            elif best_thick < min_wall_warn_mm:
+                thin_warn_faces += 1
+                hotspots.append({
+                    "point_mm": [round(cx, 2), round(cy, 2), round(cz, 2)],
+                    "thickness_mm": round(best_thick, 3),
+                    "severity": "WARN",
+                })
+            else:
+                pass_faces += 1
+
+    hotspots.sort(key=lambda h: h["thickness_mm"])
+    if thin_fail_faces > 0:
+        w_status = "FAIL"
+    elif thin_warn_faces > 0:
+        w_status = "WARN"
+    elif pass_faces == 0:
+        w_status = "UNCOVERED"
+    else:
+        w_status = "PASS"
+
+    return {
+        "engine": engine,
+        "status": w_status,
+        "sampled_faces": len(sample_indices),
+        "pass_faces": pass_faces,
+        "thin_wall_faces": thin_fail_faces + thin_warn_faces,
+        "thin_fail_faces": thin_fail_faces,
+        "thin_warn_faces": thin_warn_faces,
+        "uncovered_faces": uncovered_faces,
+        "min_wall_mm": round(min_wall, 3) if min_wall is not None else None,
+        "fail_threshold_mm": round(min_wall_fail_mm, 3),
+        "warn_threshold_mm": round(min_wall_warn_mm, 3),
+        "hotspots": hotspots[:10],
+    }
+
+
 def analyze_stl_dfm(
     stl_path: Path,
     print_rotation_deg: tuple[float, float, float] | None = None,
+    *,
+    check_wall_thickness: bool = True,
+    min_wall_fail_mm: float = 0.8,
+    min_wall_warn_mm: float = 1.2,
 ) -> dict[str, Any]:
     """Run full topology, normal, volume, and FDM overhang DFM analysis on a binary STL."""
     data = stl_path.read_bytes()
@@ -111,6 +481,9 @@ def analyze_stl_dfm(
     max_x = max_y = max_z = float("-inf")
     max_r_xy = 0.0
     tri_records: list[tuple[float, float, float]] = []  # (area, nz, tri_min_z)
+    wt_tris: list[tuple[tuple[float, float, float], tuple[float, float, float], tuple[float, float, float]]] = []
+    wt_normals: list[tuple[float, float, float]] = []
+    wt_vids: list[tuple[int, int, int]] = []
     flat_down_tris: list[tuple[tuple[float, float, float], tuple[float, float, float], tuple[float, float, float], float, float]] = []
     flat_up_tris: list[tuple[tuple[float, float, float], tuple[float, float, float], tuple[float, float, float], float, float]] = []
     vert_adj_min_z: dict[tuple[int, int, int], float] = {}
@@ -186,6 +559,10 @@ def analyze_stl_dfm(
         i0, i1, i2 = _vid(q0), _vid(q1), _vid(q2)
         _dsu_union(i0, i1)
         _dsu_union(i1, i2)
+        if area >= 1e-6:
+            wt_tris.append((v0, v1, v2))
+            wt_normals.append((cx / clen, cy / clen, cz / clen))
+            wt_vids.append((i0, i1, i2))
         for a, b in ((q0, q1), (q1, q2), (q2, q0)):
             key = (a, b) if a <= b else (b, a)
             edge_counts[key] += 1
@@ -422,6 +799,17 @@ def analyze_stl_dfm(
         "bottom_contact_area_mm2": round(bottom_contact_area, 2),
         "bottom_contact_ratio": bottom_contact_ratio,
         "print_rotation_deg": [round(rot[0], 2), round(rot[1], 2), round(rot[2], 2)] if rot is not None else [0.0, 0.0, 0.0],
+        "wall_thickness": (
+            analyze_wall_thickness(
+                wt_tris,
+                wt_normals,
+                wt_vids,
+                min_wall_fail_mm=min_wall_fail_mm,
+                min_wall_warn_mm=min_wall_warn_mm,
+            )
+            if check_wall_thickness
+            else None
+        ),
         "bbox_min_mm": [round(min_x, 2), round(min_y, 2), round(min_z, 2)],
         "bbox_max_mm": [round(max_x, 2), round(max_y, 2), round(max_z, 2)],
         "size_mm": [round(max_x - min_x, 2), round(max_y - min_y, 2), round(max_z - min_z, 2)],
@@ -611,6 +999,10 @@ def run_dfm_gate(
     allow_multi_body: bool = False,
     allow_supports: bool = False,
     print_orientations: dict[str, tuple[float, float, float]] | None = None,
+    *,
+    check_wall_thickness: bool = True,
+    min_wall_fail_mm: float = 0.8,
+    min_wall_warn_mm: float = 1.2,
 ) -> dict[str, Any]:
     """Run full v0.9.1 DFM topology/connected-shell/normal/overhang/flat-island/envelope audit."""
     if not stl_paths:
@@ -623,7 +1015,15 @@ def run_dfm_gate(
         rot = orient_map.get(p.name)
         if rot is not None and any(abs(a) > 1e-6 for a in rot):
             applied_orientations[p.name] = [round(rot[0], 2), round(rot[1], 2), round(rot[2], 2)]
-        files.append(analyze_stl_dfm(p, print_rotation_deg=rot))
+        files.append(
+            analyze_stl_dfm(
+                p,
+                print_rotation_deg=rot,
+                check_wall_thickness=check_wall_thickness,
+                min_wall_fail_mm=min_wall_fail_mm,
+                min_wall_warn_mm=min_wall_warn_mm,
+            )
+        )
     total_open = sum(f["open_edges"] for f in files)
     total_over2 = sum(f["non_manifold_edges"] for f in files)
     total_wind = sum(f["winding_mismatches"] for f in files)
@@ -708,10 +1108,32 @@ def run_dfm_gate(
                 "reason": "gear_overhang_ge_500mm2" if (is_gear_part and max_a >= 500.0) else "extreme_island_ge_1500mm2",
             })
 
+    thin_wall_fail_parts = [
+        {
+            "file": f["file"],
+            "min_wall_mm": f["wall_thickness"]["min_wall_mm"],
+            "thin_fail_faces": f["wall_thickness"]["thin_fail_faces"],
+            "hotspots": f["wall_thickness"]["hotspots"][:5],
+        }
+        for f in files
+        if f.get("wall_thickness") and f["wall_thickness"]["status"] == "FAIL"
+    ]
+    thin_wall_warn_parts = [
+        {
+            "file": f["file"],
+            "min_wall_mm": f["wall_thickness"]["min_wall_mm"],
+            "thin_warn_faces": f["wall_thickness"]["thin_warn_faces"],
+            "hotspots": f["wall_thickness"]["hotspots"][:5],
+        }
+        for f in files
+        if f.get("wall_thickness") and f["wall_thickness"]["status"] == "WARN"
+    ]
+
     if (
         total_open > 0
         or bad_normals
         or envelope_violations
+        or thin_wall_fail_parts
         or (disconnected_parts and not allow_multi_body)
         or (unsupported_flat_overhang_parts and not allow_supports)
         or (cantilever_overhang_rib_parts and not allow_supports)
@@ -724,6 +1146,27 @@ def run_dfm_gate(
         status = "PASS"
 
     hints: list[str] = []
+    if thin_wall_fail_parts:
+        tw_desc = "; ".join(
+            f"{p['file']} (min={p['min_wall_mm']} mm < {min_wall_fail_mm} mm, "
+            f"hotspot={p['hotspots'][0]['point_mm'] if p['hotspots'] else 'n/a'})"
+            for p in thin_wall_fail_parts
+        )
+        hints.append(
+            f"MIN_WALL_THICKNESS [FAIL]: {tw_desc}. True opposing-normal wall thickness is below "
+            f"the {min_wall_fail_mm} mm FDM printable floor (sloped faces or shell offsets thinned locally). "
+            "Thicken the wall normal to the surface (not just horizontal XY offset) to >= 1.6-2.4 mm."
+        )
+    if thin_wall_warn_parts:
+        tw_w_desc = "; ".join(
+            f"{p['file']} (min={p['min_wall_mm']} mm < {min_wall_warn_mm} mm, "
+            f"hotspot={p['hotspots'][0]['point_mm'] if p['hotspots'] else 'n/a'})"
+            for p in thin_wall_warn_parts
+        )
+        hints.append(
+            f"MIN_WALL_THICKNESS [WARN]: {tw_w_desc}. Local opposing-normal wall thickness is under "
+            f"{min_wall_warn_mm} mm (< 3 perimeters with a 0.4 mm nozzle); reinforce before physical printing."
+        )
     if extreme_overhang_parts and allow_supports:
         ex_items = [
             f"{p['file']} (max={p['max_island_area_mm2']} mm2, {p['reason']})"
@@ -869,6 +1312,8 @@ def run_dfm_gate(
         "cantilever_overhang_rib_parts": cantilever_overhang_rib_parts,
         "fragile_vertical_pin_parts": fragile_vertical_pin_parts,
         "low_bottom_contact_parts": low_contact_parts,
+        "thin_wall_fail_parts": thin_wall_fail_parts,
+        "thin_wall_warn_parts": thin_wall_warn_parts,
         "mechanical_checklist_hints": hints,
         "files": files,
     }
@@ -903,6 +1348,23 @@ def main() -> int:
         default=None,
         help="Optional JSON file (guide/manifest.json with parts[].print_rotation_deg or {filename: [rx, ry, rz]} map) to rotate parts into print orientation before overhang/bed checks",
     )
+    ap.add_argument(
+        "--min-wall-fail",
+        type=float,
+        default=0.8,
+        help="Hard-FAIL threshold (mm) for true normal wall thickness (default: 0.8 mm)",
+    )
+    ap.add_argument(
+        "--min-wall-warn",
+        type=float,
+        default=1.2,
+        help="WARN threshold (mm) for true normal wall thickness (default: 1.2 mm)",
+    )
+    ap.add_argument(
+        "--skip-wall-thickness",
+        action="store_true",
+        help="Skip true normal wall-thickness ray audit",
+    )
     args = ap.parse_args()
 
     stls: list[Path] = []
@@ -920,6 +1382,9 @@ def main() -> int:
         allow_multi_body=args.allow_multi_body,
         allow_supports=args.allow_supports,
         print_orientations=orientations,
+        check_wall_thickness=not args.skip_wall_thickness,
+        min_wall_fail_mm=args.min_wall_fail,
+        min_wall_warn_mm=args.min_wall_warn,
     )
     summary = {k: v for k, v in res.items() if k != "files"}
     print(json.dumps(summary, ensure_ascii=False, indent=2))

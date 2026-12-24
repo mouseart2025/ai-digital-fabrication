@@ -72,12 +72,189 @@ def parse_top_level_yaml(text: str) -> dict[str, str]:
     return data
 
 
+
+def parse_yaml_section_floats(raw_text: str, section_name: str) -> dict[str, float]:
+    """Extract indented numeric `key: value` pairs strictly inside a top-level YAML section."""
+    out: dict[str, float] = {}
+    in_sec = False
+    for line in raw_text.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if not line.startswith((" ", "\t")):
+            in_sec = line.startswith(f"{section_name}:")
+            continue
+        if in_sec:
+            m = re.match(r"^\s+([a-zA-Z0-9_]+):\s*([0-9]+(?:\.[0-9]+)?)", line)
+            if m:
+                out[m.group(1)] = float(m.group(2))
+    return out
+
+
+def extract_expected_3axis_mm(env_dims: dict[str, float]) -> list[float] | None:
+    """Derive sorted descending 3-axis envelope [d_max, d_mid, d_min] from a YAML `envelope_mm` dict."""
+    if not env_dims:
+        return None
+
+    # Circular components (bearings, steppers, round displays)
+    circ_d = (
+        env_dims.get("official_shell_cradle_diameter")
+        or env_dims.get("outer_diameter")
+        or env_dims.get("diameter")
+        or env_dims.get("body_diameter")
+    )
+    if circ_d and not (env_dims.get("length") and env_dims.get("width") and env_dims.get("length") != env_dims.get("width")):
+        hz = (
+            env_dims.get("total_height_with_actuator")
+            or env_dims.get("max_height_with_components")
+            or (
+                (env_dims["body_height"] + env_dims["shaft_length"])
+                if ("body_height" in env_dims and "shaft_length" in env_dims)
+                else None
+            )
+            or env_dims.get("body_height")
+            or env_dims.get("height")
+            or (env_dims.get("width") if "outer_diameter" in env_dims else None)
+            or env_dims.get("thickness_pcb")
+        )
+        if hz and hz > 0:
+            return sorted([float(circ_d), float(circ_d), float(hz)], reverse=True)
+
+    # Rectangular / prismatic components
+    lx_candidates = [
+        env_dims.get("flange_total_length"),
+        (
+            (env_dims["body_length"] + env_dims["shaft_length"])
+            if ("body_length" in env_dims and "shaft_length" in env_dims)
+            else None
+        ),
+        env_dims.get("length"),
+        env_dims.get("body_length"),
+        env_dims.get("x"),
+    ]
+    lx_vals = [float(v) for v in lx_candidates if v is not None and v > 0]
+    lx = max(lx_vals) if lx_vals else None
+
+    ly = (
+        env_dims.get("width")
+        or env_dims.get("body_width")
+        or env_dims.get("body_depth")
+        or env_dims.get("y")
+    )
+    if ly is None and "body_width" in env_dims:
+        ly = env_dims["body_width"]
+    # For EC11-style cards where body_width + body_depth are both present without length
+    if lx is None and "body_width" in env_dims and "body_depth" in env_dims:
+        lx = env_dims["body_depth"]
+        ly = env_dims["body_width"]
+
+    lz = (
+        env_dims.get("total_height_with_actuator")
+        or (
+            (env_dims["body_height_no_shaft"] + env_dims["shaft_length_above_mount_face"])
+            if ("body_height_no_shaft" in env_dims and "shaft_length_above_mount_face" in env_dims)
+            else None
+        )
+        or env_dims.get("max_height_with_components")
+        or env_dims.get("body_height")
+        or env_dims.get("height")
+        or env_dims.get("thickness_pcb")
+        or env_dims.get("z")
+    )
+
+    if lx and ly and lz:
+        return sorted([float(lx), float(ly), float(lz)], reverse=True)
+    return None
+
+
+def check_yaml_glb_twin_parity(
+    card_label: str,
+    yaml_sku: str,
+    env_dims: dict[str, float],
+    glb_bbox_zup_mm: list[float],
+    *,
+    glb_vendor: str = "",
+    glb_sku: str = "",
+    override_reason: str = "",
+    abs_fail_mm: float = 5.0,
+    rel_fail_pct: float = 0.25,
+    generic_abs_fail_mm: float = 2.0,
+    generic_rel_fail_pct: float = 0.15,
+) -> tuple[list[str], list[str]]:
+    """Verify 3-axis bbox parity between a COTS YAML card and its bound `.glb` digital twin.
+
+    Prevents silent 'wrong digital twin' errors (e.g. a 40x20x11.5 mm SKU card bound to a
+    27.3x27.8x4.0 mm generic placeholder `.glb`).
+    """
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    if override_reason:
+        return errors, warnings
+    if not (isinstance(glb_bbox_zup_mm, list) and len(glb_bbox_zup_mm) == 3):
+        return errors, warnings
+
+    expected = extract_expected_3axis_mm(env_dims)
+    if not expected:
+        return errors, warnings
+
+    actual = sorted([float(v) for v in glb_bbox_zup_mm], reverse=True)
+    deltas = [abs(a - e) for a, e in zip(actual, expected)]
+    rels = [d / max(e, 1.0) for d, e in zip(deltas, expected)]
+    max_abs = max(deltas)
+    max_rel = max(rels)
+
+    has_numeric_sku = bool(re.search(r"\b\d{6,}\b", yaml_sku or ""))
+    is_generic_unmatched = (glb_vendor.lower() == "generic" and not (glb_sku or "").strip())
+
+    # TWIN-SKU-01: SKU-specific card bound to a mismatched generic SKU-less GLB
+    if has_numeric_sku and is_generic_unmatched and any(
+        d > generic_abs_fail_mm and r > generic_rel_fail_pct for d, r in zip(deltas, rels)
+    ):
+        errors.append(
+            f"[TWIN-SKU-01] {card_label} (SKU={yaml_sku}) binds generic SKU-less GLB with mismatched "
+            f"3-axis bbox: YAML={[round(v, 2) for v in expected]} mm vs GLB={[round(v, 2) for v in actual]} mm "
+            f"(max delta={max_abs:.2f} mm / {max_rel*100:.1f}%)."
+        )
+        return errors, warnings
+
+    # TWIN-BBOX-01: Severe 3-axis geometry mismatch (>5mm AND >25% on any axis)
+    # Note: compare top-2 footprint axes strictly; smallest Z axis may differ when CAD excludes pin headers
+    # (allow Z-only smaller GLB if top-2 footprint axes match within 2mm & 15%).
+    footprint_fail = any(
+        deltas[i] > abs_fail_mm and rels[i] > rel_fail_pct for i in (0, 1)
+    )
+    z_severe_fail = deltas[2] > max(abs_fail_mm, 6.0) and rels[2] > 0.45
+    if footprint_fail or z_severe_fail:
+        errors.append(
+            f"[TWIN-BBOX-01] {card_label} YAML envelope {[round(v, 2) for v in expected]} mm disagrees with "
+            f"bound GLB bbox_zup_mm {[round(v, 2) for v in actual]} mm "
+            f"(max delta={max_abs:.2f} mm / {max_rel*100:.1f}%). Verify procurement SKU or document model_3d.bbox_override_reason."
+        )
+    elif any(deltas[i] > 2.5 and rels[i] > 0.20 for i in (0, 1)):
+        warnings.append(
+            f"[TWIN-BBOX-WARN] {card_label} YAML envelope {[round(v, 2) for v in expected]} mm differs moderately "
+            f"from bound GLB {[round(v, 2) for v in actual]} mm (max delta={max_abs:.2f} mm / {max_rel*100:.1f}%)."
+        )
+    return errors, warnings
+
+
 def validate_catalog() -> tuple[int, list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
 
     if not CATALOG_ROOT.exists():
         return 0, [f"Missing catalog directory: {CATALOG_ROOT}"], []
+
+    models_by_glb: dict[str, dict] = {}
+    mpath = CATALOG_ROOT / "models" / "manifest.json"
+    if mpath.is_file():
+        try:
+            for m_entry in json.loads(mpath.read_text(encoding="utf-8")).get("models") or []:
+                if isinstance(m_entry, dict) and m_entry.get("glb"):
+                    models_by_glb[str(m_entry["glb"])] = m_entry
+        except Exception:
+            pass
 
     yaml_files: list[Path] = []
     for sub in CATALOG_SUBDIRS:
@@ -119,6 +296,25 @@ def validate_catalog() -> tuple[int, list[str], list[str]]:
                 glb_path = (CATALOG_ROOT / "models" / glb_rel).resolve()
                 if not glb_path.is_file():
                     errors.append(f"[CATALOG] {rel} references missing 3D model: catalog/models/{glb_rel}")
+                else:
+                    entry = models_by_glb.get(glb_rel)
+                    if entry and isinstance(entry.get("bbox_zup_mm"), list):
+                        env_dims = parse_yaml_section_floats(raw_text, "envelope_mm")
+                        m_ovr = re.search(
+                            r'(?m)^\s+bbox_override_reason:\s*["\x27]?([^"\x27\n#]+?)["\x27]?\s*$',
+                            raw_text,
+                        )
+                        t_errs, t_warns = check_yaml_glb_twin_parity(
+                            str(rel),
+                            data.get("sku", ""),
+                            env_dims,
+                            entry["bbox_zup_mm"],
+                            glb_vendor=str(entry.get("vendor") or ""),
+                            glb_sku=str(entry.get("sku") or ""),
+                            override_reason=m_ovr.group(1).strip() if m_ovr else "",
+                        )
+                        errors.extend(t_errs)
+                        warnings.extend(t_warns)
 
     return len(yaml_files), errors, warnings
 

@@ -70,24 +70,24 @@ def _make_tray_tris(
 ) -> list[tuple[tuple[float, float, float], tuple[float, float, float], tuple[float, float, float]]]:
     """Build an open-top tray around XIAO ESP32-S3 (bbox ~[-11.24,11.24] x [-8.89,8.89] x [0,4.46])."""
     tris: list[tuple[tuple[float, float, float], tuple[float, float, float], tuple[float, float, float]]] = []
-    # Floor below z=0 (XIAO sits at z=0.5 -> 0.5mm standoff clearance)
+    # Floor below z=0 (XIAO sits at z=1.5 -> 1.5mm standoff clearance so 14.0x8.2mm USB-C overmold clears floor)
     tris.extend(_box_tris(-15.0, 15.0, -13.0, 13.0, -2.0, 0.0))
     # -X wall
-    tris.extend(_box_tris(-15.0, -13.0, -13.0, 13.0, 0.0, 8.0))
+    tris.extend(_box_tris(-15.0, -13.0, -13.0, 13.0, 0.0, 9.5))
     # -Y wall
-    tris.extend(_box_tris(-15.0, 15.0, -13.0, -10.5, 0.0, 8.0))
+    tris.extend(_box_tris(-15.0, 15.0, -13.0, -10.5, 0.0, 9.5))
     # +Y wall
-    tris.extend(_box_tris(-15.0, 15.0, plus_y_wall_x_inner, plus_y_wall_x_inner + 2.5, 0.0, 8.0))
-    # +X wall: either solid (blocks USB-C) or split with a generous USB-C cutout
+    tris.extend(_box_tris(-15.0, 15.0, plus_y_wall_x_inner, plus_y_wall_x_inner + 2.5, 0.0, 9.5))
+    # +X wall: either solid (blocks USB-C) or split with a generous 14.4mm USB-C overmold cutout
     if close_plus_x:
-        tris.extend(_box_tris(13.0, 15.0, -13.0, 13.0, 0.0, 8.0))
+        tris.extend(_box_tris(13.0, 15.0, -13.0, 13.0, 0.0, 9.5))
     else:
-        # Leave y in [-7.0, +7.0] completely open for the 11.0x6.5mm USB-C plug corridor
-        tris.extend(_box_tris(13.0, 15.0, -13.0, -7.0, 0.0, 8.0))
-        tris.extend(_box_tris(13.0, 15.0, 7.0, 13.0, 0.0, 8.0))
+        # Leave y in [-7.2, +7.2] completely open for the 14.0x8.2mm molded USB-C plug corridor
+        tris.extend(_box_tris(13.0, 15.0, -13.0, -7.2, 0.0, 9.5))
+        tris.extend(_box_tris(13.0, 15.0, 7.2, 13.0, 0.0, 9.5))
     if add_top_lip:
-        # Inward lip overhanging XIAO at z=[6.5, 8.0] (static clearance >= 1.5mm, but blocks +Z drop-in!)
-        tris.extend(_box_tris(-15.0, -5.0, -13.0, 13.0, 6.5, 8.0))
+        # Inward lip overhanging XIAO at z=[7.5, 9.5] (static clearance >= 1.5mm, but blocks +Z drop-in!)
+        tris.extend(_box_tris(-15.0, -5.0, -13.0, 13.0, 7.5, 9.5))
     return tris
 
 
@@ -97,7 +97,7 @@ class TestCotsClearanceGate(unittest.TestCase):
             tdir = Path(tmp)
             _write_binary_stl(tdir / "base.stl", _make_tray_tris(close_plus_x=False))
             # Lid installed at step 3 (after XIAO at step 2), sitting cleanly above at z=[7.0, 9.0]
-            _write_binary_stl(tdir / "lid.stl", _box_tris(-15.0, 15.0, -13.0, 13.0, 7.0, 9.0))
+            _write_binary_stl(tdir / "lid.stl", _box_tris(-15.0, 15.0, -13.0, 13.0, 8.8, 10.8))
             manifest = {
                 "title": "XIAO Pass Fixture",
                 "parts": [
@@ -109,7 +109,7 @@ class TestCotsClearanceGate(unittest.TestCase):
                         "name": "XIAO ESP32-S3",
                         "shape": "cots_model",
                         "model": "xiao-esp32s3",
-                        "position": [0.0, 0.0, 0.5],
+                        "position": [0.0, 0.0, 1.5],
                         "rotation_deg": [0.0, 0.0, 0.0],
                         "step": 2,
                     }
@@ -135,7 +135,7 @@ class TestCotsClearanceGate(unittest.TestCase):
                         "name": "XIAO ESP32-S3",
                         "shape": "cots_model",
                         "model": "xiao-esp32s3",
-                        "position": [0.0, 0.0, 0.5],
+                        "position": [0.0, 0.0, 1.5],
                         "insert_dir": False,
                         "port_checks": False,
                     }
@@ -162,7 +162,7 @@ class TestCotsClearanceGate(unittest.TestCase):
                         "name": "XIAO ESP32-S3",
                         "shape": "cots_model",
                         "model": "xiao-esp32s3",
-                        "position": [0.0, 0.0, 0.5],
+                        "position": [0.0, 0.0, 1.5],
                     }
                 ],
             }
@@ -187,7 +187,7 @@ class TestCotsClearanceGate(unittest.TestCase):
                         "name": "XIAO ESP32-S3",
                         "shape": "cots_model",
                         "model": "xiao-esp32s3",
-                        "position": [0.0, 0.0, 0.5],
+                        "position": [0.0, 0.0, 1.5],
                     }
                 ],
             }
@@ -213,7 +213,7 @@ class TestCotsClearanceGate(unittest.TestCase):
                         "name": "XIAO ESP32-S3",
                         "shape": "cots_model",
                         "model": "xiao-esp32s3",
-                        "position": [0.0, 0.0, 0.5],
+                        "position": [0.0, 0.0, 1.5],
                         "step": 2,
                     }
                 ],
@@ -240,7 +240,7 @@ class TestCotsClearanceGate(unittest.TestCase):
                         "name": "XIAO RP2040",
                         "shape": "cots_model",
                         "model": "xiao-rp2040",
-                        "position": [0.0, 0.0, 0.5],
+                        "position": [0.0, 0.0, 1.5],
                         "rotation_deg": [0.0, 0.0, -90.0],
                     }
                 ],
