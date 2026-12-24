@@ -112,7 +112,10 @@ python3 scripts/validate_repo.py
 
 在新建或迭代完整硬件项目（如 `test27` 全流程试跑）时，必须严格遵守 [docs/PRD-v0.4-l1-l2-l3-ssot-and-verification.md](docs/PRD-v0.4-l1-l2-l3-ssot-and-verification.md) 的工程基线：
 
-1. **Stage 1 三套真差异化骨架 + 三联审图**：先生成 3 套拓扑/尺寸显著不同的 1:1 工程骨架，再分别渲染 3 张概念效果图（严禁同一体块仅换机位）；在 `cockpit-manifest.json` 的 `concept_options` 中优先补充 `clay_image`（1:1 灰模骨架）与 `xray_image`（L1+L2 硬件透视），交互件数量若与 BOM 冲突必须显式三选一裁决。
+1. **Stage 1 三套真差异化骨架 + 工业设计级概念效果图（严禁拿纯灰模冒充效果图）**：
+   - 先生成 3 套拓扑/高径比显著不同的 1:1 工程骨架（保存为 `clay_image`），并可生成内部硬件透视图（保存为 `xray_image`）。
+   - **默认展示给用户的 `image`（概念效果图）必须调用 AI 生图工具（内置 `generate_image` 或 `tools/fab_render/concept_render.py`），以对应 1:1 灰模骨架的轮廓/机位为参考，生成工业设计棚拍级 CMF 效果图**（真实哑光 PLA 质感、OLED 亮屏 UI、柔和氛围灯透光、自然倒角与棚拍光影）。**严禁直接把未上材质的纯灰模几何体当作“外观方案效果图”交付给用户**；若当前环境确实无生图能力，必须显式提示用户“当前仅为 1:1 灰模占位，待生图升级”，不可冒充效果图。
+   - 在 `cockpit-manifest.json` 的 `concept_options` 中将棚拍效果图设为默认 `image`，把灰模与透视分别挂到 `clay_image` 与 `xray_image` 供三联审图切换；交互件数量若与 BOM 冲突必须显式三选一裁决。
 2. **L1 / L2 / L3 分层建模与 Wave-1 功能岛**：
    - 在 `cockpit-manifest.json` 的每个零件显式标注 `"layer": "L1" | "L2" | "L3"`（L1 核心内胆/电子、L2 交互功能岛、L3 外壳美学）。
    - 高频交互与接口件（`oled_096`、`tact_switch_6x6`、`ec11_encoder`、`dht20_vent`、`buzzer_12mm`、`ws2812b_lightpipe`、`usbc_port`、`grove_4pin`）统一调用 `tools/fab_cad/functional_islands.py`（`build_functional_island` + `SingleSessionBooleanCompiler` + `verify_island_aperture_clear`）；严禁将精密接口做体素重采样或全局平滑，超出白名单显式标 `unverified_island`。
