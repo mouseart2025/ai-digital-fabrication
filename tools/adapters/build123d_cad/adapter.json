@@ -1,0 +1,35 @@
+{
+  "id": "build123d_cad",
+  "name": "build123d (OpenCASCADE B-Rep CAD)",
+  "domain": "cad",
+  "capabilities": [
+    "cad.brep_shell",
+    "cad.fillet_chamfer",
+    "cad.step_export",
+    "cad.lowpoly_stl"
+  ],
+  "profiles": [
+    "fablab-full"
+  ],
+  "license": "Apache-2.0",
+  "isolation": "in-process",
+  "read_only_default": true,
+  "min_version": "0.9.0",
+  "recommended_version": "0.13.0",
+  "fallback_to": "tools/fab_cad/massing_shell_engine.py (manifold3d -> pure-Python SDF)",
+  "probe": {
+    "binaries": [
+      "python3"
+    ],
+    "version_args": [
+      "-c",
+      "import build123d; print(getattr(build123d, '__version__', 'installed'))"
+    ],
+    "run_version_probe": true
+  },
+  "install_hints": {
+    "Darwin": "pip install build123d  # Optional (~90 MB OCCT B-Rep + STEP export)",
+    "Linux": "pip install build123d  # Optional (~90 MB OCCT B-Rep + STEP export)",
+    "default": "pip install build123d"
+  }
+}

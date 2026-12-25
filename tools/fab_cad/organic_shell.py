@@ -89,6 +89,122 @@ def sd_ellipsoid(
     return np.where(k1 > 1e-9, k0 * (k0 - 1.0) / k1, -min(rx, ry, rz))
 
 
+def sd_elliptical_cylinder(
+    x: np.ndarray, y: np.ndarray, z: np.ndarray,
+    rx: float, ry: float,
+    z0: float, z1: float,
+    cx: float = 0.0, cy: float = 0.0,
+    bevel: float = 0.0,
+) -> np.ndarray:
+    """Approximate Euclidean signed distance to a vertical elliptical cylinder.
+
+    Supports Stage 1 -> Stage 3 geometric fidelity for elliptical/cylindrical
+    desktop enclosures without forcing them into an ellipsoid.
+    """
+    dx = (x - cx) / rx
+    dy = (y - cy) / ry
+    k0 = np.hypot(dx, dy)
+    k1 = np.hypot(dx / rx, dy / ry)
+    d_rad = np.where(k1 > 1e-9, k0 * (k0 - 1.0) / k1, -min(rx, ry))
+    d_z = np.maximum(z0 - z, z - z1)
+    if bevel > 0.0:
+        qx = np.maximum(d_rad + bevel, 0.0)
+        qz = np.maximum(d_z + bevel, 0.0)
+        return np.minimum(np.maximum(d_rad + bevel, d_z + bevel), 0.0) + np.hypot(qx, qz) - bevel
+    return np.maximum(d_rad, d_z)
+
+
+def sd_rounded_box(
+    x: np.ndarray, y: np.ndarray, z: np.ndarray,
+    cx: float, cy: float, cz: float,
+    sx: float, sy: float, sz: float,
+    r: float = 0.0,
+) -> np.ndarray:
+    """Exact Euclidean signed distance to an axis-aligned rounded box."""
+    r_clamped = max(0.0, min(float(r), 0.45 * min(sx, sy, sz)))
+    qx = np.abs(x - cx) - (sx * 0.5 - r_clamped)
+    qy = np.abs(y - cy) - (sy * 0.5 - r_clamped)
+    qz = np.abs(z - cz) - (sz * 0.5 - r_clamped)
+    outside = np.sqrt(np.maximum(qx, 0.0) ** 2 + np.maximum(qy, 0.0) ** 2 + np.maximum(qz, 0.0) ** 2)
+    inside = np.minimum(np.maximum(qx, np.maximum(qy, qz)), 0.0)
+    return outside + inside - r_clamped
+
+
+def make_closed_shell_sdf(
+    outer_sdf_fn: Callable[[np.ndarray, np.ndarray, np.ndarray], np.ndarray],
+    wall_mm: float,
+    *,
+    open_z_min: float | None = None,
+    open_z_max: float | None = None,
+) -> Callable[[np.ndarray, np.ndarray, np.ndarray], np.ndarray]:
+    """Hollow a closed outer solid SDF while preserving closed roof/floor.
+
+    Enforces solid-first, hollow-second ordering so clipping a half-space never
+    slices off an upper shell's roof into an open-top ring. Pass `open_z_min`
+    (for upper shells open at the bottom seam) or `open_z_max` (for lower shells
+    open at the top seam) to expose only the mating seam.
+    """
+    w = float(wall_mm)
+    if w <= 0.0:
+        raise ValueError(f"wall_mm must be > 0, got {wall_mm}")
+
+    def _shell(x: np.ndarray, y: np.ndarray, z: np.ndarray) -> np.ndarray:
+        d_out = outer_sdf_fn(x, y, z)
+        d_cav = d_out + w
+        if open_z_max is not None:
+            # Cavity stays open above open_z_max - eps (lower shell open at top seam)
+            d_cav = np.minimum(d_cav, np.maximum(d_out + w, open_z_max - z))
+            # Allow cavity to pierce cleanly through the seam plane at z >= open_z_max - w
+            d_seam_open = np.maximum(d_out + w, (open_z_max - w - 0.5) - z)
+            d_cav = np.minimum(d_cav, d_seam_open)
+        if open_z_min is not None:
+            # Cavity stays open below open_z_min + w (upper shell open at bottom seam)
+            d_seam_open = np.maximum(d_out + w, z - (open_z_min + w + 0.5))
+            d_cav = np.minimum(d_cav, d_seam_open)
+        return np.maximum(d_out, -d_cav)
+
+    return _shell
+
+
+def sd_peaked_cutout_y(
+    x: np.ndarray, y: np.ndarray, z: np.ndarray,
+    cx: float, y0: float, y1: float,
+    width: float, z0: float, side_height: float,
+) -> np.ndarray:
+    """Side-wall rectangular cutout along Y with 45-deg self-supporting peaked roof."""
+    dx = np.abs(x - cx) - width * 0.5
+    dy = np.maximum(y0 - y, y - y1)
+    z_bot = z0 - z
+    d_roof = ((z - (z0 + side_height)) + np.abs(x - cx) - width * 0.5) * 0.70710678
+    return np.maximum(np.maximum(dx, dy), np.maximum(z_bot, d_roof))
+
+
+def sd_peaked_cutout_x(
+    x: np.ndarray, y: np.ndarray, z: np.ndarray,
+    x0: float, x1: float, cy: float,
+    width: float, z0: float, side_height: float,
+) -> np.ndarray:
+    """Side-wall rectangular cutout along X with 45-deg self-supporting peaked roof."""
+    dy = np.abs(y - cy) - width * 0.5
+    dx = np.maximum(x0 - x, x - x1)
+    z_bot = z0 - z
+    d_roof = ((z - (z0 + side_height)) + np.abs(y - cy) - width * 0.5) * 0.70710678
+    return np.maximum(np.maximum(dx, dy), np.maximum(z_bot, d_roof))
+
+
+def sd_teardrop_cutout_y(
+    x: np.ndarray, y: np.ndarray, z: np.ndarray,
+    cx: float, y0: float, y1: float,
+    radius: float, zc: float,
+) -> np.ndarray:
+    """Horizontal circular hole along Y with 45-deg teardrop crown (zero overhang)."""
+    dy = np.maximum(y0 - y, y - y1)
+    d_circ = np.hypot(x - cx, z - zc) - radius
+    d_peak = (np.abs(x - cx) + (z - zc)) * 0.70710678 - radius
+    d_cap = np.maximum(d_peak, zc - z)
+    return np.maximum(dy, np.minimum(d_circ, d_cap))
+
+
 # ---------------------------------------------------------------------------
 # Binary STL I/O
 # ---------------------------------------------------------------------------

@@ -96,29 +96,45 @@ def _analyze_png_nonblank(png_path: Path) -> dict[str, Any]:
         return {"valid_png": False, "non_blank": False, "error": str(exc)}
 
     stride = width * bpp
-    # Sample raw bytes across scanlines to detect solid-white / solid-black images quickly
+    # Sample full-frame and center-ROI (20%..80%) scanlines so a blank WebGL
+    # canvas framed by subtle UI chrome cannot slip past the variance check.
     samples: list[int] = []
+    center_samples: list[int] = []
     step_y = max(1, height // 40)
     step_x = max(1, stride // 60)
+    y_lo, y_hi = int(height * 0.2), int(height * 0.8)
+    x_lo, x_hi = int(stride * 0.2), int(stride * 0.8)
     for y in range(0, height, step_y):
         row_start = y * (stride + 1) + 1
         if row_start + stride > len(raw):
             break
+        in_cy = y_lo <= y <= y_hi
         for x in range(0, stride, step_x):
-            samples.append(raw[row_start + x])
+            v = raw[row_start + x]
+            samples.append(v)
+            if in_cy and x_lo <= x <= x_hi:
+                center_samples.append(v)
 
     if not samples:
-        return {"valid_png": True, "width": width, "height": height, "non_blank": False, "std_dev": 0.0}
+        return {"valid_png": True, "width": width, "height": height, "non_blank": False, "std_dev": 0.0, "center_std_dev": 0.0}
 
     mean = sum(samples) / len(samples)
     var = sum((s - mean) ** 2 for s in samples) / len(samples)
     std = round(math.sqrt(var), 2)
+    if center_samples:
+        c_mean = sum(center_samples) / len(center_samples)
+        c_var = sum((s - c_mean) ** 2 for s in center_samples) / len(center_samples)
+        c_std = round(math.sqrt(c_var), 2)
+    else:
+        c_std = std
+    non_blank = (std > 3.0) and (c_std > 2.5)
     return {
         "valid_png": True,
         "width": width,
         "height": height,
-        "non_blank": std > 3.0,
+        "non_blank": non_blank,
         "std_dev": std,
+        "center_std_dev": c_std,
     }
 
 
@@ -232,7 +248,7 @@ def run_visual_gate(workspace_dir: Path) -> dict[str, Any]:
                 chrome, "--headless=new",
                 "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
                 "--enable-webgl", "--ignore-gpu-blocklist",
-                "--window-size=1440,1080", "--virtual-time-budget=4000",
+                "--window-size=1440,1080", "--virtual-time-budget=8000",
                 f"--screenshot={out_png}", target_uri,
             ],
             capture_output=True,

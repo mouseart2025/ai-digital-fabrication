@@ -55,6 +55,32 @@ class TestVisualGate(unittest.TestCase):
             r_bad = vg._analyze_png_nonblank(p_bad)
             self.assertFalse(r_bad["valid_png"])
 
+    def test_analyze_png_rejects_blank_center_viewport_with_edge_chrome(self) -> None:
+        def _chunk(ctype: bytes, data: bytes) -> bytes:
+            crc = zlib.crc32(ctype + data) & 0xFFFFFFFF
+            return struct.pack(">I", len(data)) + ctype + data + struct.pack(">I", crc)
+
+        w, h = 160, 120
+        ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
+        rows = bytearray()
+        for y in range(h):
+            rows.append(0)
+            for x in range(w):
+                # Subtle dark top header bar (top 10px) + uniform cream blank 3D canvas
+                if y < 10:
+                    rows.extend((180, 180, 180))
+                else:
+                    rows.extend((247, 246, 242))
+        png = b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", ihdr) + _chunk(b"IDAT", zlib.compress(bytes(rows))) + _chunk(b"IEND", b"")
+        with tempfile.TemporaryDirectory() as td:
+            p_chrome = Path(td) / "blank_canvas.png"
+            p_chrome.write_bytes(png)
+            res = vg._analyze_png_nonblank(p_chrome)
+            self.assertTrue(res["valid_png"])
+            self.assertGreater(res["std_dev"], 3.0)
+            self.assertLessEqual(res["center_std_dev"], 2.5)
+            self.assertFalse(res["non_blank"])
+
     def test_visual_gate_missing_pcb_svg_fails(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             ws = Path(td)

@@ -71,6 +71,7 @@ from tools.fab_gates.uav_gate import (
     check_stl_uav_geometry,
     check_uav_physics_spec,
 )
+from tools.fab_gates.silhouette_gate import run_silhouette_gate
 from tools.fab_gates.visual_gate import run_visual_gate
 from tools.fab_gates.wiring_gate import evaluate_wiring_manifest
 
@@ -139,6 +140,11 @@ def discover_project_artifacts(project_dir: Path) -> dict[str, Any]:
     mech_spec = _first_existing([
         root / "design" / "mech-spec.json",
         root / "mech-spec.json",
+    ])
+
+    massing_spec = _first_existing([
+        root / "design" / "massing-spec.json",
+        root / "massing-spec.json",
     ])
 
     assembly_spec = _first_existing([
@@ -241,6 +247,7 @@ def discover_project_artifacts(project_dir: Path) -> dict[str, Any]:
         "cockpit_manifest": cockpit_manifest,
         "print_orientations": print_orientations,
         "mech_spec": mech_spec,
+        "massing_spec": massing_spec,
         "assembly_spec": assembly_spec,
         "bom_csv": bom_csv,
         "budget_spec": budget_spec,
@@ -471,6 +478,20 @@ def run_fab_check(
             "stl_count": len(stl_files),
             "orientations_loaded": len(orientations) if orientations else 0,
             "hotspots": dfm_hotspots[:24],
+        }
+
+    # 1b. Stage 1 vs Stage 3 Silhouette IoU Gate (when design/massing-spec.json exists)
+    massing_spec_path: Path | None = artifacts.get("massing_spec")
+    if massing_spec_path is not None and stl_files:
+        ms_data = json.loads(massing_spec_path.read_text(encoding="utf-8"))
+        shell_stls = [p for p in stl_files if "shell" in p.stem.lower() or "body" in p.stem.lower()] or stl_files
+        raw_sil = run_silhouette_gate(ms_data, shell_stls)
+        st_sil, errs_sil, warns_sil = _normalize_gate_result(raw_sil)
+        gates["silhouette_gate"] = {
+            "status": st_sil,
+            "errors": errs_sil,
+            "warnings": warns_sil,
+            "ious": raw_sil.get("ious", {}),
         }
 
     # 2. Mech Gate (mech-spec.json + STL kinematics + BOM cross-check)
