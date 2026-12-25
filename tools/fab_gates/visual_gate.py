@@ -159,6 +159,37 @@ def _cockpit_screenshot_uri(html_path: Path) -> str:
     return base_uri
 
 
+def _screenshot_cockpit_playwright(uri: str, out_png: Path) -> bool:
+    """Screenshot `uri` with Playwright's bundled Chromium (SwiftShader WebGL).
+
+    Chrome CLI `--headless=new --screenshot file://...#anchor` composites the
+    fragment-scrolled tiles at un-scrolled coordinates on some Chrome builds
+    (seen on Chrome 159/macOS), producing a blank PNG whenever the anchor sits
+    deeper than one viewport. Playwright performs a real scroll, so it is tried
+    first; the caller falls back to the Chrome CLI when Playwright (or its
+    Chromium) is not installed. Returns True when `out_png` was written.
+    """
+    try:
+        from playwright.sync_api import sync_playwright  # type: ignore
+    except Exception:
+        return False
+    args = [
+        "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+        "--enable-webgl", "--ignore-gpu-blocklist",
+    ]
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True, args=args)
+            page = browser.new_page(viewport={"width": 1440, "height": 1080})
+            page.goto(uri, wait_until="load", timeout=15000)
+            page.wait_for_timeout(2500)
+            page.screenshot(path=str(out_png))
+            browser.close()
+        return out_png.exists() and out_png.stat().st_size > 0
+    except Exception:
+        return False
+
+
 def run_visual_gate(workspace_dir: Path) -> dict[str, Any]:
     """Render visual QA PNGs and inspect cockpit visual structural integrity."""
     ws = workspace_dir.resolve()
@@ -237,33 +268,45 @@ def run_visual_gate(workspace_dir: Path) -> dict[str, Any]:
     else:
         shots["dfm_multiview"] = {"status": "MISSING_OPTIONAL"}
 
-    # Optional headless Chrome screenshot of guide/index.html (anchored to 3D viewport when present)
+    # Optional headless screenshot of guide/index.html (anchored to 3D viewport when present)
+    # Backend order: Playwright bundled Chromium (real scroll, SwiftShader WebGL) -> system Chrome CLI.
     html_path = ws / "guide" / "index.html"
     chrome = _find_chrome()
-    if html_path.exists() and chrome:
+    if html_path.exists():
         out_png = qa_dir / "05-cockpit-3d.png"
         target_uri = _cockpit_screenshot_uri(html_path)
-        subprocess.run(
-            [
-                chrome, "--headless=new",
-                "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
-                "--enable-webgl", "--ignore-gpu-blocklist",
-                "--window-size=1440,1080", "--virtual-time-budget=8000",
-                f"--screenshot={out_png}", target_uri,
-            ],
-            capture_output=True,
-        )
-        if out_png.exists():
+        backend = None
+        attempted = False
+        if _screenshot_cockpit_playwright(target_uri, out_png):
+            backend = "playwright-chromium-headless"
+            attempted = True
+        elif chrome:
+            attempted = True
+            subprocess.run(
+                [
+                    chrome, "--headless=new",
+                    "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+                    "--enable-webgl", "--ignore-gpu-blocklist",
+                    "--window-size=1440,1080", "--virtual-time-budget=8000",
+                    f"--screenshot={out_png}", target_uri,
+                ],
+                capture_output=True,
+            )
+            if out_png.exists():
+                backend = "chrome-headless"
+        if backend and out_png.exists():
             info = _analyze_png_nonblank(out_png)
             shots["cockpit_3d"] = {
                 "status": "PASS" if info.get("non_blank") else "FAIL_BLANK",
-                "backend": "chrome-headless",
+                "backend": backend,
                 "target_uri": target_uri,
                 "png": str(out_png.relative_to(ws)),
                 **info,
             }
-        else:
+        elif attempted:
             shots["cockpit_3d"] = {"status": "FAIL_RENDER", "target_uri": target_uri}
+        else:
+            shots["cockpit_3d"] = {"status": "SKIPPED_NO_BROWSER"}
     else:
         shots["cockpit_3d"] = {"status": "SKIPPED_NO_BROWSER"}
 

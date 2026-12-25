@@ -154,8 +154,9 @@ def main() -> int:
     errors: list[str] = []
     warnings: list[str] = []
 
+    ignored_dirs = {".git", ".venv", "venv", "node_modules", "tmp", "__pycache__"}
     md_files = sorted(
-        p for p in ROOT.rglob("*.md") if ".git" not in p.parts and "tmp" not in p.parts
+        p for p in ROOT.rglob("*.md") if not (ignored_dirs & set(p.relative_to(ROOT).parts))
     )
 
     for md_path in md_files:

@@ -86,7 +86,9 @@ class TestVisualGate(unittest.TestCase):
             ws = Path(td)
             (ws / "guide").mkdir()
             (ws / "guide" / "index.html").write_text("<html><body><canvas></canvas></body></html>", encoding="utf-8")
-            with mock.patch.object(vg, "_find_chrome", return_value=None):
+            with mock.patch.object(vg, "_find_chrome", return_value=None), mock.patch.object(
+                vg, "_screenshot_cockpit_playwright", return_value=False
+            ):
                 rep = vg.run_visual_gate(ws)
             self.assertEqual(rep["status"], "FAIL")
             self.assertEqual(rep["shots"]["pcb_fcu"]["status"], "MISSING_SOURCE")
@@ -103,6 +105,8 @@ class TestVisualGate(unittest.TestCase):
                 encoding="utf-8",
             )
             with mock.patch.object(vg, "_find_chrome", return_value=None), mock.patch.object(
+                vg, "_screenshot_cockpit_playwright", return_value=False
+            ), mock.patch.object(
                 vg, "_render_svg_to_png", return_value="unavailable"
             ):
                 rep = vg.run_visual_gate(ws)
@@ -126,6 +130,8 @@ class TestVisualGate(unittest.TestCase):
                 return "mock"
 
             with mock.patch.object(vg, "_find_chrome", return_value=None), mock.patch.object(
+                vg, "_screenshot_cockpit_playwright", return_value=False
+            ), mock.patch.object(
                 vg, "_render_svg_to_png", side_effect=_fake_render
             ):
                 rep = vg.run_visual_gate(ws)
@@ -146,6 +152,72 @@ class TestVisualGate(unittest.TestCase):
             p3 = Path(td) / "plain.html"
             p3.write_text("<html><body>hello</body></html>", encoding="utf-8")
             self.assertEqual(vg._cockpit_screenshot_uri(p3), p3.as_uri())
+
+    def test_cockpit_screenshot_prefers_playwright_over_chrome_cli(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            (ws / "guide").mkdir()
+            (ws / "guide" / "index.html").write_text(
+                '<html><body><section id="sec-3d"><canvas id="cad3d"></canvas></section></body></html>',
+                encoding="utf-8",
+            )
+            calls: list[str] = []
+
+            def _fake_pw(uri: str, out_png: Path) -> bool:
+                calls.append(uri)
+                out_png.write_bytes(_make_png(120, 120, varied=True))
+                return True
+
+            with mock.patch.object(vg, "_find_chrome", return_value="/usr/bin/fake-chrome"), mock.patch.object(
+                vg, "_screenshot_cockpit_playwright", side_effect=_fake_pw
+            ), mock.patch.object(vg.subprocess, "run", side_effect=AssertionError("chrome CLI should not run")):
+                rep = vg.run_visual_gate(ws)
+            self.assertEqual(rep["shots"]["cockpit_3d"]["status"], "PASS")
+            self.assertEqual(rep["shots"]["cockpit_3d"]["backend"], "playwright-chromium-headless")
+            self.assertTrue(calls and calls[0].endswith("#sec-3d"))
+            self.assertTrue(rep["shots"]["cockpit_3d"]["non_blank"])
+
+    def test_cockpit_screenshot_falls_back_to_chrome_cli(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            (ws / "guide").mkdir()
+            (ws / "guide" / "index.html").write_text(
+                '<html><body><section id="sec-3d"><canvas id="cad3d"></canvas></section></body></html>',
+                encoding="utf-8",
+            )
+
+            def _fake_chrome_run(cmd, **_kw):
+                out = next(a for a in cmd if a.startswith("--screenshot=")).split("=", 1)[1]
+                Path(out).write_bytes(_make_png(120, 120, varied=True))
+                return mock.Mock(returncode=0)
+
+            with mock.patch.object(vg, "_find_chrome", return_value="/usr/bin/fake-chrome"), mock.patch.object(
+                vg, "_screenshot_cockpit_playwright", return_value=False
+            ), mock.patch.object(vg.subprocess, "run", side_effect=_fake_chrome_run) as run_mock:
+                rep = vg.run_visual_gate(ws)
+            run_mock.assert_called_once()
+            self.assertEqual(rep["shots"]["cockpit_3d"]["status"], "PASS")
+            self.assertEqual(rep["shots"]["cockpit_3d"]["backend"], "chrome-headless")
+
+    def test_cockpit_screenshot_uses_playwright_even_without_system_chrome(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            (ws / "guide").mkdir()
+            (ws / "guide" / "index.html").write_text(
+                '<html><body><section id="sec-3d"><canvas id="cad3d"></canvas></section></body></html>',
+                encoding="utf-8",
+            )
+
+            def _fake_pw(uri: str, out_png: Path) -> bool:
+                out_png.write_bytes(_make_png(120, 120, varied=True))
+                return True
+
+            with mock.patch.object(vg, "_find_chrome", return_value=None), mock.patch.object(
+                vg, "_screenshot_cockpit_playwright", side_effect=_fake_pw
+            ):
+                rep = vg.run_visual_gate(ws)
+            self.assertEqual(rep["shots"]["cockpit_3d"]["status"], "PASS")
+            self.assertEqual(rep["shots"]["cockpit_3d"]["backend"], "playwright-chromium-headless")
 
 
 if __name__ == "__main__":
