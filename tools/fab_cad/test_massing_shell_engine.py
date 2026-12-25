@@ -120,6 +120,101 @@ class TestMassingShellEngine(unittest.TestCase):
             self.assertLess(sil["ious"]["Front_XZ"], 0.80)
             self.assertTrue(any("SILHOUETTE-DRIFT" in e for e in sil["errors"]))
 
+    def test_chamfered_box_passes_dfm_and_silhouette_gate(self) -> None:
+        spec = {
+            "schema": "fab-massing-spec/v1",
+            "name": "chamfered-dial-plinth",
+            "wall_mm": 2.8,
+            "lower": {
+                "shape": "chamfered_box",
+                "width_mm": 120.0,
+                "depth_mm": 72.0,
+                "chamfer_mm": 14.0,
+                "z_min_mm": 0.0,
+                "z_max_mm": 26.0,
+                "bottom_chamfer_mm": 1.0,
+            },
+            "upper": {
+                "shape": "chamfered_box",
+                "width_mm": 116.0,
+                "depth_mm": 68.0,
+                "chamfer_mm": 13.0,
+                "z_min_mm": 26.0,
+                "z_max_mm": 44.0,
+                "top_fillet_mm": 2.0,
+            },
+            "cutouts": [
+                {"id": "usbc", "part": "lower", "face": "+y", "type": "peaked_rect", "x_mm": 0.0, "width_mm": 10.0, "z_min_mm": 6.0, "side_height_mm": 2.5},
+                {"id": "dial-bore", "part": "upper", "type": "top_bore", "x_mm": 0.0, "y_mm": 0.0, "radius_mm": 18.0},
+            ],
+        }
+        self.assertEqual(mse.validate_massing_spec(spec), [])
+        avail = mse.detect_available_backends()
+        for backend in ("sdf", "manifold3d", "build123d"):
+            if not avail.get(backend):
+                continue
+            with tempfile.TemporaryDirectory() as td:
+                rep = mse.compile_massing_shell(spec, Path(td), backend=backend, voxel_mm=1.6)
+                stl_l = Path(rep["stl_paths"]["lower"])
+                stl_u = Path(rep["stl_paths"]["upper"])
+                dfm_l = analyze_stl_dfm(stl_l, check_wall_thickness=False)
+                dfm_u = analyze_stl_dfm(stl_u, print_rotation_deg=(180.0, 0.0, 0.0), check_wall_thickness=False)
+                self.assertEqual(dfm_l["open_edges"], 0, backend)
+                self.assertEqual(dfm_u["open_edges"], 0, backend)
+                sil = run_silhouette_gate(spec, [stl_l, stl_u], res=128)
+                self.assertEqual(sil["status"], "PASS", (backend, sil))
+                self.assertGreaterEqual(sil["ious"]["Mean"], 0.94, (backend, sil))
+                if backend == "build123d":
+                    self.assertTrue(rep["step_exported"])
+
+    def test_tapered_cylinder_passes_dfm_and_silhouette_gate(self) -> None:
+        spec = {
+            "schema": "fab-massing-spec/v1",
+            "name": "tapered-lighthouse-tower",
+            "wall_mm": 2.8,
+            "lower": {
+                "shape": "tapered_cylinder",
+                "width_mm": 96.0,
+                "depth_mm": 96.0,
+                "top_width_mm": 84.0,
+                "top_depth_mm": 84.0,
+                "z_min_mm": 0.0,
+                "z_max_mm": 32.0,
+                "bottom_chamfer_mm": 1.0,
+            },
+            "upper": {
+                "shape": "tapered_cylinder",
+                "width_mm": 84.0,
+                "depth_mm": 84.0,
+                "top_width_mm": 72.0,
+                "top_depth_mm": 72.0,
+                "z_min_mm": 32.0,
+                "z_max_mm": 56.0,
+                "top_fillet_mm": 2.0,
+            },
+            "cutouts": [
+                {"id": "top-lens", "part": "upper", "type": "top_bore", "x_mm": 0.0, "y_mm": 0.0, "radius_mm": 14.0},
+            ],
+        }
+        self.assertEqual(mse.validate_massing_spec(spec), [])
+        avail = mse.detect_available_backends()
+        for backend in ("sdf", "manifold3d", "build123d"):
+            if not avail.get(backend):
+                continue
+            with tempfile.TemporaryDirectory() as td:
+                rep = mse.compile_massing_shell(spec, Path(td), backend=backend, voxel_mm=1.6)
+                stl_l = Path(rep["stl_paths"]["lower"])
+                stl_u = Path(rep["stl_paths"]["upper"])
+                dfm_l = analyze_stl_dfm(stl_l, check_wall_thickness=False)
+                dfm_u = analyze_stl_dfm(stl_u, print_rotation_deg=(180.0, 0.0, 0.0), check_wall_thickness=False)
+                self.assertEqual(dfm_l["open_edges"], 0, backend)
+                self.assertEqual(dfm_u["open_edges"], 0, backend)
+                sil = run_silhouette_gate(spec, [stl_l, stl_u], res=128)
+                self.assertEqual(sil["status"], "PASS", (backend, sil))
+                self.assertGreaterEqual(sil["ious"]["Mean"], 0.94, (backend, sil))
+                if backend == "build123d":
+                    self.assertTrue(rep["step_exported"])
+
 
 if __name__ == "__main__":
     unittest.main()

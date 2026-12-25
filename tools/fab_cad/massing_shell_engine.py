@@ -53,7 +53,7 @@ except Exception:
     _m3d = None  # type: ignore
     HAS_MANIFOLD3D = False
 
-ALLOWED_SHAPES = {"elliptical_cylinder", "cylinder", "rounded_box"}
+ALLOWED_SHAPES = {"elliptical_cylinder", "cylinder", "rounded_box", "chamfered_box", "tapered_cylinder"}
 ALLOWED_BACKENDS = ("auto", "build123d", "manifold3d", "sdf")
 
 
@@ -116,6 +116,30 @@ def _spec_hash(spec: dict[str, Any]) -> str:
     return hashlib.sha256(raw).hexdigest()[:12]
 
 
+def _chamfered_rect_poly_2d(width: float, depth: float, chamfer_mm: float) -> list[tuple[float, float]]:
+    hw, hd = width * 0.5, depth * 0.5
+    c = max(0.2, min(chamfer_mm, 0.45 * min(width, depth)))
+    return [
+        (-hw + c, -hd),
+        (hw - c, -hd),
+        (hw, -hd + c),
+        (hw, hd - c),
+        (hw - c, hd),
+        (-hw + c, hd),
+        (-hw, hd - c),
+        (-hw, -hd + c),
+    ]
+
+
+def _taper_top_dims(tier: dict[str, Any], inset: float = 0.0) -> tuple[float, float]:
+    w = float(tier["width_mm"])
+    d = float(tier["depth_mm"])
+    scale = float(tier.get("top_scale", 0.78))
+    tw = float(tier.get("top_width_mm", w * scale))
+    td = float(tier.get("top_depth_mm", d * scale))
+    return max(2.0, tw - 2.0 * inset), max(2.0, td - 2.0 * inset)
+
+
 def _peaked_poly_2d(width: float, z0: float, side_h: float) -> list[tuple[float, float]]:
     hw = width * 0.5
     return [
@@ -158,6 +182,7 @@ def _build_with_build123d(spec: dict[str, Any], out_dir: Path) -> dict[str, Any]
         export_stl,
         extrude,
         fillet,
+        loft,
     )
 
     t0 = time.perf_counter()
@@ -176,10 +201,36 @@ def _build_with_build123d(spec: dict[str, Any], out_dir: Path) -> dict[str, Any]
             Ellipse(w * 0.5, d * 0.5)
         elif shape == "cylinder":
             Circle(min(w, d) * 0.5)
+        elif shape == "chamfered_box":
+            ch = max(0.5, float(tier.get("chamfer_mm", 8.0)) - inset * 0.4142)
+            Polygon(*_chamfered_rect_poly_2d(w, d, ch), align=None)
         else:
             cr = max(0.5, float(tier.get("corner_radius_mm", 6.0)) - inset)
             cr = min(cr, 0.45 * min(w, d))
             RectangleRounded(w, d, cr)
+
+    def _add_tier_solid(tier: dict[str, Any], z0: float, z1: float, inset: float = 0.0, mode: Any = Mode.ADD) -> None:
+        shape = str(tier.get("shape", "elliptical_cylinder")).lower()
+        if shape == "tapered_cylinder":
+            tz0, tz1 = float(tier["z_min_mm"]), float(tier["z_max_mm"])
+            th = max(tz1 - tz0, 1e-6)
+            bw0, bd0 = max(2.0, float(tier["width_mm"]) - 2.0 * inset), max(2.0, float(tier["depth_mm"]) - 2.0 * inset)
+            tw0, td0 = _taper_top_dims(tier, inset=inset)
+            t0_f = (z0 - tz0) / th
+            t1_f = (z1 - tz0) / th
+            w0 = max(2.0, bw0 + (tw0 - bw0) * t0_f)
+            d0 = max(2.0, bd0 + (td0 - bd0) * t0_f)
+            w1 = max(2.0, bw0 + (tw0 - bw0) * t1_f)
+            d1 = max(2.0, bd0 + (td0 - bd0) * t1_f)
+            with BuildSketch(Plane.XY.offset(z0)) as sk0:
+                Ellipse(w0 * 0.5, d0 * 0.5)
+            with BuildSketch(Plane.XY.offset(z1)) as sk1:
+                Ellipse(w1 * 0.5, d1 * 0.5)
+            loft([sk0.sketch, sk1.sketch], mode=mode)
+            return
+        with BuildSketch(Plane.XY.offset(z0)) as sk:
+            _add_tier_sketch(tier, inset=inset)
+        extrude(sk.sketch, amount=z1 - z0, mode=mode)
 
     def _safe_edge_op(part_ctx: Any, z_target: float, kind: str, size: float) -> None:
         if size <= 0.05:
@@ -207,13 +258,9 @@ def _build_with_build123d(spec: dict[str, Any], out_dir: Path) -> dict[str, Any]
 
     # --- LOWER SHELL ---
     with BuildPart() as lower_bp:
-        with BuildSketch(Plane.XY.offset(lz0)):
-            _add_tier_sketch(lower, inset=0.0)
-        extrude(amount=lz1 - lz0)
+        _add_tier_solid(lower, lz0, lz1, inset=0.0, mode=Mode.ADD)
         _safe_edge_op(lower_bp, lz0, "chamfer", float(lower.get("bottom_chamfer_mm", 1.2)))
-        with BuildSketch(Plane.XY.offset(lz0 + wall)):
-            _add_tier_sketch(lower, inset=wall)
-        extrude(amount=(lz1 - lz0) + 2.0, mode=Mode.SUBTRACT)
+        _add_tier_solid(lower, lz0 + wall, lz1 + 2.0, inset=wall, mode=Mode.SUBTRACT)
 
         for p in posts:
             px, py = float(p["x_mm"]), float(p["y_mm"])
@@ -290,13 +337,9 @@ def _build_with_build123d(spec: dict[str, Any], out_dir: Path) -> dict[str, Any]
 
     # --- UPPER SHELL ---
     with BuildPart() as upper_bp:
-        with BuildSketch(Plane.XY.offset(uz0)):
-            _add_tier_sketch(upper, inset=0.0)
-        extrude(amount=uz1 - uz0)
+        _add_tier_solid(upper, uz0, uz1, inset=0.0, mode=Mode.ADD)
         _safe_edge_op(upper_bp, uz1, "fillet", float(upper.get("top_fillet_mm", 2.5)))
-        with BuildSketch(Plane.XY.offset(uz0 - 1.0)):
-            _add_tier_sketch(upper, inset=wall)
-        extrude(amount=(uz1 - wall) - (uz0 - 1.0), mode=Mode.SUBTRACT)
+        _add_tier_solid(upper, uz0 - 1.0, uz1 - wall, inset=wall, mode=Mode.SUBTRACT)
 
         for c in cutouts:
             if c.get("part") != "upper":
@@ -370,6 +413,22 @@ def _build_with_manifold3d(spec: dict[str, Any], out_dir: Path) -> dict[str, Any
                 cap = m3d.Manifold.cylinder(top_chamfer, rad, max(1.0, rad - top_chamfer), segs).translate([0, 0, z1 - top_chamfer])
                 return base + cap
             return m3d.Manifold.cylinder(h, rad, rad, segs).translate([0, 0, z0])
+        if shape == "tapered_cylinder":
+            tz0, tz1 = float(tier["z_min_mm"]), float(tier["z_max_mm"])
+            th = max(tz1 - tz0, 1e-6)
+            tw0, td0 = _taper_top_dims(tier, inset=inset)
+            t0_f = (z0 - tz0) / th
+            t1_f = (z1 - tz0) / th
+            w0 = max(2.0, w + (tw0 - w) * t0_f)
+            d0 = max(2.0, d + (td0 - d) * t0_f)
+            w1 = max(2.0, w + (tw0 - w) * t1_f)
+            d1 = max(2.0, d + (td0 - d) * t1_f)
+            cs = m3d.CrossSection.circle(1.0, segs)
+            return m3d.Manifold.extrude(cs, h, scale_top=(w1 / w0, d1 / d0)).scale([w0 * 0.5, d0 * 0.5, 1.0]).translate([0, 0, z0])
+        if shape == "chamfered_box":
+            ch = max(0.5, float(tier.get("chamfer_mm", 8.0)) - inset * 0.4142)
+            cs = m3d.CrossSection([[list(pt) for pt in _chamfered_rect_poly_2d(w, d, ch)]])
+            return m3d.Manifold.extrude(cs, h).translate([0, 0, z0])
         cr = max(0.5, float(tier.get("corner_radius_mm", 6.0)) - inset)
         cs = m3d.CrossSection([_rounded_rect_poly(w, d, cr)])
         return m3d.Manifold.extrude(cs, h).translate([0, 0, z0])
@@ -487,6 +546,26 @@ def _build_with_sdf(spec: dict[str, Any], out_dir: Path, *, voxel_mm: float = 1.
             rx = (min(w, d) * 0.5) if shape == "cylinder" else (w * 0.5)
             ry = (min(w, d) * 0.5) if shape == "cylinder" else (d * 0.5)
             return sd_elliptical_cylinder(X, Y, Z, rx, ry, z0, z1, bevel=bevel)
+        if shape == "chamfered_box":
+            hw, hd = w * 0.5, d * 0.5
+            ch = max(0.2, min(float(tier.get("chamfer_mm", 8.0)) - inset * 0.4142, 0.45 * min(w, d)))
+            d_box = np.maximum(np.abs(X) - hw, np.abs(Y) - hd)
+            d_diag = (np.abs(X) + np.abs(Y) - (hw + hd - ch)) / math.sqrt(2.0)
+            d_2d = np.maximum(d_box, d_diag)
+            d_z = np.maximum(z0 - Z, Z - z1)
+            return np.maximum(d_2d, d_z)
+        if shape == "tapered_cylinder":
+            tz0, tz1 = float(tier["z_min_mm"]), float(tier["z_max_mm"])
+            th = max(tz1 - tz0, 1e-6)
+            tw, td = _taper_top_dims(tier, inset=inset)
+            t = np.clip((Z - tz0) / th, 0.0, 1.0)
+            rx = np.maximum(1.0, (w + (tw - w) * t) * 0.5)
+            ry = np.maximum(1.0, (d + (td - d) * t) * 0.5)
+            k = np.hypot(X / rx, Y / ry)
+            r_eff = np.sqrt(rx * ry)
+            d_rad = (k - 1.0) * r_eff
+            d_z = np.maximum(z0 - Z, Z - z1)
+            return np.maximum(d_rad, d_z)
         cr = max(0.5, float(tier.get("corner_radius_mm", 6.0)) - inset)
         return sd_rounded_box(X, Y, Z, 0.0, 0.0, 0.5 * (z0 + z1), w, d, z1 - z0, r=max(cr, bevel))
 

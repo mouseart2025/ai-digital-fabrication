@@ -116,12 +116,14 @@ python3 scripts/validate_repo.py
    - 先生成 3 套拓扑/高径比显著不同的 1:1 工程骨架（保存为 `clay_image`），并可生成内部硬件透视图（保存为 `xray_image`）。
    - **默认展示给用户的 `image`（概念效果图）必须调用 AI 生图工具（内置 `generate_image` 或 `tools/fab_render/concept_render.py`），以对应 1:1 灰模骨架的轮廓/机位为参考，生成工业设计棚拍级 CMF 效果图**（真实哑光 PLA 质感、OLED 亮屏 UI、柔和氛围灯透光、自然倒角与棚拍光影）。**严禁直接把未上材质的纯灰模几何体当作“外观方案效果图”交付给用户**；若当前环境确实无生图能力，必须显式提示用户“当前仅为 1:1 灰模占位，待生图升级”，不可冒充效果图。
    - 在 `cockpit-manifest.json` 的 `concept_options` 中将棚拍效果图设为默认 `image`，把灰模与透视分别挂到 `clay_image` 与 `xray_image` 供三联审图切换；交互件数量若与 BOM 冲突必须显式三选一裁决。
-2. **L1 / L2 / L3 分层建模与 Wave-1 功能岛**：
+2. **L1 / L2 / L3 分层建模、声明式 `massing-spec.json` 三级引擎回退与 Wave-1 功能岛**：
    - 在 `cockpit-manifest.json` 的每个零件显式标注 `"layer": "L1" | "L2" | "L3"`（L1 核心内胆/电子、L2 交互功能岛、L3 外壳美学）。
+   - **L3 壳体声明式编译与 3 级 CAD 后端自动回退（`tools/fab_cad/massing_shell_engine.py`）**：Stage 1B 拍板后先将外轮廓落盘为 `design/massing-spec.json`（原生支持 5 种高复用形态：`elliptical_cylinder`、`cylinder`、`rounded_box`、`chamfered_box` 八角切角盒体、`tapered_cylinder` 锥台/收口柱体），由引擎按环境能力自动降级编译——**Tier 1（`build123d` / OCCT B-Rep，同步产出 ISO 10303 `.step` + `.stl`）→ Tier 2（`manifold3d` 精确 CSG）→ Tier 3（纯 Python 解析 SDF）**，确保有 OCCT 走真 B-Rep 出工程 STEP、无 OCCT 也能零阻塞产出水密 STL。
    - 高频交互与接口件（`oled_096`、`tact_switch_6x6`、`ec11_encoder`、`dht20_vent`、`buzzer_12mm`、`ws2812b_lightpipe`、`usbc_port`、`grove_4pin`）统一调用 `tools/fab_cad/functional_islands.py`（`build_functional_island` + `SingleSessionBooleanCompiler` + `verify_island_aperture_clear`）；严禁将精密接口做体素重采样或全局平滑，超出白名单显式标 `unverified_island`。
    - **有机 L3 外壳 + 分壳 + 功能岛单会话编译**：当外壳采用 `organic_shell.py` 解析 SDF（如卵石/曲面壳）时，直接在 `SingleSessionBooleanCompiler().union_sdf(shell_sdf, bmin, bmax).clip_halfspace((0, 0, 1), seam_z).apply_island(island).compile_to_stl(out_stl)` 中一次性完成上下蛤壳截切（下壳法向 `(0,0,1)`、上壳法向 `(0,0,-1)`）与功能岛真开孔，严禁只导出无分壳、无开孔的封闭空蛋导致内腔水平悬垂与无装配通道。
 3. **字段级 SSOT DAG 与语义基准**：使用 `tools/fab_ssot/dag.py`（`SSOTDagEngine` + `validate_semantic_datums`）输出 `design/ssot-dag.json`，特征只锚定命名语义基准（严禁绑定 `face_*` 原始面索引）；上游几何哈希变更时自动标脏历史 `e3_record`。
-4. **不可绕过的硬门禁与 3D 热区闭环**：
+4. **不可绕过的硬门禁、三视图轮廓保真与 3D 热区闭环**：
+   - 凡声明 `design/massing-spec.json` 的外壳项目，Stage 3 导出后必须通过 **`python3 tools/fab_gates/silhouette_gate.py`** 正交三视图轮廓比对（`Front_XZ` / `Side_YZ` / `Top_XY`，要求 `Mean IoU ≥ 0.85` 且单视图 `≥ 0.80`），防止 Stage 3 建模相对 Stage 1 定妆体块发生结构漂移或漏壳。
    - 必须运行 `python3 tools/fab_gates/fab_check.py <project_dir> --out <project_dir>/fab-check-report.json --md-out <project_dir>/fab-check-report.md`，确保通过 `MIN_WALL_THICKNESS`（真实法向壁厚 `≥ 0.8 mm` / 建议 `≥ 1.2 mm`）与 `COTS-PORT-01`（`14.0×8.2×18.0 mm` USB-C 注塑胶壳 + `16.0 mm` Grove 13 射线扫掠走廊）；静态无电机外壳在 `design/mech-spec.json` 声明 `"track": "fdm_static_enclosure"` / `"mechanism": "none"`（且无执行器/关节）即可自动通过 `mech_gate`，无需虚构电机扭矩参数。
    - 重新编译 `tools/fab_cockpit/build_cockpit.py` 后，核对 Hero 五级证据徽章（`Tier 0`–`Tier 4`）与 3D 空间诊断热点清零。
 5. **物理校准与 E3 实打晋级**：实打前先用 `tools/fab_cad/fdm_calibration.py` 生成 ~4 g ISO/ASTM 52902 校准试片并写入 `design/printer_profile.json`（解锁 `Tier 3 · 公差校准`），按 [docs/gate-d-e3-runbook.md](docs/gate-d-e3-runbook.md) 完成 7 项物理验收后用 `tools/fab_gates/e3_acceptance.py` 升级至 `Tier 4 · 实物实证`。

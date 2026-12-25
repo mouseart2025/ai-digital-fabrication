@@ -4,6 +4,21 @@ All notable changes to the **AI Digital Fabrication** foundation are documented 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses Semantic Versioning (`0.x.y` during E2 digital verification; `1.0.0` upon the first full E3 physical fabrication & caliper-calibrated loop).
 
+## [0.20.0] - 2026-12-25
+
+### Added & Improved (Three-Tier B-Rep/CSG/SDF Massing Compiler, Silhouette Gate & WebGL Visual Hardening)
+- **Declarative `massing-spec.json` Shell Compiler & 3-Tier Auto-Fallback (`tools/fab_cad/massing_shell_engine.py`, `tools/fab_cad/build123d_cad.py`, `tools/fab_cad/test_massing_shell_engine.py`)**:
+  - Introduced `design/massing-spec.json` single-source shell compilation supporting **5 reusable parametric morphologies**: `elliptical_cylinder`, `cylinder`, `rounded_box`, `chamfered_box` (octagonal chamfered faces), and `tapered_cylinder` (frustum / lofted taper).
+  - Implemented automatic 3-tier CAD backend selection: **Tier 1 (`build123d` / OCCT B-Rep with native ISO 10303 `.step` + `.stl` export)** → **Tier 2 (`manifold3d` exact CSG)** → **Tier 3 (analytical pure-Python SDF)**, with verified DFM + silhouette parity across all 3 tiers.
+- **Deterministic 3-View Silhouette IoU Hard Gate (`tools/fab_gates/silhouette_gate.py`)**:
+  - Added pure-Python 2D orthographic silhouette projection (`Front_XZ`, `Side_YZ`, `Top_XY`) comparing exported assembly STLs against `design/massing-spec.json` (`Mean IoU >= 0.85`, each view `>= 0.80`) across all 5 morphologies, blocking structural drift between Stage 1 massing and Stage 3 CAD.
+- **Visual Gate Playwright WebGL & Blank-Canvas Hardening (`tools/fab_gates/visual_gate.py`, `test_visual_gate.py`)**:
+  - Prioritized bundled Playwright Chromium WebGL screenshots before falling back to system Chrome CLI, and fixed gating logic so Playwright runs cleanly even when system Chrome is absent.
+  - Added center-ROI blank-canvas detection to catch unrendered or empty WebGL viewports during automated visual QA.
+- **Repository Hygiene & Contract Sync (`scripts/validate_repo.py`, `AGENTS.md`)**:
+  - Updated `scripts/validate_repo.py` to skip local virtual/cache directories (`.venv`, `venv`, `node_modules`, `tmp`, `__pycache__`), eliminating broken-link false positives from installed packages.
+  - Synced `design/massing-spec.json`, 5 structural morphologies, 3-tier `build123d → manifold3d → sdf` fallback, and `silhouette_gate.py` into `AGENTS.md` Section 7 (`v0.20` architecture baseline).
+
 ## [0.19.0] - 2026-12-22
 
 ### Added & Improved (Single-Source EDA, 8/8 Executable Adapters, Zero-Flake Visual Regression & Multi-Track Scaffolds)

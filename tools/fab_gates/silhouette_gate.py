@@ -87,6 +87,23 @@ def _reference_mask_from_spec(
         if shape == "cylinder":
             r = min(rx, ry)
             rx = ry = r
+        if shape == "tapered_cylinder":
+            scale = float(tier.get("top_scale", 0.78))
+            trx = float(tier.get("top_width_mm", rx * 2.0 * scale)) * 0.5
+            try_ = float(tier.get("top_depth_mm", ry * 2.0 * scale)) * 0.5
+            h = max(z1 - z0, 1e-6)
+            t = np.clip((V - z0) / h, 0.0, 1.0)
+            if view == "Front_XZ":
+                rx_z = rx + (trx - rx) * t
+                mask |= (np.abs(U) <= rx_z) & (V >= z0) & (V <= z1)
+            elif view == "Side_YZ":
+                ry_z = ry + (try_ - ry) * t
+                mask |= (np.abs(U) <= ry_z) & (V >= z0) & (V <= z1)
+            elif view == "Top_XY":
+                rmx = max(rx, trx, 1e-6)
+                rmy = max(ry, try_, 1e-6)
+                mask |= ((U / rmx) ** 2 + (V / rmy) ** 2) <= 1.0
+            continue
         if view == "Front_XZ":
             mask |= (np.abs(U) <= rx) & (V >= z0) & (V <= z1)
         elif view == "Side_YZ":
@@ -94,6 +111,9 @@ def _reference_mask_from_spec(
         elif view == "Top_XY":
             if shape in ("elliptical_cylinder", "cylinder"):
                 mask |= ((U / max(rx, 1e-6)) ** 2 + (V / max(ry, 1e-6)) ** 2) <= 1.0
+            elif shape == "chamfered_box":
+                c = max(0.0, min(float(tier.get("chamfer_mm", 8.0)), 0.45 * min(rx * 2, ry * 2)))
+                mask |= (np.abs(U) <= rx + 1e-6) & (np.abs(V) <= ry + 1e-6) & ((np.abs(U) + np.abs(V)) <= (rx + ry - c) + 1e-6)
             else:
                 cr = max(0.0, min(float(tier.get("corner_radius_mm", 6.0)), 0.45 * min(rx * 2, ry * 2)))
                 qx = np.maximum(np.abs(U) - (rx - cr), 0.0)
