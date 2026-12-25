@@ -172,6 +172,40 @@ class TestKiCadGate(unittest.TestCase):
             good = kg.check_pcb_bom_footprint_parity(pcb)
             self.assertEqual(good["status"], "PASS", good["mismatches"])
 
+    def test_drc_refill_zones_flag_gated_to_kicad10_plus(self) -> None:
+        from unittest import mock
+        import json as _json
+        import subprocess as _sp
+
+        captured_cmds: list[list[str]] = []
+
+        def fake_run(cmd, capture_output=True, text=True, **kwargs):
+            captured_cmds.append(list(cmd))
+            if "--output" in cmd:
+                out_path = Path(cmd[cmd.index("--output") + 1])
+                out_path.write_text(
+                    _json.dumps({"violations": [], "unconnected_items": []}),
+                    encoding="utf-8",
+                )
+            return _sp.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+        with tempfile.TemporaryDirectory() as td:
+            pcb = Path(td) / "board.kicad_pcb"
+            pcb.write_text("(kicad_pcb (version 20240108))\n", encoding="utf-8")
+
+            with mock.patch.object(kg, "find_kicad_cli", return_value="/fake/kicad-cli"), \
+                 mock.patch.object(kg, "refill_zones_headless", return_value=("pcbnew_swig", "ok")), \
+                 mock.patch.object(kg.subprocess, "run", side_effect=fake_run):
+                with mock.patch.object(kg, "detect_kicad_version", return_value=("9.0.1", (9, 0, 1))):
+                    res9 = kg.run_kicad_gate(pcb)
+                self.assertEqual(res9["status"], "PASS")
+                self.assertNotIn("--refill-zones", captured_cmds[-1])
+
+                with mock.patch.object(kg, "detect_kicad_version", return_value=("10.0.0", (10, 0, 0))):
+                    res10 = kg.run_kicad_gate(pcb)
+                self.assertEqual(res10["status"], "PASS")
+                self.assertIn("--refill-zones", captured_cmds[-1])
+
 
 if __name__ == "__main__":
     unittest.main()

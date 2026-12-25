@@ -4,6 +4,16 @@ All notable changes to the **AI Digital Fabrication** foundation are documented 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses Semantic Versioning (`0.x.y` during E2 digital verification; `1.0.0` upon the first full E3 physical fabrication & caliper-calibrated loop).
 
+## [0.20.1] - 2026-12-25
+
+### Fixed (KiCad 9 DRC Compatibility, Rotated Primitive 3D Rendering & Visual Gate Anchor Scrolling)
+- **KiCad 9/10+ DRC Flag Compatibility (`tools/fab_gates/kicad_gate.py`, `test_kicad_gate.py`)**:
+  - Gated `--refill-zones` on `kicad_cli` DRC invocations to KiCad `>= 10` only (`kicad_major >= 10`), preventing KiCad 9 CLI argument rejection while preserving `pcbnew.ZONE_FILLER` pre-refill on KiCad 9 and `--refill-zones` on KiCad 10/11+.
+- **3D Cockpit Rotated Primitive `context_volumes` (`tools/fab_cockpit/build_cockpit.py`, `test_build_cockpit.py`)**:
+  - Added pure-JS `primRotMatrix`, `primBBoxHalf`, and `primRotateBuffers` helpers so primitive `box` and `cylinder` `context_volumes` honor `rotation_deg` (`[rx, ry, rz]` XYZ Euler degrees) for WebGL vertex/normal/crease-edge buffers and rotated AABB bounds/span framing.
+- **Playwright Fragment-Anchor Screenshot Alignment (`tools/fab_gates/visual_gate.py`)**:
+  - Updated `_screenshot_cockpit_playwright()` to wait for initial DOM settle (`800 ms`), scroll any `#fragment` anchor target into view via `scroll_into_view_if_needed()`, and wait `2800 ms` before capturing WebGL/SVG section screenshots.
+
 ## [0.20.0] - 2026-12-25
 
 ### Added & Improved (Three-Tier B-Rep/CSG/SDF Massing Compiler, Silhouette Gate & WebGL Visual Hardening)

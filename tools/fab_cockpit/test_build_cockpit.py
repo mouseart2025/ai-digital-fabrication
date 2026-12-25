@@ -478,6 +478,46 @@ class TestBuildCockpitSliceEstimates(unittest.TestCase):
             audit = cockpit_gate.audit_cockpit_html(out_html, allow_parent_links=True)
             self.assertEqual(audit.get("status"), "PASS", f"cockpit_gate failed: {audit.get('checks')}")
 
+    def test_rotated_primitive_context_volumes_emit_rotation_helpers(self) -> None:
+        """Primitive context_volumes with rotation_deg emit 3D rotation & AABB helpers and pass cockpit_gate."""
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            manifest_path = _create_workspace(ws, report=None)
+            mf = json.loads(manifest_path.read_text(encoding="utf-8"))
+            mf["context_volumes"] = [
+                {
+                    "name": "EC11 旋转编码器（竖直安装）",
+                    "shape": "cylinder",
+                    "diameter_mm": 16.0,
+                    "height_mm": 20.0,
+                    "center": [0, 12, 18],
+                    "rotation_deg": [90, 0, 0],
+                    "color": "#557799",
+                    "step": 1,
+                },
+                {
+                    "name": "倾斜 OLED 模块",
+                    "shape": "box",
+                    "size": [27, 27, 4],
+                    "center": [0, -10, 22],
+                    "rotation_deg": [0, 45, 30],
+                    "color": "#3366AA",
+                    "step": 2,
+                },
+            ]
+            manifest_path.write_text(json.dumps(mf, ensure_ascii=False, indent=2), encoding="utf-8")
+
+            out_html = build_cockpit.compile_cockpit(manifest_path)
+            txt = out_html.read_text(encoding="utf-8")
+            self.assertIn("function primRotMatrix(rot)", txt)
+            self.assertIn("function primBBoxHalf(rot, isCyl, r, sx, sy, sz)", txt)
+            self.assertIn("function primRotateBuffers(b, cx, cy, cz, rot)", txt)
+            self.assertIn('"rotation_deg": [90, 0, 0]', txt)
+            self.assertIn('"rotation_deg": [0, 45, 30]', txt)
+
+            audit = cockpit_gate.audit_cockpit_html(out_html, allow_parent_links=True)
+            self.assertEqual(audit.get("status"), "PASS", f"cockpit_gate failed: {audit.get('checks')}")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -182,7 +182,13 @@ def _screenshot_cockpit_playwright(uri: str, out_png: Path) -> bool:
             browser = pw.chromium.launch(headless=True, args=args)
             page = browser.new_page(viewport={"width": 1440, "height": 1080})
             page.goto(uri, wait_until="load", timeout=15000)
-            page.wait_for_timeout(2500)
+            page.wait_for_timeout(800)
+            frag = uri.split("#", 1)[1] if "#" in uri else ""
+            if frag:
+                loc = page.locator(f"#{frag}")
+                if loc.count() > 0:
+                    loc.first.scroll_into_view_if_needed()
+            page.wait_for_timeout(2800)
             page.screenshot(path=str(out_png))
             browser.close()
         return out_png.exists() and out_png.stat().st_size > 0

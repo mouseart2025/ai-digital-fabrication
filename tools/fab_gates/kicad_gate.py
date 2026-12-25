@@ -385,19 +385,20 @@ def run_kicad_gate(pcb_path: Path, refill_zones: bool = True) -> dict[str, Any]:
         zone_fill_backend, zone_info = refill_zones_headless(pcb_path, kicad_cli, kicad_major)
 
     # Isolated TemporaryDirectory guarantees no stale /tmp/drc.json false PASS
-    # Always pass --refill-zones so DRC evaluates filled zones even without SWIG pcbnew (KiCad 10/11)
+    # Only pass --refill-zones on KiCad 10+ (KiCad 9 rejects the flag and relies on SWIG pcbnew refill above)
     with tempfile.TemporaryDirectory(prefix="fab_kicad_drc_") as tmpd:
         drc_json = Path(tmpd) / "drc.json"
+        drc_cmd = [
+            kicad_cli, "pcb", "drc",
+            "--format", "json",
+            "--severity-all",
+            "--units", "mm",
+        ]
+        if kicad_major is not None and kicad_major >= 10:
+            drc_cmd.append("--refill-zones")
+        drc_cmd.extend(["--output", str(drc_json), str(pcb_path)])
         res = subprocess.run(
-            [
-                kicad_cli, "pcb", "drc",
-                "--format", "json",
-                "--severity-all",
-                "--units", "mm",
-                "--refill-zones",
-                "--output", str(drc_json),
-                str(pcb_path),
-            ],
+            drc_cmd,
             capture_output=True,
             text=True,
         )

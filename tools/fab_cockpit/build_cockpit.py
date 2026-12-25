@@ -389,7 +389,7 @@ def _compile_wiring_3d_payload(m: dict[str, Any], guide_dir: Path) -> dict[str, 
                 "edge_idx_b64": enc["edge_idx_b64"],
                 "n_edges": enc["n_edges"],
             })
-        if m_max[0] > m_min[0]:
+        if m_max[0] > m_min[0] and mod.get("role") != "mcu_daughter":
             module_labels.append({
                 "id": mod["id"],
                 "name": str(mod.get("name", mod["id"])),
@@ -444,6 +444,7 @@ def _compile_wiring_3d_payload(m: dict[str, Any], guide_dir: Path) -> dict[str, 
         "cards": w3d.get("cards", []),
         "module_labels": module_labels,
         "glb_count": glb_count,
+        "qa": w3d.get("qa", {}),
         "summary": w3d.get("summary", {}),
         "meshes": meshes_out,
         "wires": wires_legend,
@@ -1869,6 +1870,17 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
         f'<span class="w3d-leg-item"><i class="w3d-dot" style="background:{html.escape(str(item.get("color","#18181B")))};"></i>{html.escape(str(item.get("label","")))}</span>'
         for item in w3d_wire_legend
     )
+    w3d_qa = (wiring_3d_payload or {}).get("qa") or {}
+    w3d_conflicts = w3d_qa.get("port_conflicts") or []
+    w3d_err_conflicts = [c for c in w3d_conflicts if isinstance(c, dict) and c.get("severity") == "error"]
+    if w3d_err_conflicts:
+        c_tip = html.escape("；".join(str(c.get("message", "")) for c in w3d_err_conflicts))
+        w3d_qa_badge_html = f'<span class="w3d-warn" style="background:#FEE2E2;color:#991B1B;border-color:#DC2626;" title="{c_tip}" data-w3d-qa="conflict">⚠️ {len(w3d_err_conflicts)} 处端口冲突</span>'
+    elif w3d_conflicts:
+        c_tip = html.escape("；".join(str(c.get("message", "")) for c in w3d_conflicts))
+        w3d_qa_badge_html = f'<span class="w3d-warn" title="{c_tip}" data-w3d-qa="i2c_shared">⚡ {len(w3d_conflicts)} 处 I2C 复用提示</span>'
+    else:
+        w3d_qa_badge_html = '<span class="w3d-badge" data-w3d-qa="clean">✓ 0 端口冲突</span>'
     w3d_glb_badge = (
         f'WebGL 3D 实物渲染 · 已加载 {w3d_glb_count} 个 .glb 精模'
         if w3d_glb_count > 0
@@ -1910,6 +1922,7 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
         <div class="w3d-topbar">
           <div class="w3d-topbar-l">
             <span class="w3d-badge">{w3d_glb_badge}</span>
+            {w3d_qa_badge_html}
             <button type="button" id="btnW3dReset" class="w3d-btn">复位视角</button>
             <button type="button" id="btnW3dExpand" class="w3d-btn">⛶ 全屏查看</button>
           </div>
@@ -2817,15 +2830,80 @@ function makeCylinderBuffers(cx, cy, cz, r, h, segs = 40) {{
   }}
   return {{ pos: new Float32Array(pos), nrm: new Float32Array(nrm), count: pos.length / 3, edges: new Float32Array(edges), edgeCount: edges.length / 3 }};
 }}
+function primRotMatrix(rot) {{
+  if (!Array.isArray(rot) || rot.length !== 3) return null;
+  const rx = (+rot[0] || 0) * Math.PI / 180;
+  const ry = (+rot[1] || 0) * Math.PI / 180;
+  const rz = (+rot[2] || 0) * Math.PI / 180;
+  if (Math.abs(rx) < 1e-6 && Math.abs(ry) < 1e-6 && Math.abs(rz) < 1e-6) return null;
+  const cx = Math.cos(rx), sx = Math.sin(rx);
+  const cy = Math.cos(ry), sy = Math.sin(ry);
+  const cz = Math.cos(rz), sz = Math.sin(rz);
+  // R = Rz * Ry * Rx
+  return [
+    cz*cy, cz*sy*sx - sz*cx, cz*sy*cx + sz*sx,
+    sz*cy, sz*sy*sx + cz*cx, sz*sy*cx - cz*sx,
+    -sy,   cy*sx,            cy*cx,
+  ];
+}}
+function primBBoxHalf(rot, isCyl, r, sx, sy, sz) {{
+  const R = primRotMatrix(rot);
+  if (!R) return isCyl ? [r, r, sz / 2] : [sx / 2, sy / 2, sz / 2];
+  if (isCyl) {{
+    const ax = R[2], ay = R[5], az = R[8];
+    const hz0 = sz / 2;
+    return [
+      r * Math.sqrt(Math.max(0, 1 - ax * ax)) + Math.abs(ax) * hz0,
+      r * Math.sqrt(Math.max(0, 1 - ay * ay)) + Math.abs(ay) * hz0,
+      r * Math.sqrt(Math.max(0, 1 - az * az)) + Math.abs(az) * hz0,
+    ];
+  }}
+  const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+  return [
+    Math.abs(R[0])*hx + Math.abs(R[1])*hy + Math.abs(R[2])*hz,
+    Math.abs(R[3])*hx + Math.abs(R[4])*hy + Math.abs(R[5])*hz,
+    Math.abs(R[6])*hx + Math.abs(R[7])*hy + Math.abs(R[8])*hz,
+  ];
+}}
+function primRotateBuffers(b, cx, cy, cz, rot) {{
+  const R = primRotMatrix(rot);
+  if (!R) return b;
+  const pos = b.pos, nrm = b.nrm, edges = b.edges;
+  for (let i = 0; i < pos.length; i += 3) {{
+    const x = pos[i] - cx, y = pos[i+1] - cy, z = pos[i+2] - cz;
+    pos[i]   = cx + R[0]*x + R[1]*y + R[2]*z;
+    pos[i+1] = cy + R[3]*x + R[4]*y + R[5]*z;
+    pos[i+2] = cz + R[6]*x + R[7]*y + R[8]*z;
+    const nx = nrm[i], ny = nrm[i+1], nz = nrm[i+2];
+    const rnx = R[0]*nx + R[1]*ny + R[2]*nz;
+    const rny = R[3]*nx + R[4]*ny + R[5]*nz;
+    const rnz = R[6]*nx + R[7]*ny + R[8]*nz;
+    const l = Math.hypot(rnx, rny, rnz) || 1;
+    nrm[i] = rnx / l; nrm[i+1] = rny / l; nrm[i+2] = rnz / l;
+  }}
+  if (edges) {{
+    for (let i = 0; i < edges.length; i += 3) {{
+      const x = edges[i] - cx, y = edges[i+1] - cy, z = edges[i+2] - cz;
+      edges[i]   = cx + R[0]*x + R[1]*y + R[2]*z;
+      edges[i+1] = cy + R[3]*x + R[4]*y + R[5]*z;
+      edges[i+2] = cz + R[6]*x + R[7]*y + R[8]*z;
+    }}
+  }}
+  return b;
+}}
 function ctxVolumeDims(v) {{
   const [cx,cy,cz] = v.center || [0,0,0];
+  const rot = Array.isArray(v.rotation_deg) && v.rotation_deg.length === 3 ? v.rotation_deg : [0, 0, 0];
   if ((v.shape || '').toLowerCase() === 'cylinder') {{
     const d = v.diameter_mm ?? (v.radius_mm ? v.radius_mm * 2 : ((v.size && v.size[0]) || 20));
     const h = v.height_mm ?? ((v.size && v.size[2]) || 1.6);
-    return {{ isCyl: true, cx, cy, cz, r: d / 2, sx: d, sy: d, sz: h }};
+    const r = d / 2;
+    const hb = primBBoxHalf(rot, true, r, d, d, h);
+    return {{ isCyl: true, cx, cy, cz, r, sx: d, sy: d, sz: h, rot, hx: hb[0], hy: hb[1], hz: hb[2] }};
   }}
   const [sx,sy,sz] = v.size || [10,10,10];
-  return {{ isCyl: false, cx, cy, cz, r: sx / 2, sx, sy, sz }};
+  const hb = primBBoxHalf(rot, false, sx / 2, sx, sy, sz);
+  return {{ isCyl: false, cx, cy, cz, r: sx / 2, sx, sy, sz, rot, hx: hb[0], hy: hb[1], hz: hb[2] }};
 }}
 
 // Compute assembly bounding box + per-part & CTX_VOLS metadata
@@ -2856,10 +2934,10 @@ CTX_VOLS.forEach((v, idx) => {{
   }} else {{
     const d = ctxVolumeDims(v);
     v._dims = d;
-    v.size = [d.sx, d.sy, d.sz];
-    v.span = Math.max(8, Math.hypot(d.sx, d.sy, d.sz));
+    v.size = [d.hx * 2, d.hy * 2, d.hz * 2];
+    v.span = Math.max(8, Math.hypot(v.size[0], v.size[1], v.size[2]));
     v.center = [d.cx, d.cy, d.cz];
-    v.bbox = [d.cx - d.sx/2, d.cx + d.sx/2, d.cy - d.sy/2, d.cy + d.sy/2, d.cz - d.sz/2, d.cz + d.sz/2];
+    v.bbox = [d.cx - d.hx, d.cx + d.hx, d.cy - d.hy, d.cy + d.hy, d.cz - d.hz, d.cz + d.hz];
   }}
   gMin[0] = Math.min(gMin[0], v.bbox[0]); gMax[0] = Math.max(gMax[0], v.bbox[1]);
   gMin[1] = Math.min(gMin[1], v.bbox[2]); gMax[1] = Math.max(gMax[1], v.bbox[3]);
@@ -3135,7 +3213,8 @@ if (gl) {{
       v.alpha = v.alpha ?? 1.0;
     }} else {{
       const d = v._dims;
-      const b = d.isCyl ? makeCylinderBuffers(d.cx,d.cy,d.cz,d.r,d.sz) : makeBoxBuffers(d.cx,d.cy,d.cz,d.sx,d.sy,d.sz);
+      let b = d.isCyl ? makeCylinderBuffers(d.cx,d.cy,d.cz,d.r,d.sz) : makeBoxBuffers(d.cx,d.cy,d.cz,d.sx,d.sy,d.sz);
+      b = primRotateBuffers(b, d.cx, d.cy, d.cz, d.rot);
       v._mesh = {{ indexed: false, pos: b.pos, nrm: b.nrm, count: b.count }};
       v.vBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v.vBuf); gl.bufferData(gl.ARRAY_BUFFER, b.pos, gl.STATIC_DRAW);
       v.nBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v.nBuf); gl.bufferData(gl.ARRAY_BUFFER, b.nrm, gl.STATIC_DRAW);
