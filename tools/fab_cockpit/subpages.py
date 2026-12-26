@@ -652,6 +652,8 @@ def compute_manufacturing_readiness(
     caveats = verifies + procures + decisions
     is_laser = project_process == "laser_cut"
     is_hybrid = project_process == "hybrid"
+    hardware_mode = str(manifest.get("hardware_mode") or "").strip().lower()
+    is_cots_modular = hardware_mode == "cots-modular"
 
     if cur_stage < 5 or blockers:
         status = "blocked"
@@ -670,6 +672,8 @@ def compute_manufacturing_readiness(
             headline = "设计硬门禁已通过，可先切试片区校准切缝并分批激光切割；部分项需等实物核验后定稿"
         elif is_hybrid:
             headline = "设计硬门禁已通过，可先启动非阻塞激光切割与 3D 打印件；部分件需等实物核验后定稿"
+        elif is_cots_modular:
+            headline = "设计硬门禁已通过，可先启动 3D 打印与免焊模块采购；部分项需等实物核验后定稿"
         else:
             headline = "设计硬门禁已通过，可先打板/打印非阻塞件；部分件需等实物核验后定稿"
         bits = []
@@ -687,8 +691,15 @@ def compute_manufacturing_readiness(
             headline = "Stage 5 全部门禁与前置核验已闭环，可直接试片校准并上机激光切割"
             summary = "0 阻塞、0 待实测、0 未采购项，请直接按《制造计划与工艺卡》执行激光试片校准、分色切割与总装。"
         elif is_hybrid:
-            headline = "Stage 5 全部门禁与前置核验已闭环，可直接启动激光切割、3D 打印与制板"
+            headline = (
+                "Stage 5 全部门禁与前置核验已闭环，可直接启动激光切割、3D 打印与免焊模块总装"
+                if is_cots_modular
+                else "Stage 5 全部门禁与前置核验已闭环，可直接启动激光切割、3D 打印与制板"
+            )
             summary = "0 阻塞、0 待实测、0 未采购项，请直接按《制造计划与工艺卡》执行激光切割、切片打印与总装。"
+        elif is_cots_modular:
+            headline = "Stage 5 全部门禁与前置核验已闭环，可直接启动 3D 打印与免焊模块总装"
+            summary = "0 阻塞、0 待实测、0 未采购项，免焊积木版无需打板焊接，请直接按《制造计划与工艺卡》执行备料、切片打印与即插即用总装。"
         else:
             headline = "Stage 5 全部门禁与前置核验已闭环，可直接下单制板与 3D 打印"
             summary = "0 阻塞、0 待实测、0 未采购项，请直接按《制造计划与工艺卡》执行下单、切片与总装。"
@@ -710,7 +721,7 @@ def compute_manufacturing_readiness(
             for a in (blockers + verifies + procures)
         ).lower()
         is_cots_pcb = str((manifest.get("pcb") or {}).get("mode", "")).strip().lower() in ("cots_reference", "cots", "reference")
-        if pcb_boards and not is_cots_pcb:
+        if pcb_boards and not is_cots_pcb and not is_cots_modular:
             b_names = " / ".join(b["name"] for b in pcb_boards if b.get("name")) or f"{len(pcb_boards)} 块 PCB"
             can_start_now.append(f"PCB 制板打样：{b_names}（Gerber 已通过 DRC 0 错误）")
         if laser_sheets:
@@ -1179,10 +1190,16 @@ def build_manufacturing_plan_html(
     msum = manifest.get("maker_summary") if isinstance(manifest.get("maker_summary"), dict) else {}
     is_laser = project_process == "laser_cut"
     is_hybrid = project_process == "hybrid"
+    hardware_mode = str(manifest.get("hardware_mode") or "").strip().lower()
+    is_cots_modular = hardware_mode == "cots-modular"
     equip_default = (
         "激光切割机（300×200mm / 600×400mm）"
         if is_laser
-        else ("激光切割机 / FDM 3D 打印" if is_hybrid else "FDM 3D 打印 / 2 层 PCB 打样")
+        else (
+            "激光切割机 / FDM 3D 打印"
+            if is_hybrid
+            else ("FDM 3D 打印 / 免焊 Grove 模块接线（0 焊接）" if is_cots_modular else "FDM 3D 打印 / 2 层 PCB 打样")
+        )
     )
 
     # 1. Verdict & Batch Roadmap
@@ -1366,37 +1383,50 @@ def build_manufacturing_plan_html(
         """
         sec2_html = laser_sec_html + fdm_sec_html
 
-    # 3. PCB Ordering Spec Cards
+    # 3. PCB Ordering Spec Cards (trimmed automatically for cots-modular unless explicit pcb_orders provided)
     custom_pcb_orders = mplan.get("pcb_orders") if isinstance(mplan.get("pcb_orders"), list) else []
-    pcb_rows_html = []
-    if custom_pcb_orders:
-        for o in custom_pcb_orders:
-            gz = str(o.get("gerber_zip", ""))
-            dl = f'<a class="dl-btn" href="{html.escape(gz)}" download>下载 Gerber</a>' if gz else "—"
-            pcb_rows_html.append(
-                "<tr>"
-                f"<td><strong>{html.escape(str(o.get('name', '')))}</strong></td>"
-                f"<td>{html.escape(str(o.get('spec', '2 层 · 1.6mm · 1oz · FR-4')))}</td>"
-                f"<td>{html.escape(str(o.get('qty', '5 片（板厂起订）')))}</td>"
-                f"<td><code>{html.escape(gz or '—')}</code></td>"
-                f"<td>{dl}</td>"
-                "</tr>"
-            )
+    if is_cots_modular and not custom_pcb_orders:
+        sec3_html = """
+    <section class="sec" data-hardware-mode="cots-modular">
+      <div class="sec-h">
+        <h2 class="sec-title"><span class="sec-num">03</span> 电子硬件路线 · 免焊积木版（cots-modular）</h2>
+        <span style="font-size:12px;color:var(--muted);">0 焊接 · 免打板 · 即插即用</span>
+      </div>
+      <div class="doc-card" style="margin:0;padding:12px 16px;font-size:13.5px;">
+        <strong>无需下单 Gerber / SMT 打板：</strong>本项目采用 <code>cots-modular</code> 免焊积木硬件路线，全部电子功能由现成模块化开发板与 Grove / 标准接插件模块组成。请直接按下方第 04 节 1:1 BOM 备料并按接线图直插装配。
+      </div>
+    </section>
+    """
     else:
-        for b in pcb_boards:
-            braw = b.get("raw", {}) if isinstance(b.get("raw"), dict) else {}
-            gz = str(braw.get("gerber_zip", "") or manifest.get("pcb", {}).get("gerber_zip", ""))
-            dl = f'<a class="dl-btn" href="{html.escape(gz)}" download>下载 Gerber</a>' if gz else "—"
-            pcb_rows_html.append(
-                "<tr>"
-                f"<td><strong>{html.escape(str(b.get('name') or '主控 PCB'))}</strong></td>"
-                f"<td>{html.escape(str(b.get('desc') or '2 层 FR-4 · 1.6mm · 1oz 铜厚 · 喷锡/沉金'))}</td>"
-                f"<td>5 片（板厂起订）</td>"
-                f"<td><code>{html.escape(gz or '—')}</code></td>"
-                f"<td>{dl}</td>"
-                "</tr>"
-            )
-    sec3_html = f"""
+        pcb_rows_html = []
+        if custom_pcb_orders:
+            for o in custom_pcb_orders:
+                gz = str(o.get("gerber_zip", ""))
+                dl = f'<a class="dl-btn" href="{html.escape(gz)}" download>下载 Gerber</a>' if gz else "—"
+                pcb_rows_html.append(
+                    "<tr>"
+                    f"<td><strong>{html.escape(str(o.get('name', '')))}</strong></td>"
+                    f"<td>{html.escape(str(o.get('spec', '2 层 · 1.6mm · 1oz · FR-4')))}</td>"
+                    f"<td>{html.escape(str(o.get('qty', '5 片（板厂起订）')))}</td>"
+                    f"<td><code>{html.escape(gz or '—')}</code></td>"
+                    f"<td>{dl}</td>"
+                    "</tr>"
+                )
+        else:
+            for b in pcb_boards:
+                braw = b.get("raw", {}) if isinstance(b.get("raw"), dict) else {}
+                gz = str(braw.get("gerber_zip", "") or manifest.get("pcb", {}).get("gerber_zip", ""))
+                dl = f'<a class="dl-btn" href="{html.escape(gz)}" download>下载 Gerber</a>' if gz else "—"
+                pcb_rows_html.append(
+                    "<tr>"
+                    f"<td><strong>{html.escape(str(b.get('name') or '主控 PCB'))}</strong></td>"
+                    f"<td>{html.escape(str(b.get('desc') or '2 层 FR-4 · 1.6mm · 1oz 铜厚 · 喷锡/沉金'))}</td>"
+                    f"<td>5 片（板厂起订）</td>"
+                    f"<td><code>{html.escape(gz or '—')}</code></td>"
+                    f"<td>{dl}</td>"
+                    "</tr>"
+                )
+        sec3_html = f"""
     <section class="sec">
       <div class="sec-h">
         <h2 class="sec-title"><span class="sec-num">03</span> PCB 制板下单参数卡</h2>
@@ -1433,15 +1463,25 @@ def build_manufacturing_plan_html(
     </section>
     """
 
-    # 5. Soldering, Flashing & Safe Bring-up
+    # 5. Soldering, Flashing & Safe Bring-up (or Solderless Grove/COTS bring-up for cots-modular)
     bringup_steps = mplan.get("bringup_steps") if isinstance(mplan.get("bringup_steps"), list) else []
+    use_solderless_bringup = is_cots_modular and not bringup_steps
     if not bringup_steps:
-        bringup_steps = [
-            "空板目检与万用表蜂鸣档测 5V / 3V3 与 GND 间无短路，再开始焊接。",
-            "先焊低矮贴片/电阻/电容，再焊排母、接插件与开发板/编码器；焊后复测电源对地阻值。",
-            "首次上电务必使用带限流保护的 5V 电源或 USB 电流表，确认静态电流正常、无器件异常发热。",
-            "通过 USB-C 编译并烧录固件，按串口日志与最小功能测试逐项验证输入输出。",
-        ]
+        if is_cots_modular:
+            bringup_steps = [
+                "核对所有 COTS / Grove 模块 SKU 与供电电压（3.3V / 5V），确认防呆卡扣方向与端口标签一一对应。",
+                "在断电状态下按接线图依次插接 Grove 线缆与传感器模块（全程 0 焊接），轻拉确认卡扣锁紧无松动。",
+                "通过 USB-C 连接电脑，使用 Arduino IDE / PlatformIO / MicroPython 烧录固件并确认电源指示灯正常点亮。",
+                "打开串口监视器执行最小功能自检（I2C 扫描、传感器读数与执行器响应），验证全部外设在线。",
+            ]
+        else:
+            bringup_steps = [
+                "空板目检与万用表蜂鸣档测 5V / 3V3 与 GND 间无短路，再开始焊接。",
+                "先焊低矮贴片/电阻/电容，再焊排母、接插件与开发板/编码器；焊后复测电源对地阻值。",
+                "首次上电务必使用带限流保护的 5V 电源或 USB 电流表，确认静态电流正常、无器件异常发热。",
+                "通过 USB-C 编译并烧录固件，按串口日志与最小功能测试逐项验证输入输出。",
+            ]
+    sec5_title = "模块接线、USB-C 烧录与上电自检" if use_solderless_bringup else "焊接、烧录与首次限流通电顺序"
     fw_btn = (
         f'<a class="dl-btn" href="{html.escape(firmware_doc_href)}">打开固件烧录指引 →</a>'
         if firmware_doc_href
@@ -1451,7 +1491,7 @@ def build_manufacturing_plan_html(
     sec5_html = f"""
     <section class="sec">
       <div class="sec-h">
-        <h2 class="sec-title"><span class="sec-num">05</span> 焊接、烧录与首次限流通电顺序</h2>
+        <h2 class="sec-title"><span class="sec-num">05</span> {sec5_title}</h2>
         {fw_btn}
       </div>
       <div class="doc-card" style="border:0;padding:0;margin:0;box-shadow:none;">{bringup_ol}</div>
@@ -1502,9 +1542,17 @@ def build_manufacturing_plan_html(
         "分批启动建议 · 激光切割工艺卡与拼板方案 · 采购备料 · 限流通电与 G1–G5 验收"
         if is_laser
         else (
-            "分批启动建议 · 激光切割与 3D 打印工艺卡 · PCB 下单参数 · 采购备料与 G1–G5 验收"
-            if is_hybrid
-            else "分批启动建议 · 3D 打印工艺表 · PCB 下单参数 · 采购备料 · 限流通电与 G1–G5 验收"
+            "分批启动建议 · 激光切割与 3D 打印工艺卡 · 采购备料与 G1–G5 验收"
+            if (is_hybrid and is_cots_modular)
+            else (
+                "分批启动建议 · 激光切割与 3D 打印工艺卡 · PCB 下单参数 · 采购备料与 G1–G5 验收"
+                if is_hybrid
+                else (
+                    "分批启动建议 · 3D 打印工艺表 · 免焊模块采购备料 · USB-C 烧录自检与 G1–G5 验收"
+                    if is_cots_modular
+                    else "分批启动建议 · 3D 打印工艺表 · PCB 下单参数 · 采购备料 · 限流通电与 G1–G5 验收"
+                )
+            )
         )
     )
     return render_subpage_shell(

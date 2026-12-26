@@ -6,9 +6,11 @@
 
 当用户说“帮我用本仓库的方法设计/制作一个新硬件项目”时，**严禁拿到一句话就跳过沟通直接写 CAD/PCB 代码**，必须严格按以下 6 阶段推进：
 
-1. **Stage 0｜需求对齐、一页纸 PRD 与骨架驾驶舱上线（必须等人类签核 Gate 0）**
-   - 先对照 [templates/project-prd-template.md](templates/project-prd-template.md)，通过 1 轮精炼的结构化提问（≤5 题，每题附推荐选项）锁定：使用场景、交互状态机（≤5 态）、MVP 边界（做与不做）、手头制造设备、整体尺寸与供电预算。
-   - 产出 `projects/<slug>/prd.md`（可先调用 `python3 scripts/init_project.py <slug> --title "<项目名>"` 生成骨架），并**立即编译初版渐进式驾驶舱**（`guide/cockpit-manifest.json` 设 `"stage": 0` 与 `prd_summary`，运行 `python3 tools/fab_cockpit/build_cockpit.py` 输出 `guide/index.html`），让用户在第一轮对话就能在浏览器里看到项目框架与 6 阶段路线图。**停下来等待用户确认 Gate 0 后再进入下一阶段**。
+1. **Stage 0｜能力主动发现、三档硬件路径分流、静默预检与骨架驾驶舱上线（PRD v0.5，必须等人类签核 Gate 0）**
+   - **① 低 Token 能力发现与库外诚实降级**：收到用户场景意图后，先读 `< 4 KB` 的 [catalog/capability_summary.md](catalog/capability_summary.md) 建立全局视野，再按需调用 `python3 scripts/query_catalog.py --need "<意图关键词>" --mode cots-modular --top 8` 精准拉取库内已验证模块（优先 `E3/E2` 实测 3D 模）；库外器件显式标 `OUT_OF_CATALOG` 并写入 `log/catalog-gaps.yaml`，**严禁编造不存在的 SKU**。
+   - **② 三档硬件路线自适应分流（`hardware_mode`）**：默认按 **免焊积木版（`cots-modular`）** 推进（若用户已提“课堂/免焊/当天演示”则直接锁定，不再多问一轮）；若用户明确提及“画板/PCB/嘉立创/Fusion SMT/邮票孔”，直接锁定 **定制载板版（`hybrid-carrier`）** 或 **全自研 PCB 版（`custom-pcb`）**；仅当触发体积下界冲突、外设 `> 5` 个或要求超薄精装时，弹出简洁二选一对比建议升档 `hybrid-carrier`。
+   - **③ 静默组合预检（只报异常）**：选定候选模块后在后台运行 `python3 tools/fab_gates/bom_preflight.py --models <slugs> --mode <mode>`（三态宽容 `PASS/WARN/UNKNOWN`），全绿时 1 句带过不打断创意心流；仅将 `WARN`（I2C 地址冲突、感性/大电流供电不足、体积小于 `~5mm` 估算下界、多刚体 SKU）用通俗语言抛给用户确认。
+   - **④ 一页纸 PRD 与骨架驾驶舱**：对照 [templates/project-prd-template.md](templates/project-prd-template.md) 锁定场景、状态机（≤5 态）、MVP 边界与设备，产出 `projects/<slug>/prd.md`（可先调用 `python3 scripts/init_project.py <slug> --title "<项目名>"`），并**立即编译初版渐进式驾驶舱**（`guide/cockpit-manifest.json` 设 `"stage": 0`、`hardware_mode`、`bom_slots`、`bom_preflight` 与 `prd_summary`，运行 `python3 tools/fab_cockpit/build_cockpit.py` 输出 `guide/index.html`）。**停下来等待用户确认 Gate 0 后再进入下一阶段**。
 2. **Stage 1｜单主干灰模优先外观对比、能力探测降级与确定性正交定妆板（必须等人类签核 Gate 1，详见 [LSN-0032](knowledge/lessons/LSN-0032-massing-first-guided-concept-rendering-and-clay-fallback.md)）**
    - **启动期生图能力探测（一次探测，清晰两态，拒绝模糊多轨）**：进入 Stage 1 前，先运行 `python3 tools/fab_render/concept_render.py --check`（或 `scripts/doctor.py`）检查当前环境是否配置生图 API（`GEMINI_API_KEY` / `OPENAI_API_KEY` / `FAB_IMAGE_API_KEY`+`FAB_IMAGE_API_BASE` / `FAL_KEY`）或宿主 IDE 原生参考图 I2I 工具。
    - **Stage 1A｜灰模优先候选对比（Single Backbone Massing-First）**：写详细机械/PCB 代码前，先用轻量参数化体块 CAD 为 **2–3 套有明确设计语言区分的外观方案** 产出体块 STL，调用 `python3 tools/fab_render/greybox_render.py` 生成干净的 1:1 3/4 工业设计灰模图（`*-clay.png`）：

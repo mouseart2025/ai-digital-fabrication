@@ -1,0 +1,17 @@
+id: general
+name: General Seeed AI-Ready Hardware Catalog
+downstream_consumer: ai-digital-fabrication
+description: Full Seeed AI-Ready hardware catalog across all three hardware routes (default cots-modular with signal-driven escalation).
+default_hardware_mode: cots-modular
+allowed_hardware_modes:
+  - cots-modular
+  - hybrid-carrier
+  - custom-pcb
+preferred_modes:
+  - cots-modular
+  - hybrid-carrier
+  - custom-pcb
+require_solderless: false
+allow_categories: []
+exclude_slugs: []
+allow_slugs: []

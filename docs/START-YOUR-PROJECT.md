@@ -46,7 +46,7 @@ python3 scripts/doctor.py
 
 ## 第 3 步：6 阶段渐进式工程闭环（驾驶舱逐格点亮）
 
-1. **Stage 0｜需求基线与骨架驾驶舱（Gate 0 人工签核）**：对齐使用场景、交互状态机（≤5 态）、MVP 做与不做边界，运行 `python3 scripts/init_project.py <slug> --title "<项目名>"` 生成标准目录与 Stage 0 清单，产出 `prd.md` 并立刻编译骨架版 `guide/index.html`（点亮 `S0`，右上角支持 `🌙 暗房 / ☀ 浅色` 与 `中文 / EN` 切换）。
+1. **Stage 0｜能力主动发现、硬件路线分流与骨架驾驶舱（Gate 0 人工签核）**：AI 先读 [catalog/capability_summary.md](../catalog/capability_summary.md) 并调用 `scripts/query_catalog.py` 按意图推荐库内实测模块，结合 `tools/fab_gates/bom_preflight.py` 静默排查引脚、I2C 地址、供电与体积下界，默认锁定 **免焊积木版（`cots-modular`）**（遇超薄/多模块或明确画板需求时切换 **定制载板版（`hybrid-carrier`）** / **全自研 PCB 版（`custom-pcb`）**）；对齐场景与状态机（≤5 态）后运行 `python3 scripts/init_project.py <slug> --title "<项目名>"` 生成 `prd.md` 并立刻编译骨架版 `guide/index.html`（点亮 `S0`，右上角支持 `🌙 暗房 / ☀ 浅色` 与 `中文 / EN` 切换）。
 2. **Stage 1｜外观比选 & 正交三视图标定（Gate 1 人工签核）**：在驾驶舱 `concept_options` 画廊并排对比 2–3 套风格方案；选定后仅对中选方案用 `templates/ortho-3view-prompt-template.md` 生成白底正交三视图（`FRONT | SIDE | TOP`），并用 `tools/fab_cad/ortho_measure.py analyze` 测出 `H/D`、底收口与倾角锁定到 `constraints.yaml` 的 `form_proportions`。
 3. **Stage 2｜实测尺寸锁参**：查阅 `catalog/seeed-cots/` 核定真实外形、轴长起算面与接口净空，锁定 `electronics/pcb/constraints.yaml`。
 4. **Stage 3｜分段机电软同源生成**：

@@ -154,6 +154,7 @@ def load_glb_for_stage(
     *,
     pos_scale: float | None = None,
     align_bottom_center: bool = True,
+    max_tris: int | None = None,
 ) -> dict[str, Any]:
     """Parse a binary `.glb` into compact Z-up indexed submeshes for WebGL 1.0.
 
@@ -161,6 +162,8 @@ def load_glb_for_stage(
     with bottom resting at `z = 0` and XY centered at `(0, 0)` when `align_bottom_center=True`.
     When `pos_scale` is None, automatically chooses up to `1000.0` (0.001 mm = 1 µm precision)
     capped safely for Int16 range so thin coplanar decals/silkscreen never collapse together.
+    When `max_tris` is set and the raw GLB triangle count exceeds `max_tris`, returns a 12-tri
+    axis-aligned Z-up bounding-box submesh with `decimated_fallback=True` (PRD v0.5 POS-PERF-01).
     """
     raw = glb_path.read_bytes()
     if len(raw) < 20:
@@ -287,6 +290,69 @@ def load_glb_for_stage(
     )
     eff_scale = float(pos_scale) if pos_scale is not None else min(1000.0, math.floor(32000.0 / max_abs))
     eff_scale = max(10.0, eff_scale)
+
+    # High-poly triangle budget guard (PRD v0.5 POS-PERF-01)
+    raw_total_tris = sum(len(p["indices"]) // 3 for p in raw_prims)
+    if max_tris is not None and raw_total_tris > max_tris:
+        x0, x1 = min_x - ox, max_x - ox
+        y0, y1 = min_y - oy, max_y - oy
+        z0, z1 = min_z - oz, max_z - oz
+        faces = [
+            ((x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1), (0.0, 0.0, 1.0)),
+            ((x0, y1, z0), (x1, y1, z0), (x1, y0, z0), (x0, y0, z0), (0.0, 0.0, -1.0)),
+            ((x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1), (0.0, -1.0, 0.0)),
+            ((x1, y1, z0), (x0, y1, z0), (x0, y1, z1), (x1, y1, z1), (0.0, 1.0, 0.0)),
+            ((x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1), (1.0, 0.0, 0.0)),
+            ((x0, y1, z0), (x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (-1.0, 0.0, 0.0)),
+        ]
+        pos_buf = bytearray(24 * 3 * 2)
+        nrm_buf = bytearray(24 * 3)
+        idx_list: list[int] = []
+        vi = 0
+        for p0, p1, p2, p3, (nx, ny, nz) in faces:
+            for vx, vy, vz in (p0, p1, p2, p3):
+                struct.pack_into(
+                    "<hhh",
+                    pos_buf,
+                    vi * 6,
+                    max(-32767, min(32767, int(round(vx * eff_scale)))),
+                    max(-32767, min(32767, int(round(vy * eff_scale)))),
+                    max(-32767, min(32767, int(round(vz * eff_scale)))),
+                )
+                struct.pack_into(
+                    "<bbb",
+                    nrm_buf,
+                    vi * 3,
+                    max(-127, min(127, int(round(nx * 127.0)))),
+                    max(-127, min(127, int(round(ny * 127.0)))),
+                    max(-127, min(127, int(round(nz * 127.0)))),
+                )
+                vi += 1
+            b = vi - 4
+            idx_list.extend([b, b + 1, b + 2, b, b + 2, b + 3])
+        idx_buf = struct.pack(f"<{len(idx_list)}H", *idx_list)
+        return {
+            "id": glb_path.stem,
+            "pos_scale": eff_scale,
+            "bbox_zup_mm": [
+                round(max_x - min_x, 3),
+                round(max_y - min_y, 3),
+                round(max_z - min_z, 3),
+            ],
+            "tris": 12,
+            "raw_tris": raw_total_tris,
+            "decimated_fallback": True,
+            "submeshes": [
+                {
+                    "rgba": [0.22, 0.52, 0.78, 0.92],
+                    "metal": 0.15,
+                    "pos_b64": base64.b64encode(bytes(pos_buf)).decode("ascii"),
+                    "nrm_b64": base64.b64encode(bytes(nrm_buf)).decode("ascii"),
+                    "idx_b64": base64.b64encode(idx_buf).decode("ascii"),
+                    "idx_count": len(idx_list),
+                }
+            ],
+        }
 
     # Encode submeshes compactly (WebGL 1.0 Uint16 index limit = 65535 verts per submesh)
     submeshes: list[dict[str, Any]] = []

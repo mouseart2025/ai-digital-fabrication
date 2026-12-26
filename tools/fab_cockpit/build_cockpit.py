@@ -208,8 +208,18 @@ def _load_binary_stl_webgl(stl_path: Path, crease_deg: float = 30.0) -> dict[str
     return _encode_tris_to_webgl(tris, crease_deg=crease_deg)
 
 
-def _expand_context_volumes(raw_ctx: list[dict[str, Any]], guide_dir: Path) -> list[dict[str, Any]]:
-    """Expand `shape: cots_model` (or `model`/`glb`) entries into quantized multi-material WebGL submeshes."""
+def _expand_context_volumes(
+    raw_ctx: list[dict[str, Any]],
+    guide_dir: Path,
+    *,
+    max_tris_per_model: int | None = None,
+) -> list[dict[str, Any]]:
+    """Expand `shape: cots_model` (or `model`/`glb`) entries into quantized multi-material WebGL submeshes.
+
+    When `max_tris_per_model` is set (e.g. Stage 0 workbench = 8000 tris per PRD v0.5 POS-PERF-01),
+    any high-poly GLB exceeding the budget falls back cleanly to a 1:1 mm Z-up bounding-box proxy
+    before WebGL mesh quantization so single-file offline `index.html` stays lightweight and fast.
+    """
     if not raw_ctx:
         return []
     repo_root = Path(__file__).resolve().parents[2]
@@ -242,6 +252,45 @@ def _expand_context_volumes(raw_ctx: list[dict[str, Any]], guide_dir: Path) -> l
         rot = cv.get("rotation_deg") or [0.0, 0.0, 0.0]
         sc = float(cv.get("scale", 1.0))
         submeshes = parse_glb_to_zup_submeshes(glb_p, position=pos, rotation_deg=rot, scale=sc, yup_to_zup=True)
+        raw_total_tris = sum(len(sm["tris"]) for sm in submeshes if sm.get("tris"))
+        if max_tris_per_model is not None and raw_total_tris > max_tris_per_model:
+            gmin_hp = [1e9, 1e9, 1e9]
+            gmax_hp = [-1e9, -1e9, -1e9]
+            for sm in submeshes:
+                for tri in sm.get("tris") or ():
+                    for vx, vy, vz in tri:
+                        if vx < gmin_hp[0]: gmin_hp[0] = vx
+                        if vx > gmax_hp[0]: gmax_hp[0] = vx
+                        if vy < gmin_hp[1]: gmin_hp[1] = vy
+                        if vy > gmax_hp[1]: gmax_hp[1] = vy
+                        if vz < gmin_hp[2]: gmin_hp[2] = vz
+                        if vz > gmax_hp[2]: gmax_hp[2] = vz
+            if gmin_hp[0] < gmax_hp[0]:
+                base_id = str(cv.get("id") or f"cots-{idx}")
+                base_name = str(cv.get("name") or cv.get("model") or glb_p.stem)
+                sx = max(1.0, round(gmax_hp[0] - gmin_hp[0], 3))
+                sy = max(1.0, round(gmax_hp[1] - gmin_hp[1], 3))
+                sz = max(1.0, round(gmax_hp[2] - gmin_hp[2], 3))
+                cx = round((gmin_hp[0] + gmax_hp[0]) * 0.5, 3)
+                cy = round((gmin_hp[1] + gmax_hp[1]) * 0.5, 3)
+                cz = round((gmin_hp[2] + gmax_hp[2]) * 0.5, 3)
+                out.append({
+                    "id": base_id,
+                    "shape": "box",
+                    "name": f"{base_name} (包络代理)",
+                    "model": str(cv.get("model") or glb_p.stem),
+                    "category": str(cv.get("category") or "electronics"),
+                    "process": f"高面数包络代理 ({raw_total_tris:,} tris → 1:1 BBox)",
+                    "note": str(cv.get("note") or f"原 GLB 共 {raw_total_tris:,} 三角面，Stage 0 自动降级为 1:1 mm 包络盒以保障离线性能"),
+                    "qty": cv.get("qty", 1),
+                    "color": str(cv.get("color") or "#2563EB"),
+                    "alpha": float(cv.get("alpha", 0.72)),
+                    "center": [cx, cy, cz],
+                    "size": [sx, sy, sz],
+                    "high_poly_fallback": True,
+                    "raw_tris": raw_total_tris,
+                })
+                continue
         encoded_subs = []
         gmin = [1e9, 1e9, 1e9]
         gmax = [-1e9, -1e9, -1e9]
@@ -294,6 +343,129 @@ def _expand_context_volumes(raw_ctx: list[dict[str, Any]], guide_dir: Path) -> l
                 sub["step"] = int(cv["step"])
             out.append(sub)
     return out
+
+
+def _build_stage0_workbench_volumes(
+    bom_slots: list[dict[str, Any]],
+    hw_comparison: list[dict[str, Any]],
+    hardware_mode: str,
+    guide_dir: Path,
+) -> list[dict[str, Any]]:
+    """Auto-populate Stage 0 3D COTS workbench `context_volumes` from `bom_slots` (PRD v0.5 Section 4.2).
+
+    Places ONLY each slot's `selected_model` (never `alternatives[]`) at 1:1 mm scale on Z = 0
+    in a clean grid, plus a translucent approximate enclosure envelope box (`stage0-envelope`).
+    """
+    if not bom_slots:
+        return []
+    repo_root = Path(__file__).resolve().parents[2]
+    tools_dir = str(repo_root / "tools")
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    from fab_models.glb_io import resolve_model_glb
+
+    items: list[dict[str, Any]] = []
+    for idx, slot in enumerate(bom_slots):
+        if not isinstance(slot, dict):
+            continue
+        model_ref = str(slot.get("selected_model") or slot.get("model") or slot.get("glb") or "").strip()
+        if not model_ref:
+            continue
+        glb_p = resolve_model_glb(model_ref, base_dir=guide_dir, repo_root=repo_root)
+        w, d, h = 32.0, 24.0, 12.0
+        if glb_p is not None:
+            meta_p = glb_p.with_suffix(".meta.json")
+            if meta_p.is_file():
+                try:
+                    meta = json.loads(meta_p.read_text(encoding="utf-8"))
+                    bb = meta.get("bbox_zup_mm") or meta.get("dimensions_mm")
+                    if isinstance(bb, list) and len(bb) >= 3:
+                        w, d, h = max(8.0, float(bb[0])), max(8.0, float(bb[1])), max(2.0, float(bb[2]))
+                    elif isinstance(bb, dict):
+                        w = max(8.0, float(bb.get("x") or bb.get("w") or 32.0))
+                        d = max(8.0, float(bb.get("y") or bb.get("d") or 24.0))
+                        h = max(2.0, float(bb.get("z") or bb.get("h") or 12.0))
+                except Exception:
+                    pass
+        items.append({
+            "idx": idx,
+            "slot": str(slot.get("slot") or f"slot-{idx + 1}"),
+            "name": str(slot.get("selected_name") or slot.get("name") or model_ref),
+            "model": model_ref,
+            "sku": str(slot.get("sku") or ""),
+            "rationale": str(slot.get("rationale") or ""),
+            "w": w,
+            "d": d,
+            "h": h,
+        })
+    if not items:
+        return []
+
+    gap = 14.0
+    cols = min(3, max(1, int(math.ceil(math.sqrt(len(items))))))
+    rows_list: list[list[dict[str, Any]]] = [items[i : i + cols] for i in range(0, len(items), cols)]
+    row_widths = [sum(it["w"] for it in r) + gap * max(0, len(r) - 1) for r in rows_list]
+    row_depths = [max(it["d"] for it in r) for r in rows_list]
+    total_w = max(row_widths) if row_widths else 60.0
+    total_d = sum(row_depths) + gap * max(0, len(rows_list) - 1)
+    max_h = max(it["h"] for it in items)
+
+    vols: list[dict[str, Any]] = []
+    cur_y = -total_d * 0.5
+    for r_idx, row in enumerate(rows_list):
+        rw = row_widths[r_idx]
+        rd = row_depths[r_idx]
+        cur_x = -rw * 0.5
+        cy = cur_y + rd * 0.5
+        for it in row:
+            cx = cur_x + it["w"] * 0.5
+            sku_note = f" · SKU {it['sku']}" if it["sku"] else ""
+            note_txt = f"{it['slot']}{sku_note}" + (f" · {it['rationale']}" if it["rationale"] else "")
+            vols.append({
+                "id": f"s0-slot-{it['idx'] + 1}",
+                "shape": "cots_model",
+                "model": it["model"],
+                "name": f"{it['slot']}｜{it['name']}",
+                "category": "electronics",
+                "process": "Stage 0 选型实模 (1:1 mm)",
+                "note": note_txt,
+                "position": [round(cx, 2), round(cy, 2), 0.0],
+                "rotation_deg": [0.0, 0.0, 0.0],
+                "scale": 1.0,
+            })
+            cur_x += it["w"] + gap
+        cur_y += rd + gap
+
+    # Approximate enclosure envelope from active hardware_path_comparison route (or derived from placed grid)
+    env_w, env_d, env_h = round(total_w + 18.0, 1), round(total_d + 18.0, 1), round(max_h + 14.0, 1)
+    env_label = "Stage 0 大致外壳包络估算"
+    for route in hw_comparison or []:
+        if not isinstance(route, dict):
+            continue
+        rmode = str(route.get("mode") or "").strip().lower()
+        if hardware_mode and rmode == hardware_mode:
+            ae = route.get("approx_envelope_mm")
+            if isinstance(ae, list) and len(ae) >= 3:
+                try:
+                    env_w, env_d, env_h = max(20.0, float(ae[0])), max(20.0, float(ae[1])), max(10.0, float(ae[2]))
+                except Exception:
+                    pass
+            rlabel = str(route.get("label") or rmode)
+            env_label = f"大致包络估算（{rlabel} · ~{int(round(env_w))}×{int(round(env_d))}×{int(round(env_h))}mm）"
+            break
+    vols.append({
+        "id": "stage0-envelope",
+        "shape": "box",
+        "name": env_label,
+        "category": "enclosure",
+        "process": "Stage 0 粗估包络参考体",
+        "note": "仅供参考体积尺度，尚未进入 Stage 3 参数化外壳建模",
+        "color": "#0284C7",
+        "alpha": 0.14,
+        "center": [0.0, 0.0, round(env_h * 0.5, 2)],
+        "size": [env_w, env_d, env_h],
+    })
+    return vols
 
 
 def _compile_wiring_3d_payload(m: dict[str, Any], guide_dir: Path) -> dict[str, Any] | None:
@@ -1008,7 +1180,11 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
     msum = m.get("maker_summary", {})
     pins = m.get("pins", [])
     checklist = m.get("checklist", [])
-    context_volumes = _expand_context_volumes(m.get("context_volumes", []), guide_dir)
+    raw_context_volumes = m.get("context_volumes", [])
+    hardware_mode = str(m.get("hardware_mode") or "").strip().lower()
+    hw_comparison = m.get("hardware_path_comparison") if isinstance(m.get("hardware_path_comparison"), list) else []
+    bom_slots = m.get("bom_slots") if isinstance(m.get("bom_slots"), list) else []
+    bom_preflight = m.get("bom_preflight") if isinstance(m.get("bom_preflight"), dict) else None
     hardware_items = m.get("hardware_items", [])
     assembly_steps = m.get("assembly_steps", [])
 
@@ -1122,6 +1298,15 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
             cur_stage = 1
         else:
             cur_stage = 0
+
+    is_stage0_workbench = cur_stage == 0 and len(parts_payload) == 0
+    if is_stage0_workbench and not raw_context_volumes and bom_slots:
+        raw_context_volumes = _build_stage0_workbench_volumes(bom_slots, hw_comparison, hardware_mode, guide_dir)
+    context_volumes = _expand_context_volumes(
+        raw_context_volumes,
+        guide_dir,
+        max_tris_per_model=8000 if is_stage0_workbench else None,
+    )
 
     wiring_svg = _read_svg_clean(_resolve_asset(guide_dir, m["wiring_svg"])[0]) if m.get("wiring_svg") else ""
     wiring_3d_payload = _compile_wiring_3d_payload(m, guide_dir)
@@ -1625,11 +1810,165 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
                 else:
                     body = f"<p>{html.escape(str(val))}</p>"
                 prd_cards.append(f'<div class="prd-box"><h4>{lbl}</h4>{body}</div>')
+    # PRD v0.5 Section 00 extensions: hardware_mode, hardware_path_comparison, bom_preflight, bom_slots
+    _hw_mode_labels = {
+        "cots-modular": ("免焊积木版", "0 焊接 · 免打板 · 即插即用"),
+        "hybrid-carrier": ("定制载板版", "核心模块 + 极简 2 层载板"),
+        "custom-pcb": ("全自研 PCB 版", "极限尺寸 / 量产一体化 PCB"),
+    }
+    hw_mode_pill_html = ""
+    if hardware_mode:
+        lbl_zh, lbl_sub = _hw_mode_labels.get(hardware_mode, (hardware_mode, "硬件实现路线"))
+        hw_mode_pill_html = (
+            f'<div class="hw-mode-banner" data-hardware-mode="{html.escape(hardware_mode)}">'
+            f'<span class="hw-mode-chip">硬件路线 · {html.escape(lbl_zh)} (<code>{html.escape(hardware_mode)}</code>)</span>'
+            f'<span class="hw-mode-sub">{html.escape(lbl_sub)}</span>'
+            f'</div>'
+        )
+
+    hw_cmp_html = ""
+    if hw_comparison:
+        route_cards = []
+        for rt in hw_comparison:
+            if not isinstance(rt, dict):
+                continue
+            rmode = str(rt.get("mode") or "").strip().lower()
+            is_act = bool(hardware_mode and rmode == hardware_mode)
+            rlabel = str(rt.get("label") or _hw_mode_labels.get(rmode, (rmode, ""))[0] or "路线")
+            ae = rt.get("approx_envelope_mm")
+            if isinstance(ae, list) and len(ae) >= 3:
+                env_txt = f"~{int(round(float(ae[0])))}×{int(round(float(ae[1])))}×{int(round(float(ae[2])))} mm"
+            else:
+                env_txt = "—"
+            bom_usd = rt.get("est_bom_usd")
+            bom_txt = f"${bom_usd}" if bom_usd not in (None, "") else "—"
+            soldering_txt = str(rt.get("soldering") or "—")
+            lead_txt = str(rt.get("lead_time") or "—")
+            enote = str(rt.get("envelope_note") or "")
+            act_badge = '<span class="hw-route-active-tag">✓ 当前路线</span>' if is_act else ""
+            route_cards.append(
+                f'<div class="hw-route-card{" active" if is_act else ""}" data-route-mode="{html.escape(rmode)}">'
+                f'<div class="hw-route-hdr"><strong>{html.escape(rlabel)}</strong>{act_badge}</div>'
+                f'<div class="hw-route-meta">'
+                f'<span>📦 {html.escape(env_txt)}</span>'
+                f'<span>💰 {html.escape(bom_txt)}</span>'
+                f'<span>🔧 {html.escape(soldering_txt)}</span>'
+                f'<span>⏱ {html.escape(lead_txt)}</span>'
+                f'</div>' +
+                (f'<p class="hw-route-note">{html.escape(enote)}</p>' if enote else '') +
+                f'</div>'
+            )
+        if route_cards:
+            hw_cmp_html = f'<div class="hw-route-grid">{"".join(route_cards)}</div>'
+
+    pf_html = ""
+    if bom_preflight:
+        pf_status = str(bom_preflight.get("status") or "PASS").strip().upper()
+        pf_issues = bom_preflight.get("issues") if isinstance(bom_preflight.get("issues"), list) else []
+        pf_summary = str(bom_preflight.get("summary") or "").strip()
+        is_pass = pf_status == "PASS" and not any(
+            str(it.get("severity") or "").upper() in ("ERROR", "FAIL", "WARN", "WARNING")
+            for it in pf_issues
+            if isinstance(it, dict)
+        )
+        if is_pass:
+            sum_lbl = "✓ 电气与空间预检通过（BOM Preflight PASS）" + (f" · {pf_summary}" if pf_summary else "")
+            pf_body = (
+                f'<div class="pf-body"><p>电压域、通信总线（I2C/SPI/UART）、接口数量与大致空间包络均未发现冲突。</p></div>'
+            )
+            pf_html = (
+                f'<details class="pf-details pf-pass" data-preflight-status="PASS">'
+                f'<summary>{html.escape(sum_lbl)}</summary>{pf_body}</details>'
+            )
+        else:
+            pf_cls = "pf-fail" if pf_status == "FAIL" else "pf-warn"
+            pf_icon = "⛔" if pf_status == "FAIL" else "⚠️"
+            sum_lbl = f"{pf_icon} 电气与空间预检 {pf_status}（{len(pf_issues)} 项提醒）" + (f" · {pf_summary}" if pf_summary else "")
+            issue_cards = []
+            for it in pf_issues:
+                if not isinstance(it, dict):
+                    continue
+                sev = str(it.get("severity") or pf_status).upper()
+                rule = str(it.get("rule") or it.get("code") or "CHECK")
+                msg = str(it.get("message") or it.get("detail") or "")
+                fix = str(it.get("suggestion") or it.get("fix") or "")
+                issue_cards.append(
+                    f'<div class="pf-issue pf-sev-{html.escape(sev.lower())}">'
+                    f'<span class="pf-rule">{html.escape(sev)} · {html.escape(rule)}</span>'
+                    f'<span>{html.escape(msg)}</span>' +
+                    (f'<div class="pf-fix">建议：{html.escape(fix)}</div>' if fix else '') +
+                    f'</div>'
+                )
+            pf_html = (
+                f'<details class="pf-details {pf_cls}" data-preflight-status="{html.escape(pf_status)}" open>'
+                f'<summary>{html.escape(sum_lbl)}</summary>'
+                f'<div class="pf-body">{"".join(issue_cards) or "<p>请复核硬件选型预检项。</p>"}</div>'
+                f'</details>'
+            )
+
+    bom_slots_html = ""
+    if bom_slots:
+        slot_rows = []
+        for sl in bom_slots:
+            if not isinstance(sl, dict):
+                continue
+            s_slot = str(sl.get("slot") or "—")
+            s_name = str(sl.get("selected_name") or sl.get("selected_model") or "—")
+            s_model = str(sl.get("selected_model") or "")
+            s_sku = str(sl.get("sku") or "—")
+            s_ev = str(sl.get("evidence_tier") or "—")
+            s_rat = str(sl.get("rationale") or "—")
+            alts = sl.get("alternatives") if isinstance(sl.get("alternatives"), list) else []
+            alt_chips = []
+            for a in alts:
+                if isinstance(a, dict):
+                    aname = str(a.get("name") or a.get("model") or "")
+                    anote = str(a.get("note") or a.get("sku") or "")
+                    atxt = f"{aname}（{anote}）" if anote else aname
+                else:
+                    atxt = str(a)
+                if atxt.strip():
+                    alt_chips.append(f'<span class="alt-chip">{html.escape(atxt.strip())}</span>')
+            alts_cell = "".join(alt_chips) if alt_chips else '<span style="color:var(--muted);">—</span>'
+            model_sub = f'<div class="slot-model-slug"><code>{html.escape(s_model)}</code></div>' if s_model and s_model != s_name else ""
+            slot_rows.append(
+                "<tr>"
+                f"<td><strong>{html.escape(s_slot)}</strong></td>"
+                f"<td>{html.escape(s_name)}{model_sub}</td>"
+                f"<td><code>{html.escape(s_sku)}</code></td>"
+                f'<td><span class="ev-pill">{html.escape(s_ev)}</span></td>'
+                f"<td>{html.escape(s_rat)}</td>"
+                f'<td class="alt-cell">{alts_cell}</td>'
+                "</tr>"
+            )
+        if slot_rows:
+            bom_slots_html = (
+                '<div class="bom-slots-wrap">'
+                '<div class="bom-slots-hdr"><strong>核心模块选型清单（BOM Slots）</strong>'
+                '<span>3D 视口仅加载已选模块；备选方案以纯文本呈现</span></div>'
+                '<div class="table-wrap"><table class="bom-slots-table">'
+                '<thead><tr><th>功能槽位</th><th>选定模块</th><th>SKU</th><th>证据</th><th>选型理由</th><th>备选方案（纯文本）</th></tr></thead>'
+                f'<tbody>{"".join(slot_rows)}</tbody>'
+                '</table></div></div>'
+            )
+
+    has_sec00 = bool(prd_cards or hw_mode_pill_html or hw_cmp_html or pf_html or bom_slots_html)
+    sec00_blocks = []
+    if hw_mode_pill_html:
+        sec00_blocks.append(hw_mode_pill_html)
+    if hw_cmp_html:
+        sec00_blocks.append(hw_cmp_html)
+    if pf_html:
+        sec00_blocks.append(pf_html)
+    if prd_cards:
+        sec00_blocks.append(f'<div class="prd-grid">{"".join(prd_cards)}</div>')
+    if bom_slots_html:
+        sec00_blocks.append(bom_slots_html)
     prd_section_html = (
-        f'<section class="sec"><div class="sec-h"><h2 class="sec-title"><span class="sec-num">00</span> 需求基线与边界（Stage 0 PRD）</h2>'
-        f'<span style="font-size:12px;color:var(--muted);">Gate 0 对齐结果 · 确认后进入外观与概念方案</span></div>'
-        f'<div class="prd-grid">{"".join(prd_cards)}</div></section>'
-    ) if prd_cards else ""
+        f'<section class="sec" id="sec-prd"><div class="sec-h"><h2 class="sec-title"><span class="sec-num">00</span> 需求基线与硬件选型（Stage 0 PRD）</h2>'
+        f'<span style="font-size:12px;color:var(--muted);">Gate 0 对齐结果 · 确认路线与模块选型后进入外观与结构</span></div>'
+        f'{"".join(sec00_blocks)}</section>'
+    ) if has_sec00 else ""
 
     # Optional Stage 1 Multi-Concept Industrial Design Options Gallery
     concept_cards = []
@@ -1742,6 +2081,12 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
 
     # Progressive placeholders for 3D Viewport and PCB when not yet built
     has_parts = len(parts_payload) > 0
+    has_3d_scene = has_parts or (cur_stage == 0 and len(context_volumes) > 0)
+    sec3d_title = (
+        "3D 硬件选型工作台与 1:1 模块包络预览（Stage 0 COTS Workbench）"
+        if (not has_parts and has_3d_scene)
+        else "3D 机械结构装配与 1:1 工程剖面（WebGL 硬件深度缓冲 · 真 STL）"
+    )
 
     # Build multi-board or single-board PCB HTML blocks (v1.4.5)
     is_multi_board = len(pcb_boards) > 1
@@ -2086,6 +2431,37 @@ html[data-theme="dark"] .act-item {{ background: var(--surface-soft); border-col
 .prd-box h4 {{ margin: 0 0 6px; font-size: 12.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }}
 .prd-box p, .prd-box ul {{ margin: 0; padding-left: 16px; }}
 .prd-box p {{ padding-left: 0; }}
+.hw-mode-banner {{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; padding: 9px 14px; border-radius: 10px; background: var(--surface-soft); border: 1px solid var(--line); }}
+.hw-mode-chip {{ font-size: 12.5px; font-weight: 700; color: var(--brand); }}
+.hw-mode-sub {{ font-size: 12.5px; color: var(--muted); }}
+.hw-route-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }}
+.hw-route-card {{ background: var(--surface-soft); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 12.5px; }}
+.hw-route-card.active {{ border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }}
+.hw-route-hdr {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13.5px; }}
+.hw-route-active-tag {{ font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(16,185,129,0.14); color: #059669; }}
+.hw-route-meta {{ display: flex; flex-wrap: wrap; gap: 6px 10px; color: var(--muted); font-size: 12px; margin-bottom: 6px; }}
+.hw-route-note {{ margin: 4px 0 0; font-size: 12px; color: var(--muted); }}
+.pf-details {{ margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-soft); overflow: hidden; }}
+.pf-details summary {{ cursor: pointer; padding: 9px 14px; font-size: 13px; font-weight: 600; list-style: none; }}
+.pf-details.pf-pass {{ border-color: rgba(16,185,129,0.35); }}
+.pf-details.pf-pass summary {{ color: #059669; }}
+.pf-details.pf-warn {{ border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.06); }}
+.pf-details.pf-warn summary {{ color: #B45309; }}
+.pf-details.pf-fail {{ border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.06); }}
+.pf-details.pf-fail summary {{ color: #DC2626; }}
+.pf-body {{ padding: 0 14px 12px; font-size: 12.5px; }}
+.pf-body p {{ margin: 0; color: var(--muted); }}
+.pf-issue {{ padding: 8px 10px; margin-top: 6px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); }}
+.pf-rule {{ display: inline-block; font-size: 11px; font-weight: 700; margin-right: 8px; padding: 1px 6px; border-radius: 6px; background: rgba(245,158,11,0.16); color: #B45309; }}
+.pf-sev-fail .pf-rule, .pf-sev-error .pf-rule {{ background: rgba(239,68,68,0.16); color: #DC2626; }}
+.pf-fix {{ margin-top: 4px; font-size: 12px; color: var(--muted); }}
+.bom-slots-wrap {{ margin-top: 14px; }}
+.bom-slots-hdr {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 13px; }}
+.bom-slots-hdr span {{ font-size: 12px; color: var(--muted); }}
+.slot-model-slug {{ font-size: 11px; color: var(--muted); margin-top: 2px; }}
+.ev-pill {{ display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: rgba(2,132,199,0.12); color: #0284C7; }}
+.alt-cell {{ display: flex; flex-wrap: wrap; gap: 4px; }}
+.alt-chip {{ display: inline-block; font-size: 11.5px; padding: 2px 7px; border-radius: 6px; background: var(--surface-soft); border: 1px solid var(--line); color: var(--muted); }}
 .render-fallback-banner {{ background: var(--accent-soft); border: 1px solid var(--accent); border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; font-size: 13px; }}
 .rfb-title {{ font-weight: 800; color: var(--ink); margin-bottom: 4px; }}
 .rfb-desc {{ margin: 0 0 6px; color: var(--muted); font-size: 12.5px; line-height: 1.45; }}
@@ -2499,11 +2875,11 @@ html[data-theme="dark"] .fc-iss-warn {{ color: #FCD34D; }}
 
   <section class="sec" id="sec-3d">
     <div class="sec-h">
-      <h2 class="sec-title"><span class="sec-num">02</span> 3D 机械结构装配与 1:1 工程剖面（WebGL 硬件深度缓冲 · 真 STL）</h2>
+      <h2 class="sec-title"><span class="sec-num">02</span> {sec3d_title}</h2>
       <span style="font-size:12px;color:var(--muted);">左键旋转 · 右键/Shift平移 · 滚轮/双指缩放 · O正交 · X剖切 · M测距</span>
     </div>
-    {"" if has_parts else '<div class="pending-stage"><strong>⏳ 等待 Stage 3 点亮 · 3D 参数化结构装配</strong>完成外观方案拍板与实测尺寸锁参后，AI 将生成流形封闭 STL 并自动点亮本交互式 WebGL 3D 视口。</div>'}
-    <div id="viewportGrid" class="viewport-grid" style="{'' if has_parts else 'display:none;'}">
+    {"" if has_3d_scene else '<div class="pending-stage"><strong>⏳ 等待 Stage 3 点亮 · 3D 参数化结构装配</strong>完成外观方案拍板与实测尺寸锁参后，AI 将生成流形封闭 STL 并自动点亮本交互式 WebGL 3D 视口。</div>'}
+    <div id="viewportGrid" class="viewport-grid" style="{'' if has_3d_scene else 'display:none;'}">
       <div class="canvas-box">
         <canvas id="cad3d"></canvas>
         <canvas id="cadGizmo" width="152" height="152" title="点击轴端吸附 6 面视图 · 点击中心重置 (R)"></canvas>
@@ -4063,7 +4439,7 @@ if (canvas) {{
       }}
       lx = e.clientX; ly = e.clientY; pickDirty = true;
       render3D();
-    }} else if (e.pointerType === 'mouse' && PARTS.length) {{
+    }} else if (e.pointerType === 'mouse' && ALL_3D.length) {{
       // Instant Offscreen Pick FBO Hover Feedback
       const hov = pickItemAt(e.clientX, e.clientY);
       const newHovId = hov ? hov.id : null;
@@ -4648,7 +5024,7 @@ document.querySelectorAll('[data-chk]').forEach(cb => {{
     document.documentElement.dataset.theme = isDk ? 'dark' : 'light';
     btn.textContent = isDk ? '☀ 浅色' : '🌙 暗房';
     try {{ localStorage.setItem('fab_theme', t); }} catch (e) {{}}
-    if (PARTS.length && gl) render3D();
+    if (ALL_3D.length && gl) render3D();
     if (window._w3dRender) window._w3dRender();
   }}
   btn.onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
@@ -4677,7 +5053,7 @@ document.querySelectorAll('.concept-card').forEach(card => {{
   }});
 }});
 
-if (PARTS.length) {{
+if (ALL_3D.length) {{
   renderPartList();
   renderStepPanel();
   render3D();

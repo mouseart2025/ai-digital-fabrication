@@ -1,4 +1,4 @@
-# 统一驾驶舱数据契约（`guide/cockpit-manifest.json` · v2.1）
+# 统一驾驶舱数据契约（`guide/cockpit-manifest.json` · v2.2）
 
 > **核心原则**：Builder Agent **不再从零手写前端 HTML / CSS / 3D / PCB 渲染器**。  
 > Agent 只需产出标准化工程资产 + 本 JSON 清单，然后执行：
@@ -6,8 +6,8 @@
 > python3 tools/fab_cockpit/build_cockpit.py <workspace>/guide/cockpit-manifest.json
 > ```
 > 即可编译出柴火创客空间 × Seeed 统一视觉规范、100% 离线可用的**多页面驾驶舱套装**：
-> - `guide/index.html`：主驾驶舱（6 阶段进度条、**制造就绪判定卡**、待办决策、外观方案、WebGL 1.0 3D 视口与零件矩阵、原理图 + 多板 PCB + 接线图、BOM 与 **6 分组分类交付矩阵**）；
-> - `guide/manufacturing.html`：独立**制造计划与工艺卡**（分批启动路线图、已隔离 PCB 参考模型的 3D 打印工艺表、PCB 下单参数、BOM 采购、限流通电与与主页 `localStorage` 同步的 G1–G5 验收单）；
+> - `guide/index.html`：主驾驶舱（6 阶段进度条、**制造就绪判定卡**、待办决策、**Stage 0 硬件路线对比 / 电气空间预检 / BOM Slots 选型表与 1:1 3D 选型工作台**、外观方案、WebGL 1.0 3D 视口与零件矩阵、原理图 + 多板 PCB + 接线图、BOM 与 **6 分组分类交付矩阵**）；
+> - `guide/manufacturing.html`：独立**制造计划与工艺卡**（分批启动路线图、已隔离 PCB 参考模型的 3D 打印工艺表、按 `hardware_mode` 自动裁剪的 PCB 下单参数 / 免焊路线提示、BOM 采购、限流通电或免焊 USB-C 自检与与主页 `localStorage` 同步的 G1–G5 验收单）；
 > - `guide/doc-*.html`（如 `doc-prd.html`、`doc-firmware.html`）：由 `downloads` / `docs` 中的 `.md` 源文档自动编译的独立格式化离线阅读子页（共享深浅主题与返回导航，主页不再堆砌原始 Markdown `<pre>`）。
 
 ## 标准结构（v1.4 · 支持 Stage 0–5 渐进式点亮）
@@ -168,15 +168,22 @@
 }
 ```
 
-## 统一章节序列（v2.1 · 制造就绪门控 + COTS 3D 实模 + 2D/3D 物理接线 + 独立离线子页）
+## v2.2 硬件路线与 Stage 0 选型扩展字段（全可选，100% 向后兼容 v2.1）
+
+- `hardware_mode` (`"cots-modular" | "hybrid-carrier" | "custom-pcb"`)：声明项目采用的硬件实现路线。`cots-modular`（免焊积木版）在 `manufacturing.html` 中自动隐藏 PCB Gerber/SMT 下单表，并将上电检查替换为免焊 Grove 接线与 USB-C 烧录自检（若显式提供 `manufacturing_plan.pcb_orders` 或 `bringup_steps` 则以显式配置为准）；`hybrid-carrier` / `custom-pcb` 或缺省时保持完整制板与限流焊接流程。
+- `hardware_path_comparison` (`list[dict]`)：在 `00` 节渲染多路线并排对比卡片（`mode`、`label`、`approx_envelope_mm`、`est_bom_usd`、`soldering`、`lead_time`、`envelope_note`），自动高亮与 `hardware_mode` 匹配的当前路线。
+- `bom_preflight` (`dict`)：电气与空间预检结果（`status`: `PASS` / `WARN` / `FAIL`、`summary`、`issues[]`）。`PASS` 时默认折叠为一行绿色徽章（`<details class="pf-details pf-pass">`），`WARN`/`FAIL` 时自动展开（`<details ... open>`）逐条显示告警与修复建议。
+- `bom_slots` (`list[dict]`)：功能槽位选型表（`slot`、`selected_model`、`selected_name`、`sku`、`evidence_tier`、`rationale`、`alternatives[]`）。`alternatives[]` 强制以纯文本芯片渲染，绝不内联 3D 网格。当 `stage == 0` 且尚无 `parts` 与手动 `context_volumes` 时，编译器自动将各槽位 `selected_model` 按 1:1 mm 网格排布于 `Z = 0` 并叠加半透明粗估包络盒（`stage0-envelope`）直接点亮 `02` 节 3D 视口；同时执行 `stage0_max_tris = 8000` 面数预算，超过 8,000 三角面的高面数官方 GLB 自动降级为精确 1:1 mm Z-up 包络盒（`high_poly_fallback: true`），确保单文件 `index.html < 1.5 MB` 且编译 `< 1.5 s`（`POS-PERF-01`）。
+
+## 统一章节序列（v2.2 · Stage 0 选型工作台 + 制造就绪门控 + COTS 3D 实模 + 2D/3D 物理接线 + 独立离线子页）
 
 | 编号 | 章节名称 | 绑定 Manifest 字段 | 渲染策略 |
 | :--- | :--- | :--- | :--- |
 | **就绪卡** | 🟢/🟡/🔴 制造就绪判定与独立子页入口 | 自动由 `stage` + `pending_actions` + `../log/pitfalls.yaml`（`status: open`）推导 | 置顶明示 `READY` / `CONDITIONAL GO` / `NOT READY`，并给出 `manufacturing.html` 与全部 `doc-*.html` 快捷入口 |
 | **顶栏** | ⚡ 重要待办与待拍板决策 | `pending_actions` + 自动读取 `../log/pitfalls.yaml`（`status: open`） | 有待办即置顶显示（`blocker / decision / verify / procurement`），清零后自动隐藏 |
-| **`00`** | 需求基线与边界（Stage 0 PRD） | `prd_summary` | 有值即显示；完整 PRD 在 `doc-prd.html` 阅读 |
+| **`00`** | 需求基线与硬件选型（Stage 0 PRD） | `prd_summary`、`hardware_mode`、`hardware_path_comparison`、`bom_preflight`、`bom_slots` | 任一字段有值即显示；完整 PRD 在 `doc-prd.html` 阅读 |
 | **`01`** | 外观与工业设计定型（概念方案 + 正交三视图） | `concept_options`、`ortho_image`、`concept_svg` | 任一存在即显示；三视图标定卡紧接概念方案下方展开 |
-| **`02`** | 3D 机械结构装配与 1:1 工程剖面 | `parts`、`context_volumes`、`assembly_steps`、`section_svg` / `section_svgs` | Stage 3 前显示占位；WebGL v2.0 支持量化索引网格、实时 3D 剖切、3D 测距、正交/透视、6 面视图、Gizmo 与全屏；`section_svgs`（兼容单图 `section_svg`）支持交互缩放/平移、坐标读数与 2D 卡尺测距 |
+| **`02`** | 3D 机械结构装配与 1:1 工程剖面（或 Stage 0 COTS 3D 选型工作台） | `parts`、`context_volumes`、`bom_slots`、`assembly_steps`、`section_svg` / `section_svgs` | Stage 0 若有 `bom_slots`/`context_volumes` 即点亮 1:1 模块选型工作台（8000 面预算保护）；Stage 3 起展示完整 STL 装配与 1:1 工程剖面 |
 | **`03`** | 电路原理图与双面覆铜 PCB 蓝图（或无自制 PCB 的 COTS/Grove 3D 实物接线图） | `pcb.mode`、`pcb.schematic_svg`、`pcb.fcu_svg`、`pcb.bcu_svg`、`pcb.boards`、`wiring_manifest` | 默认 `mode: "kicad"` 渲染板内原理图与 F.Cu/B.Cu 蓝图；若项目无自制 PCB（`pcb.mode: "cots_reference"` 且未提供 `fcu_svg/bcu_svg`），只要配置了 `wiring_manifest`，`03` 节将自动升级为 **COTS / Grove 3D 实物接线图与外设端口卡片**（支持 3D/2D 切换、3D 模块浮标、5V 负载提醒与点击卡片高亮线束），并自动隐藏重复的 `04` 节 |
 | **`04`** | 电子工程标准接线图（板外线束与接插件） | `wiring_svg`、`wiring_manifest`（或 `wiring_3d`） | 当 `03` 节为自制 PCB 蓝图时独立渲染；支持 2D 工程接线图与 3D 物理接线图（零 CDN WebGL 1.0 真实 COTS 模块 + 3D 线束 + 模块端口卡片）同源切换；`layout_3d.modules[id].model` 自动继承 `catalog/models/seeed/<slug>/<slug>.meta.json` 中标定的 `ports` 与 `pin_axis` |
 | **`05`** | 引脚映射表与 1:1 物料清单（BOM） | `pins`、`bom_csv` | 始终保留 |

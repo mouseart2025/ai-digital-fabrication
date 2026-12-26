@@ -1,0 +1,361 @@
+# Top-30 Flagship Seeed AI-Ready Module Capability Overrides (PRD v0.5 · Gate B)
+# Supplements automatic rule-based derivation in scripts/build_capability_index.py.
+# Only curated high-frequency modules live here; remaining 170+ modules are auto-derived.
+
+schema: fab-capability-overrides/v1
+
+profiles:
+  general:
+    description: Full Seeed AI-Ready hardware catalog
+  edu-aks-v2:
+    description: Aksu classroom starter & competition kit (solderless XIAO + Grove)
+    allow_categories: [xiao, shield, grove, display, actuator, kit, sensor, audio, input, led]
+    preferred_modes: [cots-modular]
+  fusion-badge:
+    description: Seeed Fusion custom carrier / interactive badge projects
+    preferred_modes: [hybrid-carrier, custom-pcb]
+
+overrides:
+  xiao-esp32c6:
+    domain: mcu_wireless
+    capabilities: [mcu, wifi6, ble, zigbee, matter, thread, iot, wireless, low_power]
+    keywords: [主控, 控制器, wifi, 蓝牙, 无线, 物联网, esp32, c6, matter, zigbee, xiao]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [i2c, spi, uart, gpio, adc, pwm]
+    voltage_v: 3.3
+    peak_current_ma: 350
+    pin_budget: {digital: 11, analog: 3, pwm: 6, i2c: 1, uart: 1, spi: 1}
+    reason: Wi-Fi 6 / BLE / Zigbee / Matter 全能无线主控，与 Grove Shield 免焊直插或邮票孔贴载板均极佳
+
+  xiao-esp32s3-sense:
+    domain: mcu_ai_vision_audio
+    capabilities: [mcu, wifi, ble, camera, mic, voice, tinyml, ai_vision, sd_card]
+    keywords: [主控, 摄像头, 拍照, 视觉, 麦克风, 语音, 录音, tinyml, ai, 识别, esp32s3, sense]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [i2c, spi, uart, gpio, adc, pwm, i2s]
+    voltage_v: 3.3
+    peak_current_ma: 450
+    pin_budget: {digital: 11, analog: 9, pwm: 6, i2c: 1, uart: 1, spi: 1}
+    reason: 板载 OV2640 摄像头 + 数字麦 + SD 卡槽，一站式解决端侧视觉与语音原型
+
+  xiao-esp32c3:
+    domain: mcu_wireless
+    capabilities: [mcu, wifi, ble, iot, budget_mcu, wireless]
+    keywords: [主控, 便宜, 低成本, wifi, 蓝牙, 物联网, esp32c3, xiao]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [i2c, spi, uart, gpio, adc, pwm]
+    voltage_v: 3.3
+    peak_current_ma: 300
+    pin_budget: {digital: 11, analog: 3, pwm: 6, i2c: 1, uart: 1, spi: 1}
+    reason: 高性价比 Wi-Fi + BLE 经典 XIAO 主控，与 C6 引脚兼容可无痛互换
+
+  xiao-nrf52840-sense:
+    domain: mcu_wearable
+    capabilities: [mcu, ble, imu, mic, wearable, ultra_low_power, battery, gesture]
+    keywords: [主控, 可穿戴, 超低功耗, 电池, 续航, 蓝牙, 陀螺仪, 姿态, 手势, 麦克风, nrf52840]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [i2c, spi, uart, gpio, adc, pwm]
+    voltage_v: 3.3
+    peak_current_ma: 150
+    pin_budget: {digital: 11, analog: 6, pwm: 6, i2c: 1, uart: 1, spi: 1}
+    reason: 微安级休眠 + 板载 6 轴 IMU 与数字麦 + 锂电充电，可穿戴与电池设备首选
+
+  grove-shield-xiao:
+    domain: shield_expansion
+    capabilities: [grove_shield, solderless, battery_charger, power_switch, expansion]
+    keywords: [扩展板, 免焊, grove, 底座, 电池充电, 电源开关, 积木, shield]
+    mode_fit: [cots-modular]
+    bus: [i2c, uart, gpio, adc, pwm]
+    grove_ports: {i2c: 2, uart: 1, digital: 4, analog: 3}
+    voltage_v: 5.0
+    peak_current_ma: 20
+    reason: 免焊积木版核心枢纽，提供 8 路 Grove 直插口 + 锂电充电管理，零焊接跑通原型
+
+  expansion-board-xiao:
+    domain: shield_expansion
+    capabilities: [expansion, oled, rtc, sd_card, buzzer, button, solderless]
+    keywords: [扩展板, oled, 屏幕, 蜂鸣器, 按键, 时钟, rtc, sd卡, 调试, 教学]
+    mode_fit: [cots-modular]
+    bus: [i2c, spi, uart, gpio]
+    i2c_addr: ["0x3C", "0x51"]
+    voltage_v: 5.0
+    peak_current_ma: 80
+    reason: 集成 0.96 寸 OLED + RTC + 蜂鸣器 + 按键 + 4 路 Grove，桌面原型快速验证利器
+
+  grove-beginner-kit-for-arduino:
+    domain: edu_kit
+    capabilities: [all_in_one_kit, edu_kit, solderless, arduino, oled, buzzer, led, button, rotary, light, sound, temp_humidity, pressure, imu]
+    keywords: [教学, 套件, 入门, 新手, 课堂, 免接线, arduino, 综合板, beginner]
+    mode_fit: [cots-modular]
+    bus: [i2c, uart, gpio, adc]
+    voltage_v: 5.0
+    peak_current_ma: 500
+    reason: 10 枚高频传感器+OLED+主控一体免接线教学板，亦支持掰开按标准 Grove 复用
+
+  seeeduino-lotus:
+    domain: mcu_arduino
+    capabilities: [mcu, arduino, uno, grove_hub, solderless]
+    keywords: [arduino, uno, lotus, 主控, 12路grove, 教学, 免焊]
+    mode_fit: [cots-modular]
+    bus: [i2c, uart, gpio, adc, pwm]
+    grove_ports: {i2c: 2, uart: 1, digital: 6, analog: 3}
+    voltage_v: 5.0
+    peak_current_ma: 250
+    pin_budget: {digital: 14, analog: 6, pwm: 6, i2c: 2, uart: 1, spi: 1}
+    reason: 集成 12 路原生 Grove 口的 Arduino UNO 兼容主控，多传感器教学与免焊原型首选
+
+  mr60fda2:
+    domain: mmwave_radar
+    capabilities: [fall_detection, mmwave, radar, presence, elderly_care, non_contact]
+    keywords: [跌倒, 老人, 跌倒检测, 毫米波, 雷达, 60ghz, 康养, 无人值守, 非接触, fall]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [uart]
+    voltage_v: 5.0
+    peak_current_ma: 350
+    pin_cost: {uart: 1}
+    reason: 60GHz 毫米波跌倒检测与人体存在一体套件（含 XIAO ESP32C6），隐私友好免穿戴
+
+  mr60bha2:
+    domain: mmwave_radar
+    capabilities: [breathing, heartbeat, vital_signs, sleep_monitor, mmwave, radar, presence]
+    keywords: [呼吸, 心率, 生命体征, 睡眠监测, 毫米波, 雷达, 60ghz, 非接触, breathing, heartbeat]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [uart]
+    voltage_v: 5.0
+    peak_current_ma: 350
+    pin_cost: {uart: 1}
+    reason: 60GHz 非接触呼吸心率与睡眠监测毫米波雷达，适合床头健康看护产品
+
+  mr24hpc1-lite-presence:
+    domain: mmwave_radar
+    capabilities: [presence, human_detection, mmwave, radar, smart_home]
+    keywords: [人体存在, 静坐, 在人检测, 毫米波, 雷达, 24ghz, 智能家居, 感应灯, presence]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [uart]
+    voltage_v: 5.0
+    peak_current_ma: 150
+    pin_cost: {uart: 1}
+    reason: 24GHz 人体静态存在感知雷达，解决传统 PIR 久坐熄灯痛点
+
+  grove-oled-0p96-ssd1315:
+    domain: display_oled
+    capabilities: [display, oled, screen, status_ui, i2c_display]
+    keywords: [屏幕, 显示屏, oled, 0.96, 状态显示, 仪表, 表情, screen, display]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [i2c]
+    i2c_addr: ["0x3C"]
+    voltage_v: 3.3
+    peak_current_ma: 30
+    pin_cost: {i2c: 1}
+    reason: 0.96 寸 128×64 I2C OLED，库内 E2 实测建模，最通用的桌面状态/表情显示模块
+
+  grove-oled-0p66:
+    domain: display_oled
+    capabilities: [display, oled, mini_screen, wearable_display]
+    keywords: [小屏, 迷你屏, oled, 0.66, 可穿戴, 紧凑, display]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [i2c]
+    i2c_addr: ["0x3C"]
+    voltage_v: 3.3
+    peak_current_ma: 25
+    pin_cost: {i2c: 1}
+    reason: 20×20mm 超紧凑 0.66 寸 OLED（背面出线），适合微型桌面件与穿戴设备
+
+  round-display-xiao:
+    domain: display_touch
+    capabilities: [display, round_screen, touchscreen, tft, rtc, sd_card, battery_charger]
+    keywords: [圆屏, 触摸屏, 彩屏, 手表, 旋钮屏, 表盘, round, touch, display]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [spi, i2c]
+    i2c_addr: ["0x2E", "0x51"]
+    voltage_v: 5.0
+    peak_current_ma: 120
+    pin_cost: {spi: 1, i2c: 1}
+    reason: 1.28 寸圆形电容触控彩屏 + 锂电充电 + RTC，直插 XIAO 打造精致圆表/桌面时钟
+
+  xiao-epaper-display-board-esp32-s3-ee04:
+    domain: display_epaper
+    capabilities: [epaper, eink, low_power_display, dashboard, desk_calendar, battery]
+    keywords: [墨水屏, 电子纸, 低功耗屏, 日历, 桌牌, 信息屏, epaper, eink, ee04]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [spi]
+    voltage_v: 5.0
+    peak_current_ma: 180
+    reason: ESP32-S3 墨水屏驱动主控一体板（含按键与锂电接口），低功耗信息牌/日历首选
+
+  xiao-7p5-epaper-panel:
+    domain: display_epaper
+    capabilities: [epaper, eink, large_display, wall_dashboard, home_assistant]
+    keywords: [大墨水屏, 7.5寸, 电子纸, 墙面看板, 日历, homeassistant, epaper, eink]
+    mode_fit: [cots-modular]
+    bus: [spi]
+    voltage_v: 5.0
+    peak_current_ma: 200
+    reason: 7.5 寸完整墨水屏桌面/挂墙面板，直接支持 Home Assistant 与低功耗信息展示
+
+  wio-terminal:
+    domain: integrated_terminal
+    capabilities: [terminal, display, wifi, ble, imu, buzzer, mic, buttons, ir, grove_hub]
+    keywords: [终端, 一体机, 彩屏, 掌机, 按键, 摇杆, wio, terminal, 仪表盘]
+    mode_fit: [cots-modular]
+    bus: [i2c, uart, spi, gpio]
+    voltage_v: 5.0
+    peak_current_ma: 500
+    reason: 自带 2.4 寸彩屏+五向键+IMU+蜂鸣器+双 Grove 口的成品外壳开发终端
+
+  grove-dht20:
+    domain: env_sensor
+    capabilities: [temp_humidity, temperature, humidity, environment, plant_care, weather]
+    keywords: [温湿度, 温度, 湿度, 环境, 气象, 植物, 室内, dht20, temp, humidity]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [i2c]
+    i2c_addr: ["0x38"]
+    voltage_v: 3.3
+    peak_current_ma: 2
+    pin_cost: {i2c: 1}
+    reason: 高精度 I2C 温湿度传感器（0x38），零地址冲突且自带 1:1 实测建模
+
+  grove-scd41:
+    domain: env_sensor
+    capabilities: [co2, air_quality, temp_humidity, indoor_air, environment]
+    keywords: [二氧化碳, co2, 空气质量, 新风, 教室, 办公桌, 温湿度, scd41]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [i2c]
+    i2c_addr: ["0x62"]
+    voltage_v: 3.3
+    peak_current_ma: 205
+    pin_cost: {i2c: 1}
+    reason: Sensirion 光声真 CO2 + 温湿度三合一传感器，适合空气质量监测与提醒器
+
+  grove-capacitive-soil-moisture:
+    domain: env_sensor
+    capabilities: [soil_moisture, plant_care, gardening, irrigation, moisture]
+    keywords: [土壤湿度, 浇花, 花盆, 植物, 园艺, 灌溉, 农田, soil, moisture, plant]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [analog]
+    voltage_v: 3.3
+    peak_current_ma: 5
+    pin_cost: {analog: 1}
+    reason: 电容式防腐蚀土壤湿度探头，自动浇花盆与智慧农业项目标配
+
+  cjwp12-pump-kit:
+    domain: fluid_actuator
+    capabilities: [water_pump, irrigation, watering, plant_care, fluid, pump]
+    keywords: [水泵, 浇花, 抽水, 灌溉, 喷水, 流体, 液体, pump, water, watering]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [power_switched]
+    voltage_v: 5.0
+    peak_current_ma: 650
+    inductive_load: true
+    requires_external_power: true
+    pin_cost: {digital: 1}
+    reason: 5V 微型隔膜水泵套件（需搭配继电器/MOSFET 驱动与独立供电），自动浇花直接闭环
+
+  grove-relay:
+    domain: power_switch
+    capabilities: [relay, high_power_switch, pump_driver, lamp_switch, isolation]
+    keywords: [继电器, 开关, 驱动水泵, 强电控制, 隔离, relay, switch]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [digital]
+    voltage_v: 5.0
+    peak_current_ma: 100
+    inductive_load: true
+    pin_cost: {digital: 1}
+    reason: 单路 Grove 继电器，安全隔离驱动水泵、风扇或外部直流负载
+
+  grove-servo:
+    domain: motion_actuator
+    capabilities: [servo, actuator, motion, angle, flap, mechanical_arm]
+    keywords: [舵机, 摆动, 翻盖, 机械臂, 指针, 角度, 运动, servo, actuator]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [pwm]
+    voltage_v: 5.0
+    peak_current_ma: 550
+    inductive_load: true
+    requires_external_power: true
+    pin_cost: {pwm: 1}
+    reason: 标准 Grove 接口微型舵机，适合轻载翻盖、指针摆动与互动教具
+
+  scs0009-servo:
+    domain: motion_actuator
+    capabilities: [bus_servo, smart_servo, robotics, daisy_chain, actuator, high_torque]
+    keywords: [总线舵机, 串联舵机, 机械臂, 机器人, 关节, 反馈, scs0009, bus_servo]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [uart_bus]
+    voltage_v: 6.0
+    peak_current_ma: 900
+    inductive_load: true
+    requires_external_power: true
+    multi_body: true
+    reason: 飞特 6V 串口总线舵机（SKU 100067882 含舵机本体+转接板 2 刚体），支持多轴串联与角度回读
+
+  bus-servo-driver-board-xiao:
+    domain: motion_driver
+    capabilities: [servo_driver, bus_servo_driver, robotics, power_distribution]
+    keywords: [舵机驱动板, 总线舵机, 机器人, 扩展板, 驱动, servo_driver]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [uart]
+    voltage_v: 6.0
+    peak_current_ma: 100
+    pin_cost: {uart: 1}
+    reason: XIAO 专用串口总线舵机驱动板，内置独立舵机电源输入与串口半双工转换
+
+  grove-16ch-pwm-pca9685:
+    domain: motion_driver
+    capabilities: [pwm_expander, servo_driver, led_dimmer, pin_expander]
+    keywords: [pwm扩展, 16路舵机, 引脚扩展, 调光, pca9685, 舵机驱动]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [i2c]
+    i2c_addr: ["0x7F"]
+    voltage_v: 5.0
+    peak_current_ma: 50
+    pin_cost: {i2c: 1}
+    reason: I2C 16 路 12-bit PWM 扩展板，轻松解决 XIAO 引脚不够驱动多路舵机/灯珠问题
+
+  grove-vision-ai-module-v2:
+    domain: ai_vision
+    capabilities: [ai_vision, object_detection, face_detection, gesture, camera, tinyml]
+    keywords: [视觉, ai识别, 人脸, 手势, 物体检测, 摄像头, 计数, vision, camera, ai]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [i2c, uart]
+    i2c_addr: ["0x62"]
+    voltage_v: 5.0
+    peak_current_ma: 350
+    pin_cost: {i2c: 1}
+    reason: 端侧低功耗 AI 视觉模组（WiseEye2），I2C/UART 直接输出人脸、手势与目标框坐标
+
+  respeaker-lite-2mic:
+    domain: audio_voice
+    capabilities: [voice_assistant, mic_array, speaker, wake_word, audio, aec]
+    keywords: [语音助手, 麦克风阵列, 拾音, 扬声器, 唤醒词, 语音交互, respeaker, audio, voice]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [i2s, i2c]
+    i2c_addr: ["0x42"]
+    voltage_v: 5.0
+    peak_current_ma: 450
+    pin_cost: {i2c: 1}
+    reason: 双麦 XMOS 降噪回声消除语音套件，直插 XIAO 打造桌面语音助手
+
+  grove-rgb-led-ring:
+    domain: lighting_led
+    capabilities: [rgb_led, ring_light, ambient_light, status_ring, ws2813]
+    keywords: [灯环, 氛围灯, rgb, 彩灯, 指示灯, 状态灯, ws2813, ws2812, led, light]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [digital]
+    voltage_v: 5.0
+    peak_current_ma: 600
+    requires_external_power: true
+    pin_cost: {digital: 1}
+    reason: 20 颗 WS2813 断点续传灯环，桌面氛围灯与状态指示光环首选（满亮需留意 5V 供电）
+
+  grove-vl53l0x-tof:
+    domain: distance_sensor
+    capabilities: [distance, tof, laser_ranging, gesture, level_sensing]
+    keywords: [测距, 距离, 激光, tof, 水位, 液位, 手势, 接近, vl53l0x, distance]
+    mode_fit: [cots-modular, hybrid-carrier]
+    bus: [i2c]
+    i2c_addr: ["0x29"]
+    voltage_v: 3.3
+    peak_current_ma: 40
+    pin_cost: {i2c: 1}
+    reason: 毫米级精度激光 ToF 测距（0x29，最高 2m），适合水位检测、桌面离座与非接触手势

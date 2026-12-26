@@ -541,5 +541,199 @@ class TestBuildCockpitSliceEstimates(unittest.TestCase):
                 self.assertEqual(sub.get("step"), 3, f"Submesh {sub.get('id')} lost step=3")
 
 
+    def test_stage0_workbench_pos_perf_01(self):
+        """PRD v0.5 POS-PERF-01: Stage 0 workbench with 6 real GLBs (2 high-poly >8k tris) compiles <1.5s & <1.5MB."""
+        import time
+
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            guide = ws / "guide"
+            guide.mkdir(parents=True, exist_ok=True)
+            manifest = {
+                "title": "桌面空气质量监测仪（Stage 0 选型工作台）",
+                "subtitle": "XIAO + Grove 免焊积木版硬件选型",
+                "case_id": "fa-test-stage0-perf",
+                "version": "v0.1",
+                "stage": 0,
+                "hardware_mode": "cots-modular",
+                "hardware_path_comparison": [
+                    {
+                        "mode": "cots-modular",
+                        "label": "免焊积木版",
+                        "approx_envelope_mm": [95, 72, 34],
+                        "est_bom_usd": 38,
+                        "soldering": "0 焊接",
+                        "lead_time": "1-2 天",
+                        "envelope_note": "即插即用，适合创客工作坊",
+                    },
+                    {
+                        "mode": "hybrid-carrier",
+                        "label": "定制载板版",
+                        "approx_envelope_mm": [76, 56, 22],
+                        "est_bom_usd": 31,
+                        "soldering": "少量直插",
+                        "lead_time": "5-7 天",
+                        "envelope_note": "2 层载板减薄 35%",
+                    },
+                ],
+                "bom_preflight": {
+                    "status": "PASS",
+                    "summary": "6/6 模块电压域与总线无冲突",
+                    "issues": [],
+                },
+                "bom_slots": [
+                    {
+                        "slot": "视觉/高算力模组",
+                        "selected_model": "grove-vision-ai-module-v2",
+                        "selected_name": "Grove Vision AI V2",
+                        "sku": "101021112",
+                        "evidence_tier": "E2",
+                        "rationale": "官方 STEP 实模（高面数 >8k，应触发包络降级）",
+                        "alternatives": ["XIAO ESP32S3 Sense（省体积）", "OpenMV Cam H7"],
+                    },
+                    {
+                        "slot": "LED 驱动板",
+                        "selected_model": "cob-led-driver-board-xiao",
+                        "selected_name": "COB LED Driver Board",
+                        "sku": "105100028",
+                        "evidence_tier": "E2",
+                        "rationale": "官方 STEP 实模（高面数 >19k，应触发包络降级）",
+                        "alternatives": ["Grove RGB LED Stick"],
+                    },
+                    {
+                        "slot": "OLED 显示",
+                        "selected_model": "oled-ssd1306-096",
+                        "selected_name": "0.96 寸 OLED SSD1306",
+                        "sku": "GENERIC-OLED-096",
+                        "evidence_tier": "E1",
+                        "rationale": "I2C 0x3C 清晰显示空气指数",
+                        "alternatives": ["Grove OLED 1.12"],
+                    },
+                    {
+                        "slot": "电流监测",
+                        "selected_model": "ina219-current-sensor",
+                        "selected_name": "INA219 功率传感",
+                        "sku": "GENERIC-INA219",
+                        "evidence_tier": "E1",
+                        "rationale": "I2C 0x40 实时监测功耗",
+                        "alternatives": [],
+                    },
+                    {
+                        "slot": "电源降压",
+                        "selected_model": "buck-mp1584",
+                        "selected_name": "MP1584 降压模块",
+                        "sku": "GENERIC-MP1584",
+                        "evidence_tier": "E1",
+                        "rationale": "5V 稳压供电",
+                        "alternatives": [],
+                    },
+                    {
+                        "slot": "声音告警",
+                        "selected_model": "buzzer-active-12mm",
+                        "selected_name": "12mm 有源蜂鸣器",
+                        "sku": "GENERIC-BUZZER",
+                        "evidence_tier": "E1",
+                        "rationale": "超标蜂鸣提醒",
+                        "alternatives": [],
+                    },
+                ],
+                "prd_summary": {"目标场景": "桌面 CO2/PM2.5 监测"},
+                "checklist": [{"gate": "G0", "item": "确认硬件路线与核心模块选型"}],
+            }
+            mpath = guide / "cockpit-manifest.json"
+            mpath.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+
+            t0 = time.perf_counter()
+            out_html = build_cockpit.compile_cockpit(mpath)
+            elapsed = time.perf_counter() - t0
+            size_bytes = out_html.stat().st_size
+            txt = out_html.read_text(encoding="utf-8")
+
+            self.assertLess(elapsed, 1.5, f"POS-PERF-01 compile time exceeded 1.5s: {elapsed:.3f}s")
+            self.assertLess(size_bytes, 1_500_000, f"POS-PERF-01 index.html exceeded 1.5MB: {size_bytes} bytes")
+            self.assertIn('<div id="viewportGrid" class="viewport-grid" style="">', txt)
+            self.assertIn("if (ALL_3D.length) {", txt)
+            self.assertIn('"high_poly_fallback": true', txt)
+            self.assertIn('"id": "stage0-envelope"', txt)
+            self.assertIn("XIAO ESP32S3 Sense（省体积）", txt)
+            self.assertIn('class="alt-chip"', txt)
+            self.assertNotIn('"model": "OpenMV Cam H7"', txt)
+            self.assertIn('<details class="pf-details pf-pass" data-preflight-status="PASS">', txt)
+            self.assertNotIn('data-preflight-status="PASS" open', txt)
+            audit = cockpit_gate.audit_cockpit_html(out_html, allow_parent_links=True)
+            self.assertEqual(audit["status"], "PASS", f"Cockpit gate failed: {audit}")
+
+    def test_bom_preflight_warn_auto_expands(self):
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            guide = ws / "guide"
+            guide.mkdir(parents=True, exist_ok=True)
+            manifest = {
+                "title": "预检告警测试",
+                "case_id": "fa-test-pf-warn",
+                "stage": 0,
+                "bom_preflight": {
+                    "status": "WARN",
+                    "summary": "检测到 1 项 I2C 地址冲突风险",
+                    "issues": [
+                        {
+                            "severity": "WARN",
+                            "rule": "I2C_ADDR_COLLISION",
+                            "message": "两个模块均默认使用 0x3C 地址",
+                            "suggestion": "改用带跳线地址位模块或加 TCA9548A 多路复用器",
+                        }
+                    ],
+                },
+            }
+            mpath = guide / "cockpit-manifest.json"
+            mpath.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+            out_html = build_cockpit.compile_cockpit(mpath)
+            txt = out_html.read_text(encoding="utf-8")
+            self.assertIn('<details class="pf-details pf-warn" data-preflight-status="WARN" open>', txt)
+            self.assertIn("I2C_ADDR_COLLISION", txt)
+
+    def test_hardware_mode_manufacturing_trimming_pos_compat_01(self):
+        """PRD v0.5 POS-COMPAT-01: cots-modular trims PCB Gerber & soldering; hybrid-carrier keeps both."""
+        for mode in ("cots-modular", "hybrid-carrier"):
+            with tempfile.TemporaryDirectory() as td:
+                ws = Path(td)
+                mpath = _create_workspace(ws)
+                pcb_dir = ws / "pcb"
+                pcb_dir.mkdir(parents=True, exist_ok=True)
+                (pcb_dir / "fcu.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"></svg>', encoding="utf-8")
+                (pcb_dir / "gerber.zip").write_bytes(b"PK\x05\x06" + b"\x00" * 18)
+                m = json.loads(mpath.read_text(encoding="utf-8"))
+                m["hardware_mode"] = mode
+                m["pcb"] = {
+                    "mode": "kicad",
+                    "fcu_svg": "../pcb/fcu.svg",
+                    "gerber_zip": "../pcb/gerber.zip",
+                }
+                mpath.write_text(json.dumps(m, ensure_ascii=False, indent=2), encoding="utf-8")
+                build_cockpit.compile_cockpit(mpath)
+                mfg_txt = (ws / "guide" / "manufacturing.html").read_text(encoding="utf-8")
+                if mode == "cots-modular":
+                    self.assertIn('data-hardware-mode="cots-modular"', mfg_txt)
+                    self.assertNotIn("Gerber 相对路径", mfg_txt)
+                    self.assertIn("模块接线、USB-C 烧录与上电自检", mfg_txt)
+                    self.assertNotIn("PCB 制板打样：", mfg_txt)
+                else:
+                    self.assertIn("Gerber 相对路径", mfg_txt)
+                    self.assertIn("焊接、烧录与首次限流通电顺序", mfg_txt)
+                    self.assertNotIn('data-hardware-mode="cots-modular"', mfg_txt)
+
+    def test_glb_mesh_loader_max_tris_fallback(self):
+        from fab_cockpit import glb_mesh_loader
+
+        repo_root = Path(__file__).resolve().parents[2]
+        hp_glb = repo_root / "catalog/models/seeed/cob-led-driver-board-xiao/cob-led-driver-board-xiao.glb"
+        if hp_glb.is_file():
+            res = glb_mesh_loader.load_glb_for_stage(hp_glb, max_tris=8000)
+            self.assertTrue(res.get("decimated_fallback"))
+            self.assertEqual(res["tris"], 12)
+            self.assertGreater(res.get("raw_tris", 0), 8000)
+            self.assertEqual(len(res["bbox_zup_mm"]), 3)
+
+
 if __name__ == "__main__":
     unittest.main()

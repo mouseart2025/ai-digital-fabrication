@@ -1,0 +1,23 @@
+id: fusion-badge
+name: Seeed Fusion Interactive Badge & Custom Carrier
+downstream_consumer: fusion-badge-studio
+description: Seeed Fusion custom carrier / interactive wearable badge profile — prefers hybrid-carrier (XIAO/ePaper + compact 2-layer carrier PCB) or custom-pcb for slim envelopes.
+default_hardware_mode: hybrid-carrier
+allowed_hardware_modes:
+  - hybrid-carrier
+  - custom-pcb
+preferred_modes:
+  - hybrid-carrier
+  - custom-pcb
+require_solderless: false
+recommended_envelope_mm:
+  max_length: 95.0
+  max_width: 65.0
+  max_thickness: 14.0
+allow_categories: []
+allow_slugs: []
+exclude_slugs:
+  - sensecap-s2110-xiao-builder
+  - xiao-microscope-openuc2
+  - xiao-2ch-wifi-ac-relay
+notes: Optimized for wearable/badge envelopes (<=14mm thick) using XIAO MCUs, compact ePaper/OLED displays, NFC/sensors, and Seeed Fusion 2-layer SMT carrier boards.

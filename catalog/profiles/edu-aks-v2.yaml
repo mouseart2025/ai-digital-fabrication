@@ -1,0 +1,34 @@
+id: edu-aks-v2
+name: AKS Studio Classroom & Competition Kit (v2)
+downstream_consumer: aks-studio
+description: Aksu classroom starter & competition profile — strictly solderless XIAO + Grove modular hardware (0 soldering, 0 custom PCB fabrication).
+default_hardware_mode: cots-modular
+allowed_hardware_modes:
+  - cots-modular
+preferred_modes:
+  - cots-modular
+require_solderless: true
+max_module_voltage_v: 5.0
+allow_categories:
+  - xiao
+  - shield
+  - grove
+  - display
+  - actuator
+  - kit
+  - sensor
+  - audio
+  - input
+  - led
+pinned_mcu_slugs:
+  - xiao-esp32c6
+  - xiao-esp32s3
+  - xiao-esp32s3-sense
+  - xiao-esp32c3
+  - xiao-rp2040
+allow_slugs: []
+exclude_slugs:
+  - wio-wm6108-halow-minipcie
+  - xiao-2ch-wifi-ac-relay
+  - xiao-console-can
+notes: Excludes high-voltage AC relay, mini PCIe gateway card, and 24-48V industrial CAN terminal for K-12 classroom safety.
