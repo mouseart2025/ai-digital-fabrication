@@ -518,6 +518,28 @@ class TestBuildCockpitSliceEstimates(unittest.TestCase):
             audit = cockpit_gate.audit_cockpit_html(out_html, allow_parent_links=True)
             self.assertEqual(audit.get("status"), "PASS", f"cockpit_gate failed: {audit.get('checks')}")
 
+    def test_expand_context_volumes_propagates_step_to_all_submeshes(self) -> None:
+        """Multi-material COTS GLB submeshes (#m1..) inherit parent cv.step for progressive reveal."""
+        with tempfile.TemporaryDirectory() as td:
+            guide_dir = Path(td) / "guide"
+            guide_dir.mkdir(parents=True, exist_ok=True)
+            expanded = build_cockpit._expand_context_volumes(
+                [
+                    {
+                        "id": "mcu",
+                        "shape": "cots_model",
+                        "model": "xiao-esp32c3",
+                        "name": "XIAO ESP32C3",
+                        "position": [0, 0, 10],
+                        "step": 3,
+                    }
+                ],
+                guide_dir,
+            )
+            self.assertGreater(len(expanded), 1, "Expected multi-material COTS model to expand into >1 submeshes")
+            for sub in expanded:
+                self.assertEqual(sub.get("step"), 3, f"Submesh {sub.get('id')} lost step=3")
+
 
 if __name__ == "__main__":
     unittest.main()

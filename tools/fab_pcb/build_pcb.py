@@ -342,6 +342,11 @@ def build_kicad_pcb(
         rot = float(comp.get("rot", 0.0))
         pins_cfg = {str(k): str(v) for k, v in comp.get("pins", {}).items()}
         fp_def = get_footprint_def(fp_type, comp.get("custom_footprint"))
+        _ro = comp.get("ref_offset")
+        if isinstance(_ro, (list, tuple)) and len(_ro) == 2:
+            # Per-component reference designator offset (footprint-local mm) to keep silk
+            # clear of pads/board edge and neighbouring silkscreen on dense boards.
+            fp_def.ref_offset = (float(_ro[0]), float(_ro[1]))
 
         pin_nets_for_sexp: dict[str, tuple[int, str]] = {}
         for pad in fp_def.pads:

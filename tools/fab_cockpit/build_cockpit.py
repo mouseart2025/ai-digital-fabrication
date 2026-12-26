@@ -263,7 +263,7 @@ def _expand_context_volumes(raw_ctx: list[dict[str, Any]], guide_dir: Path) -> l
         override_col = str(cv.get("color")) if cv.get("override_color") and cv.get("color") else ""
         base_alpha = float(cv.get("alpha", 1.0))
         for s_i, (sm, enc) in enumerate(encoded_subs):
-            out.append({
+            sub = {
                 "id": base_id if s_i == 0 else f"{base_id}#m{s_i}",
                 "group_id": base_id,
                 "_submesh": s_i > 0,
@@ -287,7 +287,12 @@ def _expand_context_volumes(raw_ctx: list[dict[str, Any]], guide_dir: Path) -> l
                 "qnrm_b64": enc["qnrm_b64"],
                 "idx_b64": enc["idx_b64"],
                 "edge_idx_b64": enc["edge_idx_b64"],
-            })
+            }
+            # Preserve assembly step on every material submesh so progressive
+            # reveal treats a multi-material COTS model as one unit.
+            if isinstance(cv.get("step"), int):
+                sub["step"] = int(cv["step"])
+            out.append(sub)
     return out
 
 

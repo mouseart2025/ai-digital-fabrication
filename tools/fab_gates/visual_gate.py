@@ -43,7 +43,7 @@ def _find_chrome() -> str | None:
 
 
 def _render_svg_to_png(svg_path: Path, out_png: Path, size: int = 1400) -> str:
-    """Render an SVG to PNG using rsvg-convert (preferred) or macOS qlmanage."""
+    """Render an SVG to PNG using rsvg-convert (preferred), macOS qlmanage, or headless Chrome."""
     rsvg = shutil.which("rsvg-convert")
     if rsvg:
         res = subprocess.run([rsvg, "-w", str(size), "-o", str(out_png), str(svg_path)], capture_output=True)
@@ -58,6 +58,36 @@ def _render_svg_to_png(svg_path: Path, out_png: Path, size: int = 1400) -> str:
             if res.returncode == 0 and cand.exists():
                 shutil.copyfile(cand, out_png)
                 return "qlmanage"
+
+    chrome = _find_chrome()
+    if chrome:
+        try:
+            out_png.unlink(missing_ok=True)
+            with tempfile.TemporaryDirectory(prefix="fab_chrome_svg_") as td:
+                profile = Path(td) / "profile"
+                html_path = Path(td) / "view.html"
+                html_path.write_text(
+                    "<!doctype html><html><head><meta charset='utf-8'><style>"
+                    "html,body{margin:0;width:100%;height:100%;background:#fff;}"
+                    "body{display:flex;align-items:center;justify-content:center;}"
+                    "img{max-width:100vw;max-height:100vh;width:100%;height:100%;object-fit:contain;}"
+                    "</style></head><body><img src='" + svg_path.resolve().as_uri() + "'></body></html>",
+                    encoding="utf-8",
+                )
+                res = subprocess.run(
+                    [
+                        chrome, "--headless=new", "--no-sandbox", "--disable-gpu",
+                        "--allow-file-access-from-files", "--hide-scrollbars",
+                        f"--user-data-dir={profile}",
+                        f"--window-size={size},{size}", "--virtual-time-budget=2500",
+                        f"--screenshot={out_png.resolve()}", html_path.resolve().as_uri(),
+                    ],
+                    capture_output=True, timeout=90,
+                )
+            if res.returncode == 0 and out_png.exists() and out_png.stat().st_size > 0:
+                return "chrome-headless-svg"
+        except Exception:
+            pass
 
     return "unavailable"
 
@@ -203,9 +233,17 @@ def run_visual_gate(workspace_dir: Path) -> dict[str, Any]:
     qa_dir.mkdir(parents=True, exist_ok=True)
 
     targets = [
-        ("schematic", "00-schematic.png", ["electronics/schematic/*.svg", "electronics/pcb/*schematic*.svg", "schematic/*schematic*.svg"]),
-        ("pcb_fcu", "01-pcb-fcu.png", ["electronics/pcb/*top*.svg", "electronics/pcb/*fcu*.svg", "electronics/pcb/*routing*.svg"]),
-        ("pcb_bcu", "02-pcb-bcu.png", ["electronics/pcb/*bottom*.svg", "electronics/pcb/*bcu*.svg"]),
+        ("schematic", "00-schematic.png", [
+            "electronics/pcb/main/schematic.svg", "electronics/pcb/**/schematic.svg",
+            "electronics/schematic/*.svg", "electronics/pcb/*schematic*.svg", "schematic/*schematic*.svg"]),
+        ("pcb_fcu", "01-pcb-fcu.png", [
+            "electronics/pcb/main/blueprint-top.svg",
+            "electronics/pcb/*top*.svg", "electronics/pcb/*fcu*.svg", "electronics/pcb/*routing*.svg",
+            "electronics/pcb/**/blueprint-top.svg"]),
+        ("pcb_bcu", "02-pcb-bcu.png", [
+            "electronics/pcb/main/blueprint-bottom.svg",
+            "electronics/pcb/*bottom*.svg", "electronics/pcb/*bcu*.svg",
+            "electronics/pcb/**/blueprint-bottom.svg"]),
         ("wiring", "03-wiring.png", ["schematic/*wiring*.svg", "design/*wiring*.svg"]),
         ("concept", "04-concept.png", ["design/*concept*.svg"]),
         ("section", "04b-section.png", ["design/*section*.svg"]),
@@ -215,6 +253,20 @@ def run_visual_gate(workspace_dir: Path) -> dict[str, Any]:
     shots: dict[str, Any] = {}
     for key, out_name, pats in targets:
         src = _find_first(ws, pats)
+        if not src and key == "concept":
+            bmp = _find_first(ws, ["design/*concept*.png"])
+            if bmp:
+                out_png = qa_dir / out_name
+                out_png.write_bytes(bmp.read_bytes())
+                info = _analyze_png_nonblank(out_png)
+                shots[key] = {
+                    "status": "PASS" if info.get("non_blank") else "FAIL_BLANK",
+                    "backend": "direct-png",
+                    "source": str(bmp.relative_to(ws)),
+                    "png": str(out_png.relative_to(ws)),
+                    **info,
+                }
+                continue
         if not src:
             shots[key] = {"status": "MISSING_OPTIONAL" if key in optional_keys else "MISSING_SOURCE"}
             continue
@@ -336,7 +388,7 @@ def run_visual_gate(workspace_dir: Path) -> dict[str, Any]:
     # - PASS if pcb_fcu rendered cleanly OR (non-PCB project and dfm_multiview/cockpit_3d/section passed)
     # - SKIPPED_NO_RENDERER if source SVGs exist & pass static audit, but local rasterizer is unavailable
     has_pcb_project = bool(
-        list((ws / "electronics" / "pcb").glob("*.kicad_pcb"))
+        list((ws / "electronics" / "pcb").rglob("*.kicad_pcb"))
         if (ws / "electronics" / "pcb").is_dir()
         else []
     )

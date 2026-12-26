@@ -83,12 +83,22 @@ def get_footprint_def(fp_type: str, custom_spec: dict[str, Any] | None = None) -
                 drill=float(p.get("drill", 0.0 if ptype == "smd" else 0.9)),
                 layers=layers,
             ))
+        if "silk_lines" in custom_spec:
+            silk_lines = [tuple(float(v) for v in line) for line in custom_spec.get("silk_lines", [])]
+        else:
+            silk_lines = _rect_silk(bw, bh)
+        ref_off = custom_spec.get("ref_offset")
+        ref_xy = (
+            (float(ref_off[0]), float(ref_off[1]))
+            if isinstance(ref_off, (list, tuple)) and len(ref_off) == 2
+            else (0.0, -(ch / 2.0 + 1.2))
+        )
         return FootprintDef(
             fp_id=str(custom_spec.get("fp_id", "FabPCB:Custom")),
             body_w=bw, body_h=bh, crtyd_w=cw, crtyd_h=ch,
             pads=pads,
-            silk_lines=_rect_silk(bw, bh),
-            ref_offset=(0.0, -(ch / 2.0 + 1.2)),
+            silk_lines=silk_lines,
+            ref_offset=ref_xy,
         )
 
     if key in ("XIAO_DIP14", "XIAO", "SEEED_XIAO"):
@@ -179,8 +189,15 @@ def get_footprint_def(fp_type: str, custom_spec: dict[str, Any] | None = None) -
             PadSpec("", -6.0, 0.0, 2.2, 2.2, "np_thru_hole", "circle", 2.0),
             PadSpec("", 6.0, 0.0, 2.2, 2.2, "np_thru_hole", "circle", 2.0),
         ]
-        silk = _rect_silk(12.0, 12.4)
-        return FootprintDef("FabPCB:EC11_Encoder", 12.0, 12.4, 15.0, 17.4, pads, silk, (-4.2, 7.5), (0.0, -9.8))
+        # Inset silk frame to 9.0 mm wide and pull top line to y=-5.8 so it clears
+        # x=±6.0 mounting legs and SW1/SW2 mask openings; full 12.0x12.4 body stays on F.Fab.
+        silk = [
+            (-4.5, -5.8, 4.5, -5.8),
+            (4.5, -5.8, 4.5, 6.2),
+            (4.5, 6.2, -4.5, 6.2),
+            (-4.5, 6.2, -4.5, -5.8),
+        ]
+        return FootprintDef("FabPCB:EC11_Encoder", 12.0, 12.4, 15.0, 17.4, pads, silk, (-4.2, 7.5), (0.0, -9.8), _rect_silk(12.0, 12.4))
 
     if key in ("TACT_6X6", "TACT_SWITCH", "SW_TACT_6X6"):
         # Standard 6x6mm tactile button (pins 1 & 2 bridged internally, 3 & 4 bridged)

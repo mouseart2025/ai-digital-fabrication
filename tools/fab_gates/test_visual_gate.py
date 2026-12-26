@@ -219,6 +219,38 @@ class TestVisualGate(unittest.TestCase):
             self.assertEqual(rep["shots"]["cockpit_3d"]["status"], "PASS")
             self.assertEqual(rep["shots"]["cockpit_3d"]["backend"], "playwright-chromium-headless")
 
+    def test_nested_pcb_discovery_direct_png_concept_and_chrome_svg_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            (ws / "electronics" / "pcb" / "main").mkdir(parents=True)
+            (ws / "design").mkdir(parents=True)
+            (ws / "guide").mkdir(parents=True)
+            svg = '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect x="10" y="10" width="180" height="180" fill="#0F766E"/></svg>'
+            (ws / "electronics" / "pcb" / "main" / "blueprint-top.svg").write_text(svg, encoding="utf-8")
+            (ws / "design" / "demo-concept.png").write_bytes(_make_png(120, 120, varied=True))
+            (ws / "guide" / "index.html").write_text(
+                '<!-- fab-cockpit-builder:v1.5 --><html><body><canvas></canvas><svg><rect x="0" y="0" width="10" height="10"/></svg>F.Cu</body></html>',
+                encoding="utf-8",
+            )
+
+            def _fake_chrome_svg(cmd, **_kw):
+                out = next(a for a in cmd if a.startswith("--screenshot=")).split("=", 1)[1]
+                Path(out).write_bytes(_make_png(120, 120, varied=True))
+                return mock.Mock(returncode=0)
+
+            with mock.patch.object(vg.shutil, "which", return_value=None), mock.patch.object(
+                vg, "_find_chrome", return_value="/usr/bin/fake-chrome"
+            ), mock.patch.object(
+                vg, "_screenshot_cockpit_playwright", return_value=False
+            ), mock.patch.object(vg.subprocess, "run", side_effect=_fake_chrome_svg):
+                rep = vg.run_visual_gate(ws)
+
+            self.assertEqual(rep["status"], "PASS", rep)
+            self.assertEqual(rep["shots"]["pcb_fcu"]["backend"], "chrome-headless-svg")
+            self.assertEqual(rep["shots"]["pcb_fcu"]["source"], "electronics/pcb/main/blueprint-top.svg")
+            self.assertEqual(rep["shots"]["concept"]["status"], "PASS")
+            self.assertEqual(rep["shots"]["concept"]["backend"], "direct-png")
+
 
 if __name__ == "__main__":
     unittest.main()

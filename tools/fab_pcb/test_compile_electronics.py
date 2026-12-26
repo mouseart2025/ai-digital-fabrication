@@ -119,6 +119,52 @@ class TestCompileElectronics(unittest.TestCase):
             rc2 = main(["--check-parity", str(out_dir / "schematic-manifest.json"), str(out_dir / "pcb-manifest.json")])
             self.assertEqual(rc2, 0)
 
+    def test_ec11_inset_silk_custom_footprint_and_per_component_ref_offset(self) -> None:
+        from tools.fab_pcb.build_pcb import build_kicad_pcb
+        from tools.fab_pcb.footprints import get_footprint_def
+
+        ec11 = get_footprint_def("EC11_ENCODER")
+        self.assertTrue(ec11.silk_lines)
+        self.assertTrue(ec11.fab_lines)
+        for x1, y1, x2, y2 in ec11.silk_lines:
+            self.assertLessEqual(max(abs(x1), abs(x2)), 4.5 + 1e-6)
+            self.assertGreaterEqual(min(y1, y2), -5.8 - 1e-6)
+
+        cust = get_footprint_def(
+            "CUSTOM",
+            {
+                "fp_id": "FabPCB:CustomTest",
+                "body_w": 8.0,
+                "body_h": 6.0,
+                "pads": [{"num": "1", "x": -2.0, "y": 0.0, "type": "smd", "w": 1.2, "h": 1.2}],
+                "silk_lines": [[-3.0, -2.0, 3.0, -2.0]],
+                "ref_offset": [1.5, 4.25],
+            },
+        )
+        self.assertEqual(cust.silk_lines, [(-3.0, -2.0, 3.0, -2.0)])
+        self.assertEqual(cust.ref_offset, (1.5, 4.25))
+
+        with tempfile.TemporaryDirectory() as td:
+            out_dir = Path(td)
+            manifest = {
+                "name": "ref_off_board",
+                "board": {"shape": "rect", "width": 30, "height": 25, "cx": 100, "cy": 100},
+                "components": [
+                    {
+                        "ref": "R1",
+                        "type": "R_0805",
+                        "value": "10k",
+                        "x": 100.0,
+                        "y": 100.0,
+                        "ref_offset": [2.25, -3.5],
+                        "pins": {"1": "VCC", "2": "GND"},
+                    }
+                ],
+            }
+            build_kicad_pcb(manifest, out_dir, skip_kicad=True)
+            pcb_txt = (out_dir / "ref_off_board.kicad_pcb").read_text(encoding="utf-8")
+            self.assertIn('(at 2.25 -3.50 0)', pcb_txt)
+
 
 if __name__ == "__main__":
     unittest.main()
