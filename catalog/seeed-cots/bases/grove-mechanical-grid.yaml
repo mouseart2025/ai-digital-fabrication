@@ -1,34 +1,83 @@
 # Official Seeed Studio Grove Standardized Mechanical Grid (5 Sizes x 3 Socket Orientations)
-# Source: https://wiki.seeedstudio.com/Grove_System/ (Grove Mechanical Drawing ZIPs)
+# Source: Official Seeed Grove System Mechanical Drawings (20x20, 20x40, 20x60, 40x40, 40x60)
 
 base_id: grove-mechanical-grid
 name: "Seeed Grove Standardized 20mm Modular Grid"
-source_url: "https://wiki.seeedstudio.com/Grove_System/"
-verified_date: "2026-12-08"
+verified_date: "2026-12-25"
 evidence_level: "E2_cad_verified"
 
 board_sizes_mm:
-  grove_1x1: { length: 20.0, width: 20.0, pcb_thickness: 1.6, mounting_hole_pitch: 20.0, hole_diameter: 2.0, screw: "M2" }
-  grove_1x2: { length: 40.0, width: 20.0, pcb_thickness: 1.6, mounting_hole_pitch: 20.0, hole_diameter: 2.0, screw: "M2" }
-  grove_1x3: { length: 60.0, width: 20.0, pcb_thickness: 1.6, mounting_hole_pitch: 20.0, hole_diameter: 2.0, screw: "M2" }
-  grove_2x2: { length: 40.0, width: 40.0, pcb_thickness: 1.6, mounting_hole_pitch: 20.0, hole_diameter: 2.0, screw: "M2" }
-  grove_2x3: { length: 60.0, width: 40.0, pcb_thickness: 1.6, mounting_hole_pitch: 20.0, hole_diameter: 2.0, screw: "M2" }
+  grove_1x1:
+    length: 20.0
+    width: 20.0
+    overall_with_ears_mm: [20.0, 24.0]
+    pcb_thickness: 1.6
+    corner_radius: 0.8
+    mounting_hole_pitch: 20.0
+    hole_diameter: 2.2
+    ear_outer_radius: 2.0
+    screw: "M2"
+    # Official Grove 20x20 mechanical drawing: 2x full Ø2.2mm circular ears on TOP/BOTTOM (0, ±10.0);
+    # LEFT/RIGHT edges (±10.0, 0) are half-round notches only.
+    ear_hole_coords_mm:
+      - [0.0, -10.0]
+      - [0.0, 10.0]
+    notch_coords_mm:
+      - [-10.0, 0.0]
+      - [10.0, 0.0]
+  grove_1x2:
+    length: 40.0
+    width: 20.0
+    overall_with_ears_mm: [42.0, 24.0]
+    pcb_thickness: 1.6
+    corner_radius: 0.8
+    mounting_hole_pitch: 20.0
+    hole_diameter: 2.2
+    ear_outer_radius: 2.0
+    screw: "M2"
+    # Official Grove 40x20 mechanical drawing: 3x full Ø2.2mm circular ears at (-10, ±10) and (+20, 0)
+    ear_hole_coords_mm:
+      - [-10.0, -10.0]
+      - [-10.0, 10.0]
+      - [20.0, 0.0]
+  grove_1x3:
+    length: 60.0
+    width: 20.0
+    pcb_thickness: 1.6
+    mounting_hole_pitch: 20.0
+    hole_diameter: 2.2
+    screw: "M2"
+  grove_2x2:
+    length: 40.0
+    width: 40.0
+    pcb_thickness: 1.6
+    mounting_hole_pitch: 20.0
+    hole_diameter: 2.2
+    screw: "M2"
+  grove_2x3:
+    length: 60.0
+    width: 40.0
+    pcb_thickness: 1.6
+    mounting_hole_pitch: 20.0
+    hole_diameter: 2.2
+    screw: "M2"
 
 socket_orientations:
   dip_vertical:
-    socket_size_mm: { width: 10.0, depth: 7.5, height: 9.0 }
-    plug_and_bend_clearance_mm: 15.0
-    bracket_rule: "Socket protrudes perpendicular to PCB; bracket back MUST remain open behind the socket bay."
+    socket_size_mm: { width: 11.9, depth: 5.2, height: 7.7 }
+    edge_inset_mm: 1.4
+    plug_and_bend_clearance_mm: 18.0
+    bracket_rule: "Socket protrudes 7.7 mm perpendicular to PCB; standoff height MUST >= component protrusion on the wall-facing side so M2 boss tips touch the PCB face with 0 mm air gap."
   smd_vertical:
-    socket_size_mm: { width: 10.0, depth: 7.5, height: 9.0 }
-    plug_and_bend_clearance_mm: 15.0
-    bracket_rule: "Perpendicular rear/front socket; reserve >= 15.0 mm perpendicular clearance along plug insertion axis (LSN-0018)."
+    socket_size_mm: { width: 10.0, depth: 5.0, height: 7.7 }
+    plug_and_bend_clearance_mm: 18.0
+    bracket_rule: "Perpendicular socket; reserve >= 18.0 mm perpendicular plug & wire bend clearance along plug insertion axis (LSN-0018)."
   smd_horizontal:
     socket_size_mm: { width: 10.0, depth: 9.0, height: 7.5 }
     plug_and_bend_clearance_mm: 14.0
     bracket_rule: "Edge-facing right-angle socket; reserve >= 14.0 mm planar clearance along the PCB edge."
 
 fdm_mounting_tolerances_mm:
-  m2_clearance_hole: 2.2
-  m2_self_tap_hole: 1.9
+  m2_clearance_hole: 2.3
+  m2_self_tap_hole: 1.85   # E3 Bambu Lab A1 physical-verified (2026-12-25, metal M2 flat-head)
   pcb_slot_clearance: 0.4

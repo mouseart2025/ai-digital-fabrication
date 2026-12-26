@@ -1,7 +1,11 @@
 {
   "id": "xiao-esp32c6",
   "category": "xiao",
-  "sku": "",
+  "sku": "113991254",
+  "variant": "bare_pcb_no_headers",
+  "pre_soldered_variant_sku": "102010636",
+  "evidence_level": "E2_cad_verified",
+  "verification_status": "visual_verified",
   "source_file": "Seeed Studio XIAO ESP32C6 v2.step",
   "source_format": "step",
   "source_url": "https://grabcad.com/seeed.studio-2/models",

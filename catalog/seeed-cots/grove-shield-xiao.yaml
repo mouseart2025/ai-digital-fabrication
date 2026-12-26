@@ -1,0 +1,58 @@
+id: grove-shield-xiao
+name: Grove Shield for Seeed Studio XIAO (with embedded battery management chip)
+sku: '103020312'
+source_url: https://wiki.seeedstudio.com/Grove-Shield-for-Seeeduino-XIAO-embedded-battery-management-chip/
+verified_date: '2026-12-25'
+evidence_level: E2_cad_verified
+extends: bases/grove-mechanical-grid.yaml
+envelope_mm:
+  length: 57.84
+  width: 24.93
+  thickness_pcb: 1.61
+  max_height_with_components: 15.5
+  notes: PCB 基板由官方 STEP (Grove Shield for Seeeduino XIAO v1.step) 实测提取：57.84×24.93×1.61mm（含板边元器件包络总长
+    60.42mm）；实装 XIAO（预焊排针版）插接后总高度约 15.5–17.0mm；外壳切口须预留 XIAO USB-C 接口与板载电源开关拨动空间。
+mounting_holes:
+  pitch_mm: 20.16
+  pitch_x_mm: 35.23
+  pitch_y_mm: 20.16
+  diameter_mm: 2.0
+  recommended_screw: M2
+  solder_clearance_mm: 4.0
+  coords_mm:
+  - - -27.38
+    - -10.04
+  - - 7.85
+    - -10.04
+  - - -27.38
+    - 10.12
+  - - 7.85
+    - 10.12
+  notes: 由官方 STEP 3D 模型精确提取 4 个 Ø2.00mm M2 孔位（以 57.84×24.93mm PCB 几何中心为原点，横向孔距 35.23mm，纵向孔距
+    20.16mm；注意右侧 XIAO 排母端有约 21.1mm 悬臂且无螺丝孔！）。内胆结构除 4 颗 ≥4.0mm 高 M2 定位柱外，必须在 XIAO 右端下方增设辅助托台/承托筋，防止插拔
+    USB-C 时板子受力下压或断裂。
+connector_keepout:
+  type: 8x HY2.0-4P (Grove) + 1x USB-C (via XIAO) + 1x Power Switch
+  orientation: vertical_top_perpendicular
+  face: top
+  socket_height_mm: 7.7
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 18.0
+  notes: 顶部立式 8 口 Grove 插座（I2C、I2C2、UART、A0、D4、D5、D6、D7），上方须预留 ≥18mm 插头拔插与线束弯折净空。
+electrical:
+  voltage_v: 5V USB-C input / 3.3V logic (XIAO)
+  peak_current_ma: 800
+  interface: I2C, UART, Analog, Digital, SPI (via XIAO headers)
+  recommended_trace_width_mm: 0.5
+  notes: 驱动舵机等高瞬态电流外设时，建议采用软件缓速步进并保证 5V/2A 供电与可靠共地。
+kicad_footprint:
+  name: Seeed_XIAO:Grove_Shield_for_XIAO
+  notes: Carrier shield board (60x25mm) with 8x HY2.0-4P Grove sockets and 2x7 XIAO
+    female headers
+
+model_3d:
+  id: grove-shield-xiao
+  glb: seeed/grove-shield-xiao/grove-shield-xiao.glb
+  meta: seeed/grove-shield-xiao/grove-shield-xiao.meta.json
+  bbox_zup_mm: [60.42, 24.93, 11.17]
+  source: "Seeed Studio Official GrabCAD STEP (verified E2)"

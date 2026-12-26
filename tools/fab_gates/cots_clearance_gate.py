@@ -79,6 +79,15 @@ AXIS_MAP: dict[str, tuple[float, float, float]] = {
 }
 
 
+def _parse_axis_vec(raw: Any, default: tuple[float, float, float] = (1.0, 0.0, 0.0)) -> tuple[float, float, float]:
+    if isinstance(raw, (list, tuple)) and len(raw) == 3 and all(isinstance(v, (int, float)) for v in raw):
+        mag = math.sqrt(float(raw[0]) ** 2 + float(raw[1]) ** 2 + float(raw[2]) ** 2)
+        if mag > 1e-12:
+            return (float(raw[0]) / mag, float(raw[1]) / mag, float(raw[2]) / mag)
+        return default
+    return AXIS_MAP.get(str(raw or "").strip().lower(), default)
+
+
 # ---------------------------------------------------------------------------
 # STL Loader (Binary + ASCII)
 # ---------------------------------------------------------------------------
@@ -642,6 +651,11 @@ def _default_port_corridor(port: dict[str, Any]) -> tuple[float, float, float]:
     if is_usb:
         # Molded USB-C plug overmold envelope (14.0 x 8.2 mm) x 18.0 mm straight corridor
         w, h, length = 14.0, 8.2, 18.0
+    elif "tf_slot" in kind or "microsd" in kind or "tf_slot" in pid or "microsd" in pid:
+        # microSD / TF card eject & finger-grip clearance corridor
+        w, h, length = 12.0, 2.5, 15.0
+    elif "jst_1p25" in kind or "jst_1p25" in pid or "1p25" in pid:
+        w, h, length = 5.5, 4.5, 10.0
     elif "jst_xh" in kind or "xh" in pid:
         w, h, length = 10.0, 7.5, 14.0
     elif "jst_ph" in kind or "jst" in kind or "ph" in pid:
@@ -700,13 +714,12 @@ def _check_port_corridor(
     local_pos = tuple(float(v) * scale for v in port["pos_mm"])
     world_pos = _add(_mat_vec(rot_m, local_pos), pos)
 
-    ax_key = str(port.get("axis") or "+x").lower()
-    local_ax = AXIS_MAP.get(ax_key, (1.0, 0.0, 0.0))
+    local_ax = _parse_axis_vec(port.get("axis"), (1.0, 0.0, 0.0))
     world_ax = _norm(_mat_vec(rot_m, local_ax))
 
-    pax_key = str(port.get("pin_axis") or "").lower()
-    if pax_key in AXIS_MAP:
-        local_u = AXIS_MAP[pax_key]
+    raw_pax = port.get("pin_axis")
+    if raw_pax is not None and (isinstance(raw_pax, (list, tuple)) or str(raw_pax).strip().lower() in AXIS_MAP):
+        local_u = _parse_axis_vec(raw_pax, (0.0, 1.0, 0.0))
     else:
         # Pick any vector orthogonal to local_ax
         local_u = (0.0, 1.0, 0.0) if abs(local_ax[0]) > 0.5 else (1.0, 0.0, 0.0)

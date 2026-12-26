@@ -1,0 +1,27 @@
+id: grove-4-digit-display
+name: "Grove - 4-Digit Display (TM1637)"
+sku: "104030003"
+source_url: "https://wiki.seeedstudio.com/Grove-4-Digit_Display/"
+verified_date: 2026-12-26
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 44.5
+  width: 24.0
+  height: 19.1
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 0
+  diameter_mm: 0.0
+  recommended_screw: "none"
+  z_range_mm: [0.0, 1.6]
+  coords_mm: []
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports: ["GROVE"]
+electrical:
+  voltage: "3.3V / 5V (see Seeed Wiki/PDF)"
+  weight_net_g: 7.0
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: seeed/grove-4-digit-display/grove-4-digit-display.glb
+  meta: seeed/grove-4-digit-display/grove-4-digit-display.meta.json

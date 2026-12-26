@@ -1,0 +1,51 @@
+id: xiao-esp32c6
+name: Seeed Studio XIAO ESP32C6
+sku: '113991254'
+verified_date: '2026-12-25'
+evidence_level: E2_cad_verified
+extends: bases/xiao-series-base.yaml
+envelope_mm:
+  length: 21.0
+  width: 17.8
+  thickness_pcb: 1.6
+  max_height_with_components: 4.5
+  usbc_protrusion_mm: 1.2
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: none (soldered or 2x7 2.54mm female headers on Grove Shield)
+  notes: 无独立安装孔；通过 2×7 2.54mm 排针（行距 15.24mm）直插 Grove Shield for XIAO。板尾集成陶瓷天线及 U.FL
+    外置天线座，外壳对应区域须保持非金属净空。
+connector_keepout:
+  type: USB-C + U.FL Antenna
+  face: edge
+  orientation: rear_horizontal_flush
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 18.0
+  notes: USB-C 开孔宽 ≥11.0mm、高 ≥6.0mm，外侧预留 ≥18mm 注塑胶壳直插净空；USB-C 端贴壳壁距离 ≤2.0mm 以便直插数据线。
+electrical:
+  voltage_v: 5V USB-C IN / 3.3V Logic (Max 500mA 3.3V out; LiPo charge)
+  peak_current_ma: 350
+  interface: 1x UART, 1x I2C (D4/D5), 1x SPI, 11x GPIO(PWM), 4x ADC, Wi-Fi 6 + BLE
+    5.0 + Zigbee/Thread, Deep Sleep ~15uA
+  recommended_trace_width_mm: 0.25
+kicad_footprint:
+  name: FabPCB:Seeed_XIAO_DIP14
+  standard_fallback: 2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical
+    (row_pitch=15.24mm)
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  drill_mm: 1.0
+  pad_mm: 1.65
+model_3d:
+  id: xiao-esp32c6
+  glb: seeed/xiao-esp32c6/xiao-esp32c6.glb
+  meta: seeed/xiao-esp32c6/xiao-esp32c6.meta.json
+  bbox_zup_mm:
+  - 22.48
+  - 17.78
+  - 4.46
+  glb_size_kb: 143.12
+  glb_tris: 6601
+  source: Seeed Studio Official CAD (normalized Z-Up -> glTF Y-Up)
+source_url: https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32C6-p-5884.html

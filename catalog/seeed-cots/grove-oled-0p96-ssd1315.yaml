@@ -16,7 +16,13 @@ mounting_holes:
   pitch_mm: 20.0
   diameter_mm: 2.0
   recommended_screw: "M2"
-  notes: "沿用 Grove 20mm 标准网格定位孔；前面板视窗开孔略小于玻璃外框（保护 FPC 排线）且略大于 21.74×11.175mm 有效显示区。"
+  solder_clearance_mm: 3.5
+  coords_mm:
+    - [-10.0, -10.0]
+    - [10.0, -10.0]
+    - [-10.0, 10.0]
+    - [10.0, 10.0]
+  notes: "沿用 Grove 20mm 标准网格定位孔（相对板中心 ±10.0mm，2×1 板型上下边半圆/通孔）；前面板视窗开孔略小于玻璃外框（保护 FPC 排线）且略大于 21.74×11.175mm 有效显示区。"
 connector_keepout:
   type: "HY2.0-4P (Grove I2C)"
   orientation: "vertical_rear"

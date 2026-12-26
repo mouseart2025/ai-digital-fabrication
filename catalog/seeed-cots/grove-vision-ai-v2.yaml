@@ -2,22 +2,25 @@ id: grove-vision-ai-v2
 name: "Seeed Studio Grove - Vision AI Module V2 (WiseEye2 HX6538)"
 sku: "101021112"
 source_url: "https://wiki.seeedstudio.com/grove_vision_ai_v2/"
-verified_date: "2026-12-08"
-evidence_level: "E1_wiki_only"
+verified_date: "2026-12-25"
+evidence_level: "E2_cad_verified"
 extends: "bases/grove-electrical-interfaces.yaml"
 
 envelope_mm:
   length: 40.0
   width: 20.0
-  thickness_pcb: 1.6
-  max_height_with_components: 10.0
-  notes: "拇指级 Arm Cortex-M55 + Ethos-U55 边缘视觉 AI 模组（支持 SenseCraft AI 免代码部署 YOLOv5/v8、人脸/手势识别）；具体外形与孔距在紧配外壳前建议核对官方 CAD/实物卡尺。"
+  thickness_pcb: 1.2
+  max_height_with_components: 9.25
+  notes: "拇指级 Arm Cortex-M55 + Ethos-U55 边缘视觉 AI 模组（支持 SenseCraft AI 免代码部署 YOLOv5/v8、人脸/手势识别）；由官方 GrabCAD STEP 实测外廓 41.72×20.0×9.25mm（含 USB-C 伸出），PCB 40.0×20.0mm。"
 
 mounting_holes:
-  pitch_mm: 20.0
-  diameter_mm: 2.0
-  recommended_screw: "M2 (open-tolerance bracket until caliper-checked)"
-  notes: "因 evidence_level 为 E1_wiki_only，支架须采用开放式卡槽/可微调孔位，并预留外接 OV5647 CSI 摄像头模组的独立镜头安装座。"
+  pitch_mm: 16.55
+  diameter_mm: 2.2
+  recommended_screw: "M2"
+  coords_mm:
+    - [3.26, 8.25]
+    - [3.26, -8.30]
+  notes: "由官方 STEP 实测提取 2 颗 Ø2.2mm M2 通孔（纵向孔距 16.55mm，位于 X=+3.26mm）；支架须预留外接 OV5647 CSI 摄像头模组的独立镜头安装座与 +X 方向排线及 TF 卡插拔空间。"
 
 connector_keepout:
   type: "CSI Ribbon + Grove HY2.0-4P + USB-C + SD Slot + XIAO Socket"

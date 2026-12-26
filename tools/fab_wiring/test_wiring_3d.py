@@ -217,6 +217,99 @@ class TestWiring3D(unittest.TestCase):
             self.assertFalse(missing, f"{meta.get('id')} missing calibrated ports: {sorted(missing)}")
         self.assertGreaterEqual(xiao_count, 20)
 
+    def test_grove_shield_aliases_stacked_xiao_radial_layout_and_port_conflicts(self) -> None:
+        import json
+        import tempfile
+        from fab_cockpit.build_cockpit import compile_cockpit
+
+        # 1) Clean XIAO + Grove Shield radial layout with stacked XIAO daughterboard & port aliases
+        clean_manifest = {
+            "title": "Vibe Desk Buddy Grove Shield 3D Wiring",
+            "mcu": {
+                "id": "shield",
+                "name": "Grove Shield for XIAO",
+                "model": "grove-shield-xiao",
+                "xiao_model": "xiao-esp32c3",
+                "xiao_name": "Seeed XIAO ESP32-C3",
+            },
+            "right_modules": [
+                {"id": "oled", "name": "Grove OLED 0.96\"", "model": "oled-ssd1306-096", "sku": "104020208"},
+                {"id": "servo", "name": "Grove Servo ES08A", "model": "servo-sg90", "sku": "316010005", "voltage": "5V"},
+                {"id": "light", "name": "Grove Light Sensor", "sku": "101020132"},
+            ],
+            "nets": [
+                {"from": "shield.I2C", "to": "oled.grove", "kind": "i2c", "cable_type": "grove_4pin", "label": "I2C -> OLED"},
+                {"from": "shield.A0", "to": "light.grove", "kind": "gpio", "cable_type": "grove_4pin", "label": "A0 -> Light"},
+                {"from": "shield.D1", "to": "servo.grove", "kind": "pwm", "cable_type": "grove_4pin", "label": "D1 -> Servo"},
+            ],
+        }
+        w3d = compile_wiring_3d(clean_manifest)
+        self.assertEqual(w3d["qa"]["port_conflict_count"], 0)
+        self.assertEqual(w3d["qa"]["module_overlap_count"], 0)
+        self.assertEqual(len(w3d["cards"]), 3)
+        daughter = [m for m in w3d["modules"] if m["role"] == "mcu_daughter"]
+        self.assertEqual(len(daughter), 1)
+        self.assertEqual(daughter[0]["model"], "xiao-esp32c3")
+        self.assertAlmostEqual(daughter[0]["position_mm"][0], 18.58, places=2)
+        self.assertAlmostEqual(daughter[0]["position_mm"][2], 7.45, places=2)
+        # Verify radial auto-layout placed peripherals around the shield
+        oled_mod = next(m for m in w3d["modules"] if m["id"] == "oled")
+        self.assertEqual(oled_mod["position_mm"], [-64.0, 36.0, 0.0])
+
+        # 2) Alias-aware physical port conflict (shield.D0 vs shield.A0) + shared I2C warning
+        conflict_manifest = {
+            "title": "Port Conflict Detection Test",
+            "mcu": {"id": "shield", "name": "Grove Shield for XIAO", "model": "grove-shield-xiao"},
+            "right_modules": [
+                {"id": "btn1", "name": "Button 1"},
+                {"id": "btn2", "name": "Button 2"},
+                {"id": "oled1", "name": "OLED 1"},
+                {"id": "oled2", "name": "OLED 2"},
+            ],
+            "nets": [
+                {"from": "shield.D0", "to": "btn1.grove", "kind": "gpio", "cable_type": "grove_4pin"},
+                {"from": "shield.A0", "to": "btn2.grove", "kind": "gpio", "cable_type": "grove_4pin"},
+                {"from": "shield.I2C", "to": "oled1.grove", "kind": "i2c", "cable_type": "grove_4pin"},
+                {"from": "shield.I2C_1", "to": "oled2.grove", "kind": "i2c", "cable_type": "grove_4pin"},
+            ],
+        }
+        w3d_c = compile_wiring_3d(conflict_manifest)
+        self.assertEqual(w3d_c["qa"]["port_conflict_count"], 2)
+        by_port = {c["port"]: c for c in w3d_c["qa"]["port_conflicts"]}
+        self.assertIn("D0", by_port)
+        self.assertEqual(by_port["D0"]["severity"], "error")
+        self.assertIn("I2C_1", by_port)
+        self.assertEqual(by_port["I2C_1"]["severity"], "warning")
+
+        # 3) Cockpit HTML renders clean QA badge and conflict badge accurately
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "schematic").mkdir()
+            (root / "guide").mkdir()
+            (root / "schematic" / "wiring-manifest.json").write_text(
+                json.dumps(clean_manifest, ensure_ascii=False), encoding="utf-8"
+            )
+            cm_path = root / "guide" / "cockpit-manifest.json"
+            cm_path.write_text(
+                json.dumps({
+                    "title": "Grove Shield 3D Cockpit Verification",
+                    "stage": 5,
+                    "pcb": {"mode": "cots_reference", "title": "XIAO + Grove Shield 纯 COTS 免打板"},
+                    "wiring_manifest": "../schematic/wiring-manifest.json",
+                }, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            html_clean = compile_cockpit(cm_path).read_text(encoding="utf-8")
+            self.assertIn('data-w3d-qa="clean"', html_clean)
+            self.assertIn("0 端口冲突", html_clean)
+
+            (root / "schematic" / "wiring-manifest.json").write_text(
+                json.dumps(conflict_manifest, ensure_ascii=False), encoding="utf-8"
+            )
+            html_err = compile_cockpit(cm_path).read_text(encoding="utf-8")
+            self.assertIn('data-w3d-qa="conflict"', html_err)
+            self.assertIn("1 处端口冲突", html_err)
+
 
 if __name__ == "__main__":
     unittest.main()

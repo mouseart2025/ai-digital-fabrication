@@ -1,0 +1,218 @@
+{
+  "id": "grove-16ch-pwm-pca9685",
+  "name": "Grove 16-Channel PWM Driver (PCA9685)",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "108020102",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "weight_net_g": 14.3,
+  "bbox_zup_mm": [
+    62.5,
+    43.94,
+    14.6
+  ],
+  "bounds_zup_min_mm": [
+    -30.0,
+    -21.97,
+    0.0
+  ],
+  "bounds_zup_max_mm": [
+    32.5,
+    21.97,
+    14.6
+  ],
+  "glb_size_kb": 58.5,
+  "glb_tris": 1152,
+  "materials": 8,
+  "active_face": {
+    "axis": "+Z",
+    "keep_unobstructed": false,
+    "kind": "pwm_headers"
+  },
+  "ports": [
+    {
+      "id": "GROVE_I2C",
+      "pos_mm": [
+        32.5,
+        0.0,
+        5.35
+      ],
+      "axis": "+X",
+      "dir": [
+        1,
+        0,
+        0
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove",
+        "grove_4p",
+        "i2c"
+      ]
+    },
+    {
+      "id": "POWER_IN_5V",
+      "pos_mm": [
+        -25.0,
+        6.0,
+        5.85
+      ],
+      "axis": "-X",
+      "dir": [
+        -1,
+        0,
+        0
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "PWM_P15_P16",
+      "pos_mm": [
+        -22.0,
+        14.0,
+        5.85
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "PWM_P13_P14",
+      "pos_mm": [
+        -7.3,
+        14.0,
+        5.85
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "PWM_P11_P12",
+      "pos_mm": [
+        7.3,
+        14.0,
+        5.85
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "PWM_P9_P10",
+      "pos_mm": [
+        22.0,
+        14.0,
+        5.85
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "PWM_P1_P2",
+      "pos_mm": [
+        -22.0,
+        -14.0,
+        5.85
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "PWM_P3_P4",
+      "pos_mm": [
+        -7.3,
+        -14.0,
+        5.85
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "PWM_P5_P6",
+      "pos_mm": [
+        7.3,
+        -14.0,
+        5.85
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "PWM_P7_P8",
+      "pos_mm": [
+        22.0,
+        -14.0,
+        5.85
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        -20.0,
+        -20.0
+      ],
+      [
+        20.0,
+        -20.0
+      ],
+      [
+        -20.0,
+        20.0
+      ],
+      [
+        20.0,
+        20.0
+      ]
+    ]
+  },
+  "compliance_status": "PASS"
+}

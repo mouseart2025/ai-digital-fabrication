@@ -15,7 +15,11 @@ mounting_holes:
   pitch_mm: 27.5
   diameter_mm: 2.0
   recommended_screw: "M2"
-  notes: "上下固定耳片总长 32.0mm、孔距 27.5mm；腔体宽留 12.0mm（单边 +0.25mm）；底部建议 U 型限位槽承托，顶部无遮挡处用 M2 锁紧，彻底避开底座螺柱冲突。"
+  solder_clearance_mm: 0.0
+  coords_mm:
+    - [-13.75, 0.0]
+    - [13.75, 0.0]
+  notes: "上下固定耳片总长 32.0mm、孔距 27.5mm（相对舵机中心 ±13.75mm）；腔体宽留 12.0mm（单边 +0.25mm）；底部建议 U 型限位槽承托，顶部无遮挡处用 M2 锁紧，彻底避开底座螺柱冲突。"
 connector_keepout:
   type: "JR-3P -> Grove HY2.0-4P"
   orientation: "bottom_side_cable_exit"
@@ -33,3 +37,10 @@ kicad_footprint:
   pitch_mm: 2.0
   drill_mm: 0.8
   pad_mm: 1.35
+
+model_3d:
+  id: servo-sg90
+  glb: generic/servo-sg90/servo-sg90.glb
+  meta: generic/servo-sg90/servo-sg90.meta.json
+  bbox_zup_mm: [32.2, 12.2, 29.2]
+  bbox_override_reason: "ES08A II 9g shares standard 9g SG90 micro-servo mechanical footprint (32x12x29mm, 27.5mm ear pitch)."

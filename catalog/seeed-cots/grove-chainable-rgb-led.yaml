@@ -1,0 +1,27 @@
+id: grove-chainable-rgb-led
+name: "Grove - Chainable RGB LED V2.0 (P9813)"
+sku: "104020048"
+source_url: "https://wiki.seeedstudio.com/Grove-Chainable_RGB_LED/"
+verified_date: 2026-12-26
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 45.0
+  width: 23.94
+  height: 15.1
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 3
+  diameter_mm: 2.0
+  recommended_screw: "M2"
+  z_range_mm: [0.0, 1.6]
+  coords_mm: [[-10.0, -10.0], [-10.0, 10.0], [20.0, 0.0]]
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports: ["GROVE_IN", "GROVE_OUT"]
+electrical:
+  voltage: "3.3V / 5V (see Seeed Wiki/PDF)"
+  weight_net_g: null
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: seeed/grove-chainable-rgb-led/grove-chainable-rgb-led.glb
+  meta: seeed/grove-chainable-rgb-led/grove-chainable-rgb-led.meta.json

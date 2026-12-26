@@ -1,0 +1,65 @@
+id: grove-mini-pir
+name: Grove - Mini PIR Motion Sensor (GD)
+sku: '101020741'
+verified_date: '2026-12-25'
+evidence_level: E2_cad_verified
+extends: bases/grove-mechanical-grid.yaml#grove_1x1+smd_vertical
+envelope_mm:
+  length: 20.0
+  width: 20.0
+  overall_with_ears_mm:
+  - 20.0
+  - 24.0
+  thickness_pcb: 1.6
+  front_component_protrusion_mm: 10.4
+  fresnel_dome_diameter_mm: 10.5
+  max_height_with_components: 12.0
+  notes: 标准 Grove 1x1 (20x20mm) 模块，总高 12.0mm；正面居中为菲涅尔红外探测球罩（Ø10.5mm，不可被 PLA/亚克力遮挡，须正面裸露或开
+    ≥Ø12.5mm 视窗），同侧为立式 HY2.0-4P 插座。
+mounting_holes:
+  pitch_mm: 20.0
+  diameter_mm: 2.2
+  ear_outer_radius_mm: 2.0
+  recommended_screw: M2
+  solder_clearance_mm: 2.5
+  min_front_standoff_mm: 8.2
+  coords_mm:
+  - - 0.0
+    - -10.0
+  - - 0.0
+    - 10.0
+  notes: 严格遵循官方 Grove 20x20 标准：2×Ø2.2mm (R2.0) 圆耳定位孔位于上下边 (0, ±10.0mm)，左右边为半圆缺口；推荐使用金属平头
+    M2 自攻螺丝配 E3 实测 Ø1.85mm 预孔固定。
+connector_keepout:
+  type: HY2.0-4P (Grove Digital)
+  face: front
+  orientation: vertical_front
+  socket_local_xy_mm:
+  - -6.0
+  - 0.0
+  socket_height_mm: 7.7
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 18.0
+  notes: 正面立式 Grove 4P 插座位于左侧 (-6.0, 0.0)；如正面贴近外壳，必须在插座正前方开 ≥10×14mm 直通插线窗或将模块后退/开放式安装，确保
+    ≥18mm 插头拔插与线束弯折净空。
+electrical:
+  voltage_v: 3.3V / 5V
+  peak_current_ma: 0.2
+  interface: Digital (SIG, NC, VCC, GND) — HIGH on motion, 2m default range, X=110°
+    Y=90°
+  arduino_snippet: pinMode(PIR_PIN, INPUT); bool motion = (digitalRead(PIR_PIN) ==
+    HIGH);
+  recommended_trace_width_mm: 0.25
+model_3d:
+  id: grove-mini-pir
+  glb: seeed/grove-mini-pir/grove-mini-pir.glb
+  meta: seeed/grove-mini-pir/grove-mini-pir.meta.json
+  bbox_zup_mm:
+  - 20.0
+  - 24.0
+  - 12.0
+  source: Parametric Official Grove 1x1 Standard (20x20x12mm)
+source_url: https://www.seeedstudio.com/Grove-mini-PIR-motion-sensor-p-2930.html
+kicad_footprint:
+  name: Seeed_Grove:HY2.0-4P-Vertical
+  notes: Off-board Grove 1x1 20x20mm module connected via 4-pin HY2.0 cable

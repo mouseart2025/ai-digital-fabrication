@@ -9,7 +9,7 @@
   "bbox_zup_mm": [
     26.0,
     50.0,
-    13.5
+    13.55
   ],
   "bounds_zup_min_mm": [
     -13.0,
@@ -21,9 +21,9 @@
     25.0,
     13.5
   ],
-  "glb_size_kb": 611.82,
-  "glb_tris": 36052,
-  "materials": 7,
+  "glb_size_kb": 31.88,
+  "glb_tris": 640,
+  "materials": 6,
   "colors": [
     "#000000",
     "#E7E7E7",
@@ -36,11 +36,12 @@
   "ports": [
     {
       "id": "grove",
-      "label": "Grove 4-Pin (SIG)",
+      "label": "Grove 4-Pin (Digital SIG)",
+      "kind": "grove",
       "pos_mm": [
-        12.5,
+        13.0,
         0.0,
-        4.2
+        5.35
       ],
       "axis": "+x",
       "pin_axis": "y"
@@ -52,6 +53,23 @@
     "warnings": [
       "GLB size 611.82 KB exceeds soft budget 250 KB",
       "Triangle count 36052 exceeds soft budget 12000"
+    ]
+  },
+  "evidence_level": "E2_cad_verified",
+  "verification_status": "visual_verified",
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "coords_mm": [
+      [
+        0.0,
+        -22.0
+      ],
+      [
+        0.0,
+        22.0
+      ]
     ]
   }
 }

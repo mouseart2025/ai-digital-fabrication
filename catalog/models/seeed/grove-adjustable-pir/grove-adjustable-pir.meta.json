@@ -1,0 +1,82 @@
+{
+  "id": "grove-adjustable-pir",
+  "name": "Grove - Adjustable PIR Motion Sensor",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "101020617",
+  "evidence_level": "E2_cad_verified",
+  "accuracy_class": "eagle_brd_verified_±0.2mm",
+  "weight_net_g": 4.5,
+  "bbox_zup_mm": [
+    42.5,
+    23.94,
+    10.0
+  ],
+  "bounds_zup_min_mm": [
+    -20.5,
+    -11.97,
+    0.0
+  ],
+  "bounds_zup_max_mm": [
+    22.0,
+    11.97,
+    10.0
+  ],
+  "glb_size_kb": 50.07,
+  "glb_tris": 1360,
+  "materials": 5,
+  "active_face": {
+    "axis": "+Z",
+    "kind": "fresnel_pir_lens",
+    "keep_unobstructed": true,
+    "aperture_hint_mm": [
+      13.0,
+      13.0
+    ]
+  },
+  "ports": [
+    {
+      "id": "GROVE_DIGITAL",
+      "pos_mm": [
+        -20.5,
+        0.0,
+        5.35
+      ],
+      "axis": "-X",
+      "dir": [
+        -1,
+        0,
+        0
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove",
+        "grove_4p"
+      ]
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        -10.0,
+        -10.0
+      ],
+      [
+        -10.0,
+        10.0
+      ],
+      [
+        20.0,
+        0.0
+      ]
+    ]
+  },
+  "compliance_status": "PASS"
+}

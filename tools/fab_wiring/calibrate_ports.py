@@ -26,6 +26,14 @@ from fab_models.glb_io import inspect_glb_summary  # noqa: E402
 VALID_AXES = {"+x", "-x", "+y", "-y", "+z", "-z", "x", "y", "z"}
 
 
+def _is_valid_axis(val: Any) -> bool:
+    if isinstance(val, str):
+        return val.strip().lower() in VALID_AXES
+    if isinstance(val, (list, tuple)) and len(val) == 3 and all(isinstance(v, (int, float)) for v in val):
+        return (float(val[0]) ** 2 + float(val[1]) ** 2 + float(val[2]) ** 2) > 1e-12
+    return False
+
+
 def audit_model_ports(
     meta_path: Path,
     glb_path: Path | None = None,
@@ -84,9 +92,10 @@ def audit_model_ports(
             errors.append(f"Duplicate port id `{pid}`.")
         seen_ids.add(pid.lower())
 
-        axis = str(p.get("axis") or "").lower()
-        if axis not in VALID_AXES:
+        if not _is_valid_axis(p.get("axis")):
             errors.append(f"Port `{pid}` has invalid axis `{p.get('axis')}`.")
+        if p.get("pin_axis") is not None and not _is_valid_axis(p.get("pin_axis")):
+            errors.append(f"Port `{pid}` has invalid pin_axis `{p.get('pin_axis')}`.")
 
         pos = p.get("pos_mm")
         if not (isinstance(pos, list) and len(pos) == 3 and all(isinstance(v, (int, float)) for v in pos)):

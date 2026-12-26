@@ -1,0 +1,162 @@
+{
+  "id": "grove-i2c-motor-driver-tb6612",
+  "name": "Grove - I2C Motor Driver (TB6612FNG)",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "108020103",
+  "evidence_level": "E2_cad_verified",
+  "accuracy_class": "eagle_brd_verified_±0.2mm",
+  "weight_net_g": 13.0,
+  "bbox_zup_mm": [
+    60.0,
+    43.95,
+    20.1
+  ],
+  "bounds_zup_min_mm": [
+    -30.0,
+    -21.98,
+    -8.5
+  ],
+  "bounds_zup_max_mm": [
+    30.0,
+    21.97,
+    11.6
+  ],
+  "glb_size_kb": 50.7,
+  "glb_tris": 1048,
+  "materials": 6,
+  "active_face": {
+    "axis": "+Z",
+    "kind": "driver_pcb_top",
+    "keep_unobstructed": false,
+    "aperture_hint_mm": [
+      60.0,
+      40.0
+    ]
+  },
+  "ports": [
+    {
+      "id": "GROVE_I2C",
+      "pos_mm": [
+        -28.5,
+        0.0,
+        5.35
+      ],
+      "axis": "-X",
+      "dir": [
+        -1,
+        0,
+        0
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove",
+        "grove_4p",
+        "i2c"
+      ]
+    },
+    {
+      "id": "PWR_IN",
+      "pos_mm": [
+        -10.3,
+        13.2,
+        5.85
+      ],
+      "axis": "+Y",
+      "dir": [
+        0,
+        1,
+        0
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "MOTOR_B",
+      "pos_mm": [
+        22.9,
+        13.2,
+        5.85
+      ],
+      "axis": "+Y",
+      "dir": [
+        0,
+        1,
+        0
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "MOTOR_A",
+      "pos_mm": [
+        22.9,
+        -13.2,
+        5.85
+      ],
+      "axis": "-Y",
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "STEPPER_OUT",
+      "pos_mm": [
+        28.2,
+        0.0,
+        5.85
+      ],
+      "axis": "+X",
+      "dir": [
+        1,
+        0,
+        0
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "SWD",
+      "pos_mm": [
+        -6.9,
+        -16.9,
+        -4.25
+      ],
+      "axis": "-Z",
+      "dir": [
+        0,
+        0,
+        -1
+      ],
+      "pin_axis": "y"
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        -20.0,
+        -20.0
+      ],
+      [
+        20.0,
+        -20.0
+      ],
+      [
+        -20.0,
+        20.0
+      ],
+      [
+        20.0,
+        20.0
+      ]
+    ]
+  },
+  "compliance_status": "PASS"
+}

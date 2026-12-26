@@ -1,0 +1,27 @@
+id: scs0009-servo
+name: "FEETECH SCS0009 Ultra-Compact Serial Bus Servo"
+sku: "100067882"
+source_url: "https://wiki.seeedstudio.com/bus_servo_driver_board/"
+verified_date: 2026-12-26
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 23.2
+  width: 16.13
+  height: 35.1
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 0
+  diameter_mm: 0.0
+  recommended_screw: "none"
+  z_range_mm: [0.0, 1.6]
+  coords_mm: []
+connector_keepout:
+  plug_and_bend_clearance_mm: 16.0
+  ports: ["SERVO_BUS"]
+electrical:
+  voltage: "3.3V / 5V (see Seeed Wiki/PDF)"
+  weight_net_g: 13.2
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: seeed/scs0009-servo/scs0009-servo.glb
+  meta: seeed/scs0009-servo/scs0009-servo.meta.json

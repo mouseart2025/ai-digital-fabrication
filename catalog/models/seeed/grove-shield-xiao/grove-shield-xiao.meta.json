@@ -111,6 +111,12 @@
   "ports": [
     {
       "id": "D0",
+      "aliases": [
+        "A0",
+        "A0_D0",
+        "GROVE_A0",
+        "GROVE_D0"
+      ],
       "label": "A0/D0 (GPIO/ADC)",
       "pos_mm": [
         1.61,
@@ -118,10 +124,16 @@
         10.4
       ],
       "axis": "+z",
-      "pin_axis": "y"
+      "pin_axis": "y",
+      "kind": "grove"
     },
     {
       "id": "D1",
+      "aliases": [
+        "A1",
+        "A1_D1",
+        "GROVE_D1"
+      ],
       "label": "A1/D1 (GPIO/ADC)",
       "pos_mm": [
         -6.67,
@@ -129,10 +141,16 @@
         10.4
       ],
       "axis": "+z",
-      "pin_axis": "y"
+      "pin_axis": "y",
+      "kind": "grove"
     },
     {
       "id": "D2",
+      "aliases": [
+        "A2",
+        "A2_D2",
+        "GROVE_D2"
+      ],
       "label": "A2/D2 (GPIO/ADC)",
       "pos_mm": [
         -16.51,
@@ -140,10 +158,15 @@
         10.4
       ],
       "axis": "+z",
-      "pin_axis": "y"
+      "pin_axis": "y",
+      "kind": "grove"
     },
     {
       "id": "I2C_2",
+      "aliases": [
+        "I2C2",
+        "GROVE_I2C2"
+      ],
       "label": "I2C (D4/D5)",
       "pos_mm": [
         -24.8,
@@ -151,10 +174,19 @@
         10.4
       ],
       "axis": "+z",
-      "pin_axis": "y"
+      "pin_axis": "y",
+      "kind": "grove"
     },
     {
       "id": "I2C_1",
+      "aliases": [
+        "I2C",
+        "I2C1",
+        "GROVE_I2C",
+        "GROVE_I2C1",
+        "D4",
+        "D5"
+      ],
       "label": "I2C (D4/D5)",
       "pos_mm": [
         1.61,
@@ -162,10 +194,17 @@
         10.4
       ],
       "axis": "+z",
-      "pin_axis": "y"
+      "pin_axis": "y",
+      "kind": "grove"
     },
     {
       "id": "UART",
+      "aliases": [
+        "TX_RX",
+        "GROVE_UART",
+        "D6",
+        "D7"
+      ],
       "label": "UART (D6/D7)",
       "pos_mm": [
         -6.67,
@@ -173,10 +212,16 @@
         10.4
       ],
       "axis": "+z",
-      "pin_axis": "y"
+      "pin_axis": "y",
+      "kind": "grove"
     },
     {
       "id": "D8",
+      "aliases": [
+        "A8",
+        "GROVE_D8",
+        "SCK"
+      ],
       "label": "A8/D8 (GPIO/SCK)",
       "pos_mm": [
         -16.51,
@@ -184,10 +229,16 @@
         10.4
       ],
       "axis": "+z",
-      "pin_axis": "y"
+      "pin_axis": "y",
+      "kind": "grove"
     },
     {
       "id": "D9",
+      "aliases": [
+        "A9",
+        "GROVE_D9",
+        "MISO"
+      ],
       "label": "A9/D9 (GPIO/MISO)",
       "pos_mm": [
         -24.8,
@@ -195,11 +246,93 @@
         10.4
       ],
       "axis": "+z",
-      "pin_axis": "y"
+      "pin_axis": "y",
+      "kind": "grove"
+    },
+    {
+      "id": "POWER_SW",
+      "aliases": [
+        "BAT_SW",
+        "ON_OFF_SW"
+      ],
+      "label": "Slide Power Switch",
+      "kind": "switch",
+      "pos_mm": [
+        30.21,
+        0.92,
+        4.53
+      ],
+      "axis": "+x",
+      "plug_size_mm": [
+        5.0,
+        4.0
+      ],
+      "corridor_mm": 8.0
+    },
+    {
+      "id": "GPIO_HDR_TOP",
+      "aliases": [
+        "XIAO_HDR_TOP",
+        "D0_D6_PADS"
+      ],
+      "label": "XIAO 1x7 Header / GPIO Pads (+Y)",
+      "kind": "gpio_header",
+      "pos_mm": [
+        17.21,
+        11.28,
+        3.11
+      ],
+      "axis": "+z"
+    },
+    {
+      "id": "GPIO_HDR_BOT",
+      "aliases": [
+        "XIAO_HDR_BOT",
+        "5V_D7_PADS"
+      ],
+      "label": "XIAO 1x7 Header / GPIO Pads (-Y)",
+      "kind": "gpio_header",
+      "pos_mm": [
+        17.21,
+        -11.07,
+        3.11
+      ],
+      "axis": "+z"
     }
   ],
   "compliance": {
     "status": "PASS",
     "warnings": []
+  },
+  "evidence_level": "E2_cad_verified",
+  "verification_status": "visual_verified",
+  "weight_net_g": 13.0,
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "coords_mm": [
+      [
+        -28.67,
+        10.08
+      ],
+      [
+        -28.67,
+        -10.08
+      ],
+      [
+        6.56,
+        10.08
+      ],
+      [
+        6.56,
+        -10.08
+      ]
+    ],
+    "notes": "4x M2 through-holes measured in GLB frame (PCB center shifted -1.29 mm in X due to +X slide switch protrusion; matches 35.23x20.16 mm pitch in YAML).",
+    "z_range_mm": [
+      1.5,
+      3.1
+    ]
   }
 }

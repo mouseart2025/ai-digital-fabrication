@@ -1,0 +1,27 @@
+id: grove-scd41
+name: "Grove CO2 & Temperature & Humidity Sensor (SCD41)"
+sku: "101020952"
+source_url: "https://wiki.seeedstudio.com/Grove-CO2_&_Temperature_&_Humidity_Sensor-SCD41/"
+verified_date: 2026-12-26
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 20.1
+  width: 23.94
+  height: 11.1
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 2
+  diameter_mm: 2.0
+  recommended_screw: "M2"
+  z_range_mm: [0.0, 1.6]
+  coords_mm: [[0.0, -10.0], [0.0, 10.0]]
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports: ["GROVE_I2C"]
+electrical:
+  voltage: "3.3V / 5V (see Seeed Wiki/PDF)"
+  weight_net_g: null
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: seeed/grove-scd41/grove-scd41.glb
+  meta: seeed/grove-scd41/grove-scd41.meta.json

@@ -1,0 +1,78 @@
+{
+  "id": "grove-ir-emitter",
+  "name": "Grove - Infrared Emitter",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "101020026",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    20.0,
+    23.94,
+    9.3
+  ],
+  "bounds_zup_min_mm": [
+    -10.0,
+    -11.97,
+    0.0
+  ],
+  "bounds_zup_max_mm": [
+    10.0,
+    11.97,
+    9.3
+  ],
+  "glb_size_kb": 21.83,
+  "glb_tris": 432,
+  "materials": 4,
+  "active_face": {
+    "axis": "+Z",
+    "kind": "ir_led_dome",
+    "keep_unobstructed": true,
+    "aperture_hint_mm": [
+      5.0,
+      5.0
+    ]
+  },
+  "ports": [
+    {
+      "id": "GROVE",
+      "pos_mm": [
+        -7.0,
+        0.0,
+        9.3
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove",
+        "grove_4p"
+      ]
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        0.0,
+        -10.0
+      ],
+      [
+        0.0,
+        10.0
+      ]
+    ]
+  },
+  "compliance_status": "PASS"
+}

@@ -132,17 +132,111 @@
   },
   "ports": [
     {
-      "id": "grove",
-      "label": "Grove 4-Pin (I2C)",
-      "pos_mm": [
-        -17.21,
-        0.02,
-        8.2
+      "id": "USB_C",
+      "aliases": [
+        "TYPE_C",
+        "USB"
       ],
-      "axis": "+z",
-      "pin_axis": "y"
+      "label": "USB Type-C (Power & Programming)",
+      "kind": "usb_c",
+      "pos_mm": [
+        -20.86,
+        0.02,
+        7.63
+      ],
+      "axis": "-x",
+      "pin_axis": "y",
+      "plug_size_mm": [
+        11.0,
+        6.5
+      ],
+      "corridor_mm": 18.0
+    },
+    {
+      "id": "CSI_CAM",
+      "aliases": [
+        "CSI",
+        "CAMERA_FPC",
+        "MIPI_CSI"
+      ],
+      "label": "15-Pin CSI Camera FPC Connector",
+      "kind": "csi",
+      "pos_mm": [
+        19.19,
+        0.0,
+        7.45
+      ],
+      "axis": "+x",
+      "pin_axis": "y",
+      "plug_size_mm": [
+        18.0,
+        4.0
+      ],
+      "corridor_mm": 15.0
+    },
+    {
+      "id": "XIAO_HDR",
+      "aliases": [
+        "grove",
+        "GROVE_I2C",
+        "XIAO_SOCKET",
+        "I2C"
+      ],
+      "label": "XIAO 2x7 Female Header (Bottom -Z)",
+      "kind": "xiao_header",
+      "pos_mm": [
+        -8.25,
+        0.06,
+        0.0
+      ],
+      "axis": "-z",
+      "pin_axis": "x"
+    },
+    {
+      "id": "TF_SLOT",
+      "aliases": [
+        "SD_SLOT",
+        "MICROSD"
+      ],
+      "label": "microSD / TF Card Slot (Bottom -Z)",
+      "kind": "tf_slot",
+      "pos_mm": [
+        8.68,
+        -0.55,
+        3.93
+      ],
+      "axis": "+x",
+      "pin_axis": "y",
+      "plug_size_mm": [
+        12.0,
+        2.5
+      ],
+      "corridor_mm": 15.0
     }
   ],
+  "evidence_level": "E2_cad_verified",
+  "verification_status": "visual_verified",
+  "weight_net_g": null,
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.2,
+    "recommended_screw": "M2",
+    "coords_mm": [
+      [
+        3.26,
+        8.25
+      ],
+      [
+        3.26,
+        -8.3
+      ]
+    ],
+    "notes": "2x M2 through-holes measured directly from official STEP GLB (Y pitch 16.55 mm at X=+3.26 mm).",
+    "z_range_mm": [
+      5.0,
+      6.1
+    ]
+  },
   "compliance": {
     "status": "WARN",
     "warnings": [

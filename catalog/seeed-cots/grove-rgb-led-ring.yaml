@@ -1,0 +1,27 @@
+id: grove-rgb-led-ring
+name: "Grove - RGB LED Ring (20 - WS2813 Mini)"
+sku: "104020128"
+source_url: "https://wiki.seeedstudio.com/cn/Grove-LED_ring/"
+verified_date: 2026-12-26
+evidence_level: E2_cad_verified
+envelope_mm:
+  length: 60.0
+  width: 60.0
+  height: 10.43
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 0
+  diameter_mm: 0.0
+  recommended_screw: "none"
+  z_range_mm: [0.0, 1.6]
+  coords_mm: []
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports: ["GROVE"]
+electrical:
+  voltage: "3.3V / 5V (see Seeed Wiki/PDF)"
+  weight_net_g: null
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: seeed/grove-rgb-led-ring/grove-rgb-led-ring.glb
+  meta: seeed/grove-rgb-led-ring/grove-rgb-led-ring.meta.json

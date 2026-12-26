@@ -1,31 +1,92 @@
 id: xiao-round-display
 name: "Seeed Studio Round Display for XIAO (1.28 inch Touch)"
 sku: "104030087"
-source_url: "https://wiki.seeedstudio.com/get_start_round_display/"
-verified_date: "2026-12-09"
+source_url: "https://www.seeedstudio.com/Seeed-Studio-Round-Display-for-XIAO-p-5638.html"
+verified_date: "2026-12-25"
 evidence_level: "E2_cad_verified"
 extends: "bases/xiao-series-base.yaml"
 
+orientation_contract:
+  frame: "Z-Up right-handed mm, origin (0,0) = circular glass/PCB center"
+  front_glass_face: "+Z (z = 9.80 mm top surface)"
+  rear_components_face: "-Z (PCB rear z = 5.00 mm; XIAO 2x7 header bottom z = 0.00 mm)"
+  clock_positions_front_view: "J8 nut = 12 o'clock (+Y); XIAO USB-C & JST 1.25 = 3 o'clock (+X); SW1 power switch = lower-left (-X, -Y); FPC notch = 6 o'clock (-Y)"
+  calibration_source: "Official Eagle PCB Seeed Studio Round Display for XIAO_v1.1.brd + GJX0128A4-15HY_Datasheet.pdf"
+
 envelope_mm:
-  diameter: 39.0
+  diameter: 43.0
   official_shell_cradle_diameter: 43.0
-  length: 39.0
-  width: 39.0
+  optical_aperture_mm: 32.9
+  length: 43.0
+  width: 43.0
+  thickness_bare_mm: 9.8
+  thickness_with_xiao_mm: 15.5
+  thickness_pcb: 1.6
   screen_diagonal_inch: 1.28
   resolution: "240x240"
-  notes: "⚠️ 尺寸冲突警示（Wave 1 实测发现）：Wiki 正文标称 Ø39.0mm，但 Seeed 官方 3D 外壳 STL（Round-Display-shell-3D-Model.stl）实测沉台为 Ø43.0mm 且多家零售规格标称 43×43mm。外壳建模必须将模块外径参数化（如 --module-dia），并在首件打印前用卡尺实测实物裁决。"
+  weight_net_g: null
+  notes: "实锤裁决（Eagle .brd v1.1 + GJX0128A4-15HY 手册）：真实 PCB 外圆与触控盖板玻璃外径均为 Ø43.00 ± 0.05 mm（R=21.500 mm），有效可视与触控区（AA）为 Ø32.90 ± 0.1 mm；Wiki 正文早期标称 Ø39 mm 为文案误差（实际 Ø39.1 mm 为 3 颗铜螺母分度圆直径）。PCB 底部 6 点钟方向有 16.00 mm 宽（x ∈ [-8.01, +7.99]）内凹至 y = -17.53 mm 的 FPC 避让缺口。净重官方未标明，待实物实称。"
 
 mounting_holes:
-  pitch_mm: 0.0
-  diameter_mm: 0.0
-  recommended_screw: "bezel clamp / recessed circular cradle (parameterized Ø39.4–43.6mm)"
-  notes: "无标准贯穿 M2/M3 安装孔（硬件总览图标注的 M2*3.5*1.2mm 盲孔不建议承力）；外壳应采用参数化圆形沉台 + 背面窄压环免胶水夹紧，避让背面 TF 卡槽、JST 1.25 电池座与电源开关。"
+  type: "smd_blind_nut"
+  diameter_mm: 2.0
+  nut_od_mm: 3.5
+  nut_height_mm: 1.2
+  max_screw_depth_mm: 1.2
+  pitch_mm: 39.1
+  coords_mm:
+    - [0.01, 19.47]      # J8 (12 o'clock)
+    - [11.82, -15.59]    # J7 (lower-right in front view)
+    - [-11.80, -15.59]   # J6 (lower-left in front view)
+  recommended_screw: "M2 machine screw through enclosure clearance hole into on-board M2*3.5*1.2 SMD copper nut (engagement <= 1.2 mm!)"
+  notes: "背面非对称 3 颗 M2*3.5*1.2 贴片盲孔铜螺母（H1P-3.5/2.2MM-PASTE）：严禁使用 m2_self_tap 自攻柱，必须从外壳背面开 M2 沉头光孔拧入机牙螺丝，且螺丝旋入深度严禁超过 1.2 mm，否则会直接顶碎正面 Ø43 mm 触控盖板玻璃！也可配合圆形前框沉台夹持。"
 
 connector_keepout:
-  type: "XIAO Socket + TF Card Slot + JST 1.25mm Li-Po Battery + KE Switch SW2"
+  type: "XIAO 2x7 Socket + TF Card Slot + JST 1.25mm Li-Po Battery + Side Power Switch SW1 + KE DIP SW2"
+  face: "rear_and_side_edge"
   orientation: "rear_and_side_edge"
-  clearance_mm: 10.0
-  notes: "背面需为插装的 XIAO + USB-C、TF 卡槽插拔与 JST 1.25mm 锂电池插头预留 ≥10mm 腔体深度与侧向开口；若在 XIAO 与圆形屏之间夹装自定义载板，需按实际排母堆叠高度重算 USB-C 窗口坐标。"
+  clearance_mm: 15.0
+  notes: "多向复合接口详见 keepout_zones：JST 1.25 与插装 XIAO USB-C 均位于 +X（正面 3 点钟方向）且上下紧邻；TF 卡槽沿 -X 退卡需 ≥15 mm 走廊；SW1 电源开关沿 [-0.898, -0.440, 0.0] 径向斜置；底部 FPC/PMIC 为零接触防压区。"
+
+mated_assembly:
+  bare_thickness_mm: 9.8
+  with_xiao_thickness_mm: 15.5
+  xiao_header_xy_mm:
+    - [9.66, 7.65]
+    - [9.66, -7.59]
+  xiao_usbc_relative_xyz_mm: [21.2, 0.0, -1.7]
+  xiao_usbc_axis: "+x"
+  notes: "空板总厚 9.8 mm（z=0.0..9.8，最低件为 H=5.0 mm 排母）；插装预焊排针 XIAO 后向 -Z 延伸至 z=-5.7 mm，复合总厚约 15.5 mm，XIAO USB-C 端口伸出至 (+21.2, 0.0, -1.7) 朝 +X。"
+
+keepout_zones:
+  - id: "JST_1P25_BAT"
+    kind: "jst_1p25"
+    pos_mm: [19.74, 0.03, 3.4]
+    axis: "+x"
+    min_clearance_mm: 10.0
+    notes: "J1 JST 1.25mm 锂电池座，正位于插装 XIAO USB-C 正上方（背面看位于其下），开口朝 +X。"
+  - id: "POWER_SW1"
+    kind: "switch"
+    pos_mm: [-17.26, -8.47, 4.3]
+    axis: [-0.898, -0.440, 0.0]
+    min_clearance_mm: 8.0
+    notes: "SW1 侧面拨动电源开关（DHT-1200S），沿圆周非正交径向贴边安装。"
+  - id: "TF_SLOT"
+    kind: "tf_slot"
+    pos_mm: [-5.71, 0.03, 3.5]
+    axis: "-x"
+    min_clearance_mm: 15.0
+    notes: "J2 microSD/TF 卡槽位于板内侧，须预留 12x2.5x15 mm 侧向插拔退卡通道。"
+  - id: "BOTTOM_FPC_PMIC"
+    kind: "no_crush"
+    bounds_min_mm: [-8.0, -21.5, 3.3]
+    bounds_max_mm: [8.0, -15.5, 8.4]
+    notes: "底部折弯 15P 屏幕 FPC 与 PMIC 芯片零接触防压禁区，严禁外壳筋条压迫。"
+  - id: "CR927_BAT1_AND_SW2"
+    kind: "rear_clearance"
+    pos_mm: [-7.00, 11.99, 2.1]
+    min_clearance_mm: 3.5
+    notes: "BAT1 CR927 纽扣电池座（H2.9）与 SW2 KE 拨码开关（-1.91, 0.05, H2.3）背面净空。"
 
 electrical:
   voltage_v: "5V USB-C / 3.7V Li-Po Battery"
@@ -44,7 +105,5 @@ model_3d:
   id: "round-display-xiao"
   glb: "seeed/round-display-xiao/round-display-xiao.glb"
   meta: "seeed/round-display-xiao/round-display-xiao.meta.json"
-  bbox_zup_mm: [42.94, 43.0, 10.0]
-  glb_size_kb: 53.0
-  glb_tris: 2972
-  source: "Seeed Studio Official 3D CAD (normalized glTF 2.0 Y-Up, mm)"
+  bbox_zup_mm: [43.0, 43.0, 9.8]
+  source: "Official Eagle PCB v1.1 + GJX0128A4-15HY Datasheet multi-material CAD (normalized glTF 2.0 Y-Up, mm)"

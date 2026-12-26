@@ -1,0 +1,49 @@
+id: grove-buzzer
+name: Grove - Buzzer
+sku: '107020000'
+verified_date: '2026-12-25'
+evidence_level: E2_cad_verified
+extends: bases/grove-mechanical-grid.yaml#grove_1x1+dip_vertical
+envelope_mm:
+  length: 20.0
+  width: 20.0
+  overall_with_ears_mm:
+  - 20.0
+  - 23.58
+  thickness_pcb: 1.55
+  front_component_protrusion_mm: 8.0
+  rear_pin_protrusion_mm: 1.45
+  max_height_with_components: 11.0
+mounting_holes:
+  pitch_mm: 20.0
+  diameter_mm: 2.2
+  recommended_screw: M2
+  solder_clearance_mm: 2.0
+  min_front_standoff_mm: 8.2
+  coords_mm:
+  - - 0.0
+    - -10.0
+  - - 0.0
+    - 10.0
+  notes: 严格遵循官方 Grove 20x20 标准图与官方 STEP 实模：2×Ø2.2mm 圆耳定位孔位于上下边 (0, ±10.0mm)；贴前壳内壁安装时，M2
+    柱高必须 ≥ 8.2mm 以避让正面蜂鸣器与插座并零间隙顶住 PCB 正面。
+connector_keepout:
+  type: HY2.0-4P
+  face: front
+  orientation: vertical_front
+  socket_local_xy_mm:
+  - -6.0
+  - 0.0
+  socket_height_mm: 7.7
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 18.0
+  notes: 正面立式 Grove 4P 插座；若正面贴壁安装，须在插座正前方开 ≥10×14mm 插线口或留足 ≥18mm 拔插净空。
+electrical:
+  voltage_v: 3.3V / 5V
+  peak_current_ma: 30
+  interface: Digital (SIG, NC, VCC, GND)
+  recommended_trace_width_mm: 0.25
+source_url: https://www.seeedstudio.com/Grove-Buzzer.html
+kicad_footprint:
+  name: Seeed_Grove:HY2.0-4P-Vertical
+  notes: Off-board Grove 1x1 20x20mm module connected via 4-pin HY2.0 cable

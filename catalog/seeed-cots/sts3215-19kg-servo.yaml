@@ -1,0 +1,27 @@
+id: sts3215-19kg-servo
+name: "FEETECH STS3215 19kg·cm 7.4V TTL Serial Bus Servo"
+sku: "108090023"
+source_url: "https://wiki.seeedstudio.com/feetech_servo/"
+verified_date: 2026-12-26
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 45.2
+  width: 27.43
+  height: 45.1
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 0
+  diameter_mm: 0.0
+  recommended_screw: "none"
+  z_range_mm: [0.0, 1.6]
+  coords_mm: []
+connector_keepout:
+  plug_and_bend_clearance_mm: 20.0
+  ports: ["SERVO_BUS"]
+electrical:
+  voltage: "3.3V / 5V (see Seeed Wiki/PDF)"
+  weight_net_g: 55.0
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: seeed/sts3215-19kg-servo/sts3215-19kg-servo.glb
+  meta: seeed/sts3215-19kg-servo/sts3215-19kg-servo.meta.json

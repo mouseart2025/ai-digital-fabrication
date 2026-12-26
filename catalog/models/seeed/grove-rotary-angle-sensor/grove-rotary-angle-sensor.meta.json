@@ -7,8 +7,8 @@
   "source": "Seeed Studio Official 3D CAD (normalized glTF 2.0 Y-Up, mm)",
   "glb": "grove-rotary-angle-sensor.glb",
   "bbox_zup_mm": [
-    25.32,
-    20.5,
+    24.4,
+    20.0,
     23.0
   ],
   "bounds_zup_min_mm": [
@@ -21,9 +21,9 @@
     10.25,
     23.0
   ],
-  "glb_size_kb": 59.66,
-  "glb_tris": 2962,
-  "materials": 1,
+  "glb_size_kb": 26.48,
+  "glb_tris": 508,
+  "materials": 6,
   "colors": [
     "#666666"
   ],
@@ -31,10 +31,11 @@
     {
       "id": "grove",
       "label": "Grove 4-Pin (Analog)",
+      "kind": "grove",
       "pos_mm": [
         0.0,
-        5.2,
-        9.8
+        6.5,
+        9.3
       ],
       "axis": "+z",
       "pin_axis": "x"
@@ -44,5 +45,22 @@
     "status": "PASS",
     "errors": [],
     "warnings": []
+  },
+  "evidence_level": "E2_cad_verified",
+  "verification_status": "visual_verified",
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "coords_mm": [
+      [
+        -10.0,
+        0.0
+      ],
+      [
+        10.0,
+        0.0
+      ]
+    ]
   }
 }

@@ -1,0 +1,61 @@
+{
+  "id": "grove-16x2-lcd",
+  "name": "Grove - 16 x 2 LCD (White on Blue, JHD1802)",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "104020111",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    80.5,
+    40.0,
+    17.26
+  ],
+  "bounds_zup_min_mm": [
+    -40.5,
+    -20.0,
+    -7.5
+  ],
+  "bounds_zup_max_mm": [
+    40.0,
+    20.0,
+    9.76
+  ],
+  "glb_size_kb": 8.59,
+  "glb_tris": 96,
+  "materials": 5,
+  "active_face": {
+    "axis": "+Z",
+    "kind": "char_lcd_screen",
+    "keep_unobstructed": true,
+    "aperture_hint_mm": [
+      57.7,
+      18.0
+    ]
+  },
+  "ports": [
+    {
+      "id": "GROVE_I2C",
+      "pos_mm": [
+        -40.5,
+        -12.0,
+        -3.75
+      ],
+      "axis": "-X",
+      "dir": [
+        -1,
+        0,
+        0
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove",
+        "grove_4p",
+        "i2c"
+      ]
+    }
+  ],
+  "mounting_holes": null,
+  "compliance_status": "PASS"
+}

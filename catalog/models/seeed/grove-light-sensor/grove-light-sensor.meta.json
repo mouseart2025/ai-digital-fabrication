@@ -1,0 +1,47 @@
+{
+  "id": "grove-light-sensor",
+  "category": "grove",
+  "sku": "101020132",
+  "coordinate_system": {
+    "glb": "gltf_y_up_bottom_center_mm"
+  },
+  "files": {
+    "glb": "grove-light-sensor.glb"
+  },
+  "bbox_zup_mm": [
+    20.0,
+    24.0,
+    9.3
+  ],
+  "ports": [
+    {
+      "id": "grove",
+      "label": "Grove 4-Pin (Analog)",
+      "kind": "grove",
+      "pos_mm": [
+        -6.2,
+        0.0,
+        9.3
+      ],
+      "axis": "+z",
+      "pin_axis": "y"
+    }
+  ],
+  "evidence_level": "E2_cad_verified",
+  "verification_status": "visual_verified",
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "coords_mm": [
+      [
+        0.0,
+        -10.0
+      ],
+      [
+        0.0,
+        10.0
+      ]
+    ]
+  }
+}

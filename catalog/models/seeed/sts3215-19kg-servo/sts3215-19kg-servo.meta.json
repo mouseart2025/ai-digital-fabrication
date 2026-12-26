@@ -1,0 +1,56 @@
+{
+  "id": "sts3215-19kg-servo",
+  "name": "FEETECH STS3215 19kg·cm 7.4V TTL Serial Bus Servo",
+  "vendor": "seeed",
+  "category": "module",
+  "sku": "108090023",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "weight_net_g": 55.0,
+  "bbox_zup_mm": [
+    45.2,
+    27.43,
+    45.1
+  ],
+  "bounds_zup_min_mm": [
+    -22.6,
+    -15.08,
+    -8.5
+  ],
+  "bounds_zup_max_mm": [
+    22.6,
+    12.35,
+    36.6
+  ],
+  "glb_size_kb": 13.52,
+  "glb_tris": 236,
+  "materials": 4,
+  "active_face": {
+    "axis": "+Z",
+    "kind": "servo_output_shaft",
+    "keep_unobstructed": true,
+    "aperture_hint_mm": [
+      14.0,
+      14.0
+    ]
+  },
+  "ports": [
+    {
+      "id": "SERVO_BUS",
+      "pos_mm": [
+        0.0,
+        -10.0,
+        -4.25
+      ],
+      "axis": "-Y",
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "pin_axis": "y"
+    }
+  ],
+  "mounting_holes": null,
+  "compliance_status": "PASS"
+}

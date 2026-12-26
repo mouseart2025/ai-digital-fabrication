@@ -1,0 +1,27 @@
+id: grove-rtc-ds1307
+name: "Grove - RTC (DS1307)"
+sku: "101020013"
+source_url: "https://wiki.seeedstudio.com/Grove-RTC/"
+verified_date: 2026-12-26
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 42.0
+  width: 23.94
+  height: 9.3
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 3
+  diameter_mm: 2.0
+  recommended_screw: "M2"
+  z_range_mm: [0.0, 1.6]
+  coords_mm: [[-10.0, -10.0], [-10.0, 10.0], [20.0, 0.0]]
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports: ["GROVE"]
+electrical:
+  voltage: "3.3V / 5V (see Seeed Wiki/PDF)"
+  weight_net_g: null
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: seeed/grove-rtc-ds1307/grove-rtc-ds1307.glb
+  meta: seeed/grove-rtc-ds1307/grove-rtc-ds1307.meta.json

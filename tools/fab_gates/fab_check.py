@@ -53,6 +53,10 @@ from tools.fab_gates.budget_gate import run_budget_gate
 from tools.fab_gates.cnc_gate import check_cnc_spec
 from tools.fab_gates.cockpit_gate import audit_cockpit_html
 from tools.fab_gates.cots_clearance_gate import run_gate as run_cots_clearance_gate
+from tools.fab_gates.cots_mount_gate import (
+    audit_cockpit_for_missing_mount_spec,
+    check_cots_mount_spec,
+)
 from tools.fab_gates.dfm_gate import load_print_orientations, run_dfm_gate
 from tools.fab_gates.firmware_gate import run_firmware_gate
 from tools.fab_gates.iot_gate import check_iot_spec
@@ -152,6 +156,11 @@ def discover_project_artifacts(project_dir: Path) -> dict[str, Any]:
         root / "assembly-spec.json",
     ])
 
+    cots_mount_spec = _first_existing([
+        root / "design" / "cots-mount-spec.json",
+        root / "cots-mount-spec.json",
+    ])
+
     bom_csv = _first_existing([
         root / "bom.csv",
         root / "design" / "bom.csv",
@@ -249,6 +258,7 @@ def discover_project_artifacts(project_dir: Path) -> dict[str, Any]:
         "mech_spec": mech_spec,
         "massing_spec": massing_spec,
         "assembly_spec": assembly_spec,
+        "cots_mount_spec": cots_mount_spec,
         "bom_csv": bom_csv,
         "budget_spec": budget_spec,
         "firmware_dir": firmware_dir if firmware_sources else None,
@@ -570,6 +580,33 @@ def run_fab_check(
             "warnings": warns,
             "hotspots": cots_hotspots[:16],
         }
+
+    # 4b. COTS M2 Boss Contact, E3 Bore & Grove HY2.0-4P Connector Keepout Gate
+    cots_mount_spec_path: Path | None = artifacts.get("cots_mount_spec")
+    if cots_mount_spec_path is not None:
+        cm_data = json.loads(cots_mount_spec_path.read_text(encoding="utf-8"))
+        raw_cm = check_cots_mount_spec(cm_data)
+        st_cm, errs_cm, warns_cm = _normalize_gate_result(raw_cm)
+        gates["cots_mount_gate"] = {
+            "status": st_cm,
+            "errors": errs_cm,
+            "warnings": warns_cm,
+            "modules_checked": raw_cm.get("modules_checked", 0),
+        }
+    elif cockpit_manifest is not None:
+        try:
+            ck_json = json.loads(cockpit_manifest.read_text(encoding="utf-8"))
+            adv = audit_cockpit_for_missing_mount_spec(ck_json)
+            if adv is not None:
+                gates["cots_mount_gate"] = {
+                    "status": adv["status"],
+                    "errors": adv["errors"],
+                    "warnings": adv["warnings"],
+                    "modules_checked": 0,
+                    "detected_models": adv.get("detected_models", []),
+                }
+        except Exception:
+            pass
 
     # 5. Budget Gate (only when explicit budget-spec.json is present)
     if artifacts["budget_spec"] is not None:

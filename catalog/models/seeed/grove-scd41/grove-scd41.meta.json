@@ -1,0 +1,79 @@
+{
+  "id": "grove-scd41",
+  "name": "Grove CO2 & Temperature & Humidity Sensor (SCD41)",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "101020952",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    20.1,
+    23.94,
+    11.1
+  ],
+  "bounds_zup_min_mm": [
+    -10.1,
+    -11.97,
+    0.0
+  ],
+  "bounds_zup_max_mm": [
+    10.0,
+    11.97,
+    11.1
+  ],
+  "glb_size_kb": 18.83,
+  "glb_tris": 356,
+  "materials": 4,
+  "active_face": {
+    "axis": "+Z",
+    "kind": "ndir_acoustic_intake_vent",
+    "keep_unobstructed": true,
+    "aperture_hint_mm": [
+      7.0,
+      7.0
+    ]
+  },
+  "ports": [
+    {
+      "id": "GROVE_I2C",
+      "pos_mm": [
+        -7.5,
+        0.0,
+        9.3
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove",
+        "grove_4p",
+        "i2c"
+      ]
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        0.0,
+        -10.0
+      ],
+      [
+        0.0,
+        10.0
+      ]
+    ]
+  },
+  "compliance_status": "PASS"
+}

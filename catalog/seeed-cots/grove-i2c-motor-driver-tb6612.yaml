@@ -1,0 +1,27 @@
+id: grove-i2c-motor-driver-tb6612
+name: "Grove - I2C Motor Driver (TB6612FNG)"
+sku: "108020103"
+source_url: "https://wiki.seeedstudio.com/Grove-I2C_Motor_Driver-TB6612FNG/"
+verified_date: 2026-12-26
+evidence_level: E2_cad_verified
+envelope_mm:
+  length: 60.0
+  width: 43.95
+  height: 20.1
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 4
+  diameter_mm: 2.0
+  recommended_screw: "M2"
+  z_range_mm: [0.0, 1.6]
+  coords_mm: [[-20.0, -20.0], [20.0, -20.0], [-20.0, 20.0], [20.0, 20.0]]
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports: ["GROVE_I2C", "PWR_IN", "MOTOR_B", "MOTOR_A", "STEPPER_OUT", "SWD"]
+electrical:
+  voltage: "3.3V / 5V (see Seeed Wiki/PDF)"
+  weight_net_g: 13.0
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: seeed/grove-i2c-motor-driver-tb6612/grove-i2c-motor-driver-tb6612.glb
+  meta: seeed/grove-i2c-motor-driver-tb6612/grove-i2c-motor-driver-tb6612.meta.json

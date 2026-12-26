@@ -4,7 +4,9 @@
   "vendor": "seeed",
   "category": "grove",
   "sku": "104020131",
-  "source": "Seeed Studio Official 3D CAD (normalized glTF 2.0 Y-Up, mm)",
+  "evidence_level": "E2_cad_verified",
+  "weight_net_g": 3.7,
+  "source": "Multi-material PBR CAD rebuild from Seeed Grove RGB LED Stick (10-WS2813 Mini) official specs (82x10x10.3mm)",
   "glb": "grove-rgb-led-stick.glb",
   "bbox_zup_mm": [
     82.0,
@@ -21,23 +23,33 @@
     5.0,
     10.3
   ],
-  "glb_size_kb": 122.32,
-  "glb_tris": 6126,
-  "materials": 1,
+  "glb_size_kb": 51.88,
+  "glb_tris": 1048,
+  "materials": 5,
   "colors": [
-    "#666666"
+    "#1C1F24",
+    "#D9AD38",
+    "#F0F0EB",
+    "#146B80",
+    "#383D45"
   ],
+  "active_face": {
+    "axis": "+z",
+    "kind": "rgb_led_stick_10_ws2813",
+    "keep_unobstructed": true
+  },
   "ports": [
     {
       "id": "grove",
-      "label": "Grove 4-Pin (DIN)",
+      "label": "Grove 4-Pin Vertical Socket (Rear -Z)",
+      "kind": "grove",
       "pos_mm": [
         0.0,
         0.0,
-        5.5
+        0.0
       ],
-      "axis": "+z",
-      "pin_axis": "y"
+      "axis": "-z",
+      "pin_axis": "x"
     }
   ],
   "compliance": {

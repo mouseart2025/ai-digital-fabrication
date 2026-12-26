@@ -1,0 +1,102 @@
+{
+  "id": "grove-chainable-rgb-led",
+  "name": "Grove - Chainable RGB LED V2.0 (P9813)",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "104020048",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    45.0,
+    23.94,
+    15.1
+  ],
+  "bounds_zup_min_mm": [
+    -22.5,
+    -11.97,
+    -7.5
+  ],
+  "bounds_zup_max_mm": [
+    22.5,
+    11.97,
+    7.6
+  ],
+  "glb_size_kb": 39.91,
+  "glb_tris": 1116,
+  "materials": 4,
+  "active_face": {
+    "axis": "+Z",
+    "kind": "rgb_led_dome",
+    "keep_unobstructed": true,
+    "aperture_hint_mm": [
+      10.0,
+      10.0
+    ]
+  },
+  "ports": [
+    {
+      "id": "GROVE_IN",
+      "pos_mm": [
+        -22.5,
+        0.0,
+        -3.75
+      ],
+      "axis": "-X",
+      "dir": [
+        -1,
+        0,
+        0
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove_in",
+        "in",
+        "grove"
+      ]
+    },
+    {
+      "id": "GROVE_OUT",
+      "pos_mm": [
+        22.5,
+        0.0,
+        -3.75
+      ],
+      "axis": "+X",
+      "dir": [
+        1,
+        0,
+        0
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove_out",
+        "out"
+      ]
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        -10.0,
+        -10.0
+      ],
+      [
+        -10.0,
+        10.0
+      ],
+      [
+        20.0,
+        0.0
+      ]
+    ]
+  },
+  "compliance_status": "PASS"
+}

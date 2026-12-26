@@ -437,6 +437,26 @@ class TestCotsClearanceGate(unittest.TestCase):
         self.assertGreaterEqual(w2, 11.0)
         self.assertGreaterEqual(d2, 16.0)
 
+    def test_tf_slot_jst_1p25_and_3d_vector_axis(self) -> None:
+        from tools.fab_gates.cots_clearance_gate import _check_port_corridor, _default_port_corridor, _rot_matrix_deg
+
+        w_tf, h_tf, d_tf = _default_port_corridor({"id": "TF_SLOT", "kind": "tf_slot"})
+        self.assertEqual((w_tf, h_tf, d_tf), (12.0, 2.5, 15.0))
+        w_j1, h_j1, d_j1 = _default_port_corridor({"id": "JST_1P25_BAT", "kind": "jst_1p25"})
+        self.assertEqual((w_j1, h_j1, d_j1), (5.5, 4.5, 10.0))
+
+        # Non-orthogonal radial switch axis (Round Display SW1)
+        res = _check_port_corridor(
+            {"id": "POWER_SW1", "kind": "switch", "pos_mm": [-17.26, -8.47, 4.3], "axis": [-0.898, -0.440, 0.0]},
+            (0.0, 0.0, 0.0),
+            _rot_matrix_deg((0.0, 0.0, 0.0)),
+            1.0,
+            [],
+        )
+        self.assertEqual(res["status"], "PASS")
+        self.assertAlmostEqual(res["world_axis"][0], -0.898, delta=0.005)
+        self.assertAlmostEqual(res["world_axis"][1], -0.440, delta=0.005)
+
 
 if __name__ == "__main__":
     unittest.main()

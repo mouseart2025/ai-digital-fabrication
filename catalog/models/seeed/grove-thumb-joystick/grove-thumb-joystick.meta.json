@@ -1,0 +1,82 @@
+{
+  "id": "grove-thumb-joystick",
+  "name": "Grove - Thumb Joystick",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "101020028",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    42.0,
+    24.0,
+    33.6
+  ],
+  "bounds_zup_min_mm": [
+    -20.0,
+    -12.0,
+    0.0
+  ],
+  "bounds_zup_max_mm": [
+    22.0,
+    12.0,
+    33.6
+  ],
+  "glb_size_kb": 33.43,
+  "glb_tris": 676,
+  "materials": 6,
+  "active_face": {
+    "axis": "+Z",
+    "kind": "thumb_joystick_2axis_click",
+    "keep_unobstructed": true,
+    "aperture_hint_mm": [
+      26.0,
+      26.0
+    ]
+  },
+  "ports": [
+    {
+      "id": "GROVE",
+      "pos_mm": [
+        -16.0,
+        0.0,
+        9.3
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove",
+        "grove_4p"
+      ]
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        -10.0,
+        -10.0
+      ],
+      [
+        -10.0,
+        10.0
+      ],
+      [
+        20.0,
+        0.0
+      ]
+    ]
+  },
+  "compliance_status": "PASS"
+}

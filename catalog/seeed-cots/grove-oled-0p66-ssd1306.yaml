@@ -1,0 +1,47 @@
+id: grove-oled-0p66-ssd1306
+name: Grove - OLED Display 0.66" (SSD1306 / 64x48 I2C)
+sku: '104020248'
+verified_date: '2026-12-25'
+evidence_level: E2_cad_verified
+extends: bases/grove-mechanical-grid.yaml
+envelope_mm:
+  length: 20.0
+  width: 20.0
+  overall_with_ears_mm:
+  - 20.0
+  - 24.0
+  thickness_pcb: 1.6
+  front_component_protrusion_mm: 1.8
+  rear_connector_protrusion_mm: 7.7
+  active_area_mm: 13.42 x 10.06
+  glass_mm: 18.5 x 18.1
+  notes: 标准 Grove 1x1 (20x20mm) 板型，64x48 单色 SSD1306；Grove HY2.0-4P 立式插座位于 PCB 背面，前脸贴壁安装天然无插线干涉。
+mounting_holes:
+  pitch_mm: 20.0
+  diameter_mm: 2.2
+  ear_outer_radius_mm: 2.0
+  recommended_screw: M2
+  solder_clearance_mm: 2.2
+  min_front_standoff_mm: 2.2
+  coords_mm:
+  - - 0.0
+    - -10.0
+  - - 0.0
+    - 10.0
+  notes: 严格遵循官方 Grove 20x20 标准：上下两颗 Ø2.2mm (R2.0) 圆耳位于 (0, ±10.0)。
+connector_keepout:
+  type: HY2.0-4P (Grove I2C)
+  face: rear
+  orientation: vertical_rear
+  socket_height_mm: 7.7
+  plug_and_bend_clearance_mm: 18.0
+  notes: 背面立式 Grove 4P 插座，屏体后方须预留 ≥18mm 插头与线束弯折净空，正面面板零干涉。
+electrical:
+  voltage_v: 3.3V / 5V
+  peak_current_ma: 20
+  interface: I2C (default 0x3C / 0x78 8-bit, SSD1306 64x48 cropped)
+  u8g2_constructor: U8G2_SSD1306_64X48_ER_F_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE);
+source_url: https://www.seeedstudio.com/Grove-OLED-Display-0-66-SSD1306-v1-0-p-5096.html
+kicad_footprint:
+  name: Seeed_Grove:HY2.0-4P-Vertical
+  notes: Off-board Grove 1x1 20x20mm I2C module connected via 4-pin HY2.0 cable

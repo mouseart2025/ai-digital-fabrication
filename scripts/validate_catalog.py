@@ -39,6 +39,7 @@ CATALOG_SUBDIRS = (
 VALID_EVIDENCE = {
     "E0_unverified",
     "E1_wiki_only",
+    "E1_photo_proxy",
     "E2_cad_verified",
     "E3_physical_verified",
 }
@@ -58,6 +59,14 @@ REQUIRED_TOP_KEYS = {
 }
 
 VALID_PORT_AXES = {"+x", "-x", "+y", "-y", "+z", "-z", "x", "y", "z"}
+
+
+def _is_valid_port_axis(val: object) -> bool:
+    if isinstance(val, str):
+        return val.strip().lower() in VALID_PORT_AXES
+    if isinstance(val, (list, tuple)) and len(val) == 3 and all(isinstance(v, (int, float)) for v in val):
+        return (float(val[0]) ** 2 + float(val[1]) ** 2 + float(val[2]) ** 2) > 1e-12
+    return False
 
 
 def parse_top_level_yaml(text: str) -> dict[str, str]:
@@ -112,6 +121,7 @@ def extract_expected_3axis_mm(env_dims: dict[str, float]) -> list[float] | None:
                 if ("body_height" in env_dims and "shaft_length" in env_dims)
                 else None
             )
+            or env_dims.get("thickness_bare_mm")
             or env_dims.get("body_height")
             or env_dims.get("height")
             or (env_dims.get("width") if "outer_diameter" in env_dims else None)
@@ -371,6 +381,32 @@ def validate_models_catalog() -> tuple[int, int, list[str], list[str]]:
             errors.append(f"[MODELS] {mid} invalid meta JSON: {exc}")
             continue
 
+        # GLB-UNIT-01: Verify GLB vertex span matches mm scale (catches silent meter-vs-mm 0.001x bugs)
+        if glb_path and glb_path.is_file() and isinstance(meta.get("bbox_zup_mm"), list) and len(meta["bbox_zup_mm"]) == 3:
+            try:
+                raw_glb = glb_path.read_bytes()
+                if len(raw_glb) >= 20 and raw_glb[:4] == b"glTF":
+                    c0_len = int.from_bytes(raw_glb[12:16], "little")
+                    gltf_json = json.loads(raw_glb[20 : 20 + c0_len].decode("utf-8"))
+                    pos_spans = []
+                    for mesh in gltf_json.get("meshes") or []:
+                        for prim in mesh.get("primitives") or []:
+                            pi = (prim.get("attributes") or {}).get("POSITION")
+                            if pi is not None and 0 <= pi < len(gltf_json.get("accessors") or []):
+                                acc = gltf_json["accessors"][pi]
+                                if isinstance(acc.get("min"), list) and isinstance(acc.get("max"), list) and len(acc["min"]) == 3:
+                                    pos_spans.append(max(abs(float(acc["max"][k]) - float(acc["min"][k])) for k in range(3)))
+                    if pos_spans:
+                        actual_span = max(pos_spans)
+                        expected_span = max(float(v) for v in meta["bbox_zup_mm"])
+                        if expected_span >= 5.0 and actual_span < expected_span * 0.05:
+                            errors.append(
+                                f"[GLB-UNIT-01] {mid} GLB vertex span ({actual_span:.4f}) is ~1000x smaller than "
+                                f"meta bbox_zup_mm ({expected_span:.2f} mm) — likely exported in meters instead of mm."
+                            )
+            except Exception:
+                pass
+
         if str((meta.get("compliance") or {}).get("status") or "").upper() == "FAIL":
             errors.append(f"[MODELS] {mid} has FAIL compliance status in {meta_rel}")
 
@@ -386,11 +422,11 @@ def validate_models_catalog() -> tuple[int, int, list[str], list[str]]:
                 pos = p.get("pos_mm")
                 if not (isinstance(pos, list) and len(pos) == 3 and all(isinstance(v, (int, float)) for v in pos)):
                     errors.append(f"[MODELS] {mid} port '{p.get('id')}' invalid pos_mm (must be 3 numbers)")
-                ax = str(p.get("axis") or "").lower()
-                if ax not in VALID_PORT_AXES:
+                ax = p.get("axis")
+                if not _is_valid_port_axis(ax):
                     errors.append(f"[MODELS] {mid} port '{p.get('id')}' invalid axis '{ax}'")
                 pax = p.get("pin_axis")
-                if pax is not None and str(pax).lower() not in VALID_PORT_AXES:
+                if pax is not None and not _is_valid_port_axis(pax):
                     errors.append(f"[MODELS] {mid} port '{p.get('id')}' invalid pin_axis '{pax}'")
 
     return len(entries), calibrated_models, errors, warnings

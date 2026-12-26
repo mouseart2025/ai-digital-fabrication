@@ -4,40 +4,106 @@
   "vendor": "seeed",
   "category": "display",
   "sku": "104030087",
-  "source": "Seeed Studio Official 3D CAD (normalized glTF 2.0 Y-Up, mm)",
+  "source": "Official Eagle PCB v1.1 + GJX0128A4-15HY Datasheet multi-material CAD (normalized glTF 2.0 Y-Up, mm)",
+  "evidence_level": "E2_cad_verified",
+  "weight_net_g": null,
   "glb": "round-display-xiao.glb",
   "bbox_zup_mm": [
-    42.94,
+    44.47,
     43.0,
-    10.0
+    9.8
   ],
   "bounds_zup_min_mm": [
-    -21.47,
+    -22.36,
     -21.5,
     0.0
   ],
   "bounds_zup_max_mm": [
-    21.47,
+    22.11,
     21.5,
-    10.0
+    9.8
   ],
-  "glb_size_kb": 53.0,
-  "glb_tris": 2972,
-  "materials": 1,
+  "glb_size_kb": 76.92,
+  "glb_tris": 1604,
+  "materials": 10,
   "colors": [
-    "#97A3DA"
+    "#0F141C",
+    "#14475C",
+    "#2E333D",
+    "#171A1F",
+    "#D9AD38",
+    "#21242B",
+    "#F0F0EB",
+    "#C7CCD4",
+    "#C72929",
+    "#D9780D"
+  ],
+  "active_face": {
+    "axis": "+z",
+    "kind": "touch_display_aa",
+    "diameter_mm": 32.9,
+    "cover_glass_diameter_mm": 43.0,
+    "keep_unobstructed": true
+  },
+  "mated_assembly": {
+    "bare_thickness_mm": 9.8,
+    "with_xiao_thickness_mm": 15.5,
+    "xiao_usbc_relative_xyz_mm": [
+      21.2,
+      0.0,
+      -1.7
+    ],
+    "xiao_usbc_axis": "+x"
+  },
+  "keepout_zones": [
+    {
+      "id": "BOTTOM_FPC_PMIC",
+      "kind": "no_crush",
+      "bounds_min_mm": [
+        -8.0,
+        -21.5,
+        3.3
+      ],
+      "bounds_max_mm": [
+        8.0,
+        -15.5,
+        8.4
+      ],
+      "notes": "Bottom folded 15P display FPC & PMIC zero-contact keepout"
+    },
+    {
+      "id": "CR927_BAT1",
+      "kind": "rear_clearance",
+      "pos_mm": [
+        -7.0,
+        11.99,
+        2.1
+      ],
+      "min_clearance_mm": 3.5
+    },
+    {
+      "id": "KE_DIP_SW2",
+      "kind": "rear_clearance",
+      "pos_mm": [
+        -1.91,
+        0.05,
+        2.7
+      ],
+      "min_clearance_mm": 3.0
+    }
   ],
   "ports": [
     {
       "id": "5V",
       "aliases": [
+        "XIAO_HDR_5V",
         "VBUS",
         "VCC"
       ],
       "pos_mm": [
-        -7.62,
-        7.62,
-        2.0
+        17.28,
+        7.65,
+        0.0
       ],
       "axis": "-z",
       "kind": "power"
@@ -45,12 +111,13 @@
     {
       "id": "GND",
       "aliases": [
+        "XIAO_HDR_GND",
         "GROUND"
       ],
       "pos_mm": [
-        -5.08,
-        7.62,
-        2.0
+        14.74,
+        7.65,
+        0.0
       ],
       "axis": "-z",
       "kind": "gnd"
@@ -58,13 +125,14 @@
     {
       "id": "SDA",
       "aliases": [
+        "XIAO_HDR_SDA",
         "D4",
         "I2C_SDA"
       ],
       "pos_mm": [
-        2.54,
-        -7.62,
-        2.0
+        7.12,
+        -7.59,
+        0.0
       ],
       "axis": "-z",
       "kind": "i2c"
@@ -72,13 +140,14 @@
     {
       "id": "SCL",
       "aliases": [
+        "XIAO_HDR_SCL",
         "D5",
         "I2C_SCL"
       ],
       "pos_mm": [
-        5.08,
-        -7.62,
-        2.0
+        4.58,
+        -7.59,
+        0.0
       ],
       "axis": "-z",
       "kind": "i2c"
@@ -86,13 +155,14 @@
     {
       "id": "SPI_SCK",
       "aliases": [
+        "XIAO_HDR_SCK",
         "D8",
         "SCK"
       ],
       "pos_mm": [
-        5.08,
-        7.62,
-        2.0
+        4.58,
+        7.65,
+        0.0
       ],
       "axis": "-z",
       "kind": "spi"
@@ -100,35 +170,110 @@
     {
       "id": "SPI_MOSI",
       "aliases": [
+        "XIAO_HDR_MOSI",
         "D10",
         "MOSI"
       ],
       "pos_mm": [
-        0.0,
-        7.62,
-        2.0
+        9.66,
+        7.65,
+        0.0
       ],
       "axis": "-z",
       "kind": "spi"
     },
     {
-      "id": "USB_C",
+      "id": "JST_1P25_BAT",
       "aliases": [
-        "USB"
+        "J1",
+        "BATTERY"
       ],
       "pos_mm": [
-        -21.0,
-        0.0,
-        4.5
+        19.74,
+        0.03,
+        3.4
+      ],
+      "axis": "+x",
+      "kind": "jst_1p25"
+    },
+    {
+      "id": "POWER_SW1",
+      "aliases": [
+        "SW1",
+        "POWER_SWITCH"
+      ],
+      "pos_mm": [
+        -17.26,
+        -8.47,
+        4.3
+      ],
+      "axis": [
+        -0.898,
+        -0.44,
+        0.0
+      ],
+      "kind": "switch"
+    },
+    {
+      "id": "TF_SLOT",
+      "aliases": [
+        "J2",
+        "MICROSD"
+      ],
+      "pos_mm": [
+        -5.71,
+        0.03,
+        3.5
       ],
       "axis": "-x",
-      "kind": "power"
+      "kind": "tf_slot"
+    },
+    {
+      "id": "USB_C",
+      "aliases": [
+        "USB",
+        "MATED_XIAO_USBC"
+      ],
+      "pos_mm": [
+        21.2,
+        0.0,
+        0.0
+      ],
+      "axis": "+x",
+      "kind": "usb_c",
+      "notes": "Mated XIAO USB-C projects along +X (nominal Z=-1.7 mm when XIAO is plugged into rear header)"
     }
   ],
   "compliance": {
     "status": "PASS",
     "errors": [],
     "warnings": [],
-    "calibration_source": "bbox_datasheet_calibrated"
+    "calibration_source": "official_eagle_brd_v1.1"
+  },
+  "verification_status": "visual_verified",
+  "mounting_holes": {
+    "type": "smd_blind_nut",
+    "diameter_mm": 3.5,
+    "max_screw_depth_mm": 1.2,
+    "recommended_screw": "M2",
+    "coords_mm": [
+      [
+        0.01,
+        19.47
+      ],
+      [
+        11.82,
+        -15.59
+      ],
+      [
+        -11.8,
+        -15.59
+      ]
+    ],
+    "notes": "3x M2*3.5*1.2mm SMD blind copper nuts (J8/J7/J6) from Official Eagle v1.1.brd; max screw engagement 1.2 mm.",
+    "z_range_mm": [
+      3.8,
+      5.0
+    ]
   }
 }

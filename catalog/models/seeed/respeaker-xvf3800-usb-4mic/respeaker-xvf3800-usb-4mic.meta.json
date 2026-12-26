@@ -1,0 +1,84 @@
+{
+  "id": "respeaker-xvf3800-usb-4mic",
+  "name": "ReSpeaker XVF3800 USB Mic Array (4-Mic Circular, no XIAO)",
+  "vendor": "seeed",
+  "category": "module",
+  "sku": "101991441",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    100.0,
+    102.08,
+    12.2
+  ],
+  "bounds_zup_min_mm": [
+    -50.0,
+    -52.08,
+    -2.5
+  ],
+  "bounds_zup_max_mm": [
+    50.0,
+    50.0,
+    9.7
+  ],
+  "glb_size_kb": 91.4,
+  "glb_tris": 2004,
+  "materials": 7,
+  "active_face": {
+    "axis": "+Z",
+    "kind": "circular_4_mic_pdm_array",
+    "keep_unobstructed": true,
+    "mic_spacing_diameter_mm": 66.0,
+    "note": "Mic inlet / sound holes are on the Seeed Studio logo side (+Z); keep facing the sound source."
+  },
+  "ports": [
+    {
+      "id": "USB_C_XMOS",
+      "pos_mm": [
+        -6.0,
+        -47.0,
+        2.8
+      ],
+      "axis": "-Y",
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "JACK_3P5_AUDIO",
+      "pos_mm": [
+        6.0,
+        -47.0,
+        5.45
+      ],
+      "axis": "-Y",
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "JST_SPEAKER_2P",
+      "pos_mm": [
+        -47.0,
+        0.0,
+        5.45
+      ],
+      "axis": "-X",
+      "dir": [
+        -1,
+        0,
+        0
+      ],
+      "pin_axis": "y"
+    }
+  ],
+  "mounting_holes": null,
+  "compliance_status": "PASS"
+}

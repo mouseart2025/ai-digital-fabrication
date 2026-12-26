@@ -1,0 +1,47 @@
+{
+  "id": "grove-oled-0p66",
+  "name": "Grove - OLED Display 0.66\" (SSD1306)",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "104020248",
+  "bbox_zup_mm": [
+    20.0,
+    24.0,
+    11.1
+  ],
+  "glb_size_kb": 80.5,
+  "ports": [
+    {
+      "id": "GROVE_I2C",
+      "pos_mm": [
+        -5.8,
+        0.0,
+        -7.7
+      ],
+      "axis": "-Z",
+      "dir": [
+        0,
+        0,
+        -1
+      ]
+    }
+  ],
+  "compliance_status": "PASS",
+  "evidence_level": "E2_cad_verified",
+  "verification_status": "visual_verified",
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "coords_mm": [
+      [
+        0.0,
+        -10.0
+      ],
+      [
+        0.0,
+        10.0
+      ]
+    ]
+  }
+}

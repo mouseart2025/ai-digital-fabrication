@@ -1,0 +1,82 @@
+{
+  "id": "grove-blue-led-button",
+  "name": "Grove Blue LED Button",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "111020046",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "weight_net_g": 4.3,
+  "bbox_zup_mm": [
+    42.0,
+    23.94,
+    15.3
+  ],
+  "bounds_zup_min_mm": [
+    -20.0,
+    -11.97,
+    -7.7
+  ],
+  "bounds_zup_max_mm": [
+    22.0,
+    11.97,
+    7.6
+  ],
+  "glb_size_kb": 28.15,
+  "glb_tris": 564,
+  "materials": 5,
+  "active_face": {
+    "axis": "+Z",
+    "kind": "led_button_cap",
+    "keep_unobstructed": true,
+    "aperture_hint_mm": [
+      10.0,
+      10.0
+    ]
+  },
+  "ports": [
+    {
+      "id": "GROVE",
+      "pos_mm": [
+        -16.0,
+        0.0,
+        -7.7
+      ],
+      "axis": "-Z",
+      "dir": [
+        0,
+        0,
+        -1
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove",
+        "grove_4p"
+      ]
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        -10.0,
+        -10.0
+      ],
+      [
+        -10.0,
+        10.0
+      ],
+      [
+        20.0,
+        0.0
+      ]
+    ]
+  },
+  "compliance_status": "PASS"
+}

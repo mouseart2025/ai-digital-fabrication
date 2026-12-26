@@ -1,0 +1,27 @@
+id: respeaker-xvf3800-usb-4mic
+name: "ReSpeaker XVF3800 USB Mic Array (4-Mic Circular, no XIAO)"
+sku: "101991441"
+source_url: "https://wiki.seeedstudio.com/respeaker_xvf3800_introduction/"
+verified_date: 2026-12-26
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 100.0
+  width: 102.08
+  height: 12.2
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 0
+  diameter_mm: 0.0
+  recommended_screw: "none"
+  z_range_mm: [0.0, 1.6]
+  coords_mm: []
+connector_keepout:
+  plug_and_bend_clearance_mm: 10.0
+  ports: ["USB_C_XMOS", "JACK_3P5_AUDIO", "JST_SPEAKER_2P"]
+electrical:
+  voltage: "3.3V / 5V (see Seeed Wiki/PDF)"
+  weight_net_g: null
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: seeed/respeaker-xvf3800-usb-4mic/respeaker-xvf3800-usb-4mic.glb
+  meta: seeed/respeaker-xvf3800-usb-4mic/respeaker-xvf3800-usb-4mic.meta.json

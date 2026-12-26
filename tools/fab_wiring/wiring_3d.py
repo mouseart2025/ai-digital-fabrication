@@ -26,6 +26,17 @@ from pathlib import Path
 from typing import Any, Sequence
 
 GROVE_4PIN_COLORS = ["#18181B", "#DC2626", "#F1F5F9", "#EAB308"]  # GND, VCC, SIG1, SIG2
+GROVE_SHIELD_XIAO_MOUNT_ZUP_MM = (18.58, 0.29, 7.45)
+GROVE_SHIELD_XIAO_MOUNT_ROT_DEG = (0.0, 0.0, 0.0)
+GROVE_SHIELD_RADIAL_SLOTS: list[tuple[list[float], list[float]]] = [
+    ([-64.0, 36.0, 0.0], [0.0, 0.0, 180.0]),
+    ([0.0, 56.0, 0.0], [0.0, 0.0, 180.0]),
+    ([64.0, 36.0, 0.0], [0.0, 0.0, 180.0]),
+    ([-64.0, -36.0, 0.0], [0.0, 0.0, 0.0]),
+    ([0.0, -56.0, 0.0], [0.0, 0.0, 0.0]),
+    ([64.0, -36.0, 0.0], [0.0, 0.0, 0.0]),
+]
+POWER_RAIL_PORTS = {"5v", "3v3", "gnd", "vbus", "vcc", "bat", "vin", "3.3v"}
 DEFAULT_NET_COLORS = {
     "5v": "#DC2626",
     "3v3": "#D97706",
@@ -284,11 +295,14 @@ def _resolve_port_world(
     return (pos[0] + w_off[0], pos[1] + w_off[1], pos[2] + w_off[2]), w_dir, w_pin_dir
 
 
-def _load_catalog_meta_bbox(mod_layout: dict[str, Any]) -> list[float] | None:
-    """Load calibrated `bbox_zup_mm` from a model's `.meta.json` if available."""
+def _load_catalog_meta_bounds(
+    mod_layout: dict[str, Any],
+) -> tuple[list[float] | None, tuple[list[float], list[float]] | None]:
+    """Load `(bbox_zup_mm, (bounds_zup_min_mm, bounds_zup_max_mm))` from a model's `.meta.json`."""
     model_slug = str(mod_layout.get("model") or "").strip()
     glb_path_str = str(mod_layout.get("glb") or "").strip()
     meta_candidates: list[Path] = []
+    manifest_bbox: list[float] | None = None
     if glb_path_str:
         meta_candidates.append(Path(glb_path_str).with_suffix(".meta.json"))
     if model_slug:
@@ -301,7 +315,7 @@ def _load_catalog_meta_bbox(mod_layout: dict[str, Any]) -> list[float] | None:
                     if entry.get("id") == model_slug or entry.get("sku") == model_slug:
                         bbox = entry.get("bbox_zup_mm")
                         if isinstance(bbox, list) and len(bbox) == 3:
-                            return [float(bbox[0]), float(bbox[1]), float(bbox[2])]
+                            manifest_bbox = [float(bbox[0]), float(bbox[1]), float(bbox[2])]
                         meta_rel = entry.get("meta")
                         if meta_rel:
                             meta_candidates.append((manifest_path.parent / meta_rel).resolve())
@@ -315,28 +329,40 @@ def _load_catalog_meta_bbox(mod_layout: dict[str, Any]) -> list[float] | None:
             try:
                 data = json.loads(mp.read_text(encoding="utf-8"))
                 bbox = data.get("bbox_zup_mm")
-                if isinstance(bbox, list) and len(bbox) == 3:
-                    return [float(bbox[0]), float(bbox[1]), float(bbox[2])]
+                bbox_out = [float(bbox[0]), float(bbox[1]), float(bbox[2])] if (isinstance(bbox, list) and len(bbox) == 3) else manifest_bbox
+                bmin = data.get("bounds_zup_min_mm")
+                bmax = data.get("bounds_zup_max_mm")
+                if isinstance(bmin, list) and len(bmin) == 3 and isinstance(bmax, list) and len(bmax) == 3:
+                    return bbox_out, ([float(v) for v in bmin], [float(v) for v in bmax])
+                if bbox_out is not None:
+                    return bbox_out, None
             except Exception:
                 pass
-    return None
+    return manifest_bbox, None
+
+
+def _load_catalog_meta_bbox(mod_layout: dict[str, Any]) -> list[float] | None:
+    """Load calibrated `bbox_zup_mm` from a model's `.meta.json` if available."""
+    bbox, _ = _load_catalog_meta_bounds(mod_layout)
+    return bbox
 
 
 def compute_module_aabb(
     mod_layout: dict[str, Any],
     bbox_zup_mm: Sequence[float] | None = None,
+    bounds_zup_minmax: tuple[Sequence[float], Sequence[float]] | None = None,
 ) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
     """Compute world-space Z-Up AABB `(min_xyz, max_xyz)` for a placed COTS module."""
     pos = mod_layout.get("position_mm") or mod_layout.get("position") or [0.0, 0.0, 0.0]
     rot = mod_layout.get("rotation_deg") or [0.0, 0.0, 0.0]
-    sz = bbox_zup_mm or mod_layout.get("size_mm") or [24.0, 20.0, 8.0]
-    hx, hy, hz = float(sz[0]) * 0.5, float(sz[1]) * 0.5, float(sz[2])
-    corners = [
-        (sx, sy, sz_v)
-        for sx in (-hx, hx)
-        for sy in (-hy, hy)
-        for sz_v in (0.0, hz)
-    ]
+    if bounds_zup_minmax is not None:
+        bmin, bmax = bounds_zup_minmax
+        xs, ys, zs = (float(bmin[0]), float(bmax[0])), (float(bmin[1]), float(bmax[1])), (float(bmin[2]), float(bmax[2]))
+    else:
+        sz = bbox_zup_mm or mod_layout.get("size_mm") or [24.0, 20.0, 8.0]
+        hx, hy, hz = float(sz[0]) * 0.5, float(sz[1]) * 0.5, float(sz[2])
+        xs, ys, zs = (-hx, hx), (-hy, hy), (0.0, hz)
+    corners = [(sx, sy, sz_v) for sx in xs for sy in ys for sz_v in zs]
     w_pts = []
     for c in corners:
         rc = _rot_xyz_vec(c, rot)
@@ -424,6 +450,82 @@ def min_polyline_bend_radius_mm(pts: Sequence[tuple[float, float, float]]) -> fl
     return round(min_r, 2)
 
 
+def _canonical_port_id(mod_layout: dict[str, Any], port_id: str) -> str:
+    """Resolve a port alias (e.g. `A0` -> `D0`, `I2C` -> `I2C_1`) to its canonical ID."""
+    pid_low = port_id.lower().strip()
+    for ports_obj in (mod_layout.get("ports") or {}, mod_layout.get("_meta_ports") or {}):
+        if isinstance(ports_obj, dict):
+            for k, v in ports_obj.items():
+                if str(k).lower() == pid_low:
+                    return str(k)
+                if isinstance(v, dict):
+                    aliases = v.get("aliases")
+                    if isinstance(aliases, list) and any(str(a).lower() == pid_low for a in aliases):
+                        return str(v.get("id") or k)
+        elif isinstance(ports_obj, list):
+            for pdef in ports_obj:
+                if not isinstance(pdef, dict):
+                    continue
+                cid = str(pdef.get("id", ""))
+                if cid.lower() == pid_low:
+                    return cid
+                aliases = pdef.get("aliases")
+                if isinstance(aliases, list) and any(str(a).lower() == pid_low for a in aliases):
+                    return cid
+    return port_id.strip()
+
+
+def find_port_conflicts(
+    mod_net_records: dict[str, list[dict[str, Any]]],
+    mod_layout_map: dict[str, dict[str, Any]],
+    mcu_id: str,
+) -> list[dict[str, Any]]:
+    """Detect physical port/socket collisions on the MCU or Grove Shield."""
+    if not mcu_id or mcu_id not in mod_layout_map:
+        return []
+    mcu_layout = mod_layout_map[mcu_id]
+    port_users: dict[str, dict[str, Any]] = {}
+    for rec in mod_net_records.get(mcu_id, []):
+        if rec["m1"] == mcu_id:
+            raw_port, peer = rec["p1"], rec["m2"]
+        elif rec["m2"] == mcu_id:
+            raw_port, peer = rec["p2"], rec["m1"]
+        else:
+            continue
+        if peer == mcu_id:
+            continue
+        canon = _canonical_port_id(mcu_layout, raw_port)
+        canon_low = canon.lower()
+        is_grove = rec.get("cable_type") == "grove_4pin"
+        if not is_grove and (canon_low in POWER_RAIL_PORTS or canon_low.split("_", 1)[0] in POWER_RAIL_PORTS):
+            continue
+        bucket = port_users.setdefault(canon, {"peers": [], "raw_ports": [], "kinds": set(), "is_grove": False})
+        if peer not in bucket["peers"]:
+            bucket["peers"].append(peer)
+        if raw_port not in bucket["raw_ports"]:
+            bucket["raw_ports"].append(raw_port)
+        bucket["kinds"].add(str(rec.get("kind", "")).lower())
+        bucket["is_grove"] = bucket["is_grove"] or is_grove
+
+    conflicts: list[dict[str, Any]] = []
+    for canon, info in sorted(port_users.items()):
+        if len(info["peers"]) < 2:
+            continue
+        is_i2c = ("i2c" in canon.lower()) or ("i2c" in info["kinds"])
+        conflicts.append({
+            "port": canon,
+            "raw_ports": info["raw_ports"],
+            "modules": info["peers"],
+            "severity": "warning" if is_i2c else "error",
+            "message": (
+                f"端口 {canon} 挂载了 {len(info['peers'])} 个 I2C 模块 ({', '.join(info['peers'])})，请确认使用 Grove I2C Hub 分线器且 I2C 地址不冲突"
+                if is_i2c
+                else f"物理端口冲突：{canon} 被多个模块同时占用 ({', '.join(info['peers'])})"
+            ),
+        })
+    return conflicts
+
+
 def compile_wiring_3d(manifest: dict[str, Any]) -> dict[str, Any]:
     """Compile a `wiring-manifest.json` dict into a 3D physical wiring scene payload."""
     layout_3d = manifest.get("layout_3d") or {}
@@ -450,14 +552,31 @@ def compile_wiring_3d(manifest: dict[str, Any]) -> dict[str, Any]:
             if isinstance(pl, dict) and pl.get("id"):
                 mcu_pin_labels[str(pl["id"]).lower()] = str(pl.get("label") or pl["id"])
 
+    mcu_ldef_preview = raw_mods.get(mcu_id) or {}
+    mcu_model_slug = str(mcu_ldef_preview.get("model") or (manifest.get("mcu") or {}).get("model") or "").strip().lower()
+    use_radial_slots = (
+        str(layout_3d.get("preset", "")).strip().lower() == "grove_shield_radial"
+        or mcu_model_slug == "grove-shield-xiao"
+    )
+    radial_idx = 0
+
     for mid, info in all_mods.items():
         ldef = dict(raw_mods.get(mid) or {})
         raw_m = info.get("raw") or {}
+        if not ldef.get("model") and raw_m.get("model"):
+            ldef["model"] = raw_m["model"]
         if "position_mm" not in ldef and "position" not in ldef:
             side = info["side"]
             idx = info.get("idx", 0)
             if side == "center":
                 ldef["position_mm"] = [0.0, 0.0, 0.0]
+            elif use_radial_slots:
+                slot_pos, slot_rot = GROVE_SHIELD_RADIAL_SLOTS[radial_idx % len(GROVE_SHIELD_RADIAL_SLOTS)]
+                ring = radial_idx // len(GROVE_SHIELD_RADIAL_SLOTS)
+                scale_r = 1.0 + ring * 0.45
+                ldef["position_mm"] = [round(slot_pos[0] * scale_r, 2), round(slot_pos[1] * scale_r, 2), slot_pos[2]]
+                ldef.setdefault("rotation_deg", list(slot_rot))
+                radial_idx += 1
             elif side == "left":
                 ldef["position_mm"] = [-55.0, (idx - 0.5) * 42.0, 0.0]
             else:
@@ -481,6 +600,37 @@ def compile_wiring_3d(manifest: dict[str, Any]) -> dict[str, Any]:
             "color": ldef.get("color") or ("#1E293B" if info["side"] == "center" else "#0F766E"),
         })
 
+    # Optional stacked XIAO daughterboard seated on Grove Shield for XIAO female headers
+    if mcu_id and mcu_id in mod_layout_map and mcu_model_slug == "grove-shield-xiao":
+        mcu_raw = manifest.get("mcu") or {}
+        xiao_model = str(
+            mod_layout_map[mcu_id].get("xiao_model")
+            or mcu_raw.get("xiao_model")
+            or layout_3d.get("xiao_model")
+            or ""
+        ).strip()
+        if xiao_model:
+            sh_pos = mod_layout_map[mcu_id].get("position_mm") or [0.0, 0.0, 0.0]
+            sh_rot = mod_layout_map[mcu_id].get("rotation_deg") or [0.0, 0.0, 0.0]
+            rel_off = _rot_xyz_vec(GROVE_SHIELD_XIAO_MOUNT_ZUP_MM, sh_rot)
+            xiao_pos = [round(sh_pos[i] + rel_off[i], 2) for i in range(3)]
+            xiao_rot = [round(float(sh_rot[i]) + GROVE_SHIELD_XIAO_MOUNT_ROT_DEG[i], 2) for i in range(3)]
+            modules_out.append({
+                "id": f"{mcu_id}__xiao",
+                "role": "mcu_daughter",
+                "name": str(mcu_raw.get("xiao_name") or xiao_model),
+                "subtitle": "插接于 Grove Shield 母座",
+                "sku": "",
+                "voltage": "5V USB-C / 3.3V",
+                "port_label": "XIAO Socket",
+                "model": xiao_model,
+                "glb": "",
+                "position_mm": xiao_pos,
+                "rotation_deg": xiao_rot,
+                "size_mm": [21.0, 17.8, 4.5],
+                "color": "#111827",
+            })
+
     wires_out: list[dict[str, Any]] = []
     pin_counter: dict[str, int] = {}
     lift_mm = float(layout_3d.get("cable_lift_mm", 18.0))
@@ -489,11 +639,18 @@ def compile_wiring_3d(manifest: dict[str, Any]) -> dict[str, Any]:
     scene_top_z = 0.0
     for m_out in modules_out:
         mid_k = m_out["id"]
+        if m_out.get("role") == "mcu_daughter":
+            meta_bbox, meta_minmax = _load_catalog_meta_bounds(m_out)
+            if meta_bbox is not None:
+                m_out["size_mm"] = [round(v, 2) for v in meta_bbox]
+            daughter_aabb = compute_module_aabb(m_out, meta_bbox, meta_minmax)
+            scene_top_z = max(scene_top_z, daughter_aabb[1][2])
+            continue
         ldef_k = mod_layout_map[mid_k]
-        meta_bbox = _load_catalog_meta_bbox(ldef_k)
+        meta_bbox, meta_minmax = _load_catalog_meta_bounds(ldef_k)
         if meta_bbox is not None:
             m_out["size_mm"] = [round(v, 2) for v in meta_bbox]
-        aabb = compute_module_aabb(ldef_k, meta_bbox)
+        aabb = compute_module_aabb(ldef_k, meta_bbox, meta_minmax)
         module_aabbs[mid_k] = aabb
         scene_top_z = max(scene_top_z, aabb[1][2])
 
@@ -654,7 +811,7 @@ def compile_wiring_3d(manifest: dict[str, Any]) -> dict[str, Any]:
     has_5v_load = any(w.get("kind") == "5v" for w in wires_out)
     cards_out: list[dict[str, Any]] = []
     for mod in modules_out:
-        if mod["role"] == "mcu":
+        if mod["role"] in ("mcu", "mcu_daughter"):
             continue
         mid = mod["id"]
         recs = mod_net_records.get(mid, [])
@@ -734,8 +891,9 @@ def compile_wiring_3d(manifest: dict[str, Any]) -> dict[str, Any]:
         power_warning = "含 5V 负载模块（灯条/舵机/继电器），请确认 5V 供电稳定与就近去耦"
 
     mod_overlaps = find_module_overlaps(module_aabbs)
+    port_conflicts = find_port_conflicts(mod_net_records, mod_layout_map, mcu_id)
     return {
-        "schema_version": "1.1",
+        "schema_version": "1.2",
         "title": manifest.get("title", "3D 物理接线图"),
         "is_grove": has_grove,
         "power_warning": power_warning,
@@ -749,6 +907,8 @@ def compile_wiring_3d(manifest: dict[str, Any]) -> dict[str, Any]:
             "avoidance_reroutes": avoidance_reroutes,
             "module_overlap_count": len(mod_overlaps),
             "module_overlaps": mod_overlaps,
+            "port_conflict_count": len(port_conflicts),
+            "port_conflicts": port_conflicts,
             "min_bend_radius_mm": round(min_bend_mm, 2) if wires_out else 999.0,
         },
         "summary": {

@@ -1,0 +1,49 @@
+{
+  "id": "grove-mini-pir",
+  "name": "Grove - Mini PIR Motion Sensor (GD)",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "101020741",
+  "bbox_zup_mm": [
+    20.0,
+    23.94,
+    9.3
+  ],
+  "glb_size_kb": 31.16,
+  "glb_tris": 920,
+  "materials": 4,
+  "ports": [
+    {
+      "id": "GROVE_4P",
+      "pos_mm": [
+        -6.0,
+        0.0,
+        9.3
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "compliance_status": "PASS",
+  "evidence_level": "E2_cad_verified",
+  "verification_status": "visual_verified",
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "coords_mm": [
+      [
+        0.0,
+        -10.0
+      ],
+      [
+        0.0,
+        10.0
+      ]
+    ]
+  }
+}
