@@ -1,0 +1,117 @@
+{
+  "id": "cjwp12-pump-kit",
+  "name": "Conjoin CJWP12 Mini Diaphragm Self-Priming Pump Kit",
+  "vendor": "seeed",
+  "category": "actuator",
+  "sku": "CJWP12-AA",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    23.0,
+    15.0,
+    43.2
+  ],
+  "bounds_zup_min_mm": [
+    -11.5,
+    -7.5,
+    -0.2
+  ],
+  "bounds_zup_max_mm": [
+    11.5,
+    7.5,
+    43.0
+  ],
+  "glb_size_kb": 20.68,
+  "glb_tris": 424,
+  "materials": 3,
+  "active_face": {
+    "axis": "+Z",
+    "kind": "fluid_barb_ports",
+    "keep_unobstructed": true,
+    "aperture_hint_mm": [
+      12.0,
+      12.0
+    ]
+  },
+  "ports": [
+    {
+      "id": "PWR_5V",
+      "pos_mm": [
+        0.0,
+        0.0,
+        -0.1
+      ],
+      "axis": "-Z",
+      "dir": [
+        0,
+        0,
+        -1
+      ],
+      "pin_axis": "y",
+      "kind": "power_2wire",
+      "aliases": [
+        "5v",
+        "pwr",
+        "vcc"
+      ],
+      "label": "Motor solder tabs / 2-wire 5V lead (red + / black -), via Grove Relay COM/NO"
+    }
+  ],
+  "mounting_holes": {
+    "type": "snap_tab",
+    "diameter_mm": 0.0,
+    "recommended_screw": "none",
+    "z_range_mm": [
+      23.2,
+      38.0
+    ],
+    "coords_mm": [],
+    "notes": "无螺丝孔；泵头四角卡扣 snap-tab 固定，或外加 U 型夹/扎带承托电机 Ø14.8 圆柱。"
+  },
+  "compliance_status": "PASS",
+  "mechanical_outputs": [
+    {
+      "id": "WATER_OUTLET",
+      "kind": "fluid_barb_port",
+      "origin_mm": [
+        4.0,
+        0.0,
+        43.0
+      ],
+      "axis": "+Z",
+      "diameter_mm": 4.0,
+      "interface": "barb_OD4.0mm_for_4x6mm_silicone_tube",
+      "notes": "出水嘴（前视图带 P 标记、侧视图凸 5±0.3 被标注者），接 4×6mm 硅胶管。",
+      "dir": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "WATER_INLET",
+      "kind": "fluid_barb_port",
+      "origin_mm": [
+        -4.0,
+        0.0,
+        43.0
+      ],
+      "axis": "+Z",
+      "diameter_mm": 4.0,
+      "interface": "barb_OD4.0mm_for_4x6mm_silicone_tube",
+      "notes": "进水嘴，必须浸没水中严禁干转；进/出分配待通水实测复核（TODO_VERIFY）。",
+      "dir": [
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "included_accessories": [
+    "5V/2A power adapter",
+    "DC5.5x2.1 female-to-terminal adapter",
+    "4x6mm silicone tube"
+  ]
+}

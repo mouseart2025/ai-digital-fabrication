@@ -1,0 +1,51 @@
+id: "reterminal-e1002-epaper"
+name: "Seeed reTerminal E1002 ePaper Desktop Terminal (7.3in Spectra 6)"
+sku: "100017057"
+source_url: "https://wiki.seeedstudio.com/getting_started_with_reterminal_e1002/"
+verified_date: "2026-12-26"
+evidence_level: "E2_cad_verified"
+envelope_mm:
+  length: 175.0
+  width: 120.4
+  height: 53.3
+  thickness_pcb: null
+  notes: "PROXY-SCOPE-01：仅官方共用外壳 STP 转 E2 入库（与 E1001 同壳文件），未建方块代理。7.3in Spectra 6 全彩 800x480 刷新 15-20s；active 视窗尺寸由对角+分辨率推算登记。"
+mounting_holes:
+  count: 2
+  diameter_mm: 3.0
+  recommended_screw: "M3 (embedded nut)"
+  z_range_mm: [36.3, 36.3]
+  coords_mm: [[-30, -45], [30, -45]]
+connector_keepout:
+  type: "ESP32-S3 + 8MB PSRAM + 32MB Flash；microSD ≤32GB；8-pin 扩展 (VDD/GND/UART/I2C/GPIO)；Wi-Fi/BLE；buzzer；T/H 传感器"
+  orientation: "edge_and_face"
+  plug_and_bend_clearance_mm: 18.0
+  notes: "左侧 USB-C + microSD；右侧 8-pin 扩展；顶缘 3 按键；背部电源开关与 2x M3 嵌 nut（支架）；前面板视窗 158.6x95.2 保持无遮挡"
+electrical:
+  voltage_v: "USB-C 5V/1A, 内置 2000mAh"
+  interface: "ESP32-S3 + 8MB PSRAM + 32MB Flash；microSD ≤32GB；8-pin 扩展 (VDD/GND/UART/I2C/GPIO)；Wi-Fi/BLE；buzzer；T/H 传感器"
+  weight_net_g: null
+  notes: "PROXY-SCOPE-01：仅官方共用外壳 STP 转 E2 入库（与 E1001 同壳文件），未建方块代理。7.3in Spectra 6 全彩 800x480 刷新 15-20s；active 视窗尺寸由对角+分辨率推算登记。"
+kicad_footprint:
+  name: "Consumer integrated terminal - no PCB footprint; 8-pin expansion header J2"
+  pitch_mm: null
+  notes: "扩展排针间距官方未公布，紧配前实物复核；背部嵌 nut M3 装随附 3D 打印支架。"
+model_3d:
+  id: "reterminal-e1002-epaper"
+  glb: "seeed/reterminal-e1002-epaper/reterminal-e1002-epaper.glb"
+  meta: "seeed/reterminal-e1002-epaper/reterminal-e1002-epaper.meta.json"
+  bbox_zup_mm: [175.0, 120.4, 53.3]
+  glb_size_kb: 144.74
+  glb_tris: 8210
+  source: "Seeed Studio Official STEP (convert_model.py normalized Z-Up -> glTF Y-Up)"
+active_face:
+  axis: "+Z"
+  kind: "epaper_display_window"
+  keep_unobstructed: true
+  rect_mm: [158.6, 95.2]
+  center_mm: [0, 0]
+  note: "前面板视窗；active 尺寸由面板对角+分辨率推算登记"
+assembly:
+  type: "integrated_terminal_with_stand"
+  sub_parts: null
+  internal_harnesses: null

@@ -1,0 +1,37 @@
+id: grove-rgb-led-stick
+name: "Grove - RGB LED Stick (10 - WS2813 Mini)"
+sku: "104020131"
+source_url: "https://wiki.seeedstudio.com/Grove-RGB_LED_Stick-10-WS2813_Mini/"
+verified_date: 2026-12-26
+evidence_level: E2_cad_verified
+envelope_mm:
+  length: 82.0
+  width: 10.0
+  height: 10.3
+  thickness_pcb: 1.6
+  notes: "10x WS2813-Mini 3535 cascade with breakpoint-resume; bound CAD GLB 82x10x10.3. Use 1.0-1.5mm milky diffuser, 4-6mm mixing gap."
+mounting_holes:
+  count: 2
+  diameter_mm: 2.0
+  recommended_screw: "M2"
+  z_range_mm: [0.0, 1.6]
+  coords_mm: [[-34.0, 0.0], [34.0, 0.0]]
+  notes: "End M2 posts pitch ~68mm or slide-slot snap."
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports: ["grove"]
+  notes: "Grove HY2.0-4P vertical on REAR (-Z) center; >=18mm clearance; no hot-plug."
+electrical:
+  voltage: "3.3V / 5V (5V for full-brightness white)"
+  peak_current_ma: 360
+  interface: "Single-wire Digital WS2813/NeoPixel 800kHz (GND,VCC,NC,SIG)"
+  weight_net_g: 3.7
+  notes: "10 full-white peak ~360mA; on XIAO 3.3V limit brightness <=60% to avoid brown-out. Net 3.7g."
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: seeed/grove-rgb-led-stick/grove-rgb-led-stick.glb
+  meta: seeed/grove-rgb-led-stick/grove-rgb-led-stick.meta.json
+active_face:
+  axis: "+Z"
+  kind: "rgb_led_stick_10_ws2813"
+  keep_unobstructed: true

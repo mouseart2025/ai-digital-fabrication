@@ -8,7 +8,7 @@
   "verification_status": "visual_verified",
   "source_file": "Seeed Studio XIAO ESP32C6 v2.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/seeed-studio-xiao-esp32c6-1",
   "generated_at": "2026-12-17T23:38:04Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -357,5 +357,8 @@
   "compliance": {
     "status": "PASS",
     "warnings": []
-  }
+  },
+  "source_trust": "official",
+  "grabcad_slug": "seeed-studio-xiao-esp32c6-1",
+  "raw_cad_archive": "grabcad_seeed_official/seeed-studio-xiao-esp32c6-1/seeed-studio-xiao-esp32c6-1.zip"
 }

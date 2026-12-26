@@ -1,0 +1,37 @@
+id: grove-button
+name: "Grove - Button (Momentary Push)"
+sku: "101020003"
+source_url: "https://wiki.seeedstudio.com/Grove-Button/"
+verified_date: 2026-12-26
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 20.0
+  width: 23.57
+  height: 9.55
+  thickness_pcb: 1.6
+  notes: "Standard Grove 1x1 20x20mm board + 2 ears (Y span 23.57). Two versions differ only in Grove socket direction."
+mounting_holes:
+  count: 2
+  diameter_mm: 2.0
+  recommended_screw: "M2"
+  z_range_mm: [0.0, 1.6]
+  coords_mm: [[0.0, -10.0], [0.0, 10.0]]
+  notes: "Standard grove_1x1 ears; provide rigid backing post behind button to absorb press force."
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports: ["grove"]
+  notes: "HY2.0-4P vertical; >=18mm plug/bend clearance. Panel cutout for cap +0.4mm/side anti-bind."
+electrical:
+  voltage: "3.3V / 5V"
+  peak_current_ma: null
+  interface: "Digital Input Active-HIGH (SIG,NC,VCC,GND); pressed=HIGH released=LOW"
+  weight_net_g: null
+  notes: "Electrical life 200k cycles; operation force 100±50gf; -25..70C. Official current/net weight not published."
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: seeed/grove-button/grove-button.glb
+  meta: seeed/grove-button/grove-button.meta.json
+active_face:
+  axis: "+Z"
+  kind: "push_button_cap"
+  keep_unobstructed: true

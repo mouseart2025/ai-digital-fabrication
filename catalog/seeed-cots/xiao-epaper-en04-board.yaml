@@ -1,0 +1,45 @@
+id: "xiao-epaper-en04-board"
+name: "Seeed XIAO ePaper Display Board nRF52840 EN04"
+sku: "100003489"
+source_url: "https://wiki.seeedstudio.com/epaper_EN04/"
+verified_date: "2026-12-26"
+evidence_level: "E1_photo_proxy"
+envelope_mm:
+  length: 80.0
+  width: 45.0
+  max_height_with_components: 7.1
+  thickness_pcb: 1.6
+  notes: "EN04 官方未公布板尺寸：取同族 EE04 官方 STEP 包络 80x43.84 与 EE02 官方 80x43 之家族口径 80x43 登记；孔位/端口家族布局旋转复用 EE04 E2 meta。净重 25g 估值。墨水屏玻璃极脆：外壳留 +0.5mm 缓冲沉台与平整背板，严禁点状顶压。"
+mounting_holes:
+  count: 4
+  diameter_mm: 2.0
+  recommended_screw: "M2"
+  z_range_mm: [0.0, 1.6]
+  coords_mm: [[-38.5, -19.5], [-38.5, 19.5], [38.5, -19.5], [38.5, 19.5]]
+connector_keepout:
+  type: "SPI FPC 24/50-pin 0.5mm + NFC + Wi-Fi/BLE (nRF52840 Plus)"
+  orientation: "edge_and_face"
+  plug_and_bend_clearance_mm: 18.0
+  notes: "底缘 24/50-pin FPC 排线 ≥2mm 弯折半径；顶缘 Reset+3x User 按键与拨动开关导柱；右缘 JST 电池口；顶缘右 USB-C"
+electrical:
+  voltage_v: "5V USB-C / 3.7V Li-Po (JST 2.0mm, 带拨动开关)"
+  interface: "SPI FPC 24/50-pin 0.5mm + NFC + Wi-Fi/BLE (nRF52840 Plus)"
+  weight_net_g: 25.0
+  notes: "EN04 官方未公布板尺寸：取同族 EE04 官方 STEP 包络 80x43.84 与 EE02 官方 80x43 之家族口径 80x43 登记；孔位/端口家族布局旋转复用 EE04 E2 meta。净重 25g 估值。墨水屏玻璃极脆：外壳留 +0.5mm 缓冲沉台与平整背板，严禁点状顶压。"
+kicad_footprint:
+  name: "Stand-alone ePaper Driver Board (no custom carrier PCB required)"
+  pitch_mm: 0.5
+  notes: "24/50-pin 0.5mm top-contact FPC，跳线帽选档；板载焊接 XIAO nRF52840 Plus。"
+model_3d:
+  id: "xiao-epaper-en04-board"
+  glb: "seeed/xiao-epaper-en04-board/xiao-epaper-en04-board.glb"
+  meta: "seeed/xiao-epaper-en04-board/xiao-epaper-en04-board.meta.json"
+  bbox_zup_mm: [80.0, 45.0, 7.1]
+  glb_size_kb: 26.99
+  glb_tris: 504
+  source: "Seeed official Wiki/Eagle/datasheet photo proxy (build_proxy_glb.py)"
+active_face:
+  axis: "+Z"
+  kind: "epaper_driver_board_top"
+  keep_unobstructed: true
+  aperture_hint_mm: [76, 39]

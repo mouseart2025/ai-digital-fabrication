@@ -1,0 +1,48 @@
+id: "grove-oled-1p12-sh1107"
+name: "Grove OLED Display 1.12 inch (SH1107 V3.0)"
+sku: "104020250"
+source_url: "https://wiki.seeedstudio.com/Grove-OLED-Display-1.12-SH1107_V3.0/"
+verified_date: "2026-12-26"
+evidence_level: "E1_photo_proxy"
+accuracy_class: "functional_proxy_±1.5mm"
+envelope_mm:
+  length: 44.0
+  width: 43.96
+  height: 11.86
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 4
+  diameter_mm: 2.2
+  recommended_screw: "M2"
+  z_range_mm: [0.0, 1.6]
+  coords_mm:
+    - [-10.0, 20.0]
+    - [20.0, 10.0]
+    - [10.0, -20.0]
+    - [-20.0, -10.0]
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports: ["GROVE_I2C"]
+ports:
+  - id: "GROVE_I2C"
+    pos_mm: [-20.0, 0.0, -3.75]
+    axis: "-X"
+    pins: ["SCL", "SDA", "VCC", "GND"]
+    aliases: ["grove", "i2c"]
+electrical:
+  voltage: [3.3, 5.0]
+  interface: "I2C default / SPI selectable"
+  i2c_address: "0x3C default, 0x3D via ADDR jumper"
+  weight_net_g: null
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: "seeed/grove-oled-1p12-sh1107/grove-oled-1p12-sh1107.glb"
+  meta: "seeed/grove-oled-1p12-sh1107/grove-oled-1p12-sh1107.meta.json"
+active_face:
+  kind: "oled_window"
+  center_mm: [0.0, 1.0, 4.44]
+  size_mm: [20.0, 20.0]
+  axis: "+Z"
+  keep_unobstructed: true
+  note: "1.12inch 128x128 单色 AA≈20x20mm；不可复用 0.96inch(128x64) 视窗"
+notes: "Bazaar 尺测照片板约 40x40mm；四耳 C4 旋转布局按实拍 custom_board 建模。Grove 插座背面左缘水平朝 -X（Wiki feature 08 'connector hidden on the back'）。顶缘 7-pad SPI 排针位未贴片。官方未公开净重→null。"

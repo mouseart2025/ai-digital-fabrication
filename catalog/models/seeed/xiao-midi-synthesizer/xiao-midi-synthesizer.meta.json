@@ -1,0 +1,101 @@
+{
+  "id": "xiao-midi-synthesizer",
+  "name": "XIAO MIDI Synthesizer",
+  "vendor": "seeed",
+  "category": "module",
+  "sku": "107990333",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    76.25,
+    51.5,
+    32.5
+  ],
+  "bounds_zup_min_mm": [
+    -40.75,
+    -24.5,
+    -1.0
+  ],
+  "bounds_zup_max_mm": [
+    35.5,
+    27.0,
+    31.5
+  ],
+  "glb_size_kb": 35.4,
+  "glb_tris": 712,
+  "materials": 7,
+  "active_face": {
+    "kind": "speaker",
+    "normal": "-z",
+    "center_mm": [
+      10,
+      0,
+      0
+    ],
+    "size_mm": [
+      20,
+      20
+    ],
+    "note": "Class D喇叭朝-Z(背面网孔)"
+  },
+  "ports": [
+    {
+      "id": "AUDIO_OUT",
+      "pos_mm": [
+        -40.75,
+        8.0,
+        2.6
+      ],
+      "axis": "-X",
+      "dir": [
+        -1,
+        0,
+        0
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "USB_C",
+      "pos_mm": [
+        -35.0,
+        -8.0,
+        1.6
+      ],
+      "axis": "-X",
+      "dir": [
+        -1,
+        0,
+        0
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "XIAO_SOCKET",
+      "pos_mm": [
+        -20,
+        0,
+        -1.0
+      ],
+      "axis": "-Z",
+      "dir": [
+        0,
+        0,
+        -1
+      ],
+      "kind": "connector",
+      "note": "背面XIAO 2x7母座"
+    }
+  ],
+  "mounting_holes": {
+    "dia_mm": 0.0,
+    "coords_mm": [],
+    "z_range_mm": [
+      0,
+      28.5
+    ],
+    "enabled": false
+  },
+  "compliance_status": "PASS"
+}

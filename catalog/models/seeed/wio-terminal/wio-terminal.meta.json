@@ -1,61 +1,132 @@
 {
   "id": "wio-terminal",
-  "name": "Wio Terminal (ATSAMD51 + RTL8720DN, 2.4in LCD dev terminal)",
-  "vendor": "seeed",
-  "category": "module",
+  "category": "display",
   "sku": "102991299",
-  "evidence_level": "E1_photo_proxy",
-  "accuracy_class": "functional_proxy_±1.5mm",
-  "weight_net_g": null,
+  "source_file": "Wio Terminal.step",
+  "source_format": "step",
+  "source_url": "https://grabcad.com/library/wio-terminal-2",
+  "generated_at": "2026-12-26T02:02:04Z",
+  "coordinate_system": {
+    "glb": "gltf_y_up_bottom_center_mm",
+    "zup_transform": "(x, y, z)_zup = (x, -z, y)_gltf"
+  },
+  "files": {
+    "glb": "wio-terminal.glb"
+  },
   "bbox_zup_mm": [
-    74.0,
-    58.0,
-    21.1
+    72.6,
+    57.49,
+    15.6
   ],
-  "bounds_zup_min_mm": [
-    -38.0,
-    -29.5,
-    -8.5
+  "bbox_gltf_xyz_mm": [
+    72.6,
+    15.6,
+    57.49
   ],
-  "bounds_zup_max_mm": [
-    36.0,
-    28.5,
-    12.6
+  "glb_size_kb": 375.88,
+  "glb_tris": 13838,
+  "raw_tris": 13853,
+  "envelope_stl_kb": 0.0,
+  "envelope_stl_tris": 0,
+  "materials": 7,
+  "has_native_color": true,
+  "material_breakdown": [
+    {
+      "name": "Mat_0",
+      "hex": "#E3E3DE",
+      "rgba": [
+        227,
+        227,
+        222,
+        255
+      ],
+      "tris": 9670
+    },
+    {
+      "name": "Mat_1",
+      "hex": "#ACB5C4",
+      "rgba": [
+        172,
+        181,
+        196,
+        255
+      ],
+      "tris": 1568
+    },
+    {
+      "name": "Mat_2",
+      "hex": "#B06B0A",
+      "rgba": [
+        176,
+        107,
+        10,
+        255
+      ],
+      "tris": 1528
+    },
+    {
+      "name": "Mat_3",
+      "hex": "#0326A3",
+      "rgba": [
+        3,
+        38,
+        163,
+        255
+      ],
+      "tris": 764
+    },
+    {
+      "name": "Mat_4",
+      "hex": "#080B0F",
+      "rgba": [
+        8,
+        11,
+        15,
+        255
+      ],
+      "tris": 196
+    },
+    {
+      "name": "Mat_5",
+      "hex": "#030305",
+      "rgba": [
+        3,
+        3,
+        5,
+        255
+      ],
+      "tris": 100
+    },
+    {
+      "name": "Mat_6",
+      "hex": "#021526",
+      "rgba": [
+        2,
+        21,
+        38,
+        255
+      ],
+      "tris": 12
+    }
   ],
-  "glb_size_kb": 50.12,
-  "glb_tris": 1004,
-  "materials": 8,
-  "active_face": {
-    "axis": "+Z",
-    "kind": "lcd_screen",
-    "keep_unobstructed": true,
-    "aperture_hint_mm": [
-      54.0,
-      40.0
-    ]
+  "orientation": {
+    "auto_flat": true,
+    "auto_flat_rot": "",
+    "rotate_deg": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "unit_scale_applied": 1000.0
   },
   "ports": [
     {
-      "id": "USB_C",
+      "id": "GROVE_I2C",
+      "kind": "grove",
       "pos_mm": [
-        0.0,
-        -25.0,
-        3.2
-      ],
-      "axis": "-Y",
-      "dir": [
-        0,
-        -1,
-        0
-      ],
-      "pin_axis": "y"
-    },
-    {
-      "id": "GROVE_A",
-      "pos_mm": [
-        -24.0,
-        -29.5,
-        5.35
+        -17.5,
+        -28.74,
+        4.9
       ],
       "axis": "-Y",
       "dir": [
@@ -65,16 +136,19 @@
       ],
       "pin_axis": "x",
       "aliases": [
-        "grove",
-        "grove_4p"
+        "grove_a",
+        "grove_i2c",
+        "i2c",
+        "grove"
       ]
     },
     {
-      "id": "GROVE_B",
+      "id": "USB_C",
+      "kind": "usb_c",
       "pos_mm": [
-        24.0,
-        -29.5,
-        5.35
+        0.27,
+        -28.74,
+        5.8
       ],
       "axis": "-Y",
       "dir": [
@@ -84,16 +158,60 @@
       ],
       "pin_axis": "x",
       "aliases": [
-        "grove",
-        "grove_4p"
+        "usb",
+        "usbc",
+        "power"
+      ]
+    },
+    {
+      "id": "GROVE_D_A",
+      "kind": "grove",
+      "pos_mm": [
+        18.0,
+        -28.74,
+        4.9
+      ],
+      "axis": "-Y",
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "pin_axis": "x",
+      "aliases": [
+        "grove_b",
+        "grove_da",
+        "grove_digital"
+      ]
+    },
+    {
+      "id": "GPIO_40PIN",
+      "kind": "gpio_header",
+      "pos_mm": [
+        0.3,
+        14.76,
+        0.0
+      ],
+      "axis": "-Z",
+      "dir": [
+        0,
+        0,
+        -1
+      ],
+      "pin_axis": "x",
+      "aliases": [
+        "gpio",
+        "40pin",
+        "rpi_40pin"
       ]
     },
     {
       "id": "MICROSD",
+      "kind": "microsd",
       "pos_mm": [
-        -34.0,
-        0.0,
-        -4.25
+        -36.3,
+        -8.0,
+        5.5
       ],
       "axis": "-X",
       "dir": [
@@ -101,9 +219,132 @@
         0,
         0
       ],
-      "pin_axis": "y"
+      "pin_axis": "y",
+      "aliases": [
+        "sd",
+        "tf"
+      ]
+    },
+    {
+      "id": "BTN_A",
+      "kind": "button",
+      "pos_mm": [
+        -23.7,
+        28.74,
+        6.84
+      ],
+      "axis": "+Y",
+      "dir": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "BTN_B",
+      "kind": "button",
+      "pos_mm": [
+        -11.39,
+        28.74,
+        6.84
+      ],
+      "axis": "+Y",
+      "dir": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "BTN_C",
+      "kind": "button",
+      "pos_mm": [
+        0.91,
+        28.74,
+        6.85
+      ],
+      "axis": "+Y",
+      "dir": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "JOYSTICK_5WAY",
+      "kind": "joystick",
+      "pos_mm": [
+        27.6,
+        -22.09,
+        15.6
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "POWER_SW",
+      "kind": "switch",
+      "pos_mm": [
+        -36.3,
+        9.84,
+        7.4
+      ],
+      "axis": "-X",
+      "dir": [
+        -1,
+        0,
+        0
+      ]
     }
   ],
-  "mounting_holes": null,
+  "compliance": {
+    "status": "WARN",
+    "warnings": [
+      "GLB size 375.88 KB exceeds 250 KB soft budget",
+      "Triangle count 13838 exceeds 12000 soft budget"
+    ]
+  },
+  "name": "Seeed Studio Wio Terminal (ATSAMD51 + RTL8720DN + 2.4 inch LCD)",
+  "vendor": "seeed",
+  "evidence_level": "E2_cad_verified",
+  "source_trust": "community_verified",
+  "accuracy_class": "community_step_verified_±0.5mm",
+  "active_face": {
+    "axis": "+Z",
+    "kind": "lcd_display_2p4in",
+    "keep_unobstructed": true,
+    "center_xy_mm": [
+      0.99,
+      2.48
+    ],
+    "z_mm": 12.69,
+    "aperture_hint_mm": [
+      48.8,
+      36.6
+    ]
+  },
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0.0,
+      2.0
+    ],
+    "coords_mm": [
+      [
+        -30.2,
+        -0.24
+      ],
+      [
+        30.8,
+        -0.24
+      ]
+    ]
+  },
   "compliance_status": "PASS"
 }

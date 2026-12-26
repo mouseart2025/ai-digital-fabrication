@@ -6,8 +6,8 @@ verified_date: 2026-12-26
 evidence_level: E2_cad_verified
 envelope_mm:
   length: 60.0
-  width: 43.95
-  height: 20.1
+  width: 43.94
+  height: 11.8
   thickness_pcb: 1.6
 mounting_holes:
   count: 4

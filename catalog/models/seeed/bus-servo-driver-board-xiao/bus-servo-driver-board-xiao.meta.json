@@ -4,7 +4,7 @@
   "sku": "105990190",
   "source_file": "Bus Servo Driver Board for Seeed Studio XIAO.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/bus-servo-driver-board-for-seeed-studio-xiao-1",
   "generated_at": "2026-12-17T23:34:54Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -119,9 +119,122 @@
     ],
     "unit_scale_applied": 1000.0
   },
-  "ports": [],
+  "ports": [
+    {
+      "id": "PWR_IN",
+      "label": "2P 3.5mm Screw Terminal — 5–12V DC (VIN +, GND −)",
+      "kind": "power",
+      "pos_mm": [
+        4.76,
+        -17.79,
+        6.05
+      ],
+      "axis": "-y",
+      "pin_axis": "x",
+      "plug_size_mm": [
+        7.62,
+        7.3
+      ],
+      "corridor_mm": 18.0,
+      "aliases": [
+        "DC_IN",
+        "5_12V"
+      ]
+    },
+    {
+      "id": "SERVO_BUS",
+      "label": "3P 2.5mm Servo Bus Connector — GND / VCC(servo supply) / DATA",
+      "kind": "terminal",
+      "pos_mm": [
+        4.76,
+        -18.27,
+        8.15
+      ],
+      "axis": "-y",
+      "pin_axis": "x",
+      "plug_size_mm": [
+        6.68,
+        4.65
+      ],
+      "corridor_mm": 18.0,
+      "aliases": [
+        "SERVO_CONNECTOR",
+        "BUS_SERVO"
+      ]
+    },
+    {
+      "id": "XIAO_HDR_L",
+      "label": "XIAO 2×7 Female Header — left column",
+      "kind": "gpio_header",
+      "pos_mm": [
+        -11.11,
+        9.95,
+        2.77
+      ],
+      "axis": "+z"
+    },
+    {
+      "id": "XIAO_HDR_R",
+      "label": "XIAO 2×7 Female Header — right column",
+      "kind": "gpio_header",
+      "pos_mm": [
+        11.48,
+        9.95,
+        2.77
+      ],
+      "axis": "+z"
+    },
+    {
+      "id": "USB_C_SERIAL",
+      "label": "USB Type-C to Serial (UART bridge)",
+      "kind": "usb_c",
+      "pos_mm": [
+        0.06,
+        18.09,
+        4.83
+      ],
+      "axis": "+y",
+      "plug_size_mm": [
+        9.0,
+        7.5
+      ],
+      "corridor_mm": 18.0
+    }
+  ],
   "compliance": {
     "status": "PASS",
     "warnings": []
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "bus-servo-driver-board-for-seeed-studio-xiao-1",
+  "raw_cad_archive": "grabcad_seeed_official/bus-servo-driver-board-for-seeed-studio-xiao-1/bus-servo-driver-board-for-seeed-studio-xiao-1.zip",
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "coords_mm": [
+      [
+        -10.6,
+        -20.1
+      ],
+      [
+        10.8,
+        -20.1
+      ],
+      [
+        10.8,
+        -2.3
+      ],
+      [
+        -10.7,
+        -2.5
+      ]
+    ],
+    "z_range_mm": [
+      1.94,
+      3.59
+    ],
+    "notes": "4× Ø2.0mm M2 through-holes measured in GLB frame; PCB thickness 1.66mm."
   }
 }

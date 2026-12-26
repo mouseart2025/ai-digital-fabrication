@@ -1,0 +1,129 @@
+{
+  "id": "xiao-7p5-epaper-panel",
+  "category": "display",
+  "sku": "114993635",
+  "source_file": "official 3D_model.zip STEP (front_board+back_board+bracket+button, shared frame)",
+  "source_format": "step",
+  "source_url": "https://wiki.seeedstudio.com/xiao_075inch_epaper_panel/",
+  "generated_at": "2026-12-26T02:46:24Z",
+  "coordinate_system": {
+    "glb": "gltf_y_up_bottom_center_mm",
+    "zup_transform": "(x, y, z)_zup = (x, -z, y)_gltf"
+  },
+  "files": {
+    "glb": "xiao-7p5-epaper-panel.glb",
+    "envelope_stl": "xiao-7p5-epaper-panel.envelope.stl"
+  },
+  "bbox_zup_mm": [
+    178.2,
+    130.5,
+    20.25
+  ],
+  "bbox_gltf_xyz_mm": [
+    178.2,
+    20.25,
+    130.5
+  ],
+  "glb_size_kb": 132.29,
+  "glb_tris": 7502,
+  "raw_tris": 7502,
+  "envelope_stl_kb": 363.66,
+  "envelope_stl_tris": 7446,
+  "materials": 1,
+  "has_native_color": true,
+  "material_breakdown": [
+    {
+      "name": "Mat_0",
+      "hex": "#5A5A5A",
+      "rgba": [
+        90,
+        90,
+        90,
+        255
+      ],
+      "tris": 7502
+    }
+  ],
+  "orientation": {
+    "auto_flat": true,
+    "auto_flat_rot": "rx=-90",
+    "rotate_deg": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "unit_scale_applied": 1000.0
+  },
+  "ports": [
+    {
+      "id": "USB_C",
+      "pos_mm": [
+        0.0,
+        -65.0,
+        10.0
+      ],
+      "axis": "-y",
+      "kind": "connector",
+      "note": "USB-C 供电/烧录(底边)"
+    },
+    {
+      "id": "PWR_SWITCH",
+      "pos_mm": [
+        -53.0,
+        -62.0,
+        10.0
+      ],
+      "axis": "-y",
+      "kind": "switch",
+      "note": "ON/OFF 电源键(底边左)"
+    },
+    {
+      "id": "FPC",
+      "pos_mm": [
+        0.0,
+        0.0,
+        8.0
+      ],
+      "axis": "+z",
+      "kind": "fpc",
+      "note": "墨水屏 FPC 排线口(内部, 接驱动板)"
+    }
+  ],
+  "compliance": {
+    "status": "PASS",
+    "warnings": []
+  },
+  "name": "XIAO 7.5-inch ePaper Panel",
+  "evidence_level": "E2_cad_verified",
+  "source_trust": "official",
+  "net": [
+    "wi-fi",
+    "ble"
+  ],
+  "notes": "官方外壳 STEP 分件组合(E2), 合并包络 178.2x130.5x20.25mm(官方规格 178x131x19, 218g). 7.5\" 单色 800x480 墨水屏+驱动板+XIAO ESP32-C3+2000mAh 电池+FPC 延长线. 正面=墨水屏可视窗(active_face); 背面折叠支架(bracket)已含; 电源键(button)在底边; Boot/Reset 在支架后. press_board(158x122)为独立压板/壁挂件未并入主体. 端口由 Wiki+外壳开口功能标定.",
+  "mounting_holes": {
+    "dia_mm": 3.0,
+    "coords_mm": [],
+    "z_range_mm": [
+      0,
+      20.25
+    ],
+    "pattern": "stand",
+    "note": "含折叠支架(bracket); 壁挂另见 press_board"
+  },
+  "active_face": {
+    "kind": "epaper_display",
+    "normal": "+z",
+    "center_mm": [
+      0.0,
+      15.0,
+      20.25
+    ],
+    "size_mm": [
+      163.0,
+      98.0
+    ],
+    "note": "7.5\" 800x480 单色墨水屏可视区朝 +Z"
+  },
+  "bracket_status": "included_foldable_stand"
+}

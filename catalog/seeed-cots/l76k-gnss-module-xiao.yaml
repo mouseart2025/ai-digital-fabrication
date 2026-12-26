@@ -1,0 +1,50 @@
+id: l76k-gnss-module-xiao
+name: "L76K GNSS Module for Seeed Studio XIAO"
+sku: "109100021"
+source_url: https://www.seeedstudio.com/L76K-GNSS-Module-for-Seeed-Studio-XIAO-p-5864.html
+verified_date: "2026-12-26"
+evidence_level: E2_cad_verified
+extends: bases/xiao-series-base.yaml
+
+envelope_mm:
+  length: 48.74
+  width: 37.29
+  thickness_pcb: 1.2
+  max_height_with_components: 8.32
+  notes: "GLB assembly envelope 48.74×37.29×8.32 mm includes the module board (18×21 mm), the 25.04×25.04 mm active ceramic patch antenna and the RF1.13 U.FL pigtail laid out in the GrabCAD model; in use the antenna mounts away from the module via the 10 cm cable. Module PCB thickness ~1.2 mm."
+
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "none (soldered XIAO 2×7 header)"
+  coords_mm: []
+  notes: "No standalone mounting holes; module stacks on XIAO through the soldered 2×7 2.54mm female header. Optional rechargeable cell pads (Seiko MS621FE recommended) on the module underside for RTC/hot-start only — cannot power the module or XIAO."
+
+connector_keepout:
+  type: "U.FL (IPEX) Active Antenna Receptacle + XIAO 2×7 Header"
+  orientation: "vertical_receptacle_on_module"
+  face: "top"
+  plug_and_bend_clearance_mm: 10.0
+  clearance_mm: 10.0
+  notes: "U.FL receptacle on the module accepts the supplied active GNSS antenna pigtail (RF1.13, 10 cm, U.FL plug RA); keep the cable bend radius ≥2.0 mm. Active ceramic patch antenna face must keep an unobstructed sky view — no metal shielding above the antenna."
+
+electrical:
+  voltage_v: "3.3V supplied by stacked XIAO (5V/3V3/GND header pins)"
+  peak_current_ma: 41
+  interface: "UART NMEA 0183 / CASIC protocol, default 9600 bps, 1 Hz update (max 5 Hz); RX/TD pins; RESET, WAKEUP, 3V3, GND, 5V; Quectel L76K GPS/BDS/GLONASS/QZSS"
+  recommended_trace_width_mm: 0.25
+  notes: "Current: 41 mA tracking/capture (with active antenna), 360 µA standby. U.FL active-antenna sink current limit 5 mA. Green 1PPS LED indicates fix status. Do not reverse-plug the module onto XIAO (pin 1 / USB alignment) — reversed insertion may damage module or XIAO."
+
+kicad_footprint:
+  name: "Seeed_XIAO:L76K_GNSS_Module"
+  standard_fallback: "2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical (row_pitch=15.24mm)"
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  notes: "GNSS module carrier with 2×7 female header and U.FL antenna receptacle; active antenna ships separately on pigtail."
+
+model_3d:
+  id: l76k-gnss-module-xiao
+  glb: seeed/l76k-gnss-module-xiao/l76k-gnss-module-xiao.glb
+  meta: seeed/l76k-gnss-module-xiao/l76k-gnss-module-xiao.meta.json
+  bbox_zup_mm: [37.29, 48.74, 8.32]
+  source: "Seeed Studio Official GrabCAD STEP (verified E2)"

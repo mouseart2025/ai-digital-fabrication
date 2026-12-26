@@ -1,0 +1,48 @@
+id: xiao-ch32x035
+name: Seeed Studio XIAO CH32X035
+sku: '100093279'
+source_url: https://www.seeedstudio.com/Seeed-Studio-XIAO-CH32X035-p-7083.html
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+extends: bases/xiao-series-base.yaml
+envelope_mm:
+  length: 23.85
+  width: 17.8
+  thickness_pcb: 1.6
+  max_height_with_components: 4.8
+  notes: 标准 XIAO 21.0×17.8mm 封装(官方 KiCad 确认, 无官方 STEP, E1). USB-C 突出 +X 约 1.2mm. 板载绿色用户 LED + 可编程 RGB LED.
+mounting_holes:
+  pitch_x_mm: 0.0
+  pitch_y_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: none
+  coords_mm: []
+  notes: 无独立安装孔; 2×7 2.54mm castellated 焊盘(行距 15.24mm).
+connector_keepout:
+  type: USB-C + 2×7 castellated pads
+  orientation: usbc_plus_x_flush
+  face: edge
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 18.0
+  notes: USB-C ≥11×6mm 开孔 + ≥18mm 净空. 免晶振 USB-C(芯片内置).
+electrical:
+  voltage_v: 5V USB-C IN / 3.3V logic
+  peak_current_ma: 待核验 (RISC-V MCU 典型 <80mA)
+  interface: WCH CH32X035G8U6 RISC-V48 48MHz, 62KB flash, 20KB SRAM; 免晶振 USB; 1×I2C, 1×SPI, 1×UART, PWM/ADC; 板载可编程 RGB LED
+  recommended_trace_width_mm: 0.25
+  notes: 引脚沿 XIAO 标准 D0-D13. 绿色用户 LED + 单线可编程 RGB LED.
+kicad_footprint:
+  name: Mimosa:XIAO-2x7-2.54mm
+  standard_fallback: 2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical (row_pitch=15.24mm)
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  notes: 官方 Wiki/工程图标定; 非官方 STEP 时为功能代理封装.
+model_3d:
+  id: xiao-ch32x035
+  glb: seeed/xiao-ch32x035/xiao-ch32x035.glb
+  meta: seeed/xiao-ch32x035/xiao-ch32x035.meta.json
+  bbox_zup_mm:
+  - 23.85
+  - 17.8
+  - 4.8
+  source: 官方 Wiki/工程图/数据手册标定功能代理 (E1_photo_proxy, ±1.5mm)

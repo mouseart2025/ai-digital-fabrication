@@ -1,0 +1,93 @@
+{
+  "id": "grove-circular-led",
+  "name": "Grove Circular LED",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "104030013",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": 12.0,
+  "bbox_zup_mm": [
+    45.0,
+    45.0,
+    10.04
+  ],
+  "bounds_zup_min_mm": [
+    -22.5,
+    -22.5,
+    -7.5
+  ],
+  "bounds_zup_max_mm": [
+    22.5,
+    22.5,
+    2.54
+  ],
+  "glb_size_kb": 44.18,
+  "glb_tris": 884,
+  "materials": 5,
+  "active_face": {
+    "kind": "led_ring",
+    "center_mm": [
+      0.0,
+      0.0,
+      2.6
+    ],
+    "size_mm": [
+      43.0,
+      43.0
+    ],
+    "axis": "+Z",
+    "keep_unobstructed": true,
+    "note": "24 颗 LED 环带 r≈17.5-21.1mm（灯珠中心 r19.3），出光面 +Z；环带以外为中心方孔与安装孔区"
+  },
+  "ports": [
+    {
+      "id": "GROVE_LED",
+      "pos_mm": [
+        0.0,
+        -22.0,
+        -3.75
+      ],
+      "axis": "-Y",
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "pin_axis": "x",
+      "aliases": [
+        "grove",
+        "grove_4p"
+      ]
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.2,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        0.0,
+        10.0
+      ],
+      [
+        0.0,
+        -10.0
+      ],
+      [
+        10.0,
+        0.0
+      ],
+      [
+        -10.0,
+        0.0
+      ]
+    ]
+  },
+  "compliance_status": "PASS"
+}

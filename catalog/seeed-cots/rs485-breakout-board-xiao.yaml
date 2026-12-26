@@ -1,0 +1,56 @@
+id: rs485-breakout-board-xiao
+name: "RS485 Breakout Board for Seeed Studio XIAO"
+sku: "113991354"
+source_url: https://www.seeedstudio.com/RS485-Breakout-Board-for-XIAO-p-6306.html
+verified_date: "2026-12-26"
+evidence_level: E2_cad_verified
+extends: bases/xiao-series-base.yaml
+
+envelope_mm:
+  length: 42.0
+  width: 25.02
+  thickness_pcb: 1.60
+  max_height_with_components: 12.13
+  notes: "Official STEP (GrabCAD) measured envelope 42.0×25.02×12.13 mm. Two 3-pin green screw terminals on the −Y edge: RS-485 signal (A/B/GND) and power (INT/5V/12V); XIAO 2×7 socket on the +Y half."
+
+mounting_holes:
+  pitch_mm: 17.7
+  pitch_x_mm: 21.5
+  pitch_y_mm: 17.7
+  diameter_mm: 2.0
+  recommended_screw: M2
+  coords_mm:
+  - [-10.8, -19.5]
+  - [10.6, -19.5]
+  - [-10.9, -1.9]
+  - [10.6, -1.8]
+  notes: "4× Ø2.0mm M2 through-holes measured in GLB Z-up frame. Board also carries a 5V OUT/IN slide switch and a 120Ω termination switch (SMD parts, not separately port-calibrated)."
+
+connector_keepout:
+  type: "2× 3-pin Screw Terminal (RS-485 A/B/GND + Power INT/5V/12V) + XIAO 2×7 Header"
+  orientation: "edge_terminals_bottom"
+  face: "edge"
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 18.0
+  notes: "−Y edge terminals each need ≥18mm screw-terminal plug and wire-bend clearance. XIAO socket stacks vertically (+Z). On-board RX/TX and 5V/12V status LEDs; 120Ω terminator engageable via on-board switch."
+
+electrical:
+  voltage_v: "5V or 12V DC input via power terminal (INT/5V/12V); onboard converter steps 12V down to 5V; RS-485 transceiver TP8485E-SR"
+  peak_current_ma: "待核验"
+  interface: "RS-485 half-duplex over UART: RS485_TX=D4, RS485_RX=D5, direction DE=D2 (V1.2 default hardware auto-direction); bus up to 1200 m"
+  recommended_trace_width_mm: 0.5
+  notes: "Power terminal pins: INT (interrupt/aux), 5V, 12V. Signal terminal pins: A, B, GND. 5V OUT/IN switch selects whether the 5V terminal feeds out to another device or receives 5V input; 120R switch connects/disconnects the 120Ω A-B termination resistor."
+
+kicad_footprint:
+  name: "Seeed_XIAO:RS485_Breakout_Board"
+  standard_fallback: "2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical (row_pitch=15.24mm)"
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  notes: "Carrier shield with two 3-pin 3.5mm screw terminals and XIAO 2×7 female socket."
+
+model_3d:
+  id: rs485-breakout-board-xiao
+  glb: seeed/rs485-breakout-board-xiao/rs485-breakout-board-xiao.glb
+  meta: seeed/rs485-breakout-board-xiao/rs485-breakout-board-xiao.meta.json
+  bbox_zup_mm: [25.02, 42.0, 12.13]
+  source: "Seeed Studio Official GrabCAD STEP (verified E2)"

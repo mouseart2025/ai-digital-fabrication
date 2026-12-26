@@ -1,0 +1,50 @@
+id: "grove-haptic-motor"
+name: "Grove Haptic Motor"
+sku: "105020011"
+source_url: "https://wiki.seeedstudio.com/Grove-Haptic_Motor/"
+verified_date: "2026-12-26"
+evidence_level: "E1_photo_proxy"
+accuracy_class: "functional_proxy_±1.5mm"
+envelope_mm:
+  length: 42.0
+  width: 23.94
+  height: 9.3
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 3
+  diameter_mm: 2.0
+  recommended_screw: "M2"
+  z_range_mm: [0.0, 1.6]
+  coords_mm:
+    - [-10.0, -10.0]
+    - [-10.0, 10.0]
+    - [20.0, 0.0]
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports: ["GROVE_I2C"]
+ports:
+  - id: "GROVE_I2C"
+    pos_mm: [-16.0, 0.0, 9.3]
+    axis: "+Z"
+    pins: ["SCL", "SDA", "VCC", "GND"]
+    aliases: ["grove", "i2c"]
+electrical:
+  voltage: [3.3, 5.0]
+  interface: "I2C 100kHz (or PWM via IN1)"
+  i2c_address: "0x5A"
+  weight_net_g: null
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: "seeed/grove-haptic-motor/grove-haptic-motor.glb"
+  meta: "seeed/grove-haptic-motor/grove-haptic-motor.meta.json"
+mechanical_outputs:
+  - id: "VIB_COIN"
+    kind: "vibrotactile_coin"
+    origin_mm: [10.0, 0.0, 5.8]
+    axis: "+Z"
+    diameter_mm: 10.0
+    driver: "DRV2605L"
+    effects: 123
+    note: "硬币式偏心转子振动马达，振子面 +Z（顶覆黑色泡棉）；运动包络 Ø10x4.2mm 不可被壳体干涉"
+    dir: [0, 0, 1]
+notes: "40x20 三耳；左缘 Grove 竖插、右侧 Ø10 硬币马达（背面丝印 I2C Address:0x5A）。123 种振动效果库。净重未公开→null。"

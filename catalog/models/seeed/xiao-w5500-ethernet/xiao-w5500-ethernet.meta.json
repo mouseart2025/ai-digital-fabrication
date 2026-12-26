@@ -1,0 +1,189 @@
+{
+  "id": "xiao-w5500-ethernet",
+  "category": "shield",
+  "sku": "113100042",
+  "source_file": "XIAO_POE_RJ45_V20.step (official board assembly)",
+  "source_format": "step",
+  "source_url": "https://wiki.seeedstudio.com/xiao_w5500_ethernet_adapter/",
+  "generated_at": "2026-12-26T02:43:27Z",
+  "coordinate_system": {
+    "glb": "gltf_y_up_bottom_center_mm",
+    "zup_transform": "(x, y, z)_zup = (x, -z, y)_gltf"
+  },
+  "files": {
+    "glb": "xiao-w5500-ethernet.glb",
+    "envelope_stl": "xiao-w5500-ethernet.envelope.stl"
+  },
+  "bbox_zup_mm": [
+    85.51,
+    37.6,
+    14.87
+  ],
+  "bbox_gltf_xyz_mm": [
+    85.51,
+    14.87,
+    37.6
+  ],
+  "glb_size_kb": 133.77,
+  "glb_tris": 4968,
+  "raw_tris": 4968,
+  "envelope_stl_kb": 241.29,
+  "envelope_stl_tris": 4940,
+  "materials": 2,
+  "has_native_color": true,
+  "material_breakdown": [
+    {
+      "name": "Mat_0",
+      "hex": "#000037",
+      "rgba": [
+        0,
+        0,
+        55,
+        255
+      ],
+      "tris": 2596
+    },
+    {
+      "name": "Mat_1",
+      "hex": "#0D1D0B",
+      "rgba": [
+        13,
+        29,
+        11,
+        255
+      ],
+      "tris": 2372
+    }
+  ],
+  "orientation": {
+    "auto_flat": true,
+    "auto_flat_rot": "",
+    "rotate_deg": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "unit_scale_applied": 1000.0
+  },
+  "ports": [
+    {
+      "id": "RJ45",
+      "pos_mm": [
+        42.0,
+        6.0,
+        7.4
+      ],
+      "axis": "+x",
+      "kind": "connector",
+      "height_mm": 14.87,
+      "note": "RJ45 10/100M 带 PoE, 顶高 14.87mm"
+    },
+    {
+      "id": "XIAO_SOCKET",
+      "pos_mm": [
+        -30.0,
+        0.0,
+        5.0
+      ],
+      "axis": "+z",
+      "kind": "connector",
+      "note": "XIAO 2x7 母座, 预装 XIAO ESP32-S3 Plus"
+    },
+    {
+      "id": "USB_C",
+      "pos_mm": [
+        -42.0,
+        -2.0,
+        3.2
+      ],
+      "axis": "-x",
+      "kind": "connector",
+      "note": "USB-C 5V 输入"
+    },
+    {
+      "id": "ANT",
+      "pos_mm": [
+        -42.0,
+        10.0,
+        4.0
+      ],
+      "axis": "-x",
+      "kind": "connector",
+      "note": "2.4GHz 棒状天线座(u.FL/SMA)"
+    },
+    {
+      "id": "POE_JUMPER",
+      "pos_mm": [
+        -8.0,
+        -8.0,
+        2.0
+      ],
+      "axis": "+z",
+      "kind": "jumper",
+      "note": "PoE 功能跳线"
+    }
+  ],
+  "compliance": {
+    "status": "PASS",
+    "warnings": []
+  },
+  "name": "XIAO W5500 Ethernet Adapter",
+  "evidence_level": "E2_cad_verified",
+  "source_trust": "official",
+  "net": [
+    "ethernet",
+    "wi-fi",
+    "ble"
+  ],
+  "notes": "官方整板装配 STEP 转换(E2). 内部 PCB 85.51x37.6x14.87mm; 产品包络 83x118x26mm(含天线+白色3D打印壳). XIAO ESP32-S3 Plus 预装, W5500 NIC, MQ7813T120 隔离 PoE(12V/1.1A), TPS563201 降压5V, 2.4GHz 棒状天线. RJ45 顶高 14.87mm(外壳净空关键). 端口由官方 STEP 几何+内部实物图标定.",
+  "mounting_holes": {
+    "dia_mm": 2.2,
+    "coords_mm": [
+      [
+        -40.0,
+        -16.0
+      ],
+      [
+        40.0,
+        -16.0
+      ],
+      [
+        40.0,
+        16.0
+      ],
+      [
+        -40.0,
+        16.0
+      ]
+    ],
+    "z_range_mm": [
+      0,
+      1.6
+    ],
+    "pattern": "rect_4",
+    "screw": "M2x7"
+  },
+  "active_face": {
+    "kind": "none",
+    "normal": "+z",
+    "center_mm": [
+      0,
+      0,
+      1.6
+    ],
+    "size_mm": [
+      85.51,
+      37.6
+    ]
+  },
+  "included_accessories": [
+    {
+      "name": "Enclosure shell (no camera hole)",
+      "url": "https://files.seeedstudio.com/wiki/xiao_w5500_poe/res/xiao_w5500_eth_adapter_shell.stp"
+    },
+    {
+      "name": "Enclosure covers",
+      "url": "https://files.seeedstudio.com/wiki/xiao_w5500_poe/res/xiao_w5500_eth_adapter_covers.stp"
+    }
+  ]
+}

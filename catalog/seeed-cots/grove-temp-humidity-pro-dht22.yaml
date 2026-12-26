@@ -1,0 +1,54 @@
+id: "grove-temp-humidity-pro-dht22"
+name: "Grove - Temperature & Humidity Sensor Pro (DHT22/AM2302)"
+sku: "101020019"
+source_url: "https://wiki.seeedstudio.com/Grove-Temperature_and_Humidity_Sensor_Pro/"
+verified_date: "2026-12-26"
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 42.0
+  width: 23.94
+  height: 11.1
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 3
+  diameter_mm: 2.0
+  recommended_screw: M2
+  z_range_mm:
+  - 0.0
+  - 1.6
+  coords_mm:
+  -
+    - -10.0
+    - -10.0
+  -
+    - -10.0
+    - 10.0
+  -
+    - 20.0
+    - 0.0
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports:
+  - GROVE_SIG
+electrical:
+  voltage: "3.3-6V"
+  interface: "Single-bus digital (SIG/NC/VCC/GND)"
+  i2c_address: null
+  peak_current_ma: 1.5
+  protocol: "1-Wire digital"
+  weight_net_g: null
+kicad_footprint: Seeed_Grove_Module_Generic
+model_3d:
+  glb: "seeed/grove-temp-humidity-pro-dht22/grove-temp-humidity-pro-dht22.glb"
+  meta: "seeed/grove-temp-humidity-pro-dht22/grove-temp-humidity-pro-dht22.meta.json"
+notes: "测量电流1-1.5mA、待机40-50uA；AM2302 栅格面朝+Z 须通风窗。"
+active_face:
+  axis: +Z
+  kind: vented_humidity_grid
+  keep_unobstructed: true
+  aperture_hint_mm:
+  - 25.0
+  - 15.0
+  center_xy_mm:
+  - 6.0
+  - 0.0

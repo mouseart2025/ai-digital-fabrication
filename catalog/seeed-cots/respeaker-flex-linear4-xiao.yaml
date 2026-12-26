@@ -1,0 +1,63 @@
+id: "respeaker-flex-linear4-xiao"
+name: "Seeed reSpeaker Flex XVF3800 Linear 4 with XIAO ESP32S3"
+sku: "100026178"
+source_url: "https://wiki.seeedstudio.com/respeaker_flex_xiao_introduction/"
+verified_date: "2026-12-26"
+evidence_level: "E2_cad_verified"
+envelope_mm:
+  length: 110.0
+  width: 77.2
+  max_height_with_components: 12.16
+  thickness_pcb: 1.6
+  notes: "E2：core 与麦板均官方 STEP 合并展示装配（FPC 20cm 柔性，实际摆位自由）；孔位坐标为照片估读，紧配前复核。拾音孔在麦板 Logo 面，外罩需声学隔离喇叭腔。"
+mounting_holes:
+  count: 6
+  diameter_mm: 3.0
+  recommended_screw: "M3"
+  z_range_mm: [0.0, 1.6]
+  coords_mm: [[-32, -24], [32, -24], [-32, 24], [32, 24], [-16.5, 44.6], [16.5, 44.6]]
+connector_keepout:
+  type: "XVF3800 + TLV320AIC3104 + TPA3139D2 (10W 4Ω)；24pin 0.5mm FPC 20cm 连接线性 4 麦板 (33mm spacing, 180°)"
+  orientation: "edge_and_face"
+  plug_and_bend_clearance_mm: 18.0
+  notes: "core 顶缘 FPC 锁扣 + 20cm 排线弯折净空；左缘 3.5mm / 12V 端子；右缘 XIAO USB-C；立式 JST 喇叭口顶部净空"
+electrical:
+  voltage_v: "12V DC 端子 / USB-C (XIAO) / PH2.0"
+  interface: "XVF3800 + TLV320AIC3104 + TPA3139D2 (10W 4Ω)；24pin 0.5mm FPC 20cm 连接线性 4 麦板 (33mm spacing, 180°)"
+  weight_net_g: null
+  notes: "E2：core 与麦板均官方 STEP 合并展示装配（FPC 20cm 柔性，实际摆位自由）；孔位坐标为照片估读，紧配前复核。拾音孔在麦板 Logo 面，外罩需声学隔离喇叭腔。"
+kicad_footprint:
+  name: "Stand-alone core + linear mic array via 24pin 0.5mm FPC (no carrier PCB)"
+  pitch_mm: 0.5
+  notes: "core 4xM3；线性麦板 2xM3 (33mm spacing)。XIAO ESP32S3 预焊含于 core 官方 STEP。"
+model_3d:
+  id: "respeaker-flex-linear4-xiao"
+  glb: "seeed/respeaker-flex-linear4-xiao/respeaker-flex-linear4-xiao.glb"
+  meta: "seeed/respeaker-flex-linear4-xiao/respeaker-flex-linear4-xiao.meta.json"
+  bbox_zup_mm: [110.0, 77.2, 12.16]
+  glb_size_kb: 5492.56
+  glb_tris: 170572
+  source: "Seeed Studio Official STEP (convert_model.py normalized Z-Up -> glTF Y-Up)"
+active_face:
+  axis: "+Z"
+  kind: "microphone_array_pickup_face"
+  keep_unobstructed: true
+  note: "拾音孔在麦板 Logo 面"
+assembly:
+  type: "tethered_multi_part"
+  sub_parts:
+    - id: "core"
+      glb: "respeaker-flex-linear4-xiao__core.glb"
+      bbox_zup_mm: [70.5, 54.19, 12.16]
+      placement_mm: [0, 0, 0]
+    - id: "mic_array"
+      glb: "respeaker-flex-linear4-xiao__array.glb"
+      bbox_zup_mm: [110, 11, 2.97]
+      placement_mm: [0, 44.6, 0]
+  internal_harnesses:
+    - id: "FPC_24PIN"
+      pins: 24
+      pitch_mm: 0.5
+      length_mm: 200
+      ends: ["core.FPC_MIC_24P", "mic_array.ARRAY_FPC"]
+      note: "随附 20cm FPC；展示摆位为 core 顶缘外 12mm 间隙，实际摆位自由"

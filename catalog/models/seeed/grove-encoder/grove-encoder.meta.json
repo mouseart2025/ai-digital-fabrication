@@ -1,0 +1,99 @@
+{
+  "id": "grove-encoder",
+  "name": "Grove - Encoder",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "111020001",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": 12.0,
+  "bbox_zup_mm": [
+    24.0,
+    20.0,
+    26.6
+  ],
+  "bounds_zup_min_mm": [
+    -12.0,
+    -10.0,
+    -7.5
+  ],
+  "bounds_zup_max_mm": [
+    12.0,
+    10.0,
+    19.1
+  ],
+  "glb_size_kb": 25.59,
+  "glb_tris": 524,
+  "materials": 4,
+  "active_face": null,
+  "ports": [
+    {
+      "id": "GROVE_ENC",
+      "pos_mm": [
+        -10.0,
+        0.0,
+        -3.75
+      ],
+      "axis": "-X",
+      "dir": [
+        -1,
+        0,
+        0
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove",
+        "grove_4p"
+      ]
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.2,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        -10.0,
+        0.0
+      ],
+      [
+        10.0,
+        0.0
+      ]
+    ]
+  },
+  "compliance_status": "PASS",
+  "mechanical_outputs": [
+    {
+      "id": "ENCODER_SHAFT",
+      "kind": "rotary_shaft",
+      "origin_mm": [
+        0.0,
+        0.0,
+        19.1
+      ],
+      "axis": "+Z",
+      "shaft_diameter_mm": 6.0,
+      "interface": "round_shaft_with_flat",
+      "range_deg": [
+        0,
+        360
+      ],
+      "continuous": true,
+      "note": "增量式旋转编码器轴（带螺纹套+六角螺母），白色旋钮帽为随附配件、裸轴状态建模；detent 数官方未公开不编造",
+      "dir": [
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "included_accessories": [
+    "白色塑料旋钮帽（随附）"
+  ]
+}

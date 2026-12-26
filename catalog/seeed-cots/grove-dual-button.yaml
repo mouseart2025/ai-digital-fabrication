@@ -1,0 +1,59 @@
+id: "grove-dual-button"
+name: "Grove - Dual Button"
+sku: "111020103"
+source_url: "https://wiki.seeedstudio.com/Grove-Dual-Button/"
+verified_date: "2026-12-26"
+evidence_level: "E1_photo_proxy"
+accuracy_class: "functional_proxy_±1.5mm"
+envelope_mm:
+  length: 42.0
+  width: 23.94
+  height: 12.6
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 3
+  diameter_mm: 2.0
+  recommended_screw: "M2"
+  z_range_mm: [0.0, 1.6]
+  coords_mm:
+    - [-10.0, -10.0]
+    - [-10.0, 10.0]
+    - [20.0, 0.0]
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports: ["GROVE_BTN"]
+ports:
+  - id: "GROVE_BTN"
+    pos_mm: [-20.0, 0.0, 5.35]
+    axis: "-X"
+    pins: ["SIG1", "SIG2", "VCC", "GND"]
+    aliases: ["grove", "grove_4p"]
+electrical:
+  voltage: [3.0, 5.0]
+  interface: "Grove digital x2 (active LOW)"
+  i2c_address: null
+  weight_net_g: null
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: "seeed/grove-dual-button/grove-dual-button.glb"
+  meta: "seeed/grove-dual-button/grove-dual-button.meta.json"
+interaction:
+  buttons:
+    - id: "BTN1"
+      local_xy_mm: [-10.0, 0.0]
+      base_xy_mm: [12.0, 12.0]
+      cap_diameter_mm: 8.64
+      height_mm: 11.0
+      signal: "SIG1"
+      active: "LOW"
+      cap_color_shipped: "green"
+    - id: "BTN2"
+      local_xy_mm: [10.0, 0.0]
+      base_xy_mm: [12.0, 12.0]
+      cap_diameter_mm: 8.64
+      height_mm: 11.0
+      signal: "SIG2"
+      active: "LOW"
+      cap_color_shipped: "red"
+  note: "键帽可换（随附绿/红/蓝/黄四色），代理按出厂绿+红建模；键帽直径代理 8.64mm 相对实拍约 11.5mm 偏小 1.4mm/边，在 ±1.5mm 内"
+notes: "Wiki 规格 20x40mm、3-5V；官方未公开净重→null。标准 grove_1x2 三耳基座与实拍一致（左列上下两全耳+右缘中耳）。Grove 插座左短边水平朝 -X、正面。两键中心距 20mm。"

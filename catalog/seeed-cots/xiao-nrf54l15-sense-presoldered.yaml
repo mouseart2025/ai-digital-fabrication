@@ -1,0 +1,65 @@
+id: xiao-nrf54l15-sense-presoldered
+name: Seeed Studio XIAO nRF54L15 Sense (Pre-Soldered)
+sku: '114993697'
+verified_date: '2026-12-26'
+evidence_level: E2_cad_verified
+extends: bases/xiao-series-base.yaml
+envelope_mm:
+  length: 21.0
+  width: 17.8
+  thickness_pcb: 1.6
+  max_height_with_components: 4.8
+  usbc_protrusion_mm: 1.2
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: none (factory pre-soldered 2x7 2.54mm male headers, plug into breadboard or female sockets)
+  notes: 无独立安装孔；与未焊 Sense 版共享 PCBA 与外形。出厂已在底面焊接 2×7 2.54mm 公排针（针朝下）。
+    板载 6 轴 IMU (LSM6DS3TR-C) 与 PDM 麦克风 (MSM261DGT006)；内置 PMIC 支持锂电供电与电池电压采集。
+    SKU 114993697 由 Wiki SKU 集合支持；与标准预焊版共用 Bazaar 商品页 p-6499，页面默认显示标准预焊 SKU 114993696，
+    须切换 Sense 变体选购。
+connector_keepout:
+  type: USB-C
+  face: edge
+  orientation: rear_horizontal_flush
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 12.0
+  notes: USB-C 开孔宽 ≥11.0mm、高 ≥6.0mm，外侧预留 ≥18mm 胶壳直插净空；麦克风/IMU 贴板面勿压件，
+    麦克风孔位勿被外壳覆盖，板载天线区域须保持非金属净空。预焊排针增量：官方随附排针同规格（附件 SKU 102010490，
+    2.54mm 间距、针长 6mm、塑胶隔垫 2.43mm），塑胶隔垫贴 PCB 底面、针尖朝下，PCB 底面以下增加约 8.4mm（2.43+6.0，工程推算）；
+    面包板/母座插装须预留板底 ≥9mm 垂直净空，含顶部元件整机堆叠高度约 13mm。复用 GLB 为未焊排针裸板几何，不含排针。
+electrical:
+  voltage_v: 5V USB-C IN / 3.7V Li-ion BAT / 3.3V Logic (internal PMIC, battery voltage collection)
+  peak_current_ma: 待核验
+  interface: Nordic nRF54L15 Arm Cortex-M33 @128MHz + RISC-V FLPR coprocessor @128MHz, 1.5MB NVM
+    + 256KB RAM; BLE 6.0 (Channel Sounding) + NFC + Thread/Zigbee/Matter + Amazon Sidewalk
+    + proprietary 2.4GHz (4Mbps); 14-bit ADC, Global RTC, tamper detectors; 11x GPIO (D0-D10),
+    4x ADC (D0-D3), 1x I2C (D4/D5), 1x UART (D6/D7), 1x SPI (D8-D10); onboard 6-DOF IMU (LSM6DS3TR-C)
+    + PDM microphone (MSM261DGT006); battery read P1.13/AIN6_VBAT, enable P1.14/AIN7_VBAT (x2 divider)
+  recommended_trace_width_mm: 0.25
+  notes: Chip System OFF 0.6uA; board-level power consumption still being verified by Seeed - 待核验.
+    TX +8dBm / RX -96dBm; supply 3.7-5V; operating -40~105C. Nordic NCS / PlatformIO (Zephyr) only,
+    Arduino NOT supported. 与未焊 Sense 版 101991422 电气完全一致，仅排针焊接状态不同。
+kicad_footprint:
+  name: Mimosa:XIAO-2x7-2.54mm
+  standard_fallback: 2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical
+    (row_pitch=15.24mm)
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  drill_mm: 1.0
+  pad_mm: 1.7
+model_3d:
+  id: xiao-nrf54l15-sense
+  reuse_model_id: xiao-nrf54l15-sense
+  glb: seeed/xiao-nrf54l15-sense/xiao-nrf54l15-sense.glb
+  meta: seeed/xiao-nrf54l15-sense/xiao-nrf54l15-sense.meta.json
+  bbox_zup_mm:
+  - 17.79
+  - 23.28
+  - 4.76
+  glb_size_kb: 206.25
+  glb_tris: 11018
+  source: Seeed Studio Official GrabCAD (normalized Z-Up -> glTF Y-Up)
+  reuse_note: 复用未焊 Sense 版 E2_cad_verified GLB（SKU 101991422）；预焊版仅排针焊接状态不同。
+    GLB 不含底面朝下排针（约 +8.4mm 板底增量见 connector_keepout.notes）。
+source_url: https://www.seeedstudio.com/Seeed-Studio-XIAO-nRF54L15-Pre-Soldered-p-6499.html

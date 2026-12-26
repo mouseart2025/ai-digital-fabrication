@@ -1,0 +1,45 @@
+id: "grove-imu9dof-lcm20600"
+name: "Grove - IMU 9DOF (ICM20600 + AK09918)"
+sku: "101020585"
+source_url: "https://wiki.seeedstudio.com/Grove-IMU_9DOF-lcm20600+AK09918/"
+verified_date: "2026-12-26"
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 42.0
+  width: 23.94
+  height: 9.5
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 3
+  diameter_mm: 2.0
+  recommended_screw: M2
+  z_range_mm:
+  - 0.0
+  - 1.6
+  coords_mm:
+  -
+    - -10.0
+    - -10.0
+  -
+    - -10.0
+    - 10.0
+  -
+    - 20.0
+    - 0.0
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports:
+  - GROVE_I2C
+  - AUX_PAD
+electrical:
+  voltage: 3.3V / 5V
+  interface: I2C (SDA/SCL)
+  i2c_address: ICM20600 0x69默认/0x68改垫; AK09918 0x0C
+  peak_current_ma: null
+  protocol: I2C
+  weight_net_g: null
+kicad_footprint: Seeed_Grove_Module_Generic
+model_3d:
+  glb: "seeed/grove-imu9dof-lcm20600/grove-imu9dof-lcm20600.glb"
+  meta: "seeed/grove-imu9dof-lcm20600/grove-imu9dof-lcm20600.meta.json"
+notes: "背面 INT2/INT1/FSYNC/VCC_1.8V 焊盘(-Z)；安装远离磁铁/大电流，轴向按正面丝印。"

@@ -1,0 +1,279 @@
+{
+  "id": "xiao-stm32c5-presoldered",
+  "name": "Seeed Studio XIAO STM32C5 (Pre-Soldered)",
+  "vendor": "seeed",
+  "category": "module",
+  "sku": "100046902",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    23.85,
+    17.8,
+    13.3
+  ],
+  "bounds_zup_min_mm": [
+    -10.5,
+    -8.9,
+    -8.5
+  ],
+  "bounds_zup_max_mm": [
+    13.35,
+    8.9,
+    4.8
+  ],
+  "glb_size_kb": 34.82,
+  "glb_tris": 620,
+  "materials": 8,
+  "active_face": {
+    "kind": "none",
+    "normal": "+z",
+    "center_mm": [
+      0,
+      0,
+      1.6
+    ],
+    "size_mm": [
+      21,
+      17.8
+    ]
+  },
+  "ports": [
+    {
+      "id": "USB_C",
+      "pos_mm": [
+        9.6,
+        0.0,
+        3.2
+      ],
+      "axis": "+X",
+      "dir": [
+        1,
+        0,
+        0
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "D0",
+      "pos_mm": [
+        6.79,
+        7.62,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "kind": "castellated_pad"
+    },
+    {
+      "id": "D1",
+      "pos_mm": [
+        4.25,
+        7.62,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "kind": "castellated_pad"
+    },
+    {
+      "id": "D2",
+      "pos_mm": [
+        1.71,
+        7.62,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "kind": "castellated_pad"
+    },
+    {
+      "id": "D3",
+      "pos_mm": [
+        -0.83,
+        7.62,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "kind": "castellated_pad"
+    },
+    {
+      "id": "D4",
+      "pos_mm": [
+        -3.37,
+        7.62,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "kind": "castellated_pad"
+    },
+    {
+      "id": "D5",
+      "pos_mm": [
+        -5.91,
+        7.62,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "kind": "castellated_pad"
+    },
+    {
+      "id": "D6",
+      "pos_mm": [
+        -8.45,
+        7.62,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "kind": "castellated_pad"
+    },
+    {
+      "id": "5V",
+      "pos_mm": [
+        6.79,
+        -7.62,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "kind": "castellated_pad"
+    },
+    {
+      "id": "GND",
+      "pos_mm": [
+        4.25,
+        -7.62,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "kind": "castellated_pad"
+    },
+    {
+      "id": "3V3",
+      "pos_mm": [
+        1.71,
+        -7.62,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "kind": "castellated_pad"
+    },
+    {
+      "id": "D10",
+      "pos_mm": [
+        -0.83,
+        -7.62,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "kind": "castellated_pad"
+    },
+    {
+      "id": "D9",
+      "pos_mm": [
+        -3.37,
+        -7.62,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "kind": "castellated_pad"
+    },
+    {
+      "id": "D8",
+      "pos_mm": [
+        -5.91,
+        -7.62,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "kind": "castellated_pad"
+    },
+    {
+      "id": "D7",
+      "pos_mm": [
+        -8.45,
+        -7.62,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "kind": "castellated_pad"
+    }
+  ],
+  "mounting_holes": {
+    "dia_mm": 0.0,
+    "coords_mm": [],
+    "z_range_mm": [
+      0,
+      1.6
+    ],
+    "enabled": false
+  },
+  "compliance_status": "PASS"
+}

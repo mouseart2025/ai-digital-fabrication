@@ -1,0 +1,85 @@
+{
+  "id": "grove-vl53l0x-tof",
+  "name": "Grove - Time of Flight Distance Sensor (VL53L0X)",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "101020532",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    20.0,
+    20.0,
+    10.3
+  ],
+  "bounds_zup_min_mm": [
+    -10.0,
+    -10.0,
+    -1.0
+  ],
+  "bounds_zup_max_mm": [
+    10.0,
+    10.0,
+    9.3
+  ],
+  "glb_size_kb": 8.05,
+  "glb_tris": 96,
+  "materials": 4,
+  "active_face": {
+    "axis": "-Z",
+    "kind": "tof_optical_window",
+    "keep_unobstructed": true,
+    "aperture_hint_mm": [
+      4.4,
+      2.4
+    ],
+    "center_xy_mm": [
+      0.0,
+      0.0
+    ],
+    "z_mm": 0.0
+  },
+  "ports": [
+    {
+      "id": "GROVE_I2C",
+      "pos_mm": [
+        -3.2,
+        0.0,
+        9.3
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove",
+        "grove_4p",
+        "i2c"
+      ]
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.2,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        -10.0,
+        0.0
+      ],
+      [
+        10.0,
+        0.0
+      ]
+    ]
+  },
+  "compliance_status": "PASS"
+}

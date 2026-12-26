@@ -1,10 +1,10 @@
 {
   "id": "l76k-gnss-module-xiao",
   "category": "shield",
-  "sku": "",
+  "sku": "109100021",
   "source_file": "L76K GNSS Module for  XIAO v1.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/l76k-gnss-module-for-seeed-studio-xiao-1",
   "generated_at": "2026-12-17T23:36:17Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -130,9 +130,67 @@
     ],
     "unit_scale_applied": 1000.0
   },
-  "ports": [],
+  "ports": [
+    {
+      "id": "XIAO_HDR",
+      "label": "XIAO 2×7 Female Header (module stacks on XIAO)",
+      "kind": "gpio_header",
+      "pos_mm": [
+        5.5,
+        -15.48,
+        0.7
+      ],
+      "axis": "+z"
+    },
+    {
+      "id": "ANT_UFL",
+      "label": "U.FL Receptacle for Active GNSS Antenna (RF1.13 pigtail; sink current ≤5mA)",
+      "kind": "antenna_ipex",
+      "pos_mm": [
+        -3.2,
+        -17.58,
+        1.92
+      ],
+      "axis": "+z",
+      "corridor_mm": 10.0,
+      "aliases": [
+        "IPEX",
+        "UFL"
+      ]
+    }
+  ],
   "compliance": {
     "status": "PASS",
     "warnings": []
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "l76k-gnss-module-for-seeed-studio-xiao-1",
+  "raw_cad_archive": "grabcad_seeed_official/l76k-gnss-module-for-seeed-studio-xiao-1/l76k-gnss-module-for-seeed-studio-xiao-1.zip",
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 0.0,
+    "recommended_screw": "none (soldered XIAO header)",
+    "coords_mm": [],
+    "z_range_mm": [
+      0.02,
+      1.54
+    ],
+    "notes": "No standalone mounting holes; module mounts via soldered 2×7 2.54mm header. Optional rechargeable cell (Seiko MS621FE) pads on module underside."
+  },
+  "active_face": {
+    "axis": "+Z",
+    "kind": "antenna",
+    "aperture_hint_mm": [
+      25.04,
+      25.04
+    ],
+    "center_xy_mm": [
+      5.96,
+      11.79
+    ],
+    "z_mm": 8.07,
+    "keep_unobstructed": true,
+    "notes": "Active ceramic GNSS patch antenna (GPS L1 C/A 1575.42 / BDS B1 1561.098 / GLONASS L1 1602 MHz); face must keep sky view, no metal shielding above. 1PPS fix-status green LED on module board."
   }
 }

@@ -4,7 +4,7 @@
   "sku": "113991114",
   "source_file": "XIAO-ESP32S3 v3.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/seeed-studio-xiao-esp32s3-2",
   "generated_at": "2026-12-17T23:38:07Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -353,5 +353,9 @@
   "compliance": {
     "status": "PASS",
     "warnings": []
-  }
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "seeed-studio-xiao-esp32s3-2",
+  "raw_cad_archive": "grabcad_seeed_official/seeed-studio-xiao-esp32s3-2/seeed-studio-xiao-esp32s3-2.zip"
 }

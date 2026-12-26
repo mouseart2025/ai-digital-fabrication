@@ -4,7 +4,7 @@
   "sku": "",
   "source_file": "EN04_7.3inch.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/opendisplay-7-3-color-kit-casing-xiao-en04-epaper-board-7-3-full-color-epaper-display-1",
   "generated_at": "2026-12-17T23:37:52Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -137,5 +137,9 @@
       "GLB size 1758.99 KB exceeds 250 KB soft budget",
       "Triangle count 91368 exceeds 12000 soft budget"
     ]
-  }
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "opendisplay-7-3-color-kit-casing-xiao-en04-epaper-board-7-3-full-color-epaper-display-1",
+  "raw_cad_archive": "grabcad_seeed_official/opendisplay-7-3-color-kit-casing-xiao-en04-epaper-board-7-3-full-color-epaper-display-1/opendisplay-7-3-color-kit-casing-xiao-en04-epaper-board-7-3-full-color-epaper-display-1.zip"
 }

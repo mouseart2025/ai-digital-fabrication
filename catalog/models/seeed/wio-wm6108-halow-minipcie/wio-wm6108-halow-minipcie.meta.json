@@ -1,0 +1,58 @@
+{
+  "id": "wio-wm6108-halow-minipcie",
+  "name": "Wio-WM6108 Wi-Fi HaLow mini PCIe Module (Quectel FGH100M-H)",
+  "vendor": "seeed",
+  "category": "module",
+  "sku": "109990565",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    50.95,
+    30.0,
+    3.16
+  ],
+  "bounds_zup_min_mm": [
+    -25.48,
+    -15.0,
+    -0.16
+  ],
+  "bounds_zup_max_mm": [
+    25.48,
+    15.0,
+    3.0
+  ],
+  "glb_size_kb": 9.78,
+  "glb_tris": 148,
+  "materials": 4,
+  "active_face": {
+    "axis": "+Z",
+    "kind": "ufl_antenna_port_sub1ghz",
+    "keep_unobstructed": false,
+    "beam_hint_deg": null
+  },
+  "ports": [],
+  "mounting_holes": {
+    "type": "through_hole",
+    "count": 2,
+    "diameter_mm": 2.6,
+    "recommended_screw": "M2.5",
+    "z_range_mm": [
+      0.0,
+      1.0
+    ],
+    "coords_mm": [
+      [
+        -22.58,
+        -12.1
+      ],
+      [
+        -22.58,
+        12.1
+      ]
+    ],
+    "notes": "官方 KiCad PCB(Wio-WM6108_V30) CON_MINI_PCIE_A pad53/54：drill 2.6、pad 5×5，板心相对 (-22.58,±12.1)。"
+  },
+  "compliance_status": "PASS"
+}

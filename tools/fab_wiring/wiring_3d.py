@@ -186,8 +186,8 @@ def _tube_tris_along_polyline(
     return tris
 
 
-def _load_catalog_meta_ports(mod_layout: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """Auto-load calibrated `ports` from a model's `.meta.json` in `catalog/models/`."""
+def _load_catalog_meta_dict(mod_layout: dict[str, Any]) -> dict[str, Any]:
+    """Load full `.meta.json` dict for a model in `catalog/models/` if available."""
     model_slug = str(mod_layout.get("model") or "").strip()
     glb_path_str = str(mod_layout.get("glb") or "").strip()
     meta_candidates: list[Path] = []
@@ -210,26 +210,31 @@ def _load_catalog_meta_ports(mod_layout: dict[str, Any]) -> dict[str, dict[str, 
         meta_candidates.append(repo_root / "catalog" / "models" / "seeed" / model_slug / f"{model_slug}.meta.json")
         meta_candidates.append(repo_root / "catalog" / "models" / "generic" / model_slug / f"{model_slug}.meta.json")
         meta_candidates.append(repo_root / "catalog" / "models" / model_slug / f"{model_slug}.meta.json")
-
     for mp in meta_candidates:
         if mp.is_file():
             try:
                 data = json.loads(mp.read_text(encoding="utf-8"))
-                raw_ports = data.get("ports")
-                out: dict[str, dict[str, Any]] = {}
-                if isinstance(raw_ports, dict):
-                    for k, v in raw_ports.items():
-                        if isinstance(v, dict):
-                            out[str(k)] = v
-                elif isinstance(raw_ports, list):
-                    for item in raw_ports:
-                        if isinstance(item, dict) and item.get("id"):
-                            out[str(item["id"])] = item
-                if out:
-                    return out
+                if isinstance(data, dict):
+                    return data
             except Exception:
                 pass
     return {}
+
+
+def _load_catalog_meta_ports(mod_layout: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Auto-load calibrated `ports` from a model's `.meta.json` in `catalog/models/`."""
+    data = _load_catalog_meta_dict(mod_layout)
+    raw_ports = data.get("ports")
+    out: dict[str, dict[str, Any]] = {}
+    if isinstance(raw_ports, dict):
+        for k, v in raw_ports.items():
+            if isinstance(v, dict):
+                out[str(k)] = v
+    elif isinstance(raw_ports, list):
+        for item in raw_ports:
+            if isinstance(item, dict) and item.get("id"):
+                out[str(item["id"])] = item
+    return out
 
 
 def _resolve_port_world(
@@ -631,6 +636,80 @@ def compile_wiring_3d(manifest: dict[str, Any]) -> dict[str, Any]:
                 "color": "#111827",
             })
 
+    # Auto-expand tethered_multi_part companion sub-parts & internal harnesses (1 SKU -> N rigid bodies)
+    injected_internal_nets: list[dict[str, Any]] = []
+    expanded_parents: set[str] = set()
+    for m_out in list(modules_out):
+        if m_out.get("role") in ("mcu_daughter", "companion_part"):
+            continue
+        mid = m_out["id"]
+        ldef = mod_layout_map.get(mid) or {}
+        meta_full = _load_catalog_meta_dict(ldef)
+        if meta_full.get("assembly_type") != "tethered_multi_part":
+            continue
+        primary_slug = str(meta_full.get("id") or ldef.get("model") or "").strip()
+        slug_to_mid: dict[str, str] = {primary_slug: mid}
+        p_pos = ldef.get("position_mm") or [0.0, 0.0, 0.0]
+        for c_idx, comp_slug in enumerate(meta_full.get("companion_parts") or []):
+            comp_slug = str(comp_slug).strip()
+            if not comp_slug:
+                continue
+            suffix = comp_slug.split("__", 1)[1] if "__" in comp_slug else comp_slug
+            comp_mid = f"{mid}__{suffix.replace('-', '_')}"
+            slug_to_mid[comp_slug] = comp_mid
+            expanded_parents.add(mid)
+            if comp_mid in mod_layout_map:
+                for em in modules_out:
+                    if em["id"] == comp_mid:
+                        em["role"] = "companion_part"
+                        em["parent_module_id"] = mid
+                continue
+            comp_ldef: dict[str, Any] = {
+                "model": comp_slug,
+                "position_mm": [round(float(p_pos[0]), 2), round(float(p_pos[1]) - 30.0 * (c_idx + 1), 2), round(float(p_pos[2]), 2)],
+                "rotation_deg": [0.0, 0.0, 0.0],
+            }
+            comp_meta = _load_catalog_meta_dict(comp_ldef)
+            comp_ldef["_meta_ports"] = _load_catalog_meta_ports(comp_ldef)
+            mod_layout_map[comp_mid] = comp_ldef
+            all_mods[comp_mid] = {"name": str(comp_meta.get("name") or comp_slug), "side": "companion", "raw": {}}
+            modules_out.append({
+                "id": comp_mid,
+                "role": "companion_part",
+                "parent_module_id": mid,
+                "name": str(comp_meta.get("name") or comp_slug),
+                "subtitle": f"配套子件（隶属 {mid}，不重复计 BOM）",
+                "sku": str(comp_meta.get("sku") or m_out.get("sku") or ""),
+                "voltage": m_out.get("voltage", ""),
+                "port_label": "",
+                "model": comp_slug,
+                "glb": "",
+                "position_mm": comp_ldef["position_mm"],
+                "rotation_deg": comp_ldef["rotation_deg"],
+                "size_mm": comp_meta.get("bbox_zup_mm") or [18.0, 12.0, 5.8],
+                "color": "#047857",
+            })
+        for h in meta_full.get("internal_harnesses") or []:
+            if not isinstance(h, dict):
+                continue
+            h_from = str(h.get("from") or "").strip()
+            h_to = str(h.get("to") or "").strip()
+            if "." not in h_from or "." not in h_to:
+                continue
+            f_part, f_port = h_from.split(".", 1)
+            t_part, t_port = h_to.split(".", 1)
+            f_mid = slug_to_mid.get(f_part, f_part)
+            t_mid = slug_to_mid.get(t_part, t_part)
+            injected_internal_nets.append({
+                "from": f"{f_mid}.{f_port}",
+                "to": f"{t_mid}.{t_port}",
+                "kind": "uart",
+                "cable_type": str(h.get("cable_type") or "single"),
+                "label": f"{mid} 原装线束 ({f_port} -> {t_port})",
+                "included_in_sku": bool(h.get("included_in_sku", True)),
+                "max_length_mm": float(h["max_length_mm"]) if h.get("max_length_mm") is not None else None,
+            })
+
     wires_out: list[dict[str, Any]] = []
     pin_counter: dict[str, int] = {}
     lift_mm = float(layout_3d.get("cable_lift_mm", 18.0))
@@ -656,9 +735,10 @@ def compile_wiring_3d(manifest: dict[str, Any]) -> dict[str, Any]:
 
     avoidance_reroutes = 0
     unresolved_collisions: list[dict[str, Any]] = []
+    harness_reach_warnings: list[dict[str, Any]] = []
     min_bend_mm = 999.0
 
-    raw_nets = manifest.get("harnesses_3d") or manifest.get("nets") or []
+    raw_nets = list(manifest.get("harnesses_3d") or manifest.get("nets") or []) + injected_internal_nets
     for n_idx, net in enumerate(raw_nets):
         src = str(net.get("from", "")).strip()
         dst = str(net.get("to", "")).strip()
@@ -792,7 +872,7 @@ def compile_wiring_3d(manifest: dict[str, Any]) -> dict[str, Any]:
                 math.sqrt(sum((w_pts[k + 1][j] - w_pts[k][j]) ** 2 for j in range(3)))
                 for k in range(len(w_pts) - 1)
             )
-            wires_out.append({
+            wire_rec: dict[str, Any] = {
                 "id": f"wire-{n_idx}",
                 "net": net_key,
                 "from_module": m1,
@@ -804,14 +884,28 @@ def compile_wiring_3d(manifest: dict[str, Any]) -> dict[str, Any]:
                 "radius_mm": 0.65 if kind in ("5v", "3v3", "gnd") else 0.50,
                 "points_mm": w_pts,
                 "length_mm": round(length, 1),
-            })
+            }
+            if net.get("included_in_sku"):
+                wire_rec["included_in_sku"] = True
+            max_len = net.get("max_length_mm")
+            if max_len is not None:
+                wire_rec["max_length_mm"] = float(max_len)
+                if round(length, 1) > float(max_len):
+                    harness_reach_warnings.append({
+                        "code": "HARNESS-REACH-01",
+                        "net": net_key,
+                        "length_mm": round(length, 1),
+                        "max_length_mm": float(max_len),
+                        "message": f"原装线束超长：{net_key} 走线 {round(length, 1)} mm > 原装线长 {float(max_len)} mm",
+                    })
+            wires_out.append(wire_rec)
 
     # Synthesize single-source peripheral wiring cards, legend & 5V load notice
     has_grove = any(w.get("cable_type") == "grove_4pin" for w in wires_out)
     has_5v_load = any(w.get("kind") == "5v" for w in wires_out)
     cards_out: list[dict[str, Any]] = []
     for mod in modules_out:
-        if mod["role"] in ("mcu", "mcu_daughter"):
+        if mod["role"] in ("mcu", "mcu_daughter", "companion_part"):
             continue
         mid = mod["id"]
         recs = mod_net_records.get(mid, [])
@@ -909,6 +1003,8 @@ def compile_wiring_3d(manifest: dict[str, Any]) -> dict[str, Any]:
             "module_overlaps": mod_overlaps,
             "port_conflict_count": len(port_conflicts),
             "port_conflicts": port_conflicts,
+            "harness_reach_warning_count": len(harness_reach_warnings),
+            "harness_reach_warnings": harness_reach_warnings,
             "min_bend_radius_mm": round(min_bend_mm, 2) if wires_out else 999.0,
         },
         "summary": {

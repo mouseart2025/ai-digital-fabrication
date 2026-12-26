@@ -1,0 +1,419 @@
+{
+  "id": "grove-beginner-kit-for-arduino",
+  "name": "Grove Beginner Kit for Arduino (All-in-One Breakaway Board, 10 Modules + Lotus)",
+  "vendor": "seeed",
+  "category": "kit",
+  "sku": "110061162",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "kicad_pcb_exact_±0.2mm",
+  "assembly_role": "standalone",
+  "weight_net_g": 110.0,
+  "bbox_zup_mm": [
+    176.9,
+    116.37,
+    18.8
+  ],
+  "bounds_zup_min_mm": [
+    -88.45,
+    -58.19,
+    0.0
+  ],
+  "bounds_zup_max_mm": [
+    88.45,
+    58.18,
+    18.8
+  ],
+  "glb_size_kb": 120.96,
+  "glb_tris": 2304,
+  "materials": 12,
+  "active_face": {
+    "axis": "+Z",
+    "kind": "all_in_one_education_panel",
+    "keep_unobstructed": true,
+    "note": "Exact coordinates extracted from official Grove Beginner Kit for Arduino V2.5.kicad_pcb (2025-11-11). All 22 Grove sockets (12 Lotus + 10 modules) and USB-C port are calibrated."
+  },
+  "ports": [
+    {
+      "id": "USB_C",
+      "pos_mm": [
+        -3.42,
+        -35.2,
+        3.2
+      ],
+      "axis": "-Y",
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "LOTUS_UART",
+      "pos_mm": [
+        -13.83,
+        18.05,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "x"
+    },
+    {
+      "id": "LOTUS_D2",
+      "pos_mm": [
+        -13.83,
+        5.98,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "x"
+    },
+    {
+      "id": "LOTUS_D3",
+      "pos_mm": [
+        -13.83,
+        -6.08,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "x"
+    },
+    {
+      "id": "LOTUS_D4",
+      "pos_mm": [
+        -13.83,
+        -18.15,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "x"
+    },
+    {
+      "id": "LOTUS_D5",
+      "pos_mm": [
+        0.14,
+        18.05,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "x"
+    },
+    {
+      "id": "LOTUS_D6",
+      "pos_mm": [
+        0.14,
+        5.98,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "x"
+    },
+    {
+      "id": "LOTUS_D7",
+      "pos_mm": [
+        0.14,
+        -6.08,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "x"
+    },
+    {
+      "id": "LOTUS_A6",
+      "pos_mm": [
+        0.14,
+        -18.15,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "x"
+    },
+    {
+      "id": "LOTUS_I2C_1",
+      "pos_mm": [
+        14.11,
+        18.05,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "x"
+    },
+    {
+      "id": "LOTUS_I2C_2",
+      "pos_mm": [
+        14.11,
+        5.98,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "x"
+    },
+    {
+      "id": "LOTUS_A0",
+      "pos_mm": [
+        14.11,
+        -6.08,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "x"
+    },
+    {
+      "id": "LOTUS_A2",
+      "pos_mm": [
+        14.11,
+        -18.15,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "x"
+    },
+    {
+      "id": "MOD_LED_GROVE",
+      "pos_mm": [
+        -64.19,
+        30.75,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "MOD_BUZZER_GROVE",
+      "pos_mm": [
+        -40.92,
+        30.84,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "MOD_OLED_GROVE",
+      "pos_mm": [
+        -41.39,
+        -3.03,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "MOD_BUTTON_GROVE",
+      "pos_mm": [
+        -64.0,
+        -35.93,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "MOD_ROTARY_GROVE",
+      "pos_mm": [
+        -40.76,
+        -36.05,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "MOD_LIGHT_GROVE",
+      "pos_mm": [
+        40.9,
+        30.88,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "MOD_SOUND_GROVE",
+      "pos_mm": [
+        64.14,
+        30.88,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "MOD_DHT20_GROVE",
+      "pos_mm": [
+        41.41,
+        -2.91,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "MOD_BARO_GROVE",
+      "pos_mm": [
+        40.9,
+        -35.8,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "MOD_ACCEL_GROVE",
+      "pos_mm": [
+        64.14,
+        -35.8,
+        7.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 3.05,
+    "recommended_screw": "M3",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        -83.05,
+        53.03
+      ],
+      [
+        83.64,
+        53.03
+      ],
+      [
+        -83.05,
+        -53.07
+      ],
+      [
+        -38.15,
+        -53.07
+      ],
+      [
+        38.64,
+        -53.07
+      ],
+      [
+        83.63,
+        -53.07
+      ]
+    ],
+    "note": "Outer breakaway frame uses 6x M3 (exact KiCad V2.5 drill=3.048mm / 120mil), distinct from standard Grove module M2 (2.0mm) half-moon ear holes."
+  },
+  "compliance_status": "PASS"
+}

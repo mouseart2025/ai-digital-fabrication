@@ -1,0 +1,56 @@
+id: mr24bsd1-sleep-breathing
+name: MR24BSD1 24GHz mmWave Sleep Breathing Monitoring Module
+sku: '101990885'
+source_url: https://wiki.seeedstudio.com/Radar_MR24BSD1/
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 46.0
+  width: 27.5
+  thickness_pcb: 1.6
+  max_height_with_components: 8.0
+  notes: '官方数据手册机械图: 板框≤46×27.5×5mm(5mm 为板体封装高, 不含背针). 正面左右奶油色贴片天线阵+中央 MCU/RF IC; 背面两组 PH2.0 双排针, 背针伸出按机械图 PA=3.8/5 取 5.0mm → 含针总高 8.0mm(与 GLB bbox 对齐). 矩形裸板无安装孔. 雷达罩/外壳天线面必须非金属、低介电损耗.'
+mounting_holes:
+  count: 0
+  diameter_mm: 0.0
+  recommended_screw: none
+  z_range_mm: [0.0, 1.6]
+  coords_mm: []
+  notes: 官方机械图与正/背实拍均无安装孔; 靠外壳卡槽或双面胶固定. TODO_VERIFY 实物复核.
+connector_keepout:
+  type: 2x PH2.0 双排针 (3x2 + 4x2), 背面 -Z
+  orientation: connectors_minus_z
+  face: rear
+  plug_and_bend_clearance_mm: 12.0
+  clearance_mm: 12.0
+  notes: 'J1=5V/GND/RX/TX/S1(有人)/S2(活动) @(-12,0); J2=3V3/GND/SL/SD(保留)/GP1–GP4 @(12,0); 间距 2.0mm(数据手册 PITCH 2.0MM). 排线/弯折净空≥12mm; 背针侧堆叠净空≥6mm. 排针 XY 依背照估读±1.5mm. +Z 天线面禁金属/遮挡.'
+electrical:
+  voltage_v: 5V typ (4.5–6V), 纹波≤100mV
+  peak_current_ma: 100 (数据手册 ICC max 90–100mA; 浪涌峰值官方未公布)
+  interface: UART 9600, 3.3V 电平; S1 有人/无人, S2 静止/活动; 24.0–24.25GHz
+  recommended_trace_width_mm: 0.5
+  notes: '睡眠监测≤2.75m, 呼吸≤1.5m(胸距 0.5–1.5m); 波束 40°H×40°V 窄波束. 仅顶装/斜装, 挂高≤2.75m, 波束中心对准人体胸/背. 净重官方未公布→NET_WEIGHT_TODO.'
+kicad_footprint:
+  name: Seeed_mmWave:MR24BSD1_PH2.0_3x2_4x2
+  standard_fallback: Connector_PinHeader_2.00mm:PinHeader_2x03_P2.00mm_Vertical + PinHeader_2x04_P2.00mm_Vertical (双排, 排距 2.0mm)
+  pitch_mm: 2.0
+  row_spacing_mm: 2.0
+  notes: 官方无 STEP/封装库; 依数据手册 PITCH 2.0MM 的功能代理封装.
+active_face:
+  kind: radar_tx_rx
+  normal: +z
+  center: [0, 0, 3.0]
+  size: [40, 23]
+  note: 24GHz 贴片天线阵朝 +Z; 波束 40°H×40°V
+antenna_keepout:
+  antenna_region:
+    center_mm: [0, 0, 3.0]
+    size_mm: [44, 25, 6]
+    rule: 天线正面及上方禁金属/遮挡; 雷达罩需非金属低介电损耗
+  radome_note: 外壳/雷达罩引入介电损耗与波束畸变; 睡眠场景仅顶装/斜装且挂高≤2.75m
+model_3d:
+  id: mr24bsd1-sleep-breathing
+  glb: seeed/mr24bsd1-sleep-breathing/mr24bsd1-sleep-breathing.glb
+  meta: seeed/mr24bsd1-sleep-breathing/mr24bsd1-sleep-breathing.meta.json
+  bbox_zup_mm: [46.0, 27.5, 8.0]
+  source: 官方数据手册机械图+正/背实拍标定功能代理 (E1_photo_proxy, ±1.5mm)

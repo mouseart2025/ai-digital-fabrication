@@ -1,0 +1,109 @@
+{
+  "id": "grove-ads1115-adc",
+  "name": "Grove 16-bit ADC (ADS1115)",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "109020041",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    42.0,
+    23.94,
+    11.56
+  ],
+  "bounds_zup_min_mm": [
+    -20.0,
+    -11.97,
+    -0.36
+  ],
+  "bounds_zup_max_mm": [
+    22.0,
+    11.97,
+    11.2
+  ],
+  "glb_size_kb": 30.83,
+  "glb_tris": 600,
+  "materials": 5,
+  "active_face": null,
+  "ports": [
+    {
+      "id": "GROVE_I2C",
+      "pos_mm": [
+        -16.0,
+        0.0,
+        9.3
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove",
+        "i2c"
+      ]
+    },
+    {
+      "id": "GROVE_ANALOG",
+      "pos_mm": [
+        16.0,
+        0.0,
+        9.3
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove",
+        "grove_4p"
+      ]
+    },
+    {
+      "id": "AIN_TERMINAL",
+      "pos_mm": [
+        0.0,
+        -10.0,
+        6.35
+      ],
+      "axis": "-Y",
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "pin_axis": "x"
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        -10.0,
+        -10.0
+      ],
+      [
+        -10.0,
+        10.0
+      ],
+      [
+        20.0,
+        0.0
+      ]
+    ]
+  },
+  "compliance_status": "PASS"
+}

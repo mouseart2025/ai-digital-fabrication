@@ -1,0 +1,54 @@
+id: epaper-driver-board-xiao
+name: "Seeed Studio ePaper Driver Board for XIAO (24-pin FPC + JST BAT + power switch)"
+sku: "114993558"
+source_url: https://wiki.seeedstudio.com/xiao_eink_expansion_board_v2/
+verified_date: "2026-12-26"
+evidence_level: E2_cad_verified
+
+envelope_mm:
+  length: 42.0
+  width: 25.79
+  thickness_pcb: 1.6
+  max_height_with_components: 7.91
+  notes: "官方 STEP 实测包络 42.0×25.79×7.91mm；板载 24-pin 0.5mm top-contact FPC、ETA9740 充电 IC、JST 2.0mm 2-pin 电池座与电源拨动开关。"
+
+mounting_holes:
+  pitch_mm: 17.6
+  diameter_mm: 2.0
+  recommended_screw: M2
+  coords_mm:
+  - [-11.0, -19.3]
+  - [10.3, -19.3]
+  - [-11.0, -1.7]
+  - [10.3, -1.7]
+  z_range_mm: [0.0, 1.6]
+  notes: "4× Ø2.0mm 安装孔由官方 STEP 截面环提取；板边有缺口定位。"
+
+connector_keepout:
+  type: "24-pin 0.5mm FPC + JST 2.0mm 2-pin BAT + slide power switch + XIAO 2×7 header"
+  orientation: "FPC edge (-Y) / switch side (+X) / header bottom (-Z)"
+  face: "edge"
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 12.0
+  notes: "FPC 排线朝 -Y 拔出，须留 ≥2.0mm 最小弯折半径；JST 电池线与侧壁开关拨柱须对齐；XIAO 从排母下方插入。"
+
+electrical:
+  voltage_v: "3.7V Li-Po (JST 2.0mm) / 3.3V logic via XIAO header"
+  peak_current_ma: 待核验
+  interface: "SPI ePaper: RST=D0, CS=D1, DC=D3, BUSY=D2, SCK=D8, MOSI=D10, 3V3, GND; extension IO breakout"
+  recommended_trace_width_mm: 0.25
+  notes: "充电 IC ETA9740；电池经板载开关接入。峰值电流官方资料未给出，标待核验。"
+
+kicad_footprint:
+  name: "Seeed_XIAO:XIAO_Shield_FemaleHeader_2x7"
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  drill_mm: 1.0
+  notes: "2×7 2.54mm female header mates to pre-soldered XIAO; 24-pin 0.5mm FPC top-contact."
+
+model_3d:
+  id: epaper-driver-board-xiao
+  glb: seeed/epaper-driver-board-xiao/epaper-driver-board-xiao.glb
+  meta: seeed/epaper-driver-board-xiao/epaper-driver-board-xiao.meta.json
+  bbox_zup_mm: [25.79, 42.0, 7.91]
+  source: "Seeed Studio Official GrabCAD STEP (E2_cad_verified)"

@@ -1,0 +1,111 @@
+{
+  "id": "grove-smart-ir-gesture",
+  "name": "Grove Smart IR Gesture Sensor (PAJ7660)",
+  "vendor": "seeed",
+  "category": "module",
+  "sku": "101991067",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    46.0,
+    21.0,
+    17.6
+  ],
+  "bounds_zup_min_mm": [
+    -21.5,
+    -10.5,
+    -8.5
+  ],
+  "bounds_zup_max_mm": [
+    24.5,
+    10.5,
+    9.1
+  ],
+  "glb_size_kb": 24.05,
+  "glb_tris": 408,
+  "materials": 8,
+  "active_face": {
+    "kind": "ir_camera_window",
+    "normal": "+z",
+    "center_mm": [
+      0,
+      0,
+      5.1
+    ],
+    "size_mm": [
+      9,
+      9
+    ],
+    "note": "IR相机光学窗朝+Z; 2 IR LED照明同侧"
+  },
+  "ports": [
+    {
+      "id": "GROVE_IIC",
+      "pos_mm": [
+        24.5,
+        0.0,
+        5.35
+      ],
+      "axis": "+X",
+      "dir": [
+        1,
+        0,
+        0
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove",
+        "grove_4p"
+      ]
+    },
+    {
+      "id": "USB_C",
+      "pos_mm": [
+        20.0,
+        0.0,
+        -1.6
+      ],
+      "axis": "+X",
+      "dir": [
+        1,
+        0,
+        0
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "XIAO_SPI",
+      "pos_mm": [
+        0,
+        0,
+        -8.5
+      ],
+      "axis": "-Z",
+      "dir": [
+        0,
+        0,
+        -1
+      ],
+      "kind": "connector",
+      "note": "背面2x7母座SPI/I2C接口"
+    }
+  ],
+  "mounting_holes": {
+    "dia_mm": 3.2,
+    "coords_mm": [
+      [
+        -19.0,
+        0.0
+      ]
+    ],
+    "z_range_mm": [
+      0,
+      1.6
+    ],
+    "pattern": "grove_ear",
+    "enabled": true
+  },
+  "compliance_status": "PASS"
+}

@@ -1,0 +1,60 @@
+id: "grove-mp3-v3"
+name: "Grove MP3 Player v3"
+sku: "107020069"
+source_url: "https://wiki.seeedstudio.com/Grove-MP3-v3/"
+verified_date: "2026-12-26"
+evidence_level: "E1_photo_proxy"
+accuracy_class: "functional_proxy_±1.5mm"
+envelope_mm:
+  length: 42.0
+  width: 23.94
+  height: 11.1
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 3
+  diameter_mm: 2.0
+  recommended_screw: "M2"
+  z_range_mm: [0.0, 1.6]
+  coords_mm:
+    - [-10.0, -10.0]
+    - [-10.0, 10.0]
+    - [20.0, 0.0]
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports: ["GROVE_UART", "AUDIO_3V5", "SPK_JST", "MICROSD"]
+ports:
+  - id: "GROVE_UART"
+    pos_mm: [16.0, 0.0, 9.3]
+    axis: "+Z"
+    pins: ["VCC", "GND", "RX", "TX"]
+    aliases: ["grove", "uart"]
+  - id: "AUDIO_3V5"
+    pos_mm: [-19.75, 0.0, 4.2]
+    axis: "-X"
+    pins: ["L", "R", "GND"]
+  - id: "SPK_JST"
+    pos_mm: [-18.25, 6.0, 3.7]
+    axis: "-X"
+    pins: ["SPK+", "SPK-"]
+  - id: "MICROSD"
+    pos_mm: [9.0, 0.0, -0.9]
+    axis: "+X"
+    pins: ["TF_CARD"]
+electrical:
+  voltage: [3.3, 5.0]
+  interface: "UART (WT2003S, Seeed Arduino library SoftwareSerial)"
+  i2c_address: null
+  weight_net_g: null
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: "seeed/grove-mp3-v3/grove-mp3-v3.glb"
+  meta: "seeed/grove-mp3-v3/grove-mp3-v3.meta.json"
+interaction:
+  buttons:
+    - id: "PLAY_PAUSE"
+      local_xy_mm: [-16.0, -6.0]
+      diameter_mm: 5.0
+      height_mm: 3.0
+      function: "play/pause"
+notes: "Wiki 尺寸 20x40mm。正面：右端 Grove 竖插、左短边 3.5mm 音频座、左上 JST2.0 喇叭口、左下播放/暂停键；背面中部 microSD 卡槽，插卡方向朝 +X（Grove 端，背面照片开口方向；与正面插座不同面不冲突）。官方未公开净重→null。"
+doc_hygiene_issues: ["Wiki 规格表写 Interface I2C(0x36 fixed)，但硬件总览标注 Grove UART Connector 且官方库用 SoftwareSerial UART——表与图/库冲突，按 P2 实拍标注建模为 UART"]

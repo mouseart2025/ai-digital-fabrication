@@ -1,0 +1,138 @@
+{
+  "id": "xiao-bus-servo-adapter",
+  "name": "XIAO Bus Servo Adapter",
+  "vendor": "seeed",
+  "category": "module",
+  "sku": "114993612",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    25.48,
+    44.84,
+    14.7
+  ],
+  "bounds_zup_min_mm": [
+    -12.74,
+    -23.0,
+    0.0
+  ],
+  "bounds_zup_max_mm": [
+    12.74,
+    21.84,
+    14.7
+  ],
+  "glb_size_kb": 8.7,
+  "glb_tris": 96,
+  "materials": 5,
+  "active_face": {
+    "kind": "none",
+    "normal": "+z",
+    "center_mm": [
+      0,
+      0,
+      1.6
+    ],
+    "size_mm": [
+      25.48,
+      43.68
+    ]
+  },
+  "ports": [
+    {
+      "id": "PWR_DC",
+      "pos_mm": [
+        -4.76,
+        -23.0,
+        6.35
+      ],
+      "axis": "-Y",
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "pin_axis": "x"
+    },
+    {
+      "id": "SERVO_BUS",
+      "pos_mm": [
+        4.76,
+        -20.75,
+        3.7
+      ],
+      "axis": "-Y",
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "pin_axis": "x"
+    },
+    {
+      "id": "XIAO_SOCKET",
+      "pos_mm": [
+        0,
+        2,
+        10.1
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "kind": "connector",
+      "note": "XIAO 2x7母座(预装ESP32-C3)"
+    }
+  ],
+  "mounting_holes": {
+    "dia_mm": 2.5,
+    "coords_mm": [
+      [
+        -9.5,
+        -18.5
+      ],
+      [
+        9.5,
+        -18.5
+      ],
+      [
+        9.5,
+        18.5
+      ],
+      [
+        -9.5,
+        18.5
+      ]
+    ],
+    "z_range_mm": [
+      0,
+      1.6
+    ],
+    "pattern": "rect_4",
+    "enabled": true
+  },
+  "compliance_status": "PASS",
+  "included_accessories": [
+    {
+      "name": "3D printed case top",
+      "url": "https://files.seeedstudio.com/wiki/bus_servo_driver_board/xiao_bus_servo_adapter_top.stl",
+      "bbox_mm": [
+        31,
+        48.5,
+        20
+      ]
+    },
+    {
+      "name": "3D printed case bottom",
+      "url": "https://files.seeedstudio.com/wiki/bus_servo_driver_board/xiao_bus_servo_adapter_bottom.stl",
+      "bbox_mm": [
+        46,
+        48.5,
+        4
+      ]
+    }
+  ]
+}

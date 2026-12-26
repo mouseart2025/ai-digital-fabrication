@@ -1,0 +1,54 @@
+id: wi-fi-halow-module-xiao
+name: "Seeed Studio Wio-WM6108 Wi-Fi HaLow Module for XIAO (Quectel FGH100M-H)"
+sku: "109100041"
+source_url: https://wiki.seeedstudio.com/getting_started_with_wifi_halow_module_for_xiao/
+verified_date: "2026-12-26"
+evidence_level: E2_cad_verified
+
+envelope_mm:
+  length: 42.0
+  width: 25.0
+  thickness_pcb: 1.6
+  max_height_with_components: 7.64
+  notes: "官方 STEP 实测包络 42.0×25.0×7.64mm；板载 FGH100M-H RF 模组屏蔽罩与 IPEX 座，外接天线需另配 SMA-to-IPEX 线缆。"
+
+mounting_holes:
+  pitch_mm: 17.6
+  diameter_mm: 2.0
+  recommended_screw: M2
+  coords_mm:
+  - [-10.6, -19.2]
+  - [10.7, -19.3]
+  - [-10.6, -1.6]
+  - [10.6, -1.6]
+  z_range_mm: [0.0, 1.6]
+  notes: "4× Ø2.0mm 安装孔由官方 STEP 截面环提取；孔位坐标以 PCB 几何中心为原点。"
+
+connector_keepout:
+  type: "XIAO 2×7 2.54mm female header + 1× IPEX/U.FL antenna socket"
+  orientation: "header bottom (-Z) / antenna socket top (+Z)"
+  face: "top_and_bottom"
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 18.0
+  notes: "XIAO 主控从排母下方 (-Z) 插入；IPEX 外置天线座上方预留 ≥18mm 拔插与线缆弯折净空，天线对应区域外壳须非金属净空。"
+
+electrical:
+  voltage_v: "3.3V digital rail / 5.0V RF front-end rail (both required)"
+  peak_current_ma: 待核验
+  interface: "IEEE 802.11ah Wi-Fi HaLow (Sub-1GHz, 902-928MHz US band); SPI to XIAO (D0/D1/D2/D3/D8/D10/3V3/GND/5V)"
+  recommended_trace_width_mm: 0.25
+  notes: "仅接 3.3V 可加载固件与接收，但无法满功率发射；工作电流官方资料 TBD。区域码限定 US (North America)。"
+
+kicad_footprint:
+  name: "Seeed_XIAO:XIAO_Shield_FemaleHeader_2x7"
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  drill_mm: 1.0
+  notes: "Carrier shield board mates to pre-soldered XIAO via 2×7 2.54mm female header."
+
+model_3d:
+  id: wi-fi-halow-module-xiao
+  glb: seeed/wi-fi-halow-module-xiao/wi-fi-halow-module-xiao.glb
+  meta: seeed/wi-fi-halow-module-xiao/wi-fi-halow-module-xiao.meta.json
+  bbox_zup_mm: [25.0, 42.0, 7.64]
+  source: "Seeed Studio Official GrabCAD STEP (E2_cad_verified)"

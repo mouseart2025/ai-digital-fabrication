@@ -1,0 +1,54 @@
+id: "grove-sgp30"
+name: "Grove - VOC and eCO2 Gas Sensor (SGP30)"
+sku: "101020512"
+source_url: "https://wiki.seeedstudio.com/Grove-VOC_and_eCO2_Gas_Sensor-SGP30/"
+verified_date: "2026-12-26"
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 42.0
+  width: 23.94
+  height: 9.3
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 3
+  diameter_mm: 2.0
+  recommended_screw: M2
+  z_range_mm:
+  - 0.0
+  - 1.6
+  coords_mm:
+  -
+    - -10.0
+    - -10.0
+  -
+    - -10.0
+    - 10.0
+  -
+    - 20.0
+    - 0.0
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports:
+  - GROVE_I2C
+electrical:
+  voltage: 3.3V / 5V
+  interface: I2C (SDA/SCL)
+  i2c_address: 0x58 固定
+  peak_current_ma: null
+  protocol: I2C
+  weight_net_g: null
+kicad_footprint: Seeed_Grove_Module_Generic
+model_3d:
+  glb: "seeed/grove-sgp30/grove-sgp30.glb"
+  meta: "seeed/grove-sgp30/grove-sgp30.meta.json"
+notes: 片内1.8V+电平转换；模块电流 Wiki 未公布(留空)；气体交换膜+Z 不可堵。
+active_face:
+  axis: +Z
+  kind: gas_membrane_window
+  keep_unobstructed: true
+  aperture_hint_mm:
+  - 4.0
+  - 4.0
+  center_xy_mm:
+  - 7.9
+  - 0.0

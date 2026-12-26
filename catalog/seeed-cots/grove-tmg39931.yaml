@@ -1,0 +1,54 @@
+id: "grove-tmg39931"
+name: "Grove - Light, Gesture, Color and Proximity Sensor (TMG39931)"
+sku: "101020580"
+source_url: "https://wiki.seeedstudio.com/Grove-Light-Gesture-Color-Proximity_Sensor-TMG39931/"
+verified_date: "2026-12-26"
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 42.0
+  width: 23.94
+  height: 9.3
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 3
+  diameter_mm: 2.0
+  recommended_screw: M2
+  z_range_mm:
+  - 0.0
+  - 1.6
+  coords_mm:
+  -
+    - -10.0
+    - -10.0
+  -
+    - -10.0
+    - 10.0
+  -
+    - 20.0
+    - 0.0
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports:
+  - GROVE_I2C
+electrical:
+  voltage: 3.3V / 5V
+  interface: I2C (SDA/SCL)
+  i2c_address: "0x39"
+  peak_current_ma: null
+  protocol: I2C
+  weight_net_g: null
+kicad_footprint: Seeed_Grove_Module_Generic
+model_3d:
+  glb: "seeed/grove-tmg39931/grove-tmg39931.glb"
+  meta: "seeed/grove-tmg39931/grove-tmg39931.meta.json"
+notes: 光学窗+Z 须外露/深色玻璃隔离红外串扰；INT 焊盘正面。
+active_face:
+  axis: +Z
+  kind: optical_window
+  keep_unobstructed: true
+  aperture_hint_mm:
+  - 4.0
+  - 2.4
+  center_xy_mm:
+  - 13.0
+  - 0.0

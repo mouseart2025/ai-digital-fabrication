@@ -6,8 +6,8 @@ verified_date: 2026-12-26
 evidence_level: E1_photo_proxy
 envelope_mm:
   length: 100.0
-  width: 102.08
-  height: 12.2
+  width: 102.75
+  height: 8.9
   thickness_pcb: 1.6
 mounting_holes:
   count: 0

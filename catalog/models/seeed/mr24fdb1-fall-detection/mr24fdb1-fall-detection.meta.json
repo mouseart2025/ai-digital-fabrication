@@ -1,0 +1,69 @@
+{
+  "id": "mr24fdb1-fall-detection",
+  "name": "MR24FDB1 24GHz mmWave Fall Detection Module",
+  "vendor": "seeed",
+  "category": "module",
+  "sku": "101990884",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    35.0,
+    30.0,
+    8.0
+  ],
+  "bounds_zup_min_mm": [
+    -17.5,
+    -15.0,
+    -5.0
+  ],
+  "bounds_zup_max_mm": [
+    17.5,
+    15.0,
+    3.0
+  ],
+  "glb_size_kb": 9.2,
+  "glb_tris": 108,
+  "materials": 5,
+  "active_face": {
+    "axis": "+Z",
+    "kind": "mmwave_patch_antenna_24ghz",
+    "keep_unobstructed": true,
+    "beam_hint_deg": {
+      "horizontal": 90,
+      "vertical": 60
+    }
+  },
+  "ports": [],
+  "mounting_holes": {
+    "type": "through_hole",
+    "count": 4,
+    "diameter_mm": 2.2,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        -15.5,
+        -13.0
+      ],
+      [
+        15.5,
+        -13.0
+      ],
+      [
+        -15.5,
+        13.0
+      ],
+      [
+        15.5,
+        13.0
+      ]
+    ],
+    "notes": "四角金属化孔依实拍；孔距按同族 R60A/Lite 机械图 26×31 旋转推定(35×30 板)，TODO_VERIFY 以 MR24FDB1 机械图复核。"
+  },
+  "compliance_status": "PASS"
+}

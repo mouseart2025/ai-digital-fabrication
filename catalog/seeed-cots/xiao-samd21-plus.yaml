@@ -1,0 +1,60 @@
+id: xiao-samd21-plus
+name: Seeed Studio XIAO SAMD21 Plus
+sku: '100031394'
+verified_date: '2026-12-26'
+evidence_level: E2_cad_verified
+extends: bases/xiao-series-base.yaml
+envelope_mm:
+  length: 21.0
+  width: 17.8
+  thickness_pcb: 1.6
+  max_height_with_components: 4.5
+  usbc_protrusion_mm: 1.2
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: none (soldered or 2x7 2.54mm female headers; Plus backside 1.27mm SMD pads for carrier PCB)
+  notes: 无独立安装孔；保留标准 14-pin XIAO 布局，背面/侧边新增 16 个 1.27mm 间距 SMD 半孔焊盘（共 30 GPIO）。
+    板载 Reset/Boot 按键、User 按键(PB22)、WS2812 RGB LED(PA27) 与充电指示灯；背面 BAT+/BAT- 焊盘接 3.7V 单节锂电。
+    官方 SKU 100031394 已由 Bazaar 商品页确认（早期候选标记待核验，现已核实）。
+connector_keepout:
+  type: USB-C
+  face: edge
+  orientation: rear_horizontal_flush
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 12.0
+  notes: USB-C 开孔宽 ≥11.0mm、高 ≥6.0mm，外侧预留 ≥18mm 胶壳直插净空。Plus 背面 1.27mm 扩展焊盘与 BAT 焊盘区域
+    贴壳壁时须预留焊接/探针净空，勿被外壳压住；SMD 贴装载板时背面焊盘需开窗或避空。复用 GLB 为标准版裸板几何，
+    不含 Plus 背面扩展焊盘与 PMIC 元件差异（外形尺寸官方一致 21x17.8mm）。
+electrical:
+  voltage_v: 5V USB-C IN / 3.7V single-cell Li-ion/LiPo BAT / 3.3V Logic (onboard PMIC, BAT-to-3V3 backflow protection)
+  peak_current_ma: 待核验
+  interface: Microchip SAMD21G18 ARM Cortex-M0+ @48MHz, 256KB Flash, 32KB SRAM; 30x GPIO
+    (27x Digital, 11x Analog, 1x DAC), 2x I2C, 1x UART, 1x SPI, 1x I2S; 16 extra 1.27mm backside
+    SMD pads; SWD pads; VBAT_EN (PB2) battery measure enable, AIN11_VBAT (PB3, 1/2 divider) battery voltage read
+  recommended_trace_width_mm: 0.25
+  notes: 板级峰值电流与 PMIC 充电电流官方未公布 - 待核验。相比标准版新增板载 PMIC（锂电直连、充电、防倒灌、充电指示）、
+    Reset/Boot 按键、WS2812 RGB LED 与第二路 I2C/I2S；标准版无电池管理。
+kicad_footprint:
+  name: FabPCB:Seeed_XIAO_DIP14
+  standard_fallback: 2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical
+    (row_pitch=15.24mm)
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  drill_mm: 1.0
+  pad_mm: 1.65
+model_3d:
+  id: xiao-samd21-aka-seeeduino-xiao
+  reuse_model_id: xiao-samd21-aka-seeeduino-xiao
+  glb: seeed/xiao-samd21-aka-seeeduino-xiao/xiao-samd21-aka-seeeduino-xiao.glb
+  meta: seeed/xiao-samd21-aka-seeeduino-xiao/xiao-samd21-aka-seeeduino-xiao.meta.json
+  bbox_zup_mm:
+  - 22.6
+  - 17.9
+  - 4.51
+  glb_size_kb: 140.4
+  glb_tris: 6082
+  source: Seeed Studio Official CAD (normalized Z-Up -> glTF Y-Up)
+  reuse_note: 复用标准版 E2_cad_verified GLB（SKU 102010328）；官方 Wiki 确认 Plus 与标准版同为 21x17.8mm 外形、
+    保留 14-pin 布局。GLB 未含背面 1.27mm 扩展焊盘/PMIC/按键等 Plus 增量元件，载板设计须按 Wiki Pin Map 补焊盘。
+source_url: https://www.seeedstudio.com/Seeed-Studio-XIAO-SAMD21-Plus-p-6933.html

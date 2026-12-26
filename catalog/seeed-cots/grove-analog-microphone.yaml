@@ -1,0 +1,51 @@
+id: "grove-analog-microphone"
+name: "Grove - Analog Microphone"
+sku: "101020852"
+source_url: "https://wiki.seeedstudio.com/Grove-Analog-Microphone/"
+verified_date: "2026-12-26"
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 20.0
+  width: 20.0
+  height: 9.3
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 2
+  diameter_mm: 2.2
+  recommended_screw: M2
+  z_range_mm:
+  - 0.0
+  - 1.6
+  coords_mm:
+  -
+    - -10.0
+    - 0.0
+  -
+    - 10.0
+    - 0.0
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports:
+  - GROVE_SIG
+electrical:
+  voltage: 3.3V only
+  interface: Analog (SIG)
+  i2c_address: null
+  peak_current_ma: 5
+  protocol: Analog
+  weight_net_g: null
+kicad_footprint: Seeed_Grove_Module_Generic
+model_3d:
+  glb: "seeed/grove-analog-microphone/grove-analog-microphone.glb"
+  meta: "seeed/grove-analog-microphone/grove-analog-microphone.meta.json"
+notes: 增益20dB；MEMS 顶面拾音孔+Z 须开声孔/腔体密封。
+active_face:
+  axis: +Z
+  kind: sound_port
+  keep_unobstructed: true
+  aperture_hint_mm:
+  - 1.2
+  - 1.2
+  center_xy_mm:
+  - 4.8
+  - -0.4

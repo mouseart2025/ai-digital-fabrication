@@ -4,7 +4,7 @@
   "sku": "",
   "source_file": "XIAO RP2350 v3.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/seeed-studio-xiao-rp2350-2",
   "generated_at": "2026-12-17T23:39:41Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -331,5 +331,9 @@
   "compliance": {
     "status": "PASS",
     "warnings": []
-  }
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "seeed-studio-xiao-rp2350-2",
+  "raw_cad_archive": "grabcad_seeed_official/seeed-studio-xiao-rp2350-2/seeed-studio-xiao-rp2350-2.zip"
 }

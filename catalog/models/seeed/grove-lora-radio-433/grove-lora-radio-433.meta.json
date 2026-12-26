@@ -1,0 +1,91 @@
+{
+  "id": "grove-lora-radio-433",
+  "name": "Grove - LoRa Radio 433MHz (RFM98 + ATmega168)",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "113060007",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    50.0,
+    23.94,
+    9.3
+  ],
+  "bounds_zup_min_mm": [
+    -20.0,
+    -11.97,
+    0.0
+  ],
+  "bounds_zup_max_mm": [
+    30.0,
+    11.97,
+    9.3
+  ],
+  "glb_size_kb": 28.34,
+  "glb_tris": 540,
+  "materials": 6,
+  "active_face": null,
+  "ports": [
+    {
+      "id": "GROVE_UART",
+      "pos_mm": [
+        -14.0,
+        0.0,
+        9.3
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove",
+        "grove_4p",
+        "uart"
+      ]
+    },
+    {
+      "id": "ANT_MHF",
+      "pos_mm": [
+        16.0,
+        -5.5,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        -10.0,
+        -10.0
+      ],
+      [
+        -10.0,
+        10.0
+      ],
+      [
+        20.0,
+        0.0
+      ]
+    ]
+  },
+  "compliance_status": "PASS"
+}

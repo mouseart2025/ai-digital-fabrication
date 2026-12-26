@@ -1,0 +1,46 @@
+id: xiao-nrf52840-sense
+name: "Seeed Studio XIAO nRF52840 Sense (XIAO BLE Sense)"
+sku: "102010469"
+source_url: "https://www.seeedstudio.com/Seeed-XIAO-BLE-Sense-nRF52840-p-5253.html"
+verified_date: "2026-12-26"
+evidence_level: "E2_cad_verified"
+extends: "bases/xiao-series-base.yaml"
+envelope_mm:
+  length: 21.0
+  width: 17.5
+  thickness_pcb: 1.6
+  max_height_with_components: 4.5
+  usbc_protrusion_mm: 1.2
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "none (soldered or 2x7 2.54mm female headers)"
+  notes: "无独立安装孔；通过 2x7 2.54mm 排针（行距 15.24mm）焊接或母座插装。板载 PDM 麦克风、六轴 IMU、Reset 按钮与 User/Charge LED。"
+connector_keepout:
+  type: "USB-C"
+  orientation: "rear_horizontal_flush"
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 12.0
+  notes: "外壳 USB-C 开孔宽 >=11.0mm、高 >=6.0mm；麦克风/IMU 贴板面，外壳对应区域勿压件。板载 BLE/NFC 天线区域须保持非金属净空。"
+electrical:
+  voltage_v: "5V USB-C IN / 3.7V BAT / 3.3V Logic (I/O 3.3V only, not 5V tolerant)"
+  peak_current_ma: 200
+  interface: "Nordic nRF52840 Cortex-M4F @64MHz, 1MB Flash + 256KB RAM + 2MB QSPI Flash; BLE 5.4 + NFC; 1x UART, 1x I2C, 1x SPI, 11x GPIO(PWM), 6x ADC; onboard PDM digital microphone + 6-axis IMU (ST LSM6DS3TR)"
+  recommended_trace_width_mm: 0.25
+  notes: "Circuit operating 3.3V@200mA; LiPo charge 50mA(fast)/100mA(trickle); standby <5uA; deep sleep 5uA. Sense 附加 PDM 数字麦克风与六轴 IMU（TinyML 用）；传感器峰值电流未单独公布。"
+kicad_footprint:
+  name: "Mimosa:XIAO-2x7-2.54mm"
+  standard_fallback: "2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical (row_pitch=15.24mm)"
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  drill_mm: 1.0
+  pad_mm: 1.7
+
+model_3d:
+  id: "xiao-nrf52840-sense"
+  glb: "seeed/xiao-nrf52840-sense/xiao-nrf52840-sense.glb"
+  meta: "seeed/xiao-nrf52840-sense/xiao-nrf52840-sense.meta.json"
+  bbox_zup_mm: [22.48, 17.78, 4.46]
+  glb_size_kb: 177.03
+  glb_tris: 8364
+  source: "Seeed Studio Official GrabCAD (normalized Z-Up -> glTF Y-Up)"

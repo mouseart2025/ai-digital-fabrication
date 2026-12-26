@@ -1,0 +1,67 @@
+id: xiao-debug-mate
+name: Seeed Studio XIAO Debug Mate
+sku: '109990585'
+source_url: https://www.seeedstudio.com/Seeed-Studio-XIAO-Debug-Mate-p-6588.html
+verified_date: '2026-12-26'
+evidence_level: E2_cad_verified
+envelope_mm:
+  length: 100.13
+  width: 58.01
+  thickness_pcb: 0.0
+  max_height_with_components: 20.0
+  notes: '官方外壳 STEP 分件(Lower+Upper Housing+Keycap)按共享装配坐标系组合 E2, 合并包络 100.13×58.01×20.0mm(官方规格 100×20×56). 本资产为官方外壳几何; 内部 PCB(KiCad 另附)未建模. PROXY-SCOPE-01: 找到官方 STEP 走 E2, 不挂起.'
+mounting_holes:
+  pitch_x_mm: 90.0
+  pitch_y_mm: 50.0
+  diameter_mm: 2.5
+  recommended_screw: M2
+  coords_mm:
+  - - -45.0
+    - -25.0
+  - - 45.0
+    - -25.0
+  - - 45.0
+    - 25.0
+  - - -45.0
+    - 25.0
+  notes: 外壳背面 4 装配孔(±45/±25mm).
+connector_keepout:
+  type: USB-C + UART Grove + XIAO socket + SWD
+  orientation: usbc_side_grove_side
+  face: edge
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 18.0
+  notes: 侧边 USB-C 5V/1A 与 UART Grove 各 ≥18mm 净空. 正面左开口 XIAO 14 标准脚+8 扩展+4 SWD; 正面右窗 2.01" TFT. 背面 36-LED 矩阵窗.
+electrical:
+  voltage_v: USB-C 5V/1A
+  peak_current_ma: 待核验 (ESP32-S3 + TFT + LED 矩阵)
+  interface: 'ESP32-S3 多用途调试器: 2.01" TFT 240×296, 36-LED 矩阵, 滚轮+用户键+复位, 14 XIAO 标准脚+8 扩展+4 SWD+1 UART Grove; Wi-Fi/BLE'
+  recommended_trace_width_mm: 0.25
+  notes: 屏幕 active_face 朝 +Z. 端口由 Wiki+外壳开口功能标定(几何 E2).
+kicad_footprint:
+  name: Seeed_XIAO:Debug_Mate
+  standard_fallback: 2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical (row_pitch=15.24mm)
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  notes: 官方 Wiki/工程图标定; 非官方 STEP 时为功能代理封装.
+active_face:
+  kind: lcd_screen
+  normal: +z
+  center:
+  - 25
+  - 0
+  - 20
+  size:
+  - 47
+  - 38
+  note: 2.01" TFT 240×296 显示窗朝 +Z
+proxy_scope_01: resolved_official_step
+model_3d:
+  id: xiao-debug-mate
+  glb: seeed/xiao-debug-mate/xiao-debug-mate.glb
+  meta: seeed/xiao-debug-mate/xiao-debug-mate.meta.json
+  bbox_zup_mm:
+  - 100.13
+  - 58.01
+  - 20.0
+  source: 官方 STEP 转换 (E2_cad_verified)

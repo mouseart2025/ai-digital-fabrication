@@ -1,0 +1,60 @@
+id: grove-smart-ir-gesture
+name: Grove Smart IR Gesture Sensor (PAJ7660)
+sku: '101991067'
+source_url: https://www.seeedstudio.com/Grove-Smart-IR-Gesture-Sensor-p-5721.html
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 46.0
+  width: 21.0
+  thickness_pcb: 1.6
+  max_height_with_components: 17.6
+  notes: 定制板 43×21mm (Wiki 4.3×2.1cm, 非标准 Grove 40×20). 正面 PAC7646J1 IR 相机(中央)+2 IR LED(左)+Grove IIC(右短边卧式); 背面 4 位 DIP+PAG7661QN+USB-C(右短边)+2×7 母座(两长边). 含背面母座总高约 17.6mm.
+mounting_holes:
+  pitch_x_mm: 38.0
+  pitch_y_mm: 0.0
+  diameter_mm: 3.2
+  recommended_screw: M3
+  coords_mm:
+  - - -19.0
+    - 0.0
+  notes: 1×Ø3.2mm Grove 耳孔(左短边 -19,0).
+connector_keepout:
+  type: Grove HY2.0-4P IIC (horizontal) + USB-C + 2×7 female sockets
+  orientation: grove_usbc_plus_x
+  face: edge
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 18.0
+  notes: '+X 短边: Grove IIC 卧式(正面)与 USB-C(背面), 各 ≥18mm 插拔净空. 背面两长边 2×7 母座(XIAO/SPI). IR 相机窗朝 +Z, 前方留光学净空.'
+electrical:
+  voltage_v: 3.3V / 5V (Grove 自适应); SPI 仅 3.3V
+  peak_current_ma: 待核验 (IR 相机+LED 典型 <100mA)
+  interface: PAC7646J1 IR 相机 + PAG7661QN; I2C 0x73(3.3/5V), SPI ≤8MHz(3.3V), USB-C 免驱; 15+ 手势(含旋转/挥动), 暗光可用; 4 位 DIP 选模式
+  recommended_trace_width_mm: 0.25
+  notes: IR 相机光学窗为 active_face(+Z), 功能级代理(±1.5mm), 非精密光轴终版依据. 2 IR LED 照明同侧.
+kicad_footprint:
+  name: Seeed_Grove:Smart_IR_Gesture
+  standard_fallback: Connector_PinHeader_2.54mm:PinHeader_2x07_P2.54mm_Vertical
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  notes: 官方 Wiki/工程图标定; 非官方 STEP 时为功能代理封装.
+active_face:
+  kind: ir_camera_window
+  normal: +z
+  center:
+  - 0
+  - 0
+  - 5.1
+  size:
+  - 9
+  - 9
+  note: IR 相机光学窗朝 +Z; 2 IR LED 照明同侧; 功能级非精密光轴
+model_3d:
+  id: grove-smart-ir-gesture
+  glb: seeed/grove-smart-ir-gesture/grove-smart-ir-gesture.glb
+  meta: seeed/grove-smart-ir-gesture/grove-smart-ir-gesture.meta.json
+  bbox_zup_mm:
+  - 46.0
+  - 21.0
+  - 17.6
+  source: 官方 Wiki/工程图/数据手册标定功能代理 (E1_photo_proxy, ±1.5mm)

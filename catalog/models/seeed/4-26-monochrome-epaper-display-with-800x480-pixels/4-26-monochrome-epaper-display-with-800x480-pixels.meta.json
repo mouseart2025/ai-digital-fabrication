@@ -4,7 +4,7 @@
   "sku": "114993631",
   "source_file": "4.26in Monochrome ePaper Display with 800x480 Pixels.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/4_26-monochrome-epaper-display-with-800x480-pixels-1",
   "generated_at": "2026-12-17T23:34:45Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -112,5 +112,9 @@
   "compliance": {
     "status": "PASS",
     "warnings": []
-  }
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "4_26-monochrome-epaper-display-with-800x480-pixels-1",
+  "raw_cad_archive": "grabcad_seeed_official/4_26-monochrome-epaper-display-with-800x480-pixels-1/4_26-monochrome-epaper-display-with-800x480-pixels-1.zip"
 }

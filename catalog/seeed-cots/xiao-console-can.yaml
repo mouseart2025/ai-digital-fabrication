@@ -1,0 +1,45 @@
+id: xiao-console-can
+name: XIAO Console for CAN
+sku: '100065298'
+source_url: https://www.seeedstudio.com/XIAO-Console-for-CAN-p-7085.html
+verified_date: '2026-12-26'
+evidence_level: E1_wiki_only
+status: needs_official_step
+envelope_mm:
+  length: 85
+  width: 61
+  thickness_pcb: 1.6
+  max_height_with_components: 26
+  notes: 产品页/尺规估读包络(无GLB, 待官方STEP后实测对齐); 非最终值
+kicad_footprint:
+  name: Seeed_XIAO:xiao-console-can
+  standard_fallback: pending_official_step
+  pitch_mm: null
+  row_spacing_mm: null
+  notes: '挂起: 无官方STEP/KiCad lib, 待补'
+proxy_scope01:
+  triggered: true
+  reason: 触屏整机(2.8" IPS触摸+按键+多功能控件+双CAN FD+隔离XT30 24-48V+USB-C), 属integrated_terminal.
+    XIAO ESP32-C5; 每通道可切120Ω; UART/I2C/WS2812扩展. 官方仅原理图PDF, 无STEP; 无可靠整机实拍布局. 按PROXY-SCOPE-01挂起待官方STEP.
+  action: needs_official_step
+notes: 触屏整机(2.8" IPS触摸+按键+多功能控件+双CAN FD+隔离XT30 24-48V+USB-C), 属integrated_terminal.
+  XIAO ESP32-C5; 每通道可切120Ω; UART/I2C/WS2812扩展. 官方仅原理图PDF, 无STEP; 无可靠整机实拍布局. 按PROXY-SCOPE-01挂起待官方STEP.
+sources:
+- https://www.seeedstudio.com/XIAO-Console-for-CAN-p-7085.html
+- https://files.seeedstudio.com/wiki/XIAO_Console_for_CAN/res/XIAO_Console_for_CAN_V1.01.pdf
+mounting_holes:
+  diameter_mm: 3.0
+  recommended_screw: M3
+  coords_mm: []
+  notes: 触屏整机外壳无外露固定孔坐标，待官方 STEP 发布后补齐。
+connector_keepout:
+  type: 双 CAN FD 端子 + 隔离 XT30 (24-48V) + USB-C + UART/I2C
+  orientation: edge_side
+  plug_and_bend_clearance_mm: 25.0
+  notes: XT30 与 CAN FD 接线端需预留 ≥25mm 插拔与弯折净空；精确坐标待官方 STEP。
+electrical:
+  voltage_v: 5V (USB-C) / 24-48V (隔离 XT30)
+  peak_current_ma: 待核验
+  interface: 2× CAN FD (可切 120Ω) / UART / I2C / WS2812 / USB-C (XIAO ESP32-C5)
+  recommended_trace_width_mm: 0.5
+  notes: 按 PROXY-SCOPE-01 挂起待官方 STEP。

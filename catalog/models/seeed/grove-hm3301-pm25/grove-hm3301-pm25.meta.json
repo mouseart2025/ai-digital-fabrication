@@ -1,0 +1,107 @@
+{
+  "id": "grove-hm3301-pm25",
+  "name": "Grove - Laser PM2.5 Sensor (HM3301)",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "101020613",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    60.0,
+    43.94,
+    17.1
+  ],
+  "bounds_zup_min_mm": [
+    -30.0,
+    -21.97,
+    0.0
+  ],
+  "bounds_zup_max_mm": [
+    30.0,
+    21.97,
+    17.1
+  ],
+  "glb_size_kb": 36.33,
+  "glb_tris": 752,
+  "materials": 5,
+  "active_face": {
+    "axis": "+Z",
+    "kind": "fan_airflow_grille",
+    "keep_unobstructed": true,
+    "aperture_hint_mm": [
+      30.0,
+      30.0
+    ],
+    "center_xy_mm": [
+      -4.0,
+      0.0
+    ]
+  },
+  "ports": [
+    {
+      "id": "GROVE_I2C",
+      "pos_mm": [
+        -26.0,
+        0.0,
+        9.3
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove",
+        "grove_4p",
+        "i2c"
+      ]
+    },
+    {
+      "id": "SET_RESET_PAD",
+      "pos_mm": [
+        25.0,
+        -6.0,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        -20.0,
+        -20.0
+      ],
+      [
+        20.0,
+        -20.0
+      ],
+      [
+        -20.0,
+        20.0
+      ],
+      [
+        20.0,
+        20.0
+      ]
+    ]
+  },
+  "compliance_status": "PASS"
+}

@@ -1,0 +1,53 @@
+id: xiao-epaper-ee05
+name: "Seeed Studio XIAO ePaper Display Board EE05 (ESP32-S3 Plus, 24-pin FPC)"
+sku: "100057220"
+source_url: https://wiki.seeedstudio.com/epaper_ee05/
+verified_date: "2026-12-26"
+evidence_level: E2_cad_verified
+extends: bases/xiao-series-base.yaml
+
+envelope_mm:
+  length: 53.68
+  width: 27.18
+  thickness_pcb: 1.2
+  max_height_with_components: 7.17
+  notes: "官方 STEP 实测包络 53.68×27.18×7.17mm（板载 XIAO ESP32-S3 Plus）；ePaper 面板经 24-pin FPC 外接，不计入本包络。"
+
+mounting_holes:
+  pitch_mm: 23.0
+  diameter_mm: 2.0
+  recommended_screw: M2
+  coords_mm:
+  - [-24.5, 11.5]
+  - [24.5, 11.5]
+  - [-24.5, -11.5]
+  - [24.5, -11.5]
+  z_range_mm: [0.0, 1.6]
+  notes: "4× Ø2.0mm 角部安装孔由 STEP 定位环归组，孔距/孔径实物卡尺复核。"
+
+connector_keepout:
+  type: "USB-C + 24-pin 0.5mm FPC + JST 2.0mm Battery + Slide Power Switch + Reset + 3 User Buttons + Extension IO Pads"
+  orientation: "USB-C -X edge, FPC +X edge, JST/Reset -Y side, switch/Key2 +Y side, Key1/Key3 ±Y"
+  face: "edge"
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 12.0
+  notes: "FPC 排线朝 +X 拔出，须留 ≥2.0mm 最小弯折半径；侧壁须对齐 JST 座、拨动开关与 1×Reset + 3×User 按键导柱；USB-C 开孔外侧留 ≥18mm 直插净空。"
+
+electrical:
+  voltage_v: "3.7V Li-Po (JST 2.0mm) / 5V USB-C"
+  peak_current_ma: 150
+  interface: "SPI ePaper 24-pin 0.5mm FPC + Wi-Fi/BLE (XIAO ESP32-S3 Plus) + extension IO (I²C/SPI/GPIO pads)"
+  recommended_trace_width_mm: 0.25
+  notes: "按键 active LOW：Key1=D1/GPIO2、Key2=D2/GPIO3、Key3=D9/GPIO8，外部 10k 上拉；Reset 接 EN。峰值电流官方未给出精确值，标待核验。"
+
+kicad_footprint:
+  name: "Stand-alone ePaper Driver Board (onboard XIAO ESP32-S3 Plus, no carrier PCB)"
+  pitch_mm: 0.5
+  notes: "24-pin 0.5mm top-contact FPC；板载焊接 XIAO ESP32-S3 Plus 模组。"
+
+model_3d:
+  id: xiao-epaper-display-board-esp32-s3-ee05
+  glb: seeed/xiao-epaper-display-board-esp32-s3-ee05/xiao-epaper-display-board-esp32-s3-ee05.glb
+  meta: seeed/xiao-epaper-display-board-esp32-s3-ee05/xiao-epaper-display-board-esp32-s3-ee05.meta.json
+  bbox_zup_mm: [53.68, 27.18, 7.17]
+  source: "Seeed Studio Official GrabCAD STEP (E2_cad_verified)"

@@ -1,0 +1,54 @@
+id: "grove-sht40"
+name: "Grove - Temperature & Humidity Sensor (SHT40)"
+sku: "101021032"
+source_url: "https://wiki.seeedstudio.com/Grove-SHT4x/"
+verified_date: "2026-12-26"
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 42.0
+  width: 23.94
+  height: 9.3
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 3
+  diameter_mm: 2.0
+  recommended_screw: M2
+  z_range_mm:
+  - 0.0
+  - 1.6
+  coords_mm:
+  -
+    - -10.0
+    - -10.0
+  -
+    - -10.0
+    - 10.0
+  -
+    - 20.0
+    - 0.0
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports:
+  - GROVE_I2C
+electrical:
+  voltage: 3.3V / 5V
+  interface: I2C (SDA/SCL)
+  i2c_address: "0x44"
+  peak_current_ma: 0.032
+  protocol: I2C
+  weight_net_g: null
+kicad_footprint: Seeed_Grove_Module_Generic
+model_3d:
+  glb: "seeed/grove-sht40/grove-sht40.glb"
+  meta: "seeed/grove-sht40/grove-sht40.meta.json"
+notes: 平均32uA/idle1.2uA；SHT40 带隔热槽；传感窗+Z。
+active_face:
+  axis: +Z
+  kind: vented_humidity_window
+  keep_unobstructed: true
+  aperture_hint_mm:
+  - 5.0
+  - 5.0
+  center_xy_mm:
+  - 12.0
+  - 0.0

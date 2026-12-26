@@ -1,0 +1,59 @@
+id: xiao-smart-ir-mate
+name: XIAO Smart IR Mate
+sku: '109990586'
+source_url: https://wiki.seeedstudio.com/XIAO_IR_Mate_Smart_IR_Remote/
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 65.0
+  width: 68.67
+  thickness_pcb: 1.6
+  max_height_with_components: 19.0
+  notes: '功能代理包络(含连接器 protrusion) 与 GLB bbox_zup_mm 三轴对齐: X=65.0, Y=68.67, Z=19.0.
+    尺寸源官方商城/Wiki(P1)+实拍(P2), ±1.5mm.'
+mounting_holes:
+  dia_mm: 0.0
+  coords_mm: []
+  z_range_mm:
+  - 0
+  - 19
+  enabled: false
+connector_keepout:
+  type: USB-C(-Y)
+  orientation: usbc_minus_y
+  face: edge
+  plug_and_bend_clearance_mm: 20.0
+  clearance_mm: 20.0
+  notes: 侧USB-C供5V; 顶面IR窗勿遮
+electrical:
+  voltage_v: USB-C 5V
+  peak_current_ma: 500
+  interface: XIAO ESP32-C3; 3 IR发射(D1,360°)+1 IR接收(D2); 触摸顶(D3)+振动马达(D4)+白LED(D5)+复位(D0)
+  recommended_trace_width_mm: 0.3
+  notes: 圆饼Ø65x19; active_face=顶面IR发射/接收窗
+kicad_footprint:
+  name: Seeed_XIAO:XIAO_Smart_IR_Mate
+  standard_fallback: Connector_USB:USB_C_Receptacle + XIAO 2x07 socket
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  notes: 官方KiCad(XIAO_IR_REMOTE_V30)存在; 功能代理封装名
+active_face:
+  kind: ir_tx_rx
+  normal: +z
+  center_mm:
+  - 0
+  - 0
+  - 19
+  size_mm:
+  - 58
+  - 58
+  note: 顶面3 IR发射窗(360°)+1 IR接收窗朝+Z; 触摸面同侧
+model_3d:
+  id: xiao-smart-ir-mate
+  glb: seeed/xiao-smart-ir-mate/xiao-smart-ir-mate.glb
+  meta: seeed/xiao-smart-ir-mate/xiao-smart-ir-mate.meta.json
+  bbox_zup_mm:
+  - 65.0
+  - 68.67
+  - 19.0
+  source: 官方商城/Wiki/实拍标定功能代理 (E1_photo_proxy, ±1.5mm)

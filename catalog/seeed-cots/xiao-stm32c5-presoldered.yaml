@@ -1,0 +1,48 @@
+id: xiao-stm32c5-presoldered
+name: Seeed Studio XIAO STM32C5 (Pre-Soldered)
+sku: '100046902'
+source_url: https://www.seeedstudio.com/XIAO-STM32C5-Pre-Solder-p-7012.html
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+extends: bases/xiao-series-base.yaml
+envelope_mm:
+  length: 23.85
+  width: 17.8
+  thickness_pcb: 1.6
+  max_height_with_components: 13.3
+  notes: 与 100036669 同板几何(复用代理), 出厂已焊 2×7 排针(背面突出约 8.5mm). 含排针总高约 13.3mm.
+mounting_holes:
+  pitch_x_mm: 0.0
+  pitch_y_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: none
+  coords_mm: []
+  notes: 无独立安装孔; 已焊 2×7 2.54mm 排针(行距 15.24mm), 可直接插面包板/母座.
+connector_keepout:
+  type: USB-C + 2×7 pre-soldered headers
+  orientation: usbc_plus_x_flush
+  face: edge
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 18.0
+  notes: USB-C ≥11×6mm 开孔 + ≥18mm 净空; 背面排针突出 8.5mm, 叠装时下方留 ≥9mm.
+electrical:
+  voltage_v: 5V USB-C IN / 3.3V logic; 锂电充电
+  peak_current_ma: 待核验 (<150mA 典型)
+  interface: '同 100036669: STM32C5A3CG 144MHz, CAN FD, 6 轴 IMU(加热)'
+  recommended_trace_width_mm: 0.25
+  notes: 电气与 100036669 完全一致, 仅出厂焊接排针差异.
+kicad_footprint:
+  name: Mimosa:XIAO-2x7-2.54mm
+  standard_fallback: 2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical (row_pitch=15.24mm)
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  notes: 官方 Wiki/工程图标定; 非官方 STEP 时为功能代理封装.
+model_3d:
+  id: xiao-stm32c5-presoldered
+  glb: seeed/xiao-stm32c5-presoldered/xiao-stm32c5-presoldered.glb
+  meta: seeed/xiao-stm32c5-presoldered/xiao-stm32c5-presoldered.meta.json
+  bbox_zup_mm:
+  - 23.85
+  - 17.8
+  - 13.3
+  source: 官方 Wiki/工程图/数据手册标定功能代理 (E1_photo_proxy, ±1.5mm)

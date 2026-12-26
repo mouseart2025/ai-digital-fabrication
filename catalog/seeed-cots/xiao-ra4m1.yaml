@@ -1,0 +1,46 @@
+id: xiao-ra4m1
+name: "Seeed Studio XIAO RA4M1"
+sku: "102010551"
+source_url: "https://wiki.seeedstudio.com/getting_started_xiao_ra4m1/"
+verified_date: "2026-12-26"
+evidence_level: "E2_cad_verified"
+extends: "bases/xiao-series-base.yaml"
+envelope_mm:
+  length: 21.0
+  width: 17.5
+  thickness_pcb: 1.6
+  max_height_with_components: 4.5
+  usbc_protrusion_mm: 1.2
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "none (soldered or 2x7 2.54mm female headers)"
+  notes: "无独立安装孔；通过 2x7 2.54mm 排针（行距 15.24mm）焊接或母座插装。板载 Reset/BOOT 按钮、RGB LED，背面扩展 8 个 IO 焊盘。"
+connector_keepout:
+  type: "USB-C"
+  orientation: "rear_horizontal_flush"
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 12.0
+  notes: "外壳 USB-C 开孔宽 >=11.0mm、高 >=6.0mm；背面 8 个反向 IO 焊盘区域需预留焊接/探针净空。"
+electrical:
+  voltage_v: "5V USB-C IN / 3.7V BAT / 3.3V Logic"
+  peak_current_ma: "待核验"
+  interface: "Renesas RA4M1 R7FA4M1AB3CNE Cortex-M4F @48MHz, 256KB Flash, 32KB SRAM, 8KB EEPROM; 14-bit ADC, 12-bit DAC, CAN BUS, USB 2.0; 19 GPIO (8 pads on reverse side), RGB LED; hardware encryption / secure boot / key storage"
+  recommended_trace_width_mm: 0.25
+  notes: "Four operating modes, deep sleep as low as 45uA; LiPo charge management; board-level peak current not published - 待核验. No Wi-Fi/BLE."
+kicad_footprint:
+  name: "Mimosa:XIAO-2x7-2.54mm"
+  standard_fallback: "2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical (row_pitch=15.24mm)"
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  drill_mm: 1.0
+  pad_mm: 1.7
+
+model_3d:
+  id: "xiao-ra4m1"
+  glb: "seeed/xiao-ra4m1/xiao-ra4m1.glb"
+  meta: "seeed/xiao-ra4m1/xiao-ra4m1.meta.json"
+  bbox_zup_mm: [22.50, 17.78, 4.49]
+  glb_size_kb: 147.82
+  glb_tris: 6906
+  source: "Seeed Studio Official GrabCAD (normalized Z-Up -> glTF Y-Up)"

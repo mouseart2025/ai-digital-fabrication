@@ -1,0 +1,104 @@
+{
+  "id": "grove-gps-air530",
+  "name": "Grove - GPS (Air530)",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "109020022",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    42.0,
+    23.94,
+    9.3
+  ],
+  "bounds_zup_min_mm": [
+    -20.0,
+    -11.97,
+    0.0
+  ],
+  "bounds_zup_max_mm": [
+    22.0,
+    11.97,
+    9.3
+  ],
+  "glb_size_kb": 25.74,
+  "glb_tris": 516,
+  "materials": 4,
+  "active_face": null,
+  "ports": [
+    {
+      "id": "GROVE_UART",
+      "pos_mm": [
+        16.0,
+        0.0,
+        9.3
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove",
+        "grove_4p",
+        "uart"
+      ]
+    },
+    {
+      "id": "ANT_IPEX",
+      "pos_mm": [
+        -16.0,
+        -6.0,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        -10.0,
+        -10.0
+      ],
+      [
+        -10.0,
+        10.0
+      ],
+      [
+        20.0,
+        0.0
+      ]
+    ]
+  },
+  "compliance_status": "PASS",
+  "assembly_type": "tethered_multi_part",
+  "companion_parts": [
+    "grove-gps-air530__antenna"
+  ],
+  "internal_harnesses": [
+    {
+      "id": "GPS_ANT_COAX",
+      "from_port": "ANT_IPEX",
+      "to_part": "grove-gps-air530__antenna",
+      "max_length_mm": 120.0,
+      "kind": "coax_ipex"
+    }
+  ]
+}

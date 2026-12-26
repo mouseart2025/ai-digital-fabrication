@@ -1,0 +1,55 @@
+id: led-driver-board-xiao
+name: "Seeed Studio LED Driver Board for XIAO (5V/12V Addressable RGB)"
+sku: "105100021"
+source_url: https://wiki.seeedstudio.com/led_driver_board/
+verified_date: "2026-12-26"
+evidence_level: E2_cad_verified
+extends: bases/xiao-series-base.yaml
+
+envelope_mm:
+  length: 63.09
+  width: 29.44
+  thickness_pcb: 1.6
+  max_height_with_components: 13.17
+  notes: "官方 STEP 实测包络 63.09×29.44×13.17mm（含板载器件）；实装 XIAO 后总高以官方规格 14.4mm 为准。"
+
+mounting_holes:
+  pitch_mm: 35.2
+  diameter_mm: 2.0
+  recommended_screw: M2
+  coords_mm:
+  - [-29.5, 10.1]
+  - [29.5, 10.1]
+  - [-29.5, -12.8]
+  - [29.5, -12.8]
+  z_range_mm: [0.0, 1.6]
+  notes: "4× Ø2.0mm 角部安装孔由 STEP 定位环归组，孔距/孔径实物卡尺复核。"
+
+connector_keepout:
+  type: "DC 5.5×2.1mm Barrel Jack + 12V 2-pin Terminal + 4-pin 3.81mm LED Terminal + Grove I²C + User Header + XIAO 2×7 Header"
+  orientation: "barrel/power terminal -X edge, LED terminal +X edge, Grove +Y edge, user header -Y edge"
+  face: "edge"
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 12.0
+  notes: "两端螺钉端子与直流圆孔外侧须留 ≥18mm 接线/插头净空；Grove 座朝 +Y 拔插；XIAO 由载板排母上方插入。"
+
+electrical:
+  voltage_v: "DC 12V input (5.5×2.1mm barrel jack or 12V bare-wire terminal); LED output 12V/2A or 5V/3A"
+  peak_current_ma: 3000
+  interface: "1-wire addressable RGB (WS2811/WS2812/WS2813/WS2815/SK6812, data A0) + Grove I²C (D5/D4/5V/GND) + User Header (SPI/UART/Digital ×2)"
+  recommended_trace_width_mm: 0.5
+  notes: "最大工作电流 12V/2A、5V/3A；LED 端子引脚 12V / 5V / A0 / GND；12V 电源端子 +12V / GND。"
+
+kicad_footprint:
+  name: Seeed_XIAO:LED_Driver_Board_for_XIAO
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  drill_mm: 1.0
+  notes: "载板 XIAO 2×7 2.54mm 排母（行距 15.24mm）；LED 输出 4-pin 3.81mm 螺钉端子。"
+
+model_3d:
+  id: led-driver-board-xiao
+  glb: seeed/led-driver-board-xiao/led-driver-board-xiao.glb
+  meta: seeed/led-driver-board-xiao/led-driver-board-xiao.meta.json
+  bbox_zup_mm: [63.09, 29.44, 13.17]
+  source: "Seeed Studio Official GrabCAD STEP (E2_cad_verified)"

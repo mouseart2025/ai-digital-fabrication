@@ -4,7 +4,7 @@
   "sku": "105100021",
   "source_file": "LED Driver Board for Seeed Studio XIAO v1.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/led-driver-board-for-seeed-studio-xiao-1",
   "generated_at": "2026-12-17T23:36:22Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -130,9 +130,163 @@
     ],
     "unit_scale_applied": 1000.0
   },
-  "ports": [],
+  "ports": [
+    {
+      "id": "DC_JACK",
+      "label": "DC 12V Barrel Jack 5.5×2.1mm",
+      "kind": "power",
+      "pos_mm": [
+        -27.9,
+        2.2,
+        5.5
+      ],
+      "axis": "-x",
+      "plug_size_mm": [
+        5.5,
+        2.1
+      ],
+      "corridor_mm": 18.0,
+      "note": "12V/2A 直流圆孔输入；位置由 STEP 几何归组，待核验"
+    },
+    {
+      "id": "PWR_TERM",
+      "label": "12V Power Terminal (+12V / GND)",
+      "kind": "terminal",
+      "pos_mm": [
+        -27.85,
+        -8.15,
+        7.9
+      ],
+      "axis": "-x",
+      "pin_axis": "y",
+      "note": "12V 裸线螺钉端子，+12V / GND 两脚"
+    },
+    {
+      "id": "LED_TERM",
+      "label": "LED Output 4-pin 3.81mm (12V / 5V / A0 / GND)",
+      "kind": "terminal",
+      "pos_mm": [
+        27.81,
+        -1.61,
+        7.9
+      ],
+      "axis": "+x",
+      "pin_axis": "y",
+      "plug_size_mm": [
+        3.81,
+        14.0
+      ],
+      "note": "LED 灯带输出端子：12V、5V、A0(数据)、GND；12V/2A 或 5V/3A"
+    },
+    {
+      "id": "XIAO_HDR",
+      "label": "XIAO 2×7 2.54mm 排母",
+      "kind": "xiao_header",
+      "pos_mm": [
+        -8.0,
+        0.06,
+        4.0
+      ],
+      "axis": "+z",
+      "note": "载板上的 XIAO 2×7 排母，行距 15.24mm"
+    },
+    {
+      "id": "GROVE_I2C",
+      "label": "Grove I²C (D5/D4/5V/GND)",
+      "kind": "grove",
+      "pos_mm": [
+        -8.09,
+        7.56,
+        5.7
+      ],
+      "axis": "+y",
+      "corridor_mm": 18.0
+    },
+    {
+      "id": "USER_HDR",
+      "label": "User Pin Header (SPI / UART / Digital ×2)",
+      "kind": "gpio_header",
+      "pos_mm": [
+        9.61,
+        -8.54,
+        6.8
+      ],
+      "axis": "-y"
+    },
+    {
+      "id": "BTN_D3",
+      "label": "User Button D3",
+      "kind": "button",
+      "pos_mm": [
+        -19.45,
+        2.23,
+        7.1
+      ],
+      "axis": "+z",
+      "note": "用户按键 D3，active LOW"
+    },
+    {
+      "id": "PWR_SW",
+      "label": "Power Switch",
+      "kind": "switch",
+      "pos_mm": [
+        20.74,
+        -12.4,
+        4.5
+      ],
+      "axis": "-y",
+      "note": "电源拨动开关；位置由 STEP 几何归组，待核验"
+    }
+  ],
   "compliance": {
     "status": "PASS",
     "warnings": []
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "led-driver-board-for-seeed-studio-xiao-1",
+  "raw_cad_archive": "grabcad_seeed_official/led-driver-board-for-seeed-studio-xiao-1/led-driver-board-for-seeed-studio-xiao-1.zip",
+  "mounting_holes": {
+    "coords_mm": [
+      [
+        -29.5,
+        10.1
+      ],
+      [
+        29.5,
+        10.1
+      ],
+      [
+        -29.5,
+        -12.8
+      ],
+      [
+        29.5,
+        -12.8
+      ]
+    ],
+    "diameter_mm": 2.0,
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "recommended_screw": "M2",
+    "type": "through_hole",
+    "notes": "4× Ø2.0mm 角部安装孔由 STEP 定位环归组，孔距/孔径实物卡尺复核"
+  },
+  "active_face": {
+    "axis": "+z",
+    "kind": "led",
+    "center_xy_mm": [
+      8.75,
+      10.22
+    ],
+    "aperture_hint_mm": [
+      1.5,
+      1.5
+    ],
+    "z_mm": 3.6,
+    "keep_unobstructed": false,
+    "note": "电源指示 LED；位置由 STEP 几何归组，待核验"
   }
 }

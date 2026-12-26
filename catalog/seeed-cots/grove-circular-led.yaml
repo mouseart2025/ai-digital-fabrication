@@ -1,0 +1,55 @@
+id: "grove-circular-led"
+name: "Grove Circular LED"
+sku: "104030013"
+source_url: "https://wiki.seeedstudio.com/Grove-Circular_LED/"
+verified_date: "2026-12-26"
+evidence_level: "E1_photo_proxy"
+accuracy_class: "functional_proxy_±1.5mm"
+envelope_mm:
+  length: 45.0
+  width: 45.0
+  height: 10.04
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 4
+  diameter_mm: 2.2
+  recommended_screw: "M2"
+  z_range_mm: [0.0, 1.6]
+  coords_mm:
+    - [0.0, 10.0]
+    - [0.0, -10.0]
+    - [10.0, 0.0]
+    - [-10.0, 0.0]
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports: ["GROVE_LED"]
+ports:
+  - id: "GROVE_LED"
+    pos_mm: [0.0, -22.0, -3.75]
+    axis: "-Y"
+    pins: ["DCKI", "DI", "VCC", "GND"]
+    aliases: ["grove", "grove_4p"]
+electrical:
+  voltage: [4.5, 5.5]
+  interface: "MY9221 2-wire (DCKI/DI), Grove LED Bar library"
+  i2c_address: null
+  weight_net_g: 12.0
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: "seeed/grove-circular-led/grove-circular-led.glb"
+  meta: "seeed/grove-circular-led/grove-circular-led.meta.json"
+rear_protrusion_mm: 7.5
+active_face:
+  kind: "led_ring"
+  center_mm: [0.0, 0.0, 2.6]
+  size_mm: [43.0, 43.0]
+  axis: "+Z"
+  keep_unobstructed: true
+  note: "24 颗 LED 环带 r≈17.5-21.1mm（灯珠中心 r19.3），出光面 +Z；环带以外为中心方孔与安装孔区"
+center_cutout:
+  shape: "square"
+  size_mm: [16.26, 16.26]
+  source: "official Eagle Circular LED v0.9b Layer20"
+  proxy_simplification: "ring_pcb 以 Ø16.26 内切圆近似方孔，方孔四角处代理保守多料 ≤3.4mm；精密叠装以本方孔参数为准"
+notes: "Wiki：环外径 45mm、净重 12g、5V(4.5-5.5)、每路 5.5mA。Eagle v0.9b 实测：中心方孔 16.26x16.26、4-Ø2.2 孔 (0,±10)/(±10,0)、Grove 插座背面底缘水平朝 -Y (0,-12.57 为 Eagle 原件中心，代理盒中心 -17.5 使外缘齐板边)。两颗 MY9221 在背面左右。"
+doc_hygiene_issues: ["Wiki 称中心 1x1 方孔可放入 Grove Encoder(20x20)，但 Eagle 方孔仅 16.26x16.26，20x20 板实际放不进——营销表述与图纸冲突，以 Eagle 为准"]

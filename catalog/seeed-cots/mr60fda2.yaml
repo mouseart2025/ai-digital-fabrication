@@ -1,0 +1,81 @@
+id: mr60fda2
+name: MR60FDA2 60GHz mmWave Fall Detection Module
+sku: '114993388'
+source_url: https://www.seeedstudio.com/MR60FDA2-60GHz-mmWave-Sensor-Fall-Detection-Module-p-5946.html
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 30.0
+  width: 52.95
+  thickness_pcb: 1.6
+  max_height_with_components: 13.3
+  notes: '载板 30×48mm (官方 intro 表 WxH). 正面毫米波传感子模组(25×31.5mm, ADT6101P 2T2R PCB 天线)+底部 PCB 贴片天线(active_face)+WB2812B RGB+RST+BH1750+电源口; 背面预焊 XIAO ESP32-C6+Grove IO+USB-C 上传口+2×7 2.54 排针. 含背面 XIAO/排针总高约 13.3mm. 安装: 顶装(天花板 2.2–3m 高, 雷达朝下). 跌倒检测+存在. 与 BHA2 同载板硬件, 不同固件.'
+mounting_holes:
+  pitch_x_mm: 24
+  pitch_y_mm: 28
+  diameter_mm: 3.0
+  recommended_screw: M3
+  coords_mm:
+  - - -12
+    - 14
+  - - 12
+    - 14
+  notes: 2×Ø3.0mm 安装孔(±12,14mm).
+connector_keepout:
+  type: USB-C power + Grove IO + USB-C upload + 2×7 pins
+  orientation: connectors_plus_y
+  face: edge
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 18.0
+  notes: '+Y 边: 正面电源 USB-C 与背面 Grove IO/USB-C 上传口, 各 ≥18mm 净空. 背面预焊 XIAO ESP32-C6. 雷达天线面朝 +Z, 前方及上方禁金属/遮挡(keepout).'
+electrical:
+  voltage_v: 5V/1A (USB-C); 雷达子模组 3.3V(3.1–3.5), 纹波 ≤50mV, DCDC ≥2MHz
+  peak_current_ma: 1000 (电源需 ≥1A; 0.5W 待机/0.8W 工作)
+  interface: MR60FDA2 60GHz 跌倒检测+存在(ADT6101P, UART0) + XIAO ESP32-C6 Wi-Fi/BLE; WB2812B RGB, BH1750 光照, Grove IO; 顶装姿态雷达朝下
+  recommended_trace_width_mm: 0.5
+  notes: 雷达 58–62GHz, Pout 12dBm, 天线增益 4dBi, 波束 ±60° H/V. 天线禁区 keepout; 雷达罩需低介电损耗(datasheet §8).
+kicad_footprint:
+  name: Seeed_XIAO:MR60_Carrier
+  standard_fallback: 2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical (row_pitch=15.24mm)
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  notes: 官方 Wiki/工程图标定; 非官方 STEP 时为功能代理封装.
+active_face:
+  kind: radar_tx_rx
+  normal: +z
+  center:
+  - 0
+  - -19
+  - 3.0
+  size:
+  - 25
+  - 9
+  note: 60GHz 雷达贴片天线发射/接收面朝 +Z; 波束 ±60° H/V
+antenna_keepout:
+  antenna_region:
+    center_mm:
+    - 0
+    - -19
+    - 3.0
+    size_mm:
+    - 27
+    - 11
+    - 6
+    rule: 天线正面及上方禁金属/遮挡; 雷达罩需低介电损耗, 见 datasheet §8
+  radome_note: 外壳/雷达罩引入介电损耗与波束畸变, 按 datasheet §8 设计
+included_accessories:
+- name: 3D printed enclosure
+  url: https://files.seeedstudio.com/wiki/mmwave-for-xiao/Seeed_Studio_60GHz_mmWave_Human_Fall_Breating_and_Heartbeat_Detection_Sensor-MR60FDA2_MR60BHA2_Enclosure.stl
+  bbox_mm:
+  - 84.1
+  - 54
+  - 14.11
+model_3d:
+  id: mr60fda2
+  glb: seeed/mr60fda2/mr60fda2.glb
+  meta: seeed/mr60fda2/mr60fda2.meta.json
+  bbox_zup_mm:
+  - 30.0
+  - 52.95
+  - 13.3
+  source: 官方 Wiki/工程图/数据手册标定功能代理 (E1_photo_proxy, ±1.5mm)

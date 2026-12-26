@@ -1,0 +1,56 @@
+id: wio-wm1110-module
+name: Wio-WM1110 Module (LR1110 + nRF52840, 80-pin LGA)
+sku: '114992865'
+source_url: https://www.seeedstudio.com/Wio-WM1110-Module-LR1110-and-nRF52840-p-5676.html
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 20.0
+  width: 20.0
+  thickness_pcb: 0.8
+  max_height_with_components: 2.46
+  notes: 'Datasheet V1.3 Table4: 20(W)×20(L)×2.3(H)mm, 80pin LGA. 纯 SIP/LGA 模组, 区别于 Wio-WM1110 Dev Kit 开发板(带 Grove/USB-C/电池座, 尺寸勿混用). 顶面金属屏蔽罩(WM1110-A 标签); proxy 底面 LGA 焊盘带含 0.16mm 厚度/防 z-fight 抬升 → bbox 2.46mm(与 GLB 对齐, 官方模组高 2.3mm).'
+mounting_holes:
+  count: 0
+  diameter_mm: 0.0
+  recommended_screw: none
+  z_range_mm: [0.0, 0.8]
+  coords_mm: []
+  notes: LGA 贴装模组无安装孔; 底面周边 LGA 焊盘+4 thermal 焊盘回流焊接.
+connector_keepout:
+  type: 80pin LGA 底面焊盘 + 4 thermal 焊盘 (无板端连接器)
+  orientation: pads_minus_z
+  face: rear
+  plug_and_bend_clearance_mm: 0.0
+  clearance_mm: 0.0
+  notes: '模组本体无连接器/天线座; 射频(LR1110 LoRa/GNSS/WiFi 扫描 + nRF52840 BLE)经底面 RF 焊盘由宿主 PCB 走线/外接天线. 宿主模组投影区下方勿布高元件; 屏蔽罩顶面勿压. LGA/thermal 位置按 §4.2 Land Pattern 估读(18.50/15.30/5.30 网格), TODO_VERIFY.'
+electrical:
+  voltage_v: 3.3V typ (VDD_LR 1.8–3.7V, VDD_NRF 1.7–3.6V, VBUS 4.35–5.5V)
+  peak_current_ma: 125 (LoRa TX 22dBm + MCU; RX+MCU 10mA, BLE/WiFi scan 7mA)
+  interface: USB2.0 FS / SPI / QSPI / TWI / I2S / PDM / QDEC + SWD + NRST; LoRa 863–928MHz + GNSS + WiFi scan + BLE
+  recommended_trace_width_mm: 0.3
+  notes: sleep 7.6µA(WDT on); LoRa 20dBm max / BLE 6dBm max; 灵敏度 SF12 -141dBm. 净重→NET_WEIGHT_TODO.
+kicad_footprint:
+  name: Seeed_Wio:Wio-WM1110_LGA80_20x20
+  standard_fallback: 依 Datasheet §4.2 Land Pattern (20×20 模组, 周边 LGA + 4 thermal, 18.50/15.30 网格)
+  pitch_mm: 0.0
+  row_spacing_mm: 0.0
+  notes: 官方无 STEP; LGA 焊盘网格按 land pattern 图估读, TODO_VERIFY 以官方封装库复核.
+active_face:
+  kind: shield_can_rf_module_lga
+  normal: +z
+  center: [0, 0, 2.3]
+  size: [18, 18]
+  note: 屏蔽罩顶面; 射频经底面焊盘出宿主, 模组无板载天线
+antenna_keepout:
+  antenna_region:
+    center_mm: [0, 0, -0.1]
+    size_mm: [20, 20, 0.2]
+    rule: 底面 RF 焊盘对应宿主天线走线/匹配区, 宿主侧按参考设计留 π 匹配与天线净空
+  radome_note: 整机天线窗口由宿主设计决定; 模组屏蔽罩不得被金属壳压接
+model_3d:
+  id: wio-wm1110-module
+  glb: seeed/wio-wm1110-module/wio-wm1110-module.glb
+  meta: seeed/wio-wm1110-module/wio-wm1110-module.meta.json
+  bbox_zup_mm: [20.0, 20.0, 2.46]
+  source: 官方 Datasheet V1.3 尺寸/land pattern+模组实拍标定功能代理 (E1_photo_proxy, ±1.5mm)

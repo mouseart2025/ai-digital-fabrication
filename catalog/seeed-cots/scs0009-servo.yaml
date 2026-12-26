@@ -4,17 +4,18 @@ sku: "100067882"
 source_url: "https://wiki.seeedstudio.com/bus_servo_driver_board/"
 verified_date: 2026-12-26
 evidence_level: E1_photo_proxy
+assembly_type: tethered_multi_part
 envelope_mm:
-  length: 23.2
-  width: 16.13
-  height: 35.1
-  thickness_pcb: 1.6
+  length: 32.49
+  width: 12.1
+  height: 25.25
+  thickness_pcb: 2.0
 mounting_holes:
-  count: 0
-  diameter_mm: 0.0
-  recommended_screw: "none"
-  z_range_mm: [0.0, 1.6]
-  coords_mm: []
+  count: 2
+  diameter_mm: 2.0
+  recommended_screw: "M2"
+  z_range_mm: [15.5, 17.5]
+  coords_mm: [[-13.8, 0.0], [13.8, 0.0]]
 connector_keepout:
   plug_and_bend_clearance_mm: 16.0
   ports: ["SERVO_BUS"]
@@ -25,3 +26,39 @@ kicad_footprint: "Seeed_Grove_Module_Generic"
 model_3d:
   glb: seeed/scs0009-servo/scs0009-servo.glb
   meta: seeed/scs0009-servo/scs0009-servo.meta.json
+sub_parts:
+  - id: scs0009-servo
+    role: primary_part
+    required_for_operation: true
+    envelope_mm:
+      length: 32.49
+      width: 12.1
+      height: 25.25
+    model_3d:
+      glb: seeed/scs0009-servo/scs0009-servo.glb
+      meta: seeed/scs0009-servo/scs0009-servo.meta.json
+  - id: scs0009-servo__jst-board
+    role: companion_part
+    required_for_operation: true
+    envelope_mm:
+      length: 18.0
+      width: 12.0
+      height: 5.8
+    model_3d:
+      glb: seeed/scs0009-servo__jst-board/scs0009-servo__jst-board.glb
+      meta: seeed/scs0009-servo__jst-board/scs0009-servo__jst-board.meta.json
+internal_harnesses:
+  - from: "scs0009-servo.SERVO_BUS"
+    to: "scs0009-servo__jst-board.JST_IN"
+    cable_type: "jst_3pin"
+    max_length_mm: 150.0
+    included_in_sku: true
+included_accessories: ["Servo Horn x3", "Screw x3", "JST Wire x1"]
+mechanical_outputs:
+  - id: "MAIN_SHAFT"
+    kind: "rotary_spline_shaft"
+    origin_mm: [5.5, 0.0, 25.25]
+    axis: "+Z"
+    interface: "20T_OD3.95mm"
+    range_deg: [-150, 150]
+    torque_kg_cm: 2.3

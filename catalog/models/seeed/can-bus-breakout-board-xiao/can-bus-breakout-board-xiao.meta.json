@@ -1,10 +1,10 @@
 {
   "id": "can-bus-breakout-board-xiao",
   "category": "shield",
-  "sku": "",
+  "sku": "105100001",
   "source_file": "CAN Bus Breakout Board for Seeed Studio XIAO v1.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/can-bus-breakout-board-for-seeed-studio-xiao-1",
   "generated_at": "2026-12-17T23:34:56Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -119,9 +119,57 @@
     ],
     "unit_scale_applied": 1000.0
   },
-  "ports": [],
+  "ports": [
+    {
+      "id": "CAN_TERM",
+      "label": "3P CAN Terminal — GND / CAN-H / CAN-L",
+      "kind": "terminal",
+      "pos_mm": [
+        10.66,
+        1.52,
+        7.7
+      ],
+      "axis": "+x",
+      "pin_axis": "y",
+      "plug_size_mm": [
+        6.8,
+        11.5
+      ],
+      "corridor_mm": 18.0,
+      "aliases": [
+        "CANH",
+        "CANL"
+      ]
+    },
+    {
+      "id": "XIAO_HDR",
+      "label": "XIAO 2×7 Female Header",
+      "kind": "gpio_header",
+      "pos_mm": [
+        -11.02,
+        0.0,
+        2.7
+      ],
+      "axis": "+z"
+    }
+  ],
   "compliance": {
     "status": "PASS",
     "warnings": []
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "can-bus-breakout-board-for-seeed-studio-xiao-1",
+  "raw_cad_archive": "grabcad_seeed_official/can-bus-breakout-board-for-seeed-studio-xiao-1/can-bus-breakout-board-for-seeed-studio-xiao-1.zip",
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 0.0,
+    "recommended_screw": "none (soldered XIAO header)",
+    "coords_mm": [],
+    "z_range_mm": [
+      1.89,
+      3.5
+    ],
+    "notes": "No standalone M2 mounting holes modeled; board mounts via the soldered XIAO 2×7 header. Optional 120Ω termination resistor via rear P1 solder pad."
   }
 }

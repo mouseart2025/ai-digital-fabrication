@@ -326,6 +326,48 @@ def validate_catalog() -> tuple[int, list[str], list[str]]:
                         errors.extend(t_errs)
                         warnings.extend(t_warns)
 
+        # MULTI-PART-01: Validate tethered_multi_part sub_parts and internal_harnesses
+        if data.get("assembly_type") == "tethered_multi_part":
+            sub_glbs = re.findall(r'(?m)^\s+glb:\s*["\x27]?([^"\x27\n#]+?)["\x27]?\s*$', raw_text)
+            sub_glbs = list(dict.fromkeys(g.strip() for g in sub_glbs))
+            if len(sub_glbs) < 2:
+                errors.append(
+                    f"[MULTI-PART-01] {rel} declares assembly_type=tethered_multi_part but lists fewer than 2 sub_parts GLBs."
+                )
+            sub_ports_by_id: dict[str, set[str]] = {}
+            for g_rel in sub_glbs:
+                g_path = (CATALOG_ROOT / "models" / g_rel).resolve()
+                if not g_path.is_file():
+                    errors.append(f"[MULTI-PART-01] {rel} missing sub_part GLB: catalog/models/{g_rel}")
+                m_ent = models_by_glb.get(g_rel)
+                if not m_ent:
+                    errors.append(f"[MULTI-PART-01] {rel} sub_part GLB not registered in manifest.json: {g_rel}")
+                else:
+                    m_meta_rel = str(m_ent.get("meta") or "")
+                    m_meta_p = (CATALOG_ROOT / "models" / m_meta_rel).resolve() if m_meta_rel else None
+                    if m_meta_p and m_meta_p.is_file():
+                        try:
+                            m_meta = json.loads(m_meta_p.read_text(encoding="utf-8"))
+                            pset: set[str] = set()
+                            for p in m_meta.get("ports") or []:
+                                if isinstance(p, dict) and p.get("id"):
+                                    pset.add(str(p["id"]).lower())
+                                    for al in p.get("aliases") or []:
+                                        pset.add(str(al).lower())
+                            sub_ports_by_id[str(m_ent.get("id") or "")] = pset
+                        except Exception:
+                            pass
+            for ep_match in re.finditer(r'(?m)^\s+(?:-\s+)?(?:from|to):\s*["\x27]?([a-zA-Z0-9_-]+)\.([a-zA-Z0-9_-]+)["\x27]?\s*$', raw_text):
+                part_id, port_id = ep_match.group(1), ep_match.group(2)
+                if part_id not in sub_ports_by_id:
+                    errors.append(
+                        f"[MULTI-PART-01] {rel} internal_harnesses references unknown sub_part '{part_id}'."
+                    )
+                elif port_id.lower() not in sub_ports_by_id[part_id]:
+                    errors.append(
+                        f"[MULTI-PART-01] {rel} internal_harnesses references missing port '{port_id}' on sub_part '{part_id}'."
+                    )
+
     return len(yaml_files), errors, warnings
 
 
@@ -428,6 +470,24 @@ def validate_models_catalog() -> tuple[int, int, list[str], list[str]]:
                 pax = p.get("pin_axis")
                 if pax is not None and not _is_valid_port_axis(pax):
                     errors.append(f"[MODELS] {mid} port '{p.get('id')}' invalid pin_axis '{pax}'")
+
+        # ACTUATOR-OUT-01: Validate mechanical_outputs[] schema when present
+        mech_outputs = meta.get("mechanical_outputs")
+        if mech_outputs is not None:
+            if not isinstance(mech_outputs, list):
+                errors.append(f"[ACTUATOR-OUT-01] {mid} mechanical_outputs must be a list")
+            else:
+                for mo_idx, mo in enumerate(mech_outputs):
+                    if not isinstance(mo, dict):
+                        errors.append(f"[ACTUATOR-OUT-01] {mid} mechanical_outputs[{mo_idx}] must be an object")
+                        continue
+                    if not str(mo.get("id") or "").strip():
+                        errors.append(f"[ACTUATOR-OUT-01] {mid} mechanical_outputs[{mo_idx}] missing 'id'")
+                    orig = mo.get("origin_mm")
+                    if not (isinstance(orig, list) and len(orig) == 3 and all(isinstance(v, (int, float)) for v in orig)):
+                        errors.append(f"[ACTUATOR-OUT-01] {mid} mechanical_outputs '{mo.get('id')}' invalid origin_mm (must be 3 numbers)")
+                    if not _is_valid_port_axis(mo.get("axis")):
+                        errors.append(f"[ACTUATOR-OUT-01] {mid} mechanical_outputs '{mo.get('id')}' invalid axis '{mo.get('axis')}'")
 
     return len(entries), calibrated_models, errors, warnings
 

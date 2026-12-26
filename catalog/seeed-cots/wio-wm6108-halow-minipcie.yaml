@@ -1,0 +1,58 @@
+id: wio-wm6108-halow-minipcie
+name: Wio-WM6108 Wi-Fi HaLow mini PCIe Module (Quectel FGH100M-H)
+sku: '109990565'
+source_url: https://wiki.seeedstudio.com/getting_started_with_wifi_halow_mini_pcie_module/
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 50.95
+  width: 30.0
+  thickness_pcb: 1.0
+  max_height_with_components: 3.16
+  notes: '标准全高 mini PCIe 板型 50.95×30.0mm, 由官方 KiCad PCB(Wio-WM6108_V30) Edge.Cuts 核实; 金手指 52pin 双面、卡缘防呆缺口(y≈-4.6..-3.1, proxy 未切缺口仅注记). 正面 Quectel FGH100M-H 屏蔽罩模组+U.FL; 含背面金手指镀层 proxy 总高 3.16mm(与 GLB bbox 对齐). 黑色 PCB.'
+mounting_holes:
+  pitch_y_mm: 24.2
+  diameter_mm: 2.6
+  recommended_screw: M2.5
+  z_range_mm: [0.0, 1.0]
+  coords_mm:
+  - [-22.58, -12.1]
+  - [-22.58, 12.1]
+  notes: '官方 KiCad CON_MINI_PCIE_A pad53/54: drill 2.6, pad 5×5, 板心相对 (-22.58,±12.1); 标准 mini PCIe 双固定孔.'
+connector_keepout:
+  type: mini PCIe 52pin 金手指 (+X 插入) + U.FL 天线座
+  orientation: edge_plus_x
+  face: edge
+  plug_and_bend_clearance_mm: 15.0
+  clearance_mm: 15.0
+  notes: '金手指插入方向 +X, 插座侧净空≥15mm; CN1 U.FL @(-23.06,-4.66) 朝 +Z, 天线线(需 SMA 转 IPEX)弯折≥10mm. 板载无天线. 固定孔侧(-X)留螺丝刀空间.'
+electrical:
+  voltage_v: 3.3V (mini PCIe 规范供电)
+  peak_current_ma: 待核验 (板级峰值官方未公布; Quectel FGH100M-H 模组级)
+  interface: mini PCIe (SPI 主控); IEEE 802.11ah Wi-Fi HaLow, 902–928MHz (Wiki 提示固件当前仅支持 US 区域)
+  recommended_trace_width_mm: 0.3
+  notes: 1×1 Wi-Fi 天线, 视距≤1km; OpenWrt 网关用法见 Wiki; 资源含 SCH PDF/KiCad PCB/UG_MM6108 Eval Kit User Guide. 净重→NET_WEIGHT_TODO.
+kicad_footprint:
+  name: Seeed_Wio:Wio-WM6108_miniPCIe_52pin
+  standard_fallback: 官方 KiCad Wio-WM6108_V30.kicad_pcb 之 CON_MINI_PCIE_A (52pin 双面金手指, 0.8mm pitch, 含防呆缺口与 2×φ2.6 孔)
+  pitch_mm: 0.8
+  row_spacing_mm: 0.0
+  notes: 官方 KiCad PCB 为权威封装来源(非 STEP); 宿主侧用 mini PCIe 插座封装.
+active_face:
+  kind: ufl_antenna_port_sub1ghz
+  normal: +z
+  center: [-23.06, -4.66, 2.5]
+  size: [3, 3]
+  note: 天线经 CN1 U.FL 外接; 模组屏蔽罩顶面勿压
+antenna_keepout:
+  antenna_region:
+    center_mm: [-23.06, -4.66, 2.5]
+    size_mm: [6, 6, 5]
+    rule: U.FL 座上方留插拔/弯折空间; 外接天线远离金属面
+  radome_note: HaLow sub-1GHz 穿透性强, 但天线仍须外露或非金属罩
+model_3d:
+  id: wio-wm6108-halow-minipcie
+  glb: seeed/wio-wm6108-halow-minipcie/wio-wm6108-halow-minipcie.glb
+  meta: seeed/wio-wm6108-halow-minipcie/wio-wm6108-halow-minipcie.meta.json
+  bbox_zup_mm: [50.95, 30.0, 3.16]
+  source: 官方 KiCad PCB(V30) 板框/孔位/金手指/U.FL 坐标换算+实拍标定功能代理 (E1_photo_proxy, ±1.5mm)

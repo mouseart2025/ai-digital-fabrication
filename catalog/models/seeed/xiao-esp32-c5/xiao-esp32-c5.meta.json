@@ -4,7 +4,7 @@
   "sku": "100010048",
   "source_file": "Seeed Studio XIAO ESP32-C5.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/seeed-studio-xiao-esp32-c5-1",
   "generated_at": "2026-12-17T23:37:58Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -353,5 +353,9 @@
   "compliance": {
     "status": "PASS",
     "warnings": []
-  }
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "seeed-studio-xiao-esp32-c5-1",
+  "raw_cad_archive": "grabcad_seeed_official/seeed-studio-xiao-esp32-c5-1/seeed-studio-xiao-esp32-c5-1.zip"
 }

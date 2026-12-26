@@ -1,0 +1,45 @@
+id: "grove-lora-radio-433"
+name: "Grove - LoRa Radio 433MHz (RFM98 + ATmega168)"
+sku: "113060007"
+source_url: "https://wiki.seeedstudio.com/Grove_LoRa_Radio/"
+verified_date: "2026-12-26"
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 50.0
+  width: 23.94
+  height: 9.3
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 3
+  diameter_mm: 2.0
+  recommended_screw: M2
+  z_range_mm:
+  - 0.0
+  - 1.6
+  coords_mm:
+  -
+    - -10.0
+    - -10.0
+  -
+    - -10.0
+    - 10.0
+  -
+    - 20.0
+    - 0.0
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports:
+  - GROVE_UART
+  - ANT_MHF
+electrical:
+  voltage: 5V / 3.3V
+  interface: UART
+  i2c_address: null
+  peak_current_ma: 28
+  protocol: UART / LoRa 433MHz
+  weight_net_g: null
+kicad_footprint: Seeed_Grove_Module_Generic
+model_3d:
+  glb: "seeed/grove-lora-radio-433/grove-lora-radio-433.glb"
+  meta: "seeed/grove-lora-radio-433/grove-lora-radio-433.meta.json"
+notes: TX~28mA/RX~20mA/standby8.4mA；+20dBm；MHF 天线座+螺旋线天线(+X)留净空。

@@ -1,0 +1,48 @@
+id: xiao-stm32c5
+name: Seeed Studio XIAO STM32C5
+sku: '100036669'
+source_url: https://www.seeedstudio.com/XIAO-STM32C5-p-7011.html
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+extends: bases/xiao-series-base.yaml
+envelope_mm:
+  length: 23.85
+  width: 17.8
+  thickness_pcb: 1.6
+  max_height_with_components: 4.8
+  notes: 标准 XIAO 21.0×17.8mm 封装(官方 KiCad 确认板框, 无官方 STEP, E1 功能代理). USB-C 突出 +X 端约 1.2mm. 板载 6 轴 IMU(带加热)、CAN FD 收发、电池充电管理.
+mounting_holes:
+  pitch_x_mm: 0.0
+  pitch_y_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: none
+  coords_mm: []
+  notes: 无独立安装孔; 2×7 2.54mm castellated 焊盘(行距 15.24mm)直插或焊接. D14/D15 模拟专用焊盘在背面.
+connector_keepout:
+  type: USB-C + 2×7 castellated pads
+  orientation: usbc_plus_x_flush
+  face: edge
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 18.0
+  notes: USB-C 开孔 ≥11×6mm, 外侧 ≥18mm 直插净空, 贴壳壁 ≤2mm. 两侧 castellated 焊盘行距 15.24mm.
+electrical:
+  voltage_v: 5V USB-C IN / 3.3V logic; 锂电充电管理
+  peak_current_ma: 待核验 (MCU+IMU+CAN, 典型 <150mA)
+  interface: STM32C5A3CG 144MHz Cortex-M33, 16MB flash, 512KB SRAM; CAN FD; 1×I2C, 1×SPI, 1×UART, 多路 PWM/ADC; 6 轴 IMU(带加热恒温)
+  recommended_trace_width_mm: 0.25
+  notes: 引脚沿 XIAO 标准 D0-D13; D14/D15 仅模拟(背面焊盘). IMU 加热用于恒温高精度惯性测量.
+kicad_footprint:
+  name: Mimosa:XIAO-2x7-2.54mm
+  standard_fallback: 2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical (row_pitch=15.24mm)
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  notes: 官方 Wiki/工程图标定; 非官方 STEP 时为功能代理封装.
+model_3d:
+  id: xiao-stm32c5
+  glb: seeed/xiao-stm32c5/xiao-stm32c5.glb
+  meta: seeed/xiao-stm32c5/xiao-stm32c5.meta.json
+  bbox_zup_mm:
+  - 23.85
+  - 17.8
+  - 4.8
+  source: 官方 Wiki/工程图/数据手册标定功能代理 (E1_photo_proxy, ±1.5mm)

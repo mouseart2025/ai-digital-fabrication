@@ -1,0 +1,94 @@
+{
+  "id": "grove-lcd-rgb-backlight",
+  "name": "Grove LCD RGB Backlight",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "104030001",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    80.0,
+    40.0,
+    14.26
+  ],
+  "bounds_zup_min_mm": [
+    -40.0,
+    -20.0,
+    0.0
+  ],
+  "bounds_zup_max_mm": [
+    40.0,
+    20.0,
+    14.26
+  ],
+  "glb_size_kb": 9.9,
+  "glb_tris": 108,
+  "materials": 6,
+  "active_face": {
+    "kind": "lcd_window",
+    "center_mm": [
+      0.0,
+      5.0,
+      14.26
+    ],
+    "size_mm": [
+      64.5,
+      16.4
+    ],
+    "axis": "+Z",
+    "keep_unobstructed": true,
+    "note": "16x2 字符视窗 64.5x16.4mm，RGB 背光全彩；视窗不可遮挡"
+  },
+  "ports": [
+    {
+      "id": "GROVE_I2C",
+      "pos_mm": [
+        -12.0,
+        -20.0,
+        5.35
+      ],
+      "axis": "-Y",
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "pin_axis": "x",
+      "aliases": [
+        "grove",
+        "i2c"
+      ]
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.5,
+    "recommended_screw": "M2.5",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        -37.0,
+        17.0
+      ],
+      [
+        37.0,
+        17.0
+      ],
+      [
+        -37.0,
+        -17.0
+      ],
+      [
+        37.0,
+        -17.0
+      ]
+    ],
+    "note": "任务口径四角功能安装孔组；实拍背面长边中部另有 4 个同径孔(约 ±13,±17)，未计入本安装组，坐标待复核"
+  },
+  "compliance_status": "PASS"
+}

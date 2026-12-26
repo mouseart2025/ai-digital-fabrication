@@ -82,16 +82,27 @@ def tessellate_to_raw_glb(cad_path: Path, raw_glb_path: Path, tol_linear: float,
     """
     ext = cad_path.suffix.lower()
     if ext in (".step", ".stp"):
-        import cascadio
-        cascadio.step_to_glb(
-            str(cad_path),
-            str(raw_glb_path),
-            tol_linear=float(tol_linear),
-            tol_angular=float(tol_angular),
-            tol_relative=False,
-            merge_primitives=True,
-            use_parallel=True,
-        )
+        try:
+            import cascadio
+            cascadio.step_to_glb(
+                str(cad_path),
+                str(raw_glb_path),
+                tol_linear=float(tol_linear),
+                tol_angular=float(tol_angular),
+                tol_relative=False,
+                merge_primitives=True,
+                use_parallel=True,
+            )
+        except ImportError:
+            from build123d import import_step, export_gltf
+            shape = import_step(cad_path)
+            export_gltf(
+                shape,
+                raw_glb_path,
+                binary=True,
+                linear_deflection=float(tol_linear),
+                angular_deflection=float(tol_angular),
+            )
         return "step"
     if ext in (".igs", ".iges"):
         import cascadio
@@ -150,7 +161,8 @@ def extract_rgba(mesh: trimesh.Trimesh) -> tuple[int, int, int, int]:
 def make_pbr_material(name: str, rgba: tuple[int, int, int, int]) -> trimesh.visual.material.PBRMaterial:
     r, g, b, a = rgba
     rf, gf, bf, af = r / 255.0, g / 255.0, b / 255.0, a / 255.0
-    is_silver = rf > 0.58 and gf > 0.58 and bf > 0.58 and (max(rf, gf, bf) - min(rf, gf, bf)) < 0.14
+    is_white_plastic = rf > 0.88 and gf > 0.88 and bf > 0.88
+    is_silver = (not is_white_plastic) and rf > 0.58 and gf > 0.58 and bf > 0.58 and (max(rf, gf, bf) - min(rf, gf, bf)) < 0.14
     is_gold = rf > 0.62 and gf > 0.42 and bf < 0.28
     metallic = 0.78 if (is_silver or is_gold) else 0.08
     roughness = 0.28 if (is_silver or is_gold) else 0.52
@@ -172,6 +184,7 @@ def optimize_scene_and_export(
     auto_flat: bool,
     merge_digits: int = 2,
     extra_scale: float = 1.0,
+    recolor_map: dict[str, tuple[int, int, int, int]] | None = None,
 ) -> tuple[trimesh.Scene, dict[str, Any]]:
     """Normalize units (mm), orient bottom-centered Y-Up, quantize materials, and export GLB."""
     loaded = trimesh.load(str(raw_glb), force="scene")
@@ -238,6 +251,10 @@ def optimize_scene_and_export(
     color_groups: dict[tuple[int, int, int], dict[str, Any]] = {}
     for m in world_meshes:
         rgba = extract_rgba(m)
+        if recolor_map:
+            hkey = f"{rgba[0]:02X}{rgba[1]:02X}{rgba[2]:02X}"
+            if hkey in recolor_map:
+                rgba = recolor_map[hkey]
         qkey = (round(rgba[0] / 24), round(rgba[1] / 24), round(rgba[2] / 24))
         if qkey not in color_groups:
             color_groups[qkey] = {"rgba": rgba, "meshes": [], "faces": 0}
@@ -494,6 +511,7 @@ def convert_single_model(
     category: str = "module",
     extra_scale: float = 1.0,
     export_envelope_stl: bool = False,
+    recolor_map: dict[str, tuple[int, int, int, int]] | None = None,
 ) -> dict[str, Any]:
     """Run full conversion + compliance audit for a single raw CAD or ZIP file."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -536,6 +554,7 @@ def convert_single_model(
                 rx_deg, ry_deg, rz_deg, auto_flat,
                 merge_digits=md,
                 extra_scale=extra_scale,
+                recolor_map=recolor_map,
             )
             best_scene, best_report = scene, report
             if report["size_kb"] <= target_kb and report["opt_tris"] <= max_tris:
@@ -611,6 +630,7 @@ def main() -> int:
     ap.add_argument("--sku", default="", help="Optional vendor SKU")
     ap.add_argument("--source-url", default="", help="Optional official source URL")
     ap.add_argument("--category", default="module", help="Model category tag (xiao/shield/display/grove/kit/module)")
+    ap.add_argument("--recolor", action="append", default=[], help="Optional hex color remap OLD=NEW (e.g. E59833=F2F2F0)")
     args = ap.parse_args()
 
     in_path = Path(args.input).resolve()
@@ -618,6 +638,14 @@ def main() -> int:
         print(f"[FAB-MODELS][ERROR] Input not found: {in_path}", file=sys.stderr)
         return 1
 
+    recolor_map: dict[str, tuple[int, int, int, int]] = {}
+    for item in args.recolor or []:
+        if "=" in item:
+            k, v = item.split("=", 1)
+            k = k.strip().lstrip("#").upper()
+            v = v.strip().lstrip("#").upper()
+            if len(k) == 6 and len(v) == 6:
+                recolor_map[k] = (int(v[0:2], 16), int(v[2:4], 16), int(v[4:6], 16), 255)
     slug = args.slug.strip() or re.sub(r"[^a-z0-9]+", "-", in_path.stem.lower()).strip("-")
     preview = Path(args.preview).resolve() if args.preview else None
     meta = convert_single_model(
@@ -639,6 +667,7 @@ def main() -> int:
         category=args.category,
         extra_scale=args.scale,
         export_envelope_stl=args.with_envelope_stl,
+        recolor_map=recolor_map or None,
     )
     print(
         f"[FAB-MODELS] {meta['compliance']['status']} {slug}: "

@@ -1,0 +1,61 @@
+id: xiao-midi-synthesizer
+name: XIAO MIDI Synthesizer
+sku: '107990333'
+source_url: https://wiki.seeedstudio.com/xiao_midi_synthesizer/
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 76.25
+  width: 51.5
+  thickness_pcb: 1.6
+  max_height_with_components: 32.5
+  notes: '功能代理包络(含连接器 protrusion) 与 GLB bbox_zup_mm 三轴对齐: X=76.25, Y=51.5, Z=32.5.
+    尺寸源官方商城/Wiki(P1)+实拍(P2), ±1.5mm.'
+mounting_holes:
+  dia_mm: 0.0
+  coords_mm: []
+  z_range_mm:
+  - 0
+  - 28.5
+  enabled: false
+connector_keepout:
+  type: 3.5mm音频+USB-C(-X) / XIAO座+喇叭(-Z)
+  orientation: jacks_minus_x_socket_minus_z
+  face: edge+bottom
+  plug_and_bend_clearance_mm: 15.0
+  clearance_mm: 15.0
+  notes: 左音频/USB-C插拔净空≥15mm; 背面XIAO座+喇叭网孔
+electrical:
+  voltage_v: USB-C 5V
+  peak_current_ma: 300
+  interface: XIAO ESP32-C3 + SAM2695(64复音128预设); 3.5mm音频(插线自动关PAM8403 Class D); 4侧按键;
+    指示LED; 背面XIAO座+喇叭
+  recommended_trace_width_mm: 0.3
+  notes: 白壳71x49x28.5; 无旋钮(实拍4按键)
+kicad_footprint:
+  name: Seeed_XIAO:XIAO_MIDI_Synthesizer
+  standard_fallback: Connector_USB:USB_C_Receptacle + Connector_Audio:Jack_3.5mm +
+    XIAO 2x07 socket
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  notes: 官方KiCad(XIAO MIDI Synthesizer.kicad_pcb)存在; 功能代理封装名
+active_face:
+  kind: speaker
+  normal: -z
+  center_mm:
+  - 10
+  - 0
+  - 0
+  size_mm:
+  - 20
+  - 20
+  note: Class D喇叭朝-Z(背面网孔)
+model_3d:
+  id: xiao-midi-synthesizer
+  glb: seeed/xiao-midi-synthesizer/xiao-midi-synthesizer.glb
+  meta: seeed/xiao-midi-synthesizer/xiao-midi-synthesizer.meta.json
+  bbox_zup_mm:
+  - 76.25
+  - 51.5
+  - 32.5
+  source: 官方商城/Wiki/实拍标定功能代理 (E1_photo_proxy, ±1.5mm)

@@ -1,0 +1,60 @@
+id: xiao-rp2040-plus
+name: Seeed Studio XIAO RP2040 Plus
+sku: '100059977'
+verified_date: '2026-12-26'
+evidence_level: E2_cad_verified
+extends: bases/xiao-series-base.yaml
+envelope_mm:
+  length: 21.0
+  width: 17.8
+  thickness_pcb: 1.6
+  max_height_with_components: 4.5
+  usbc_protrusion_mm: 1.2
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: none (soldered or 2x7 2.54mm female headers; Plus backside 1.27mm SMD pads for carrier PCB)
+  notes: 无独立安装孔；保留标准 14-pin XIAO 布局，背面/侧边新增 15 个 GPIO 焊盘（1.27mm SMD 半孔，共 29 GPIO）。
+    板载 Reset/Boot 按键、RGB LED 与充电指示灯；背面 BAT+/BAT-/BAT_EN 焊盘接 3.7~4.2V 单节锂电。
+    官方 SKU 100059977 已由 Bazaar 商品页确认（早期候选标记待核验，现已核实；100045204 为 Tape&Reel 包装 SKU，非 Plus）。
+connector_keepout:
+  type: USB-C
+  face: edge
+  orientation: rear_horizontal_flush
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 12.0
+  notes: USB-C 开孔宽 ≥11.0mm、高 ≥6.0mm，外侧预留 ≥18mm 胶壳直插净空。Plus 背面扩展焊盘（含 USB D+/D-、SWD、BAT）
+    区域贴壳壁时须预留焊接/探针净空；SMD 贴装载板时背面焊盘需开窗或避空。复用 GLB 为标准版裸板几何，
+    不含 Plus 背面扩展焊盘与 PMIC 元件差异（外形尺寸官方一致 21x17.8mm）。
+electrical:
+  voltage_v: 5V USB-C IN / 3.7~4.2V Li-ion BAT / 3.3V Logic (onboard PMIC, charge LED, BAT-to-3V3 backflow protection)
+  peak_current_ma: 待核验
+  interface: Raspberry Pi RP2040 dual-core ARM Cortex-M0+ @133MHz, 264KB SRAM, 2MB Flash; 29x GPIO
+    (26x Digital, 4x Analog, 26x PWM), 2x I2C, 1x UART, 1x SPI, PIO; 15 extra 1.27mm backside/side pads;
+    dedicated USB D+/D- pads; battery voltage monitor enable GPIO24, ADC read GPIO29
+  recommended_trace_width_mm: 0.25
+  notes: 板级峰值电流与 PMIC 充电电流官方未公布 - 待核验。相比标准版新增板载 PMIC（锂电直连、充电指示、防倒灌）、
+    软件可控电池电压监测（GPIO24 使能 / GPIO29 读取）与第二路 I2C；标准版无电池管理。
+kicad_footprint:
+  name: FabPCB:Seeed_XIAO_DIP14
+  standard_fallback: 2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical
+    (row_pitch=15.24mm)
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  drill_mm: 1.0
+  pad_mm: 1.65
+model_3d:
+  id: xiao-rp2040
+  reuse_model_id: xiao-rp2040
+  glb: seeed/xiao-rp2040/xiao-rp2040.glb
+  meta: seeed/xiao-rp2040/xiao-rp2040.meta.json
+  bbox_zup_mm:
+  - 17.5
+  - 22.0
+  - 4.4
+  glb_size_kb: 106.86
+  glb_tris: 5612
+  source: Seeed Studio Official GrabCAD (normalized Z-Up -> glTF Y-Up)
+  reuse_note: 复用标准版 E2_cad_verified GLB（SKU 102010428）；官方 Wiki 确认 Plus 与标准版同为 21x17.8mm 外形、
+    保留 14-pin 布局。GLB 未含背面 1.27mm 扩展焊盘/PMIC 等 Plus 增量元件，载板设计须按 Wiki Pin Map 补焊盘。
+source_url: https://www.seeedstudio.com/Seeed-Studio-XIAO-RP2040-Plus-p-6932.html

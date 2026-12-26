@@ -1,0 +1,46 @@
+id: xiao-rp2350
+name: "Seeed Studio XIAO RP2350"
+sku: "102010550"
+source_url: "https://www.seeedstudio.com/Seeed-XIAO-RP2350-p-5944.html"
+verified_date: "2026-12-26"
+evidence_level: "E2_cad_verified"
+extends: "bases/xiao-series-base.yaml"
+envelope_mm:
+  length: 21.0
+  width: 17.5
+  thickness_pcb: 1.6
+  max_height_with_components: 4.5
+  usbc_protrusion_mm: 1.2
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "none (soldered or 2x7 2.54mm female headers)"
+  notes: "无独立安装孔；通过 2x7 2.54mm 排针（行距 15.24mm）焊接或母座插装。板载 Reset/BOOT 按钮、User/Power/RGB LED 与电池管理电路。"
+connector_keepout:
+  type: "USB-C"
+  orientation: "rear_horizontal_flush"
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 12.0
+  notes: "外壳 USB-C 开孔宽 >=11.0mm、高 >=6.0mm，允许标准 USB-C 胶壳插头完整插入；USB-C 端齐平底板边缘。"
+electrical:
+  voltage_v: "5V USB-C IN / 3.7V BAT / 3.3V Logic"
+  peak_current_ma: "待核验"
+  interface: "Raspberry Pi RP2350 dual Arm Cortex-M33 @150MHz with FPU (switchable dual Hazard3 RISC-V cores), 520kB SRAM, 2MB Flash; 19x GPIO(PWM), 3x Analog, 2x I2C, 2x UART, 2x SPI; onboard RGB LED; OTP / Secure Boot / Arm TrustZone"
+  recommended_trace_width_mm: 0.25
+  notes: "Battery management with direct battery voltage measurement (GPIO19 enable, A3/GPIO29 read); low-power 50uA; board-level peak current not published in official spec - 待核验. No Wi-Fi/BLE."
+kicad_footprint:
+  name: "Mimosa:XIAO-2x7-2.54mm"
+  standard_fallback: "2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical (row_pitch=15.24mm)"
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  drill_mm: 1.0
+  pad_mm: 1.7
+
+model_3d:
+  id: "xiao-rp2350"
+  glb: "seeed/xiao-rp2350/xiao-rp2350.glb"
+  meta: "seeed/xiao-rp2350/xiao-rp2350.meta.json"
+  bbox_zup_mm: [23.04, 17.78, 4.46]
+  glb_size_kb: 140.49
+  glb_tris: 6570
+  source: "Seeed Studio Official GrabCAD (normalized Z-Up -> glTF Y-Up)"

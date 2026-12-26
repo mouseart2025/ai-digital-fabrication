@@ -1,0 +1,61 @@
+id: mr24hpb1-presence
+name: MR24HPB1 24GHz mmWave Human Static Presence Module
+sku: '101990883'
+source_url: https://wiki.seeedstudio.com/Radar_MR24HPB1/
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 35.0
+  width: 30.0
+  thickness_pcb: 1.6
+  max_height_with_components: 8.0
+  notes: '官方 User Manual: Package ≤35×30×5mm, PITCH 2.0MM 双排针. 与 MR24FDB1 共用 MR24D11C10 板(Wiki 同板照). 背针伸出 5.0mm(PA=3.8/5) → 含针总高 8.0mm(与 GLB bbox 对齐). +Z 天线面禁金属/遮挡.'
+mounting_holes:
+  pitch_x_mm: 31
+  pitch_y_mm: 26
+  diameter_mm: 2.2
+  recommended_screw: M2
+  z_range_mm: [0.0, 1.6]
+  coords_mm:
+  - [-15.5, -13.0]
+  - [15.5, -13.0]
+  - [-15.5, 13.0]
+  - [15.5, 13.0]
+  notes: 四角孔依实拍; 孔距按同族机械图 26×31 旋转推定. TODO_VERIFY 以 MR24HPB1 机械图原图复核.
+connector_keepout:
+  type: 2x PH2.0 双排针 (3x2 + 4x2), 背面 -Z
+  orientation: connectors_minus_z
+  face: rear
+  plug_and_bend_clearance_mm: 12.0
+  clearance_mm: 12.0
+  notes: 'J1=5V/GND/RX/TX/S1(有人)/S2(静止/活动) @(-8,0); J2=3V3/GND/SL/SD(保留)/GP1–GP4 @(8,0). 官方配 2mm 转 2.54mm 排线; 弯折净空≥12mm, 背针侧堆叠≥6mm. 排针 XY 依背照估读±1.5mm.'
+electrical:
+  voltage_v: 5V typ (4.5–6V), 纹波≤100mV
+  peak_current_ma: 100 (数据手册 ICC 90–100mA; 约 500mW)
+  interface: UART 9600, 3.3V 电平; S1 有人/无人, S2 静止/活动; 24.0–24.25GHz
+  recommended_trace_width_mm: 0.5
+  notes: '8 点窄波束 90°H×60°V. 运动≤13m、静止/微动≤5m、呼吸≤2.5m(数据手册); Wiki 现行表 12/5/3m, 差异 TODO_VERIFY. 支持平装/斜装/顶装. SKU 依主表与手册 URL(products/101990883); 旧商品页 404 不代表 EOL. 净重→NET_WEIGHT_TODO.'
+kicad_footprint:
+  name: Seeed_mmWave:MR24HPB1_PH2.0_3x2_4x2
+  standard_fallback: Connector_PinHeader_2.00mm:PinHeader_2x03_P2.00mm_Vertical + PinHeader_2x04_P2.00mm_Vertical (双排, 排距 2.0mm)
+  pitch_mm: 2.0
+  row_spacing_mm: 2.0
+  notes: 官方无 STEP/封装库; 依 User Manual PITCH 2.0MM 的功能代理封装.
+active_face:
+  kind: radar_tx_rx
+  normal: +z
+  center: [0, 0, 3.0]
+  size: [29, 24]
+  note: 24GHz 8 点窄波束贴片天线阵朝 +Z; 90°H×60°V
+antenna_keepout:
+  antenna_region:
+    center_mm: [0, 0, 3.0]
+    size_mm: [33, 28, 6]
+    rule: 天线正面及上方禁金属/遮挡; 雷达罩需非金属低介电损耗
+  radome_note: 存在检测微动灵敏度极高, 罩体振动/气流干扰需按 User Manual 排除
+model_3d:
+  id: mr24hpb1-presence
+  glb: seeed/mr24hpb1-presence/mr24hpb1-presence.glb
+  meta: seeed/mr24hpb1-presence/mr24hpb1-presence.meta.json
+  bbox_zup_mm: [35.0, 30.0, 8.0]
+  source: 官方 User Manual 机械参数+正/背实拍标定功能代理 (E1_photo_proxy, ±1.5mm)

@@ -1,0 +1,128 @@
+{
+  "id": "xiao-epaper-en04-board",
+  "name": "Seeed XIAO ePaper Display Board nRF52840 EN04",
+  "vendor": "seeed",
+  "category": "module",
+  "sku": "100003489",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": 25.0,
+  "bbox_zup_mm": [
+    80.0,
+    45.0,
+    7.1
+  ],
+  "bounds_zup_min_mm": [
+    -40.0,
+    -21.5,
+    0.0
+  ],
+  "bounds_zup_max_mm": [
+    40.0,
+    23.5,
+    7.1
+  ],
+  "glb_size_kb": 26.99,
+  "glb_tris": 504,
+  "materials": 5,
+  "active_face": {
+    "axis": "+Z",
+    "kind": "epaper_driver_board_top",
+    "keep_unobstructed": true,
+    "aperture_hint_mm": [
+      76,
+      39
+    ]
+  },
+  "ports": [
+    {
+      "id": "USB_C",
+      "pos_mm": [
+        24.0,
+        19.0,
+        4.8
+      ],
+      "axis": "+Y",
+      "dir": [
+        0,
+        1,
+        0
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "BAT_JST",
+      "pos_mm": [
+        37.25,
+        -6.0,
+        3.7
+      ],
+      "axis": "+X",
+      "dir": [
+        1,
+        0,
+        0
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "EPD_FPC_50",
+      "pos_mm": [
+        -15.0,
+        -16.5,
+        2.9
+      ],
+      "axis": "-Y",
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "EPD_FPC_24",
+      "pos_mm": [
+        10.0,
+        -16.5,
+        2.9
+      ],
+      "axis": "-Y",
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "pin_axis": "y"
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        -38.5,
+        -19.5
+      ],
+      [
+        -38.5,
+        19.5
+      ],
+      [
+        38.5,
+        -19.5
+      ],
+      [
+        38.5,
+        19.5
+      ]
+    ]
+  },
+  "compliance_status": "PASS"
+}

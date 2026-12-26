@@ -4,7 +4,7 @@
   "sku": "104990852",
   "source_file": "2.9inch Flexible Monochrome eInk_.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/2-9-flexible-monochrome-eink-epaper-display-with-296x128-px-1",
   "generated_at": "2026-12-17T23:34:39Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -101,5 +101,9 @@
   "compliance": {
     "status": "PASS",
     "warnings": []
-  }
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "2-9-flexible-monochrome-eink-epaper-display-with-296x128-px-1",
+  "raw_cad_archive": "grabcad_seeed_official/2-9-flexible-monochrome-eink-epaper-display-with-296x128-px-1/2-9-flexible-monochrome-eink-epaper-display-with-296x128-px-1.zip"
 }

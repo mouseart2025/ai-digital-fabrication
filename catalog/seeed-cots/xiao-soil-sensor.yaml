@@ -1,0 +1,59 @@
+id: xiao-soil-sensor
+name: XIAO Soil Sensor
+sku: '114993632'
+source_url: https://wiki.seeedstudio.com/xiao_soil_moisture_sensor/
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 40.0
+  width: 99.0
+  thickness_pcb: 1.6
+  max_height_with_components: 21.2
+  notes: '功能代理包络(含连接器 protrusion) 与 GLB bbox_zup_mm 三轴对齐: X=40.0, Y=99.0, Z=21.2.
+    尺寸源官方商城/Wiki(P1)+实拍(P2), ±1.5mm.'
+mounting_holes:
+  dia_mm: 0.0
+  coords_mm: []
+  z_range_mm:
+  - 0
+  - 1.6
+  enabled: false
+connector_keepout:
+  type: USB-C(+Y头侧)
+  orientation: usbc_plus_y
+  face: edge
+  plug_and_bend_clearance_mm: 20.0
+  clearance_mm: 20.0
+  notes: 头侧USB-C; 探头插入土壤勿遮active_face
+electrical:
+  voltage_v: 1节AA电池
+  peak_current_ma: 200
+  interface: XIAO ESP32-C6; 电容式土壤湿度探头(带cm刻度,MAX线); 头顶按钮+红/绿LED; 预校准自适应
+  recommended_trace_width_mm: 0.3
+  notes: 头壳+PCB探头一体; active_face=探头电容迹线; MAX线以上勿浸
+kicad_footprint:
+  name: Seeed_XIAO:XIAO_Soil_Sensor
+  standard_fallback: XIAO 2x07 socket + BatteryHolder_AA
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  notes: 官方KiCad(Kicad.kicad_pcb)存在; 探头外框P0; 功能代理封装名
+active_face:
+  kind: capacitive_probe
+  normal: +z
+  center_mm:
+  - 0
+  - -15
+  - 1.9
+  size_mm:
+  - 8
+  - 55
+  note: 探头电容迹线朝+Z, 插入土壤; MAX刻度线以上勿浸
+model_3d:
+  id: xiao-soil-sensor
+  glb: seeed/xiao-soil-sensor/xiao-soil-sensor.glb
+  meta: seeed/xiao-soil-sensor/xiao-soil-sensor.meta.json
+  bbox_zup_mm:
+  - 40.0
+  - 99.0
+  - 21.2
+  source: 官方商城/Wiki/实拍标定功能代理 (E1_photo_proxy, ±1.5mm)

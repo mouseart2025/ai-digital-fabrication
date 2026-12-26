@@ -1,0 +1,58 @@
+id: "grove-hm3301-pm25"
+name: "Grove - Laser PM2.5 Sensor (HM3301)"
+sku: "101020613"
+source_url: "https://wiki.seeedstudio.com/Grove-Laser_PM2.5_Sensor-HM3301/"
+verified_date: "2026-12-26"
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 60.0
+  width: 43.94
+  height: 17.1
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 4
+  diameter_mm: 2.0
+  recommended_screw: M2
+  z_range_mm:
+  - 0.0
+  - 1.6
+  coords_mm:
+  -
+    - -20.0
+    - -20.0
+  -
+    - 20.0
+    - -20.0
+  -
+    - -20.0
+    - 20.0
+  -
+    - 20.0
+    - 20.0
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports:
+  - GROVE_I2C
+  - SET_RESET_PAD
+electrical:
+  voltage: 3.3V / 5V
+  interface: I2C (SDA/SCL)
+  i2c_address: "0x40"
+  peak_current_ma: 120
+  protocol: I2C
+  weight_net_g: null
+kicad_footprint: Seeed_Grove_Module_Generic
+model_3d:
+  glb: "seeed/grove-hm3301-pm25/grove-hm3301-pm25.glb"
+  meta: "seeed/grove-hm3301-pm25/grove-hm3301-pm25.meta.json"
+notes: 平均<75mA 峰值<120mA；风道罩顶面风扇格栅+Z、侧壁进/出风槽须留净空且进出风隔离。
+active_face:
+  axis: +Z
+  kind: fan_airflow_grille
+  keep_unobstructed: true
+  aperture_hint_mm:
+  - 30.0
+  - 30.0
+  center_xy_mm:
+  - -4.0
+  - 0.0

@@ -1,0 +1,37 @@
+id: grove-capacitive-soil-moisture
+name: "Grove - Capacitive Soil Moisture Sensor (Corrosion Resistant)"
+sku: "101020614"
+source_url: "https://wiki.seeedstudio.com/Grove-Capacitive_Moisture_Sensor-Corrosion-Resistant/"
+verified_date: 2026-12-26
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 100.5
+  width: 23.0
+  height: 9.22
+  thickness_pcb: 1.6
+  notes: "Long corrosion-resistant probe; insert into soil only up to the white max-line. Wiki lists conflicting 92.1x23.5x6.5 vs 40x20x13; bound GLB probe envelope 23x100.5x9.22 governs."
+mounting_holes:
+  count: 0
+  diameter_mm: 0.0
+  recommended_screw: "none"
+  z_range_mm: [0.0, 1.6]
+  coords_mm: []
+  notes: "Probe fixed by soil insertion; top PCB optional M2 (hole coords TODO caliper)."
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports: ["grove"]
+  notes: "HY2.0-4P at top end (+Y); >=18mm clearance; keep connector above soil/water line."
+electrical:
+  voltage: "3.3V / 5V"
+  peak_current_ma: null
+  interface: "Analog SIG (GND,VCC,NC,SIG); NE555DR + LMV358ID; wetter => lower output"
+  weight_net_g: 10.6
+  notes: "Qualitative measurement; official working current not published. Net 10.6g / gross 19g."
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: seeed/grove-capacitive-soil-moisture/grove-capacitive-soil-moisture.glb
+  meta: seeed/grove-capacitive-soil-moisture/grove-capacitive-soil-moisture.meta.json
+active_face:
+  axis: "+Z"
+  kind: "capacitive_probe_face"
+  keep_unobstructed: false

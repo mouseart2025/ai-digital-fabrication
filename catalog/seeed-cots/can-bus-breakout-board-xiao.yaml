@@ -1,0 +1,50 @@
+id: can-bus-breakout-board-xiao
+name: "CAN Bus Breakout Board for Seeed Studio XIAO and QT Py"
+sku: "105100001"
+source_url: https://www.seeedstudio.com/Seeed-Studio-CAN-Bus-Breakout-Board-for-XIAO-and-QT-Py-p-5702.html
+verified_date: "2026-12-26"
+evidence_level: E2_cad_verified
+extends: bases/xiao-series-base.yaml
+
+envelope_mm:
+  length: 28.12
+  width: 18.0
+  thickness_pcb: 1.6
+  max_height_with_components: 11.9
+  notes: "Official STEP (GrabCAD) measured envelope 28.12×18.0×11.9 mm. 3-pin green CAN screw terminal on the +X edge; XIAO 2×7 socket on the −X edge."
+
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "none (soldered XIAO 2×7 header)"
+  coords_mm: []
+  notes: "No standalone M2 mounting holes modeled; board mounts through the soldered XIAO header. Optional 120Ω CAN termination resistor is fitted by shorting the rear P1 solder pad (default open)."
+
+connector_keepout:
+  type: "3-pin CAN Screw Terminal (GND / CAN-H / CAN-L) + XIAO 2×7 Header"
+  orientation: "edge_terminal_right"
+  face: "edge"
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 18.0
+  notes: "+X edge 3-pin terminal needs ≥18mm plug and wire-bend clearance outward. XIAO socket stacks vertically (+Z). RX/TX status LEDs on board."
+
+electrical:
+  voltage_v: "3.3V logic supplied by stacked XIAO; CAN transceiver SN65HVD230 (3.3V)"
+  peak_current_ma: "待核验"
+  interface: "CAN 2.0B via SPI: MCP2515 CAN controller + SN65HVD230 transceiver; up to 1 Mbps"
+  recommended_trace_width_mm: 0.4
+  notes: "Terminal pin order (per Wiki hardware overview): 1=GND, 2=CAN-H, 3=CAN-L. MCP2515 chip select on D7 (Arduino CAN library example). Termination: fit 120Ω across CAN-H/CAN-L only at bus ends via P1 pad."
+
+kicad_footprint:
+  name: "Seeed_XIAO:CAN_Bus_Breakout_Board"
+  standard_fallback: "2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical (row_pitch=15.24mm)"
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  notes: "Carrier shield with one 3-pin 3.5mm CAN terminal and XIAO 2×7 female socket; also compatible with Adafruit QT Py."
+
+model_3d:
+  id: can-bus-breakout-board-xiao
+  glb: seeed/can-bus-breakout-board-xiao/can-bus-breakout-board-xiao.glb
+  meta: seeed/can-bus-breakout-board-xiao/can-bus-breakout-board-xiao.meta.json
+  bbox_zup_mm: [28.12, 18.0, 11.9]
+  source: "Seeed Studio Official GrabCAD STEP (verified E2)"

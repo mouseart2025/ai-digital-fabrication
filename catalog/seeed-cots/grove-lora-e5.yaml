@@ -1,0 +1,45 @@
+id: "grove-lora-e5"
+name: "Grove - LoRa E5 (STM32WLE5JC / Wio-E5)"
+sku: "113020091"
+source_url: "https://wiki.seeedstudio.com/Grove_LoRa_E5_New_Version/"
+verified_date: "2026-12-26"
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 50.0
+  width: 23.94
+  height: 9.3
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 3
+  diameter_mm: 2.0
+  recommended_screw: M2
+  z_range_mm:
+  - 0.0
+  - 1.6
+  coords_mm:
+  -
+    - -10.0
+    - -10.0
+  -
+    - -10.0
+    - 10.0
+  -
+    - 20.0
+    - 0.0
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports:
+  - GROVE_UART
+  - ANT_IPEX
+electrical:
+  voltage: "3.3-5V"
+  interface: UART (AT)
+  i2c_address: null
+  peak_current_ma: null
+  protocol: UART AT 9600 / LoRaWAN
+  weight_net_g: null
+kicad_footprint: Seeed_Grove_Module_Generic
+model_3d:
+  glb: "seeed/grove-lora-e5/grove-lora-e5.glb"
+  meta: "seeed/grove-lora-e5/grove-lora-e5.meta.json"
+notes: sleep 60uA、TX 峰值留空待测；868/915MHz；IPEX/MHF 天线口+螺旋线天线(+X)留净空。

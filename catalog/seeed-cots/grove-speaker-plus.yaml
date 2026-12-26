@@ -1,0 +1,92 @@
+id: "grove-speaker-plus"
+name: "Grove Speaker Plus (driver board)"
+sku: "101020853"
+source_url: "https://wiki.seeedstudio.com/Grove-Speaker-Plus/"
+verified_date: "2026-12-26"
+evidence_level: "E1_photo_proxy"
+accuracy_class: "functional_proxy_±1.5mm"
+envelope_mm:
+  length: 42.0
+  width: 23.94
+  height: 9.1
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 3
+  diameter_mm: 2.0
+  recommended_screw: "M2"
+  z_range_mm: [0.0, 1.6]
+  coords_mm:
+    - [-10.0, -10.0]
+    - [-10.0, 10.0]
+    - [20.0, 0.0]
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports: ["GROVE_AUDIO", "SPK_JST"]
+ports:
+  - id: "GROVE_AUDIO"
+    pos_mm: [-20.0, 0.0, 5.35]
+    axis: "-X"
+    pins: ["SIG", "NC", "VCC", "GND"]
+    aliases: ["grove", "grove_4p"]
+  - id: "SPK_JST"
+    pos_mm: [0.0, 6.0, 3.7]
+    axis: "+Z"
+    pins: ["SPK+", "SPK-"]
+electrical:
+  voltage: [3.3, 5.0]
+  interface: "Grove analog SIG (LM386 amp)"
+  i2c_address: null
+  weight_net_g: null
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: "seeed/grove-speaker-plus/grove-speaker-plus.glb"
+  meta: "seeed/grove-speaker-plus/grove-speaker-plus.meta.json"
+interaction:
+  potentiometer:
+    id: "volume_trimmer"
+    local_xy_mm: [2.0, -4.0]
+    size_xy_mm: [7.0, 7.0]
+    height_mm: 3.9
+    type: "trimmer_screw_top"
+    function: "output volume adjust"
+assembly_type: "tethered_multi_part"
+internal_harnesses:
+  - id: "SPK_LEAD"
+    from_port: "SPK_JST"
+    to_part: "grove-speaker-plus__speaker-box"
+    to_port: "SPK_IN"
+    length_mm: 150
+    conductors: 2
+    note: "红黑并线+JST2.0，长度照片估读；可换喇叭设计"
+sub_parts:
+  - id: "grove-speaker-plus__speaker-box"
+    sku: "101020853"
+    model_3d:
+      glb: "seeed/grove-speaker-plus__speaker-box/grove-speaker-plus__speaker-box.glb"
+      meta: "seeed/grove-speaker-plus__speaker-box/grove-speaker-plus__speaker-box.meta.json"
+    envelope_mm:
+      length: 49.0
+      width: 37.25
+      height: 18.0
+    mounting_holes:
+      type: "through_hole"
+      diameter_mm: 3.0
+      recommended_screw: "M3"
+      z_range_mm: [12.0, 15.0]
+      coords_mm:
+        - [-20.5, 0.0]
+        - [20.5, 0.0]
+      note: "双耳在盒体左右、靠近顶面高度；孔径照片估读 Ø3"
+    active_face:
+      kind: "speaker_cone"
+      center_mm: [0.0, 0.0, 18.0]
+      size_mm: [26.0, 26.0]
+      axis: "+Z"
+      keep_unobstructed: true
+      note: "喇叭出音面 +Z（银色振膜 Ø26），后腔为封闭盒体不可堵"
+    ports:
+      - id: "SPK_IN"
+        pos_mm: [0.0, 19.75, 14.1]
+        axis: "+Y"
+notes: "双刚体：驱动板 40x20（尺测照片）+ 独立喇叭盒（子件 grove-speaker-plus__speaker-box），按 MULTI-PART-01 拆分。Wiki 130x90x12mm 与 G.W 12g 为包装口径，不作板尺寸/净重→净重 null。音量电位器为蓝色方形顶部螺丝微调电位器（非旋钮轴）。"
+doc_hygiene_issues: ["Wiki 尺寸 130x90x12mm/毛重 12g 实为包装口径，与实物双刚体不符"]

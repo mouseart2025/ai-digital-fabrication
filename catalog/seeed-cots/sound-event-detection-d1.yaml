@@ -1,0 +1,68 @@
+id: sound-event-detection-d1
+name: Sound Event Detection Module D1
+sku: '100049596'
+source_url: https://www.seeedstudio.com/Sound-Event-Detection-Module-D1-p-6652.html
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 25.0
+  width: 46.75
+  thickness_pcb: 1.6
+  max_height_with_components: 10.1
+  notes: 官方工程图 front.png/back.png 实测 25.0×42.0mm (Wiki 规格表 40×20mm 为串稿, 已记 doc_hygiene). XIAO 插座在板中部, USB-C 在 -Y 短边, BAT+/5V 2P JST 在 +Y 短边. 含 XIAO 插座总高约 10.1mm.
+mounting_holes:
+  pitch_x_mm: 21.0
+  pitch_y_mm: 38
+  diameter_mm: 2.5
+  recommended_screw: M2
+  coords_mm:
+  - - -10.5
+    - -19
+  - - 10.5
+    - -19
+  - - 10.5
+    - 19
+  - - -10.5
+    - 19
+  notes: 4×Ø2.5mm 安装孔, 矩形分布 coords ±10.5/±19mm (工程图 R1.25 孔).
+connector_keepout:
+  type: USB-C + BAT 2P JST + XIAO 2×7 socket
+  orientation: usbc_minus_y_bat_plus_y
+  face: edge
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 18.0
+  notes: '-Y: USB-C(独立 AT 指令 115200) ≥11×6mm 开孔 + ≥18mm 净空. +Y: BAT+/外置 5V 2P JST. XIAO 插座 +Z 叠装(兼容 ESP32S3/C6/C3, UART).'
+electrical:
+  voltage_v: USB 5V 或外置 5V (BAT+ 2P JST); 3.3V logic
+  peak_current_ma: 待核验 (XMOS XU316 典型 <200mA)
+  interface: XMOS XU316 + 1 数字麦克风; 5 类声音事件(哭闹/吠叫/争吵/呼救/咳嗽); USB-C 独立 AT 115200; XIAO 插座 UART
+  recommended_trace_width_mm: 0.5
+  notes: 可脱离 XIAO 独立 USB 运行(AT 指令), 或插 XIAO 经 UART 通信. 麦克风拾音面朝 +Z(active_face).
+kicad_footprint:
+  name: Seeed_XIAO:Sound_Event_D1
+  standard_fallback: 2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical (row_pitch=15.24mm)
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  notes: 官方 Wiki/工程图标定; 非官方 STEP 时为功能代理封装.
+active_face:
+  kind: mic_pickup
+  normal: +z
+  center:
+  - 0
+  - 14
+  - 2.8
+  size:
+  - 3.5
+  - 2.5
+  note: 数字麦克风拾音面朝 +Z
+doc_hygiene_issues:
+- Wiki 规格表 Dimensions=40×20mm 与官方工程图 front.png/back.png 实测 25.0×42.0mm 冲突; 按 PROXY-TOPOLOGY-01 以工程图(P1)为准
+model_3d:
+  id: sound-event-detection-d1
+  glb: seeed/sound-event-detection-d1/sound-event-detection-d1.glb
+  meta: seeed/sound-event-detection-d1/sound-event-detection-d1.meta.json
+  bbox_zup_mm:
+  - 25.0
+  - 46.75
+  - 10.1
+  source: 官方 Wiki/工程图/数据手册标定功能代理 (E1_photo_proxy, ±1.5mm)

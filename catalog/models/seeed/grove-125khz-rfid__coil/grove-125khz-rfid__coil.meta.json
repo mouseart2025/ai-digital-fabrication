@@ -1,0 +1,46 @@
+{
+  "id": "grove-125khz-rfid__coil",
+  "name": "Grove 125KHz RFID - reader coil (companion)",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "113020002",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "companion_part",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    46.0,
+    31.0,
+    1.5
+  ],
+  "bounds_zup_min_mm": [
+    -23.0,
+    -15.5,
+    0.0
+  ],
+  "bounds_zup_max_mm": [
+    23.0,
+    15.5,
+    1.5
+  ],
+  "glb_size_kb": 3.48,
+  "glb_tris": 48,
+  "materials": 1,
+  "active_face": {
+    "axis": "+Z",
+    "kind": "rfid_coil",
+    "keep_unobstructed": true,
+    "aperture_hint_mm": [
+      46.0,
+      30.0
+    ],
+    "center_xy_mm": [
+      0.0,
+      0.0
+    ]
+  },
+  "ports": [],
+  "mounting_holes": null,
+  "compliance_status": "PASS",
+  "parent_id": "grove-125khz-rfid"
+}

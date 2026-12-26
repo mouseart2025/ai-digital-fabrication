@@ -4,7 +4,7 @@
   "sku": "308030043",
   "source_file": "1.54 Flexible Monochrome eInk_.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/1-54-flexible-monochrome-eink-epaper-display-with-152x152-px-1",
   "generated_at": "2026-12-17T23:34:36Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -101,5 +101,9 @@
   "compliance": {
     "status": "PASS",
     "warnings": []
-  }
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "1-54-flexible-monochrome-eink-epaper-display-with-152x152-px-1",
+  "raw_cad_archive": "grabcad_seeed_official/1-54-flexible-monochrome-eink-epaper-display-with-152x152-px-1/1-54-flexible-monochrome-eink-epaper-display-with-152x152-px-1.zip"
 }

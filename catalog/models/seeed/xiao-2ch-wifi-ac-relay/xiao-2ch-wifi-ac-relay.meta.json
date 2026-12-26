@@ -1,0 +1,106 @@
+{
+  "id": "xiao-2ch-wifi-ac-relay",
+  "name": "XIAO 2-Channel Wi-Fi AC Relay",
+  "vendor": "seeed",
+  "category": "module",
+  "sku": "114993526",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    58.0,
+    73.0,
+    38.0
+  ],
+  "bounds_zup_min_mm": [
+    -29.0,
+    -38.0,
+    0.0
+  ],
+  "bounds_zup_max_mm": [
+    29.0,
+    35.0,
+    38.0
+  ],
+  "glb_size_kb": 4.09,
+  "glb_tris": 48,
+  "materials": 2,
+  "active_face": {
+    "kind": "none",
+    "normal": "+z",
+    "center_mm": [
+      0,
+      0,
+      38
+    ],
+    "size_mm": [
+      58,
+      70
+    ]
+  },
+  "ports": [
+    {
+      "id": "AC_IN",
+      "pos_mm": [
+        -14.0,
+        -38.0,
+        4.75
+      ],
+      "axis": "-Y",
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "pin_axis": "x"
+    },
+    {
+      "id": "AC_OUT_CH1",
+      "pos_mm": [
+        0.0,
+        -38.0,
+        4.75
+      ],
+      "axis": "-Y",
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "pin_axis": "x"
+    },
+    {
+      "id": "AC_OUT_CH2",
+      "pos_mm": [
+        14.0,
+        -38.0,
+        4.75
+      ],
+      "axis": "-Y",
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "pin_axis": "x"
+    }
+  ],
+  "mounting_holes": {
+    "dia_mm": 0.0,
+    "coords_mm": [],
+    "z_range_mm": [
+      0,
+      38
+    ],
+    "enabled": false
+  },
+  "compliance_status": "PASS",
+  "creepage_clearance": {
+    "ac_mains_v": "100-240VAC",
+    "terminal_pitch_mm": 7.5,
+    "creepage_min_mm": 6.0,
+    "clearance_min_mm": 5.0,
+    "note": "强电端子间/对低压侧爬电≥6mm、电气净空≥5mm(功能代理估值, 以官方SCH/安规为准); 接线与USB勿同时带电"
+  }
+}

@@ -4,7 +4,7 @@
   "sku": "",
   "source_file": "LoRa-E5-HF_3D_File.stp",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/wio-e5-wireless-module-1",
   "generated_at": "2026-12-17T23:46:44Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -57,5 +57,9 @@
   "compliance": {
     "status": "PASS",
     "warnings": []
-  }
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "wio-e5-wireless-module-1",
+  "raw_cad_archive": "grabcad_seeed_official/wio-e5-wireless-module-1/wio-e5-wireless-module-1.zip"
 }

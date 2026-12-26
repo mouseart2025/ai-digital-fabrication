@@ -1,0 +1,83 @@
+{
+  "id": "grove-analog-microphone",
+  "name": "Grove - Analog Microphone",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "101020852",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    20.0,
+    20.0,
+    9.3
+  ],
+  "bounds_zup_min_mm": [
+    -10.0,
+    -10.0,
+    0.0
+  ],
+  "bounds_zup_max_mm": [
+    10.0,
+    10.0,
+    9.3
+  ],
+  "glb_size_kb": 7.45,
+  "glb_tris": 84,
+  "materials": 4,
+  "active_face": {
+    "axis": "+Z",
+    "kind": "sound_port",
+    "keep_unobstructed": true,
+    "aperture_hint_mm": [
+      1.2,
+      1.2
+    ],
+    "center_xy_mm": [
+      4.8,
+      -0.4
+    ]
+  },
+  "ports": [
+    {
+      "id": "GROVE_SIG",
+      "pos_mm": [
+        -3.2,
+        0.0,
+        9.3
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove",
+        "grove_4p"
+      ]
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.2,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        -10.0,
+        0.0
+      ],
+      [
+        10.0,
+        0.0
+      ]
+    ]
+  },
+  "compliance_status": "PASS"
+}

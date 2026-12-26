@@ -8,9 +8,9 @@
   "accuracy_class": "functional_proxy_±1.5mm",
   "weight_net_g": null,
   "bbox_zup_mm": [
-    86.75,
+    88.75,
     37.12,
-    12.6
+    9.3
   ],
   "bounds_zup_min_mm": [
     -43.0,
@@ -18,13 +18,13 @@
     -2.5
   ],
   "bounds_zup_max_mm": [
-    43.75,
+    45.75,
     17.5,
-    10.1
+    6.8
   ],
-  "glb_size_kb": 33.78,
+  "glb_size_kb": 34.41,
   "glb_tris": 640,
-  "materials": 8,
+  "materials": 9,
   "active_face": {
     "axis": "+Z",
     "kind": "linear_2_mic_pdm_array",
@@ -50,9 +50,9 @@
     {
       "id": "JST_SPEAKER_2P",
       "pos_mm": [
-        40.0,
+        42.25,
         0.0,
-        5.85
+        3.7
       ],
       "axis": "+X",
       "dir": [
@@ -65,9 +65,9 @@
     {
       "id": "JACK_3P5_AUDIO",
       "pos_mm": [
-        40.0,
+        45.75,
         -11.0,
-        5.85
+        4.2
       ],
       "axis": "+X",
       "dir": [

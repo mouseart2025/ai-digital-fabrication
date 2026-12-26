@@ -1,0 +1,45 @@
+id: "respeaker-2mic-pi-hat"
+name: "Seeed ReSpeaker 2-Mics Pi HAT V2.0 (TLV320AIC3104)"
+sku: "107100001"
+source_url: "https://wiki.seeedstudio.com/respeaker_2_mics_pi_hat_raspberry_v2/"
+verified_date: "2026-12-26"
+evidence_level: "E1_photo_proxy"
+envelope_mm:
+  length: 66.96
+  width: 34.25
+  max_height_with_components: 17.6
+  thickness_pcb: 1.6
+  notes: "净重 18g 为估值（官方未公布）。背面母座 8.5mm 与正面 Grove 横座 7.5mm 计入包络。"
+mounting_holes:
+  count: 4
+  diameter_mm: 2.75
+  recommended_screw: "M2.5"
+  z_range_mm: [0.0, 1.6]
+  coords_mm: [[-29, -11.5], [-29, 11.5], [29, -11.5], [29, 11.5]]
+connector_keepout:
+  type: "I2S codec TLV320AIC3104 + 2x analog MEMS MIC + 3x APA102 (SPI) + Grove I2C / Grove GPIO12 + JST2.0 speaker + 3.5mm HP"
+  orientation: "edge_and_face"
+  plug_and_bend_clearance_mm: 18.0
+  notes: "micro-USB 左缘 / 3.5mm 右下 / 2x Grove + JST 底缘 / 背面 40Pin 母座叠 Pi Zero"
+electrical:
+  voltage_v: "5V via micro-USB (Pi 40Pin 供电亦可)"
+  interface: "I2S codec TLV320AIC3104 + 2x analog MEMS MIC + 3x APA102 (SPI) + Grove I2C / Grove GPIO12 + JST2.0 speaker + 3.5mm HP"
+  weight_net_g: 18.0
+  notes: "净重 18g 为估值（官方未公布）。背面母座 8.5mm 与正面 Grove 横座 7.5mm 计入包络。"
+kicad_footprint:
+  name: "Raspberry Pi Zero / HAT 40-pin female socket (2x20)"
+  pitch_mm: 2.54
+  notes: "板框 65.02x29.97（Pi Zero 占位），4xØ2.75 @(±29,±11.5) M2.5；坐标源自官方 Eagle v1 .brd，V2 布局照片核对。"
+model_3d:
+  id: "respeaker-2mic-pi-hat"
+  glb: "seeed/respeaker-2mic-pi-hat/respeaker-2mic-pi-hat.glb"
+  meta: "seeed/respeaker-2mic-pi-hat/respeaker-2mic-pi-hat.meta.json"
+  bbox_zup_mm: [66.96, 34.25, 17.6]
+  glb_size_kb: 27.89
+  glb_tris: 512
+  source: "Seeed official Wiki/Eagle/datasheet photo proxy (build_proxy_glb.py)"
+active_face:
+  axis: "+Z"
+  kind: "microphone_pair_and_led_cluster"
+  keep_unobstructed: true
+  aperture_hint_mm: [58, 12]

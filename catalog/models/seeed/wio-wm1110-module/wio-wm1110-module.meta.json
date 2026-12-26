@@ -1,0 +1,44 @@
+{
+  "id": "wio-wm1110-module",
+  "name": "Wio-WM1110 Module (LR1110 + nRF52840, 80-pin LGA)",
+  "vendor": "seeed",
+  "category": "module",
+  "sku": "114992865",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    20.0,
+    20.0,
+    2.46
+  ],
+  "bounds_zup_min_mm": [
+    -10.0,
+    -10.0,
+    -0.16
+  ],
+  "bounds_zup_max_mm": [
+    10.0,
+    10.0,
+    2.3
+  ],
+  "glb_size_kb": 8.61,
+  "glb_tris": 120,
+  "materials": 3,
+  "active_face": {
+    "axis": "+Z",
+    "kind": "shield_can_rf_module_lga",
+    "keep_unobstructed": false,
+    "beam_hint_deg": null
+  },
+  "ports": [],
+  "mounting_holes": {
+    "type": "none",
+    "count": 0,
+    "diameter_mm": 0.0,
+    "coords_mm": [],
+    "notes": "80pin LGA 贴装模组，无安装孔；底面周边 LGA 焊盘+4  thermal 焊盘回流焊接。"
+  },
+  "compliance_status": "PASS"
+}

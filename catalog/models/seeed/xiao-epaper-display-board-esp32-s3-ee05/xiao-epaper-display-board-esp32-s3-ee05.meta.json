@@ -4,7 +4,7 @@
   "sku": "100057220",
   "source_file": "XIAO ePaper Display Board EE05.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/xiao-epaper-display-board-esp32-s3-ee05-1",
   "generated_at": "2026-12-17T23:41:15Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -130,12 +130,187 @@
     ],
     "unit_scale_applied": 1000.0
   },
-  "ports": [],
+  "ports": [
+    {
+      "id": "USB_C",
+      "label": "USB Type-C (5V 供电 / 烧录)",
+      "kind": "usb_c",
+      "pos_mm": [
+        -22.79,
+        -0.25,
+        3.95
+      ],
+      "axis": "-x",
+      "pin_axis": "y",
+      "plug_size_mm": [
+        11.0,
+        6.5
+      ],
+      "corridor_mm": 18.0
+    },
+    {
+      "id": "EPD_FPC_24",
+      "label": "24-pin 0.5mm SPI ePaper FPC 座",
+      "kind": "fpc",
+      "pos_mm": [
+        22.52,
+        0.02,
+        2.5
+      ],
+      "axis": "+x",
+      "pin_axis": "y",
+      "plug_size_mm": [
+        12.0,
+        3.0
+      ],
+      "corridor_mm": 18.0,
+      "note": "top-contact FPC，排线朝 +X 拔出，最小弯折半径 2.0mm"
+    },
+    {
+      "id": "BAT_JST",
+      "label": "JST 2.0mm Battery (3.7V Li-Po)",
+      "kind": "terminal",
+      "pos_mm": [
+        15.77,
+        -11.33,
+        2.44
+      ],
+      "axis": "-y",
+      "corridor_mm": 18.0
+    },
+    {
+      "id": "POWER_SW",
+      "label": "Battery Power Slide Switch",
+      "kind": "switch",
+      "pos_mm": [
+        16.27,
+        11.1,
+        2.44
+      ],
+      "axis": "+y"
+    },
+    {
+      "id": "RESET",
+      "label": "Reset (EN)",
+      "kind": "button",
+      "pos_mm": [
+        13.8,
+        -5.1,
+        2.5
+      ],
+      "axis": "-y",
+      "note": "侧边复位按键；位置由 STEP 几何归组，待核验"
+    },
+    {
+      "id": "KEY1",
+      "label": "Key1 (D1 / GPIO2)",
+      "kind": "button",
+      "pos_mm": [
+        -6.0,
+        -12.0,
+        2.5
+      ],
+      "axis": "-y",
+      "note": "用户按键 active LOW；位置由 STEP 几何归组，待核验"
+    },
+    {
+      "id": "KEY2",
+      "label": "Key2 (D2 / GPIO3)",
+      "kind": "button",
+      "pos_mm": [
+        13.8,
+        5.1,
+        2.5
+      ],
+      "axis": "+y",
+      "note": "用户按键 active LOW；位置由 STEP 几何归组，待核验"
+    },
+    {
+      "id": "KEY3",
+      "label": "Key3 (D9 / GPIO8)",
+      "kind": "button",
+      "pos_mm": [
+        -6.0,
+        12.0,
+        2.5
+      ],
+      "axis": "+y",
+      "note": "用户按键 active LOW；位置由 STEP 几何归组，待核验"
+    },
+    {
+      "id": "XIAO_MODULE",
+      "label": "Onboard XIAO ESP32-S3 Plus (soldered)",
+      "kind": "xiao_module",
+      "pos_mm": [
+        -2.33,
+        0.38,
+        1.94
+      ],
+      "axis": "+z",
+      "note": "板载焊接 XIAO ESP32-S3 Plus 模组，非载板排母"
+    },
+    {
+      "id": "EXT_IO",
+      "label": "Extension IO Pads (I²C/SPI/GPIO)",
+      "kind": "gpio_header",
+      "pos_mm": [
+        -15.7,
+        0.0,
+        1.0
+      ],
+      "axis": "+z",
+      "note": "两侧扩展 IO 金色焊盘，可接温湿度等传感器"
+    }
+  ],
   "compliance": {
     "status": "WARN",
     "warnings": [
       "GLB size 684.54 KB exceeds 250 KB soft budget",
       "Triangle count 34509 exceeds 12000 soft budget"
     ]
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "xiao-epaper-display-board-esp32-s3-ee05-1",
+  "raw_cad_archive": "grabcad_seeed_official/xiao-epaper-display-board-esp32-s3-ee05-1/xiao-epaper-display-board-esp32-s3-ee05-1.zip",
+  "mounting_holes": {
+    "coords_mm": [
+      [
+        -24.5,
+        11.5
+      ],
+      [
+        24.5,
+        11.5
+      ],
+      [
+        -24.5,
+        -11.5
+      ],
+      [
+        24.5,
+        -11.5
+      ]
+    ],
+    "diameter_mm": 2.0,
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "recommended_screw": "M2",
+    "type": "through_hole",
+    "notes": "4× Ø2.0mm 角部安装孔由 STEP 定位环归组，孔距/孔径实物卡尺复核"
+  },
+  "active_face": {
+    "axis": "+x",
+    "kind": "epaper",
+    "center_xy_mm": [
+      22.52,
+      0.02
+    ],
+    "aperture_hint_mm": null,
+    "z_mm": 2.5,
+    "keep_unobstructed": true,
+    "note": "ePaper 面板经 24-pin FPC 外接，不在本数字孪生内；面板 aperture 随所选屏幕而定"
   }
 }

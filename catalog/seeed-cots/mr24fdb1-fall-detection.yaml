@@ -1,0 +1,61 @@
+id: mr24fdb1-fall-detection
+name: MR24FDB1 24GHz mmWave Fall Detection Module
+sku: '101990884'
+source_url: https://wiki.seeedstudio.com/Radar_MR24FDB1/
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 35.0
+  width: 30.0
+  thickness_pcb: 1.6
+  max_height_with_components: 8.0
+  notes: '官方数据手册: 板框≤35×30×5mm(板体封装高, 不含背针), PITCH 2.0MM 双排针. 背针伸出按 PA=3.8/5 取 5.0mm → 含针总高 8.0mm(与 GLB bbox 对齐). 丝印 MR24D11C10, 四角金属化孔. +Z 天线面禁金属/遮挡, 雷达罩非金属.'
+mounting_holes:
+  pitch_x_mm: 31
+  pitch_y_mm: 26
+  diameter_mm: 2.2
+  recommended_screw: M2
+  z_range_mm: [0.0, 1.6]
+  coords_mm:
+  - [-15.5, -13.0]
+  - [15.5, -13.0]
+  - [-15.5, 13.0]
+  - [15.5, 13.0]
+  notes: 四角孔依实拍; 孔距按同族 R60A/Lite 官方机械图 26×31 旋转推定(35×30 板). TODO_VERIFY 以 MR24FDB1 机械图原图复核.
+connector_keepout:
+  type: 2x PH2.0 双排针 (3x2 + 4x2), 背面 -Z
+  orientation: connectors_minus_z
+  face: rear
+  plug_and_bend_clearance_mm: 12.0
+  clearance_mm: 12.0
+  notes: 'J1=5V/GND/RX/TX/S1/S2 @(-8,0); J2=3V3/GND/SL/SD(保留)/GP1–GP4 @(8,0). 排线弯折净空≥12mm, 背针侧堆叠≥6mm. 排针 XY 依背照估读±1.5mm.'
+electrical:
+  voltage_v: 5V typ (4.5–6V), 纹波≤100mV
+  peak_current_ma: 100 (数据手册 ICC 90–100mA; 约 500mW)
+  interface: UART 9600, 3.3V 电平; S1 有人/无人, S2 静止/活动; 24.0–24.25GHz
+  recommended_trace_width_mm: 0.5
+  notes: '波束 90°H×60°V. 跌倒功能仅顶装: 挂高≤2.75m、水平偏差≤3°; 平装 1–1.5m(±5°)、斜装 2–2.75m(下倾 10–30°)仅存在/活动检测. 净重官方未公布→NET_WEIGHT_TODO.'
+kicad_footprint:
+  name: Seeed_mmWave:MR24FDB1_PH2.0_3x2_4x2
+  standard_fallback: Connector_PinHeader_2.00mm:PinHeader_2x03_P2.00mm_Vertical + PinHeader_2x04_P2.00mm_Vertical (双排, 排距 2.0mm)
+  pitch_mm: 2.0
+  row_spacing_mm: 2.0
+  notes: 官方无 STEP/封装库; 依数据手册 PITCH 2.0MM 的功能代理封装.
+active_face:
+  kind: radar_tx_rx
+  normal: +z
+  center: [0, 0, 3.0]
+  size: [29, 24]
+  note: 24GHz 贴片天线阵朝 +Z; 波束 90°H×60°V
+antenna_keepout:
+  antenna_region:
+    center_mm: [0, 0, 3.0]
+    size_mm: [33, 28, 6]
+    rule: 天线正面及上方禁金属/遮挡; 雷达罩需非金属低介电损耗
+  radome_note: 跌倒检测顶装时波束垂直向下, 外壳开孔/罩体不得引入金属遮挡
+model_3d:
+  id: mr24fdb1-fall-detection
+  glb: seeed/mr24fdb1-fall-detection/mr24fdb1-fall-detection.glb
+  meta: seeed/mr24fdb1-fall-detection/mr24fdb1-fall-detection.meta.json
+  bbox_zup_mm: [35.0, 30.0, 8.0]
+  source: 官方数据手册机械图+正/背实拍标定功能代理 (E1_photo_proxy, ±1.5mm)

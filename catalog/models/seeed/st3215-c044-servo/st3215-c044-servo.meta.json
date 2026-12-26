@@ -1,0 +1,144 @@
+{
+  "id": "st3215-c044-servo",
+  "name": "FEETECH ST-3215-C044 Heavy-Duty 7.4V 1:191 TTL Serial Bus Servo",
+  "vendor": "seeed",
+  "category": "module",
+  "sku": "101090141",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": 55.0,
+  "bbox_zup_mm": [
+    45.2,
+    24.7,
+    39.1
+  ],
+  "bounds_zup_min_mm": [
+    -22.6,
+    -12.35,
+    -4.1
+  ],
+  "bounds_zup_max_mm": [
+    22.6,
+    12.35,
+    35.0
+  ],
+  "glb_size_kb": 21.45,
+  "glb_tris": 412,
+  "materials": 5,
+  "active_face": {
+    "axis": "+Z",
+    "kind": "servo_output_shaft",
+    "keep_unobstructed": true,
+    "aperture_hint_mm": [
+      16.0,
+      16.0
+    ]
+  },
+  "ports": [
+    {
+      "id": "SERVO_BUS_A",
+      "pos_mm": [
+        -21.85,
+        -3.6,
+        4.6
+      ],
+      "axis": "-X",
+      "dir": [
+        -1,
+        0,
+        0
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "SERVO_BUS_B",
+      "pos_mm": [
+        -21.85,
+        3.6,
+        4.6
+      ],
+      "axis": "-X",
+      "dir": [
+        -1,
+        0,
+        0
+      ],
+      "pin_axis": "y"
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.2,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      22.0,
+      24.5
+    ],
+    "coords_mm": [
+      [
+        -21.1,
+        -6.0
+      ],
+      [
+        -21.1,
+        6.0
+      ],
+      [
+        21.1,
+        -6.0
+      ],
+      [
+        21.1,
+        6.0
+      ]
+    ]
+  },
+  "compliance_status": "PASS",
+  "mechanical_outputs": [
+    {
+      "id": "MAIN_SHAFT",
+      "kind": "rotary_spline_shaft",
+      "origin_mm": [
+        10,
+        0,
+        35
+      ],
+      "axis": "+Z",
+      "diameter_mm": 5.9,
+      "interface": "25T_OD5.9mm",
+      "range_deg": [
+        0,
+        360
+      ],
+      "torque_kg_cm": 27.4,
+      "dir": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "REAR_SHAFT",
+      "kind": "rotary_stub_dual_shaft",
+      "origin_mm": [
+        10,
+        0,
+        -4.1
+      ],
+      "axis": "-Z",
+      "diameter_mm": 6.0,
+      "interface": "plain_O6_dual_shaft",
+      "range_deg": [
+        0,
+        360
+      ],
+      "torque_kg_cm": 27.4,
+      "dir": [
+        0,
+        0,
+        -1
+      ]
+    }
+  ]
+}

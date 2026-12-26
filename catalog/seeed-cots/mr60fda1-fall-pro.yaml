@@ -1,0 +1,61 @@
+id: mr60fda1-fall-pro
+name: MR60FDA1 60GHz mmWave Fall Detection Module Pro
+sku: '101990981'
+source_url: https://wiki.seeedstudio.com/Radar_MR60FDA1/
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 30.0
+  width: 35.0
+  thickness_pcb: 1.6
+  max_height_with_components: 8.0
+  notes: 'R60A 方板裸模组(区别于 mr60fda2 载板+XIAO 套件). 官方机械图(MR60FDA1 User Manual Fig.1): 板 30×35mm, 4-φ2.2 通孔@26±0.1×31±0.1, 角 R1.6, 两排 PH2.0, PA=3.8/5. 背针伸出 5.0mm → 含针总高 8.0mm(与 GLB bbox 对齐). +Z 天线面禁金属/遮挡.'
+mounting_holes:
+  pitch_x_mm: 26
+  pitch_y_mm: 31
+  diameter_mm: 2.2
+  recommended_screw: M2
+  z_range_mm: [0.0, 1.6]
+  coords_mm:
+  - [-13.0, -15.5]
+  - [13.0, -15.5]
+  - [-13.0, 15.5]
+  - [13.0, 15.5]
+  notes: 官方机械图明示 4-φ2.2 通孔, 孔距 26±0.1×31±0.1, 角 R1.6.
+connector_keepout:
+  type: 2x PH2.0 双排针 (3x2 + 4x2), 背面 -Z
+  orientation: connectors_minus_z
+  face: rear
+  plug_and_bend_clearance_mm: 12.0
+  clearance_mm: 12.0
+  notes: 'J1=5V/GND/RX/TX/S1/S2 @(-7.5,0); J2=GND/3V3/SWD/SWC/GP4/GP3/GP6/GP5 @(7.5,0). 弯折≥12mm, 背针侧堆叠≥6mm. 排针 XY 依背照估读±1.5mm.'
+electrical:
+  voltage_v: VCC 4.5–6V, typ 5V
+  peak_current_ma: 100 (ICC 90–100mA, typ 93mA)
+  interface: UART 115200, 3.3V 电平; 58–63.5GHz, Pout 6dBm
+  recommended_trace_width_mm: 0.5
+  notes: '波束 60°H×60°V(Wiki 现行; 旧 datasheet 100°×100° 待复核 TODO_VERIFY). 移动半径 typ 6m、跌倒半径 typ 3m(挂高 2.8m 投影). 仅顶装: 垂直向下、水平偏差≤5°、推荐挂高 2–3m(该模式移动≈3m/静止≈2.25m/跌倒≤2m); 安装高度需经上位机下发(如 260=2.6m). 净重→NET_WEIGHT_TODO.'
+kicad_footprint:
+  name: Seeed_mmWave:MR60FDA1_R60A_PH2.0_3x2_4x2
+  standard_fallback: Connector_PinHeader_2.00mm:PinHeader_2x03_P2.00mm_Vertical + PinHeader_2x04_P2.00mm_Vertical (双排, 排距 2.0mm)
+  pitch_mm: 2.0
+  row_spacing_mm: 2.0
+  notes: 官方无 STEP; 依官方机械图 PH2.0 的功能代理封装.
+active_face:
+  kind: radar_tx_rx
+  normal: +z
+  center: [0, 0, 3.0]
+  size: [24, 29]
+  note: 60GHz 贴片天线朝 +Z; 波束 60°H×60°V
+antenna_keepout:
+  antenna_region:
+    center_mm: [0, 0, 3.0]
+    size_mm: [28, 33, 6]
+    rule: 天线正面及上方禁金属/遮挡; 雷达罩需非金属低介电损耗
+  radome_note: 顶装跌倒检测波束垂直向下, 罩体/开孔不得畸变 60° 扇区
+model_3d:
+  id: mr60fda1-fall-pro
+  glb: seeed/mr60fda1-fall-pro/mr60fda1-fall-pro.glb
+  meta: seeed/mr60fda1-fall-pro/mr60fda1-fall-pro.meta.json
+  bbox_zup_mm: [30.0, 35.0, 8.0]
+  source: 官方机械图(MR60FDA1 User Manual)+R60A 实拍标定功能代理 (E1_photo_proxy, ±1.5mm)

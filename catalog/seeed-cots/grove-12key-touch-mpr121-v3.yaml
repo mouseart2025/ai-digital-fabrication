@@ -1,0 +1,102 @@
+id: "grove-12key-touch-mpr121-v3"
+name: "Grove 12-Key Capacitive I2C Touch Sensor V3 (MPR121)"
+sku: "101020872"
+source_url: "https://wiki.seeedstudio.com/Grove-12-Key-Capacitive-I2C-Touch-Sensor-V3-MPR121/"
+verified_date: "2026-12-26"
+evidence_level: "E1_photo_proxy"
+accuracy_class: "functional_proxy_±1.5mm"
+envelope_mm:
+  length: 60.0
+  width: 22.0
+  height: 9.1
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 4
+  diameter_mm: 2.0
+  recommended_screw: "M2"
+  z_range_mm: [0.0, 1.6]
+  coords_mm:
+    - [-27.0, 7.5]
+    - [-27.0, -7.5]
+    - [27.0, 7.5]
+    - [27.0, -7.5]
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports: ["GROVE_I2C", "CH0", "CH1", "CH2", "CH3", "CH8", "CH9", "CH10", "CH11", "TOUCH_END_BANK"]
+ports:
+  - id: "GROVE_I2C"
+    pos_mm: [-30.0, 0.0, 5.35]
+    axis: "-X"
+    pins: ["SCL", "SDA", "VCC", "GND"]
+    aliases: ["grove", "i2c"]
+  - id: "CH0"
+    pos_mm: [-13.5, -6.0, 1.7]
+    axis: "+Z"
+    pins: ["CH0"]
+  - id: "CH1"
+    pos_mm: [-4.5, -6.0, 1.7]
+    axis: "+Z"
+    pins: ["CH1"]
+  - id: "CH2"
+    pos_mm: [4.5, -6.0, 1.7]
+    axis: "+Z"
+    pins: ["CH2"]
+  - id: "CH3"
+    pos_mm: [13.5, -6.0, 1.7]
+    axis: "+Z"
+    pins: ["CH3"]
+  - id: "CH8"
+    pos_mm: [13.5, 6.0, 1.7]
+    axis: "+Z"
+    pins: ["CH8"]
+  - id: "CH9"
+    pos_mm: [4.5, 6.0, 1.7]
+    axis: "+Z"
+    pins: ["CH9"]
+  - id: "CH10"
+    pos_mm: [-4.5, 6.0, 1.7]
+    axis: "+Z"
+    pins: ["CH10"]
+  - id: "CH11"
+    pos_mm: [-13.5, 6.0, 1.7]
+    axis: "+Z"
+    pins: ["CH11"]
+  - id: "TOUCH_END_BANK"
+    pos_mm: [25.5, 0.0, 1.7]
+    axis: "+Z"
+    pins: ["CH7", "CH6", "CH5", "CH4"]
+electrical:
+  voltage: [3.3, 5.0]
+  interface: "I2C + INT"
+  i2c_address: "0x5B (hardware configurable 0x5B-0x5D)"
+  weight_net_g: null
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: "seeed/grove-12key-touch-mpr121-v3/grove-12key-touch-mpr121-v3.glb"
+  meta: "seeed/grove-12key-touch-mpr121-v3/grove-12key-touch-mpr121-v3.meta.json"
+active_face:
+  kind: "capacitive_electrode_array"
+  center_mm: [0.0, 0.0, 1.9]
+  size_mm: [56.0, 19.0]
+  axis: "+Z"
+  keep_unobstructed: true
+  note: "12 路电容触摸电极感应面（8 大_pad Ø7.5 + 端列 4 小_pad Ø4.5），可隔非金属面板感应；面板厚度上限官方未公开不编造"
+electrode_map:
+  CH0: [-13.5, -6.0]
+  CH1: [-4.5, -6.0]
+  CH2: [4.5, -6.0]
+  CH3: [13.5, -6.0]
+  CH4: [25.5, -4.5]
+  CH5: [25.5, -1.5]
+  CH6: [25.5, 1.5]
+  CH7: [25.5, 4.5]
+  CH8: [13.5, 6.0]
+  CH9: [4.5, 6.0]
+  CH10: [-4.5, 6.0]
+  CH11: [-13.5, 6.0]
+  pad_diameter_mm:
+    main8: 7.5
+    end4: 4.5
+  note: "通道位置按官方 pinmap（Grove 在左）；端列 4 通道共用 TOUCH_END_BANK 端口锚点，逐通道坐标见本表与 YAML"
+notes: "长条板官方尺测照片约 60x20mm（非标准 Grove 网格）；边缘半圆 scallop 轮廓简化为矩形包络（包络尺寸不变）。8 大电极用 5x10mm 矩形 PAD 代理 Ø7.5 圆_pad（每边偏差≤1.25mm），y=±6 时矩形外缘超出板边 1mm（包络偏差 1mm/边，在 ±1.5mm 内）。4 安装孔位于两端角部。官方未公开净重→null。"
+doc_hygiene_issues: ["Wiki V3 页无尺寸/净重规格表，尺寸取 Bazaar 产品 PDF 尺测照片"]

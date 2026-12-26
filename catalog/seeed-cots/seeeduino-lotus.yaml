@@ -1,0 +1,45 @@
+id: seeeduino-lotus
+name: Seeeduino Lotus V1.1 / Beginner Kit MCU (ATmega328P + 12 Grove)
+sku: '102010168'
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 68.85
+  width: 53.4
+  thickness_pcb: 1.6
+  max_height_with_components: 10.1
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 3.2
+  recommended_screw: M3
+  notes: 标准 Arduino UNO R3 非对称 4×M3 安装孔（相对板中心 [-20.3,-24.2], [-19.1,24.1], [31.8,-19.1], [31.8,8.9] mm）。
+connector_keepout:
+  type: USB-C / Micro-USB + 12x HY2.0-4P Grove Vertical
+  face: front
+  orientation: top_vertical_and_left_edge
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 18.0
+  notes: -X 侧 USB 口预留 ≥18mm 线缆插拔净空（V1.1 为 Micro-USB，Grove Beginner Kit 新版已升级为 USB Type-C）；+Z 侧 12 枚立式 Grove 座上方需预留 ≥16mm 弯折净空。
+electrical:
+  voltage_v: 5V USB IN / 5V Logic (ATmega328P-MU 16MHz, 32KB Flash, 2KB RAM)
+  peak_current_ma: 500
+  interface: 12x Grove (D2-D7, A0/A2/A6, UART, 2x I2C) + Arduino UNO R3 Headers + ICSP; CP2102N USB-UART
+  recommended_trace_width_mm: 0.25
+kicad_footprint:
+  name: Module:Arduino_UNO_R3
+  standard_fallback: Connector_JST:JST_HY_B4B-HY-K_1x04_P2.00mm_Vertical (off-board Grove / M3 standoffs)
+  pitch_mm: 2.54
+  drill_mm: 3.2
+model_3d:
+  id: seeeduino-lotus
+  glb: seeed/seeeduino-lotus/seeeduino-lotus.glb
+  meta: seeed/seeeduino-lotus/seeeduino-lotus.meta.json
+  bbox_zup_mm:
+  - 68.85
+  - 53.4
+  - 10.1
+  glb_size_kb: 50.44
+  glb_tris: 888
+  source: Seeed Studio Official Dimensions + E1_photo_proxy (seeed-proxy-spec/v1)
+source_url: https://wiki.seeedstudio.com/Seeeduino_Lotus/
+notes: Grove Beginner Kit for Arduino (110061162) 掰开后的中央主控板单品形态；亦可独立采购 (SKU 102010168)。

@@ -1,0 +1,45 @@
+id: sensecap-s2110-xiao-builder
+name: SenseCAP S2110 RS-485 Sensor Builder
+sku: '114992986'
+source_url: https://www.seeedstudio.com/SenseCAP-S2110-RS-485-Sensor-Builder-p-5474.html
+verified_date: '2026-12-26'
+evidence_level: E1_wiki_only
+status: needs_official_step
+envelope_mm:
+  length: 100
+  width: 80
+  thickness_pcb: 1.6
+  max_height_with_components: 60
+  notes: 产品页/尺规估读包络(无GLB, 待官方STEP后实测对齐); 非最终值
+kicad_footprint:
+  name: Seeed_XIAO:sensecap-s2110-xiao-builder
+  standard_fallback: pending_official_step
+  pitch_mm: null
+  row_spacing_mm: null
+  notes: '挂起: 无官方STEP/KiCad lib, 待补'
+proxy_scope01:
+  triggered: true
+  reason: IP66工业封闭壳(灰壳+防水接头+安装耳+观察窗+透气孔+4盖螺丝), 属enclosure_device. 内部XIAO RP2040+Grove+RS485端子.
+    官方仅Bazaar PDF+安装说明+原理图, 无STEP. 包络为尺规照片估读(~100x80x60,未精确). 按PROXY-SCOPE-01挂起待官方STEP.
+  action: needs_official_step
+notes: IP66工业封闭壳(灰壳+防水接头+安装耳+观察窗+透气孔+4盖螺丝), 属enclosure_device. 内部XIAO RP2040+Grove+RS485端子.
+  官方仅Bazaar PDF+安装说明+原理图, 无STEP. 包络为尺规照片估读(~100x80x60,未精确). 按PROXY-SCOPE-01挂起待官方STEP.
+sources:
+- https://www.seeedstudio.com/SenseCAP-S2110-RS-485-Sensor-Builder-p-5474.html
+- https://www.seeedstudio.com/bazaar/product/114992986.pdf
+mounting_holes:
+  diameter_mm: 4.0
+  recommended_screw: M4
+  coords_mm: []
+  notes: IP66 工业封闭壳带外置安装耳，具体孔距待官方 STEP 发布后实测标定。
+connector_keepout:
+  type: 防水电缆接头 (RS-485) + 内部 Grove / USB-C
+  orientation: edge_bottom
+  plug_and_bend_clearance_mm: 25.0
+  notes: 防水接头侧预留 ≥25mm 进线弯折净空；待官方 STEP 核实精确坐标。
+electrical:
+  voltage_v: 5V (USB-C) / 5-12V (RS-485 端子)
+  peak_current_ma: 待核验
+  interface: RS-485 / Grove I2C / USB-C (内部 XIAO RP2040)
+  recommended_trace_width_mm: 0.5
+  notes: 按 PROXY-SCOPE-01 挂起待官方 STEP。

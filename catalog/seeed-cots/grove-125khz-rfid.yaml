@@ -1,0 +1,72 @@
+id: "grove-125khz-rfid"
+name: "Grove - 125KHz RFID Reader (main board)"
+sku: "113020002"
+source_url: "https://wiki.seeedstudio.com/Grove-125KHz_RFID_Reader/"
+verified_date: "2026-12-26"
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 24.0
+  width: 44.0
+  height: 9.3
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 2
+  diameter_mm: 2.2
+  recommended_screw: M2
+  z_range_mm:
+  - 0.0
+  - 1.6
+  coords_mm:
+  -
+    - -10.0
+    - 0.0
+  -
+    - 10.0
+    - 0.0
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports:
+  - GROVE_UART
+  - COIL_2P
+electrical:
+  voltage: "5V (4.75-5.25V)"
+  interface: UART / Wiegand
+  i2c_address: null
+  peak_current_ma: null
+  protocol: UART 9600 8N1 / Wiegand26
+  weight_net_g: null
+kicad_footprint: Seeed_Grove_Module_Generic
+model_3d:
+  glb: "seeed/grove-125khz-rfid/grove-125khz-rfid.glb"
+  meta: "seeed/grove-125khz-rfid/grove-125khz-rfid.meta.json"
+notes: 读距≤70mm；分体线圈(__coil)感应面+Z 须避金属；毛重15g、净重未公布。
+assembly_type: tethered_multi_part
+sub_parts:
+-
+  id: "grove-125khz-rfid__coil"
+  role: companion_part
+  description: "125KHz reader coil, 2-wire to COIL_2P"
+  envelope_mm:
+    length: 46.0
+    width: 31.0
+    height: 1.5
+  active_face:
+    axis: +Z
+    kind: rfid_coil
+    keep_unobstructed: true
+    aperture_hint_mm:
+    - 46.0
+    - 30.0
+    center_xy_mm:
+    - 0.0
+    - 0.0
+  model_3d:
+    glb: "seeed/grove-125khz-rfid__coil/grove-125khz-rfid__coil.glb"
+    meta: "seeed/grove-125khz-rfid__coil/grove-125khz-rfid__coil.meta.json"
+internal_harnesses:
+-
+  id: COIL_LEADS
+  from_port: COIL_2P
+  to_part: "grove-125khz-rfid__coil"
+  max_length_mm: 150.0
+  kind: 2wire

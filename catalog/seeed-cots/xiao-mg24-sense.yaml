@@ -1,0 +1,46 @@
+id: xiao-mg24-sense
+name: "Seeed Studio XIAO MG24 Sense"
+sku: "102010610"
+source_url: "https://wiki.seeedstudio.com/xiao_mg24_getting_started/"
+verified_date: "2026-12-26"
+evidence_level: "E2_cad_verified"
+extends: "bases/xiao-series-base.yaml"
+envelope_mm:
+  length: 21.0
+  width: 17.5
+  thickness_pcb: 1.6
+  max_height_with_components: 4.5
+  usbc_protrusion_mm: 1.2
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "none (soldered or 2x7 2.54mm female headers)"
+  notes: "无独立安装孔；通过 2x7 2.54mm 排针（行距 15.24mm）焊接或母座插装。板载模拟麦克风、六轴 IMU、Reset 按钮与 User/Power LED。"
+connector_keepout:
+  type: "USB-C"
+  orientation: "rear_horizontal_flush"
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 12.0
+  notes: "外壳 USB-C 开孔宽 >=11.0mm、高 >=6.0mm；麦克风/IMU 贴板面勿压件；陶瓷天线与 U.FL 区域须保持非金属净空。"
+electrical:
+  voltage_v: "5V USB-C IN / 3.7V BAT / 3.3V Logic"
+  peak_current_ma: "待核验"
+  interface: "Silicon Labs EFR32MG24 ARM Cortex-M33 @78MHz with FPU/DSP, 256kB RAM, 1536KB Flash + 4MB onboard; Matter over Thread, Zigbee, BLE 5.3, Bluetooth Mesh, proprietary 2.4GHz; 1x I2C, 2x UART, 2x SPI, 19 GPIO; onboard analog microphone + 6-axis accelerometer/IMU; ceramic antenna + U.FL"
+  recommended_trace_width_mm: 0.25
+  notes: "Normal typ 6.71mA, sleep 1.91mA, low-power 1.95uA; Sense 附加模拟麦克风与六轴 IMU；传感器及 RF 峰值电流未单独公布 - 待核验。"
+kicad_footprint:
+  name: "Mimosa:XIAO-2x7-2.54mm"
+  standard_fallback: "2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical (row_pitch=15.24mm)"
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  drill_mm: 1.0
+  pad_mm: 1.7
+
+model_3d:
+  id: "xiao-mg24-sense"
+  glb: "seeed/xiao-mg24-sense/xiao-mg24-sense.glb"
+  meta: "seeed/xiao-mg24-sense/xiao-mg24-sense.meta.json"
+  bbox_zup_mm: [23.66, 17.78, 4.21]
+  glb_size_kb: 173.89
+  glb_tris: 8380
+  source: "Seeed Studio Official GrabCAD (normalized Z-Up -> glTF Y-Up)"

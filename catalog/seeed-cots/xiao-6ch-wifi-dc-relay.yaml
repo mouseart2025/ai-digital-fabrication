@@ -1,0 +1,65 @@
+id: xiao-6ch-wifi-dc-relay
+name: XIAO 6-Channel Wi-Fi 5V DC Relay
+sku: '114993588'
+source_url: https://wiki.seeedstudio.com/6_channel_wifi_relay/
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 102.0
+  width: 95.95
+  thickness_pcb: 1.6
+  max_height_with_components: 31.0
+  notes: '功能代理包络(含连接器 protrusion) 与 GLB bbox_zup_mm 三轴对齐: X=102.0, Y=95.95, Z=31.0.
+    尺寸源官方商城/Wiki(P1)+实拍(P2), ±1.5mm.'
+mounting_holes:
+  dia_mm: 3.0
+  coords_mm:
+  - - -44
+    - 42
+  - - 44
+    - 42
+  z_range_mm:
+  - 0
+  - 31
+  pattern: rect_2
+  enabled: true
+connector_keepout:
+  type: 6x 3P螺钉端子(±X) + IIC/UART Grove+USB-C(+Y)
+  orientation: terminals_sides_grove_top
+  face: edge
+  plug_and_bend_clearance_mm: 15.0
+  clearance_mm: 15.0
+  notes: 两侧端子接线净空≥15mm; 顶Grove/USB-C≥18mm
+electrical:
+  voltage_v: DC 5V (经XIAO)
+  peak_current_ma: 500
+  interface: XIAO ESP32-C6; 6路继电器 COM/NC/NO 10A 30VDC(推荐)/10A 250VAC; GPIO2/21/1/0/19/18→CH1..6;
+    IIC+UART Grove
+  recommended_trace_width_mm: 1.0
+  notes: 黑3D打印壳97x92x31; 两侧各3组绿螺钉端子; 顶IIC/UART Grove+USB-C
+kicad_footprint:
+  name: Seeed_XIAO:XIAO_6ch_DC_Relay
+  standard_fallback: 6x TerminalBlock:TerminalBlock_bornier-3_P5.08mm + 2x Connector_JST:JST_SH_SM04B
+    (Grove)
+  pitch_mm: 5.08
+  row_spacing_mm: 0
+  notes: 官方KiCad工程(Relay Box for XIAO.kicad_pcb)存在; 此处为功能代理封装名
+active_face:
+  kind: none
+  normal: +z
+  center_mm:
+  - 0
+  - 0
+  - 31
+  size_mm:
+  - 97
+  - 92
+model_3d:
+  id: xiao-6ch-wifi-dc-relay
+  glb: seeed/xiao-6ch-wifi-dc-relay/xiao-6ch-wifi-dc-relay.glb
+  meta: seeed/xiao-6ch-wifi-dc-relay/xiao-6ch-wifi-dc-relay.meta.json
+  bbox_zup_mm:
+  - 102.0
+  - 95.95
+  - 31.0
+  source: 官方商城/Wiki/实拍标定功能代理 (E1_photo_proxy, ±1.5mm)

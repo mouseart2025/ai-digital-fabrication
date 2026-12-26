@@ -4,7 +4,7 @@
   "sku": "113991115",
   "source_file": "Seeed Studio XIAO-ESP32-S3-Sense.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/seeed-studio-xiao-esp32s3-sense-2",
   "generated_at": "2026-12-17T23:38:23Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -367,5 +367,9 @@
       "GLB size 288.24 KB exceeds 250 KB soft budget",
       "Triangle count 15058 exceeds 12000 soft budget"
     ]
-  }
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "seeed-studio-xiao-esp32s3-sense-2",
+  "raw_cad_archive": "grabcad_seeed_official/seeed-studio-xiao-esp32s3-sense-2/seeed-studio-xiao-esp32s3-sense-2.zip"
 }

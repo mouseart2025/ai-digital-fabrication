@@ -1,0 +1,50 @@
+id: grove-beginner-kit-for-arduino
+name: Grove Beginner Kit for Arduino (All-in-One Breakaway Board, 10 Modules + Lotus)
+sku: '110061162'
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 176.9
+  width: 116.37
+  thickness_pcb: 1.6
+  max_height_with_components: 18.8
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 3.05
+  recommended_screw: M3
+  notes: 整板外框 6 处固定孔为 M3（官方 KiCad V2.5 实测钻孔 Ø3.048 mm / 120 mil，坐标 [-83.05,53.03], [83.64,53.03], [-83.05,-53.07], [-38.15,-53.07], [38.64,-53.07], [83.63,-53.07] mm），明确区别于掰开后 Grove 子模块的标准 M2（Ø2.0 mm 半圆耳）定位孔；中央 Seeeduino Lotus 板载 4 孔为 Arduino UNO 标准 M3（Ø3.2 mm）。
+connector_keepout:
+  type: USB-C (Bottom U-Cutout) + 22x HY2.0-4P Grove Vertical (12 Lotus + 10 Module)
+  face: front
+  orientation: bottom_u_cutout_and_top_vertical
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 18.0
+  notes: 官方 KiCad V2.5 精确坐标：底部中央 U 形缺口内 USB-C 口位于 [-3.42,-35.2] 朝 -Y（外侧预留 ≥18mm 插拔净空）；22 枚立式 Grove 座（12 枚 Lotus + 10 枚模块接口）均已在 meta.ports[] 逐一标定，+Z 侧预留 ≥16mm 弯折净空。
+electrical:
+  voltage_v: 5V USB Type-C (旧版 Micro-USB)
+  peak_current_ma: 500
+  interface: >-
+    板载邮票孔预连 10 模块：LED(D4), Buzzer(D5), Button(D6), Rotary(A0), Sound(A2), Light(A6),
+    OLED 0.96" SSD1315(I2C 0x3C/0x78), Temp&Hum DHT20(I2C, 旧版 DHT11@D3),
+    Air Pressure SPA06-003(I2C, 旧版 BMP280@0x77/0x76), 3-Axis LIS3DHTR(I2C 0x19)
+  recommended_trace_width_mm: 0.25
+kicad_footprint:
+  name: none (standalone all-in-one breakaway panel mounted via M3 standoffs)
+  standard_fallback: Connector_JST:JST_HY_B4B-HY-K_1x04_P2.00mm_Vertical (external Grove expansion)
+  pitch_mm: 2.0
+  drill_mm: 3.05
+model_3d:
+  id: grove-beginner-kit-for-arduino
+  glb: seeed/grove-beginner-kit-for-arduino/grove-beginner-kit-for-arduino.glb
+  meta: seeed/grove-beginner-kit-for-arduino/grove-beginner-kit-for-arduino.meta.json
+  bbox_zup_mm:
+  - 176.9
+  - 116.37
+  - 18.8
+  glb_size_kb: 120.96
+  glb_tris: 2304
+  source: Official Seeed Studio KiCad V2.5 PCB (Grove_Beginner_Kit_for_Arduino_SCH_PCB_v1.1_251111.zip) + E1_photo_proxy
+source_url: https://wiki.seeedstudio.com/Grove-Beginner-Kit-For-Arduino/
+notes: >-
+  整板一体形态（底部中央 U 形缺口 + 左右三行双翼 + 竖置 Seeeduino Lotus）；若掰开单用，中央主控对应 seeeduino-lotus，
+  10 个 Grove 子模块均已在 catalog/seeed-cots/ 独立建档。PCN 提示：新版已升级为 USB-C、DHT20、SPA06-003。

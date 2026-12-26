@@ -4,7 +4,7 @@
   "sku": "",
   "source_file": "EE05_4_26.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/opendisplay-4-2_6-in-mono-kit-xiao-en05-epaper-board-4-2_6-in-epaper-display-1",
   "generated_at": "2026-12-17T23:36:52Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -137,5 +137,9 @@
       "GLB size 804.6 KB exceeds 250 KB soft budget",
       "Triangle count 41293 exceeds 12000 soft budget"
     ]
-  }
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "opendisplay-4-2_6-in-mono-kit-xiao-en05-epaper-board-4-2_6-in-epaper-display-1",
+  "raw_cad_archive": "grabcad_seeed_official/opendisplay-4-2_6-in-mono-kit-xiao-en05-epaper-board-4-2_6-in-epaper-display-1/opendisplay-4-2_6-in-mono-kit-xiao-en05-epaper-board-4-2_6-in-epaper-display-1.zip"
 }

@@ -2,7 +2,7 @@ id: grove-servo-es08a
 name: "Seeed Grove - Servo (EMAX ES08A II 9g)"
 sku: "316010005"
 source_url: "https://wiki.seeedstudio.com/Grove-Servo/"
-verified_date: "2026-12-06"
+verified_date: "2026-12-26"
 evidence_level: "E2_cad_verified"
 envelope_mm:
   body_length: 23.0
@@ -16,6 +16,7 @@ mounting_holes:
   diameter_mm: 2.0
   recommended_screw: "M2"
   solder_clearance_mm: 0.0
+  z_range_mm: [15.5, 17.5]
   coords_mm:
     - [-13.75, 0.0]
     - [13.75, 0.0]
@@ -24,6 +25,7 @@ connector_keepout:
   type: "JR-3P -> Grove HY2.0-4P"
   orientation: "bottom_side_cable_exit"
   clearance_mm: 8.0
+  ports: ["SERVO_3P"]
   notes: "标配 3 线转 Grove HY2.0-4P 线缆（黄 PWM / 红 5V / 棕 GND），出线口需留 ≥8mm 弯折空间。"
 electrical:
   voltage_v: "4.8V - 6.0V (5V typ)"
@@ -39,8 +41,18 @@ kicad_footprint:
   pad_mm: 1.35
 
 model_3d:
-  id: servo-sg90
-  glb: generic/servo-sg90/servo-sg90.glb
-  meta: generic/servo-sg90/servo-sg90.meta.json
-  bbox_zup_mm: [32.2, 12.2, 29.2]
-  bbox_override_reason: "ES08A II 9g shares standard 9g SG90 micro-servo mechanical footprint (32x12x29mm, 27.5mm ear pitch)."
+  id: grove-servo
+  glb: seeed/grove-servo/grove-servo.glb
+  meta: seeed/grove-servo/grove-servo.meta.json
+  bbox_zup_mm: [32.0, 11.5, 27.5]
+  evidence_level: "E1_photo_proxy"
+  notes: "Dedicated enclosure proxy compiled from the verified EMAX envelope (replaces generic servo-sg90 stand-in). Geometry is E1 functional proxy; upgrade to E2 when official ES08A II STEP is archived. Spline OD / ear height are proxy values - verify horn fit on first print."
+mechanical_outputs:
+  - id: "MAIN_SHAFT"
+    kind: "rotary_spline_shaft"
+    origin_mm: [5.7, 0.0, 27.5]
+    axis: "+Z"
+    interface: "20T_OD4.8mm"
+    range_deg: [0, 180]
+    torque_kg_cm: 1.8
+included_accessories: ["Servo horn x3", "Screw x2", "3-wire to Grove HY2.0-4P adapter cable"]

@@ -1,0 +1,45 @@
+id: xiao-microscope-openuc2
+name: XIAO Microscope based on OpenUC2
+sku: '114993409'
+source_url: https://www.seeedstudio.com/XIAO-Microscope-based-on-OpenUC2-p-5971.html
+verified_date: '2026-12-26'
+evidence_level: E1_wiki_only
+status: needs_official_step
+envelope_mm:
+  length: 150
+  width: 100
+  thickness_pcb: 1.6
+  max_height_with_components: 50
+  notes: 产品页/尺规估读包络(无GLB, 待官方STEP后实测对齐); 非最终值
+kicad_footprint:
+  name: Seeed_XIAO:xiao-microscope-openuc2
+  standard_fallback: pending_official_step
+  pitch_mm: null
+  row_spacing_mm: null
+  notes: '挂起: 无官方STEP/KiCad lib, 待补'
+proxy_scope01:
+  triggered: true
+  reason: 复杂光学机构(10x 0.3NA RMS物镜+电动调焦+XIAO ESP32S3 Sense/OV2640). 官方仅Bazaar PDF+固件链接,
+    无官方STEP/STL(openUC2社区STL非官方). 按PROXY-SCOPE-01不硬建方块代理.
+  action: needs_official_step
+notes: 复杂光学机构(10x 0.3NA RMS物镜+电动调焦+XIAO ESP32S3 Sense/OV2640). 官方仅Bazaar PDF+固件链接,
+  无官方STEP/STL(openUC2社区STL非官方). 按PROXY-SCOPE-01不硬建方块代理.
+sources:
+- https://www.seeedstudio.com/XIAO-Microscope-based-on-OpenUC2-p-5971.html
+- https://www.seeedstudio.com/bazaar/product/114993409.pdf
+mounting_holes:
+  diameter_mm: 3.0
+  recommended_screw: M3
+  coords_mm: []
+  notes: OpenUC2 光学底座与调焦机构，待官方 STEP 发布后标定安装孔位。
+connector_keepout:
+  type: USB-C (XIAO ESP32S3 Sense) + 电动调焦电机接口
+  orientation: edge_side
+  plug_and_bend_clearance_mm: 20.0
+  notes: 光路与物镜上方需保留全向无遮挡净空，USB-C 侧留 ≥20mm 弯折空间。
+electrical:
+  voltage_v: 5V (USB-C)
+  peak_current_ma: 待核验
+  interface: USB-C / Wi-Fi / OV2640 / 电动调焦步进驱动 (XIAO ESP32S3 Sense)
+  recommended_trace_width_mm: 0.5
+  notes: 按 PROXY-SCOPE-01 挂起待官方 STEP。

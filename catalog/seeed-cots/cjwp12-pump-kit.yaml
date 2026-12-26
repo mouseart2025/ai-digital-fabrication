@@ -1,0 +1,54 @@
+id: cjwp12-pump-kit
+name: "Conjoin CJWP12 Mini Diaphragm Self-Priming Pump Kit"
+sku: "CJWP12-AA"
+source_url: "https://www.conjoin.com.cn/zh-CN/products/cjwp12-aa"
+verified_date: 2026-12-26
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 23.0
+  width: 15.0
+  height: 43.2
+  thickness_pcb: 0.0
+  notes: "模型 Z 轴=电机轴：泵体总长 38±0.5（电机 Ø14.8x19 + 颈 4.2 + 泵头 14.8），进/出水嘴另凸 5±0.3 → 总高 43。泵头 21±0.3 x 12±0.3。外采件 Conjoin 坤锦，非 Seeed 产品，无官方 STEP，按官方 2D 尺寸图编译 E1 代理。"
+mounting_holes:
+  count: 0
+  diameter_mm: 0.0
+  recommended_screw: "none"
+  z_range_mm: [23.2, 38.0]
+  coords_mm: []
+  notes: "无螺丝孔；泵头四角卡扣 snap-tab 固定，或外加 U 型夹/扎带承托电机 Ø14.8 圆柱。官方 2D 图中的 8±0.3 为进/出水嘴垂直节距（非安装孔距），勿误用为孔位。"
+connector_keepout:
+  plug_and_bend_clearance_mm: 20.0
+  ports: ["PWR_5V", "WATER_OUTLET", "WATER_INLET"]
+  notes: "电机尾端 2 线焊片/引线（红+ / 黑-）经 Grove Relay COM/NO 串联 5V 独立电源并共地；水嘴套 4x6mm 硅胶管需留 ≥20mm 走管/弯折净空，进水口必须浸没水中。"
+electrical:
+  voltage: "DC 5V rated (motor recommended 3-12V); no data interface"
+  rated_power_w: 0.6
+  no_load_current_ma: 120
+  stall_current_ma: null
+  interface: "2-wire DC power only (red + / black -), switched via Grove Relay COM/NO; common GND with XIAO"
+  weight_net_g: null
+  notes: "空载电流 ≤120mA（CJWP12-AA）；堵转电流官方未标（TODO_VERIFY）。严禁泵电流走 XIAO 引脚；严禁干转，单次连续抽水 ≤10s（寿命测试 DC5V 抽10s/停10s）。"
+performance:
+  free_flow_ml_min: [60, 80]
+  max_pressure_kpa: 80
+  noise_db_at_30cm: 50
+  medium: "water"
+  working_env: "1-45C, 30-80%RH"
+kicad_footprint: "none (non-PCB actuator; 2-wire solder tabs / lead)"
+model_3d:
+  glb: seeed/cjwp12-pump-kit/cjwp12-pump-kit.glb
+  meta: seeed/cjwp12-pump-kit/cjwp12-pump-kit.meta.json
+included_accessories: ["5V/2A power adapter", "DC5.5x2.1 female-to-terminal adapter", "4x6mm silicone tube"]
+mechanical_outputs:
+  - id: "WATER_OUTLET"
+    kind: "fluid_barb_port"
+    origin_mm: [4.0, 0.0, 43.0]
+    axis: "+Z"
+    interface: "barb_OD4.0mm_for_4x6mm_silicone_tube"
+  - id: "WATER_INLET"
+    kind: "fluid_barb_port"
+    origin_mm: [-4.0, 0.0, 43.0]
+    axis: "+Z"
+    interface: "barb_OD4.0mm_for_4x6mm_silicone_tube"
+doc_hygiene_issues: "外采件无 Seeed 官方链接/SKU（官方来源 conjoin.com.cn）；到货以泵头丝印确认 -AA/-AB；进/出水分配、堵转电流、水嘴外径待实测；无 ≥800x800 官方白底主图需实拍。"

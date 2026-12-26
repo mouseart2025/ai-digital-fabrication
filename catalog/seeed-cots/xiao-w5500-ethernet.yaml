@@ -1,0 +1,60 @@
+id: xiao-w5500-ethernet
+name: XIAO W5500 Ethernet Adapter
+sku: '113100042'
+source_url: https://www.seeedstudio.com/XIAO-W5500-Ethernet-Adapter-p-6472.html
+verified_date: '2026-12-26'
+evidence_level: E2_cad_verified
+envelope_mm:
+  length: 85.51
+  width: 37.6
+  thickness_pcb: 1.6
+  max_height_with_components: 14.87
+  notes: 官方整板装配 STEP(XIAO_POE_RJ45_V20.step)转换 E2. 内部 PCB 85.51×37.6×14.87mm; 产品包络 83×118×26mm(含 2.4GHz 棒状天线+白色 3D 打印壳), 75g. RJ45 顶高 14.87mm 为外壳净空关键. XIAO ESP32-S3 Plus 预装.
+mounting_holes:
+  pitch_x_mm: 80.0
+  pitch_y_mm: 32.0
+  diameter_mm: 2.2
+  recommended_screw: M2
+  coords_mm:
+  - - -40.0
+    - -16.0
+  - - 40.0
+    - -16.0
+  - - 40.0
+    - 16.0
+  - - -40.0
+    - 16.0
+  notes: 4×Ø2.2mm M2 安装孔(±40/±16mm), 配 M2×7 螺丝.
+connector_keepout:
+  type: RJ45(PoE) + XIAO socket + USB-C + antenna
+  orientation: rj45_plus_x_usbc_minus_x
+  face: edge
+  plug_and_bend_clearance_mm: 20.0
+  clearance_mm: 20.0
+  notes: '+X 端: RJ45 10/100M 带 PoE, 顶高 14.87mm, 外壳开孔 ≥16×14mm 并留 ≥20mm 网线弯折净空. -X 端: USB-C 5V + 天线座. XIAO 插座 +Z(预装 ESP32-S3 Plus).'
+electrical:
+  voltage_v: USB-C 5V IN 或 PoE IEEE802.3af(48V→隔离 12V/1.1A→TPS563201 降压 5V)
+  peak_current_ma: 待核验 (PoE 输出 12V/1.1A, 效率 86%)
+  interface: 'WIZnet W5500 以太网(SPI: CS=D1,SCK=D8,MISO=D9,MOSI=D10); MQ7813T120 隔离 PoE; XIAO ESP32-S3 Plus Wi-Fi/BLE; 2.4GHz 棒状天线 2.81dBi'
+  recommended_trace_width_mm: 0.5
+  notes: PoE 跳线启用/禁用. W5500 INTn=D16. 扩展 IO 沿 XIAO ESP32-S3 Plus 引脚.
+kicad_footprint:
+  name: Seeed_XIAO:W5500_PoE_Adapter
+  standard_fallback: 2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical (row_pitch=15.24mm)
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  notes: 官方 Wiki/工程图标定; 非官方 STEP 时为功能代理封装.
+included_accessories:
+- name: Enclosure shell (no camera hole)
+  url: https://files.seeedstudio.com/wiki/xiao_w5500_poe/res/xiao_w5500_eth_adapter_shell.stp
+- name: Enclosure covers
+  url: https://files.seeedstudio.com/wiki/xiao_w5500_poe/res/xiao_w5500_eth_adapter_covers.stp
+model_3d:
+  id: xiao-w5500-ethernet
+  glb: seeed/xiao-w5500-ethernet/xiao-w5500-ethernet.glb
+  meta: seeed/xiao-w5500-ethernet/xiao-w5500-ethernet.meta.json
+  bbox_zup_mm:
+  - 85.51
+  - 37.6
+  - 14.87
+  source: 官方 STEP 转换 (E2_cad_verified)

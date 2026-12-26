@@ -25,3 +25,9 @@ kicad_footprint: "Seeed_Grove_Module_Generic"
 model_3d:
   glb: seeed/grove-vibration-motor/grove-vibration-motor.glb
   meta: seeed/grove-vibration-motor/grove-vibration-motor.meta.json
+mechanical_outputs:
+  - id: "VIBRATION_COIN"
+    kind: "vibrotactile_coin"
+    origin_mm: [4.0, 0.0, 5.6]
+    axis: "+Z"
+    interface: "ANDA-B1020_10x4mm"

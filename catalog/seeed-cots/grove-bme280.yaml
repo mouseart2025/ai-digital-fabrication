@@ -1,0 +1,55 @@
+id: "grove-bme280"
+name: "Grove - Barometer Sensor (BME280)"
+sku: "101020193"
+source_url: "https://wiki.seeedstudio.com/Grove-Barometer_Sensor-BME280/"
+verified_date: "2026-12-26"
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 42.0
+  width: 23.94
+  height: 9.3
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 3
+  diameter_mm: 2.0
+  recommended_screw: M2
+  z_range_mm:
+  - 0.0
+  - 1.6
+  coords_mm:
+  -
+    - -10.0
+    - -10.0
+  -
+    - -10.0
+    - 10.0
+  -
+    - 20.0
+    - 0.0
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports:
+  - GROVE_I2C
+  - SPI_PAD
+electrical:
+  voltage: 3.3V / 5V
+  interface: I2C 默认 / SPI(割垫)
+  i2c_address: 0x76 默认 / 0x77 可选
+  peak_current_ma: 0.4
+  protocol: I2C/SPI
+  weight_net_g: 3.2
+kicad_footprint: Seeed_Grove_Module_Generic
+model_3d:
+  glb: "seeed/grove-bme280/grove-bme280.glb"
+  meta: "seeed/grove-bme280/grove-bme280.meta.json"
+notes: 净重3.2g；右缘 SPI 6 焊盘；气压孔+Z 不可堵。
+active_face:
+  axis: +Z
+  kind: vented_pressure_port
+  keep_unobstructed: true
+  aperture_hint_mm:
+  - 4.0
+  - 4.0
+  center_xy_mm:
+  - 12.0
+  - 2.0

@@ -4,7 +4,7 @@
   "sku": "",
   "source_file": "sticky stand .step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/table-stand-for-seeed-studio-sticky-1",
   "generated_at": "2026-12-17T23:39:48Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -57,5 +57,9 @@
   "compliance": {
     "status": "PASS",
     "warnings": []
-  }
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "table-stand-for-seeed-studio-sticky-1",
+  "raw_cad_archive": "grabcad_seeed_official/table-stand-for-seeed-studio-sticky-1/table-stand-for-seeed-studio-sticky-1.zip"
 }

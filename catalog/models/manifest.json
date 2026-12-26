@@ -3,8 +3,8 @@
   "generated_by": "tools/fab_models/batch_convert.py",
   "coordinate_system": "glb: glTF 2.0 Y-Up bottom-center mm; ai-df Z-Up via (x, -z, y)",
   "summary": {
-    "total": 137,
-    "pass": 127,
+    "total": 211,
+    "pass": 201,
     "warn": 10,
     "fail": 0,
     "total_glb_mb": 14.07
@@ -212,7 +212,22 @@
       "glb_size_kb": 81.32,
       "glb_tris": 3866,
       "materials": 4,
-      "ports": [],
+      "ports": [
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -408,7 +423,13 @@
       "glb_size_kb": 142.15,
       "glb_tris": 7436,
       "materials": 7,
-      "ports": [],
+      "ports": [
+        "PWR_IN",
+        "SERVO_BUS",
+        "XIAO_HDR_L",
+        "XIAO_HDR_R",
+        "USB_C_SERIAL"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -436,7 +457,7 @@
       "id": "can-bus-breakout-board-xiao",
       "vendor": "seeed",
       "category": "shield",
-      "sku": "",
+      "sku": "105100001",
       "glb": "seeed/can-bus-breakout-board-xiao/can-bus-breakout-board-xiao.glb",
       "meta": "seeed/can-bus-breakout-board-xiao/can-bus-breakout-board-xiao.meta.json",
       "bbox_zup_mm": [
@@ -447,7 +468,31 @@
       "glb_size_kb": 100.8,
       "glb_tris": 5164,
       "materials": 7,
-      "ports": [],
+      "ports": [
+        "CAN_TERM",
+        "XIAO_HDR"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "cjwp12-pump-kit",
+      "name": "Conjoin CJWP12 Mini Diaphragm Self-Priming Pump Kit",
+      "vendor": "seeed",
+      "category": "actuator",
+      "sku": "CJWP12-AA",
+      "glb": "seeed/cjwp12-pump-kit/cjwp12-pump-kit.glb",
+      "meta": "seeed/cjwp12-pump-kit/cjwp12-pump-kit.meta.json",
+      "bbox_zup_mm": [
+        23.0,
+        15.0,
+        43.2
+      ],
+      "glb_size_kb": 20.68,
+      "glb_tris": 424,
+      "materials": 3,
+      "ports": [
+        "PWR_5V"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -465,7 +510,14 @@
       "glb_size_kb": 385.36,
       "glb_tris": 19576,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "HP_TERM",
+        "BAT_JST",
+        "XIAO_HDR",
+        "GROVE_I2C",
+        "PWR_SW",
+        "LP_PADS"
+      ],
       "compliance_status": "WARN"
     },
     {
@@ -512,7 +564,11 @@
       "glb_size_kb": 226.23,
       "glb_tris": 12394,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "EPD_FPC_24PIN",
+        "XIAO_HDR",
+        "IO_HEADER_8P"
+      ],
       "compliance_status": "WARN"
     },
     {
@@ -530,7 +586,12 @@
       "glb_size_kb": 246.39,
       "glb_tris": 13556,
       "materials": 7,
-      "ports": [],
+      "ports": [
+        "EPD_FPC_24PIN",
+        "XIAO_HDR",
+        "BAT_JST_2P",
+        "POWER_SW"
+      ],
       "compliance_status": "WARN"
     },
     {
@@ -555,6 +616,74 @@
         "GROVE_UART",
         "BAT_JST",
         "USB_C"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-125khz-rfid",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "113020002",
+      "glb": "seeed/grove-125khz-rfid/grove-125khz-rfid.glb",
+      "meta": "seeed/grove-125khz-rfid/grove-125khz-rfid.meta.json",
+      "bbox_zup_mm": [
+        24.0,
+        44.0,
+        9.3
+      ],
+      "glb_size_kb": 10.53,
+      "glb_tris": 120,
+      "materials": 6,
+      "ports": [
+        "GROVE_UART",
+        "COIL_2P"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-125khz-rfid__coil",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "113020002",
+      "glb": "seeed/grove-125khz-rfid__coil/grove-125khz-rfid__coil.glb",
+      "meta": "seeed/grove-125khz-rfid__coil/grove-125khz-rfid__coil.meta.json",
+      "bbox_zup_mm": [
+        46.0,
+        31.0,
+        1.5
+      ],
+      "glb_size_kb": 3.48,
+      "glb_tris": 48,
+      "materials": 1,
+      "ports": [],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-12key-touch-mpr121-v3",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "101020872",
+      "glb": "seeed/grove-12key-touch-mpr121-v3/grove-12key-touch-mpr121-v3.glb",
+      "meta": "seeed/grove-12key-touch-mpr121-v3/grove-12key-touch-mpr121-v3.meta.json",
+      "bbox_zup_mm": [
+        60.0,
+        22.0,
+        9.1
+      ],
+      "glb_size_kb": 42.26,
+      "glb_tris": 896,
+      "materials": 4,
+      "ports": [
+        "GROVE_I2C",
+        "CH0",
+        "CH1",
+        "CH2",
+        "CH3",
+        "CH8",
+        "CH9",
+        "CH10",
+        "CH11",
+        "TOUCH_END_BANK"
       ],
       "compliance_status": "PASS"
     },
@@ -610,6 +739,28 @@
       "compliance_status": "PASS"
     },
     {
+      "id": "grove-2ch-spdt-relay",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "103020132",
+      "glb": "seeed/grove-2ch-spdt-relay/grove-2ch-spdt-relay.glb",
+      "meta": "seeed/grove-2ch-spdt-relay/grove-2ch-spdt-relay.meta.json",
+      "bbox_zup_mm": [
+        40.1,
+        43.94,
+        17.1
+      ],
+      "glb_size_kb": 35.9,
+      "glb_tris": 712,
+      "materials": 6,
+      "ports": [
+        "GROVE_SIG",
+        "RELAY_1",
+        "RELAY_2"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
       "id": "grove-4-digit-display",
       "name": "Grove - 4-Digit Display (TM1637)",
       "vendor": "seeed",
@@ -652,6 +803,28 @@
       "compliance_status": "PASS"
     },
     {
+      "id": "grove-ads1115-adc",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "109020041",
+      "glb": "seeed/grove-ads1115-adc/grove-ads1115-adc.glb",
+      "meta": "seeed/grove-ads1115-adc/grove-ads1115-adc.meta.json",
+      "bbox_zup_mm": [
+        42.0,
+        23.94,
+        11.56
+      ],
+      "glb_size_kb": 30.83,
+      "glb_tris": 600,
+      "materials": 5,
+      "ports": [
+        "GROVE_I2C",
+        "GROVE_ANALOG",
+        "AIN_TERMINAL"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
       "id": "grove-aht20-industrial",
       "name": "Grove - AHT20 I2C Industrial Grade Temperature & Humidity Sensor",
       "vendor": "seeed",
@@ -669,6 +842,90 @@
       "materials": 4,
       "ports": [
         "GROVE_I2C"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-analog-microphone",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "101020852",
+      "glb": "seeed/grove-analog-microphone/grove-analog-microphone.glb",
+      "meta": "seeed/grove-analog-microphone/grove-analog-microphone.meta.json",
+      "bbox_zup_mm": [
+        20.0,
+        20.0,
+        9.3
+      ],
+      "glb_size_kb": 7.45,
+      "glb_tris": 84,
+      "materials": 4,
+      "ports": [
+        "GROVE_SIG"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-as5600-rotary",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "101020692",
+      "glb": "seeed/grove-as5600-rotary/grove-as5600-rotary.glb",
+      "meta": "seeed/grove-as5600-rotary/grove-as5600-rotary.meta.json",
+      "bbox_zup_mm": [
+        42.0,
+        23.94,
+        10.4
+      ],
+      "glb_size_kb": 27.02,
+      "glb_tris": 528,
+      "materials": 5,
+      "ports": [
+        "GROVE_I2C",
+        "AUX_PAD"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-beginner-kit-for-arduino",
+      "name": "Grove Beginner Kit for Arduino (All-in-One Breakaway Board, 10 Modules + Lotus)",
+      "vendor": "seeed",
+      "category": "kit",
+      "sku": "110061162",
+      "glb": "seeed/grove-beginner-kit-for-arduino/grove-beginner-kit-for-arduino.glb",
+      "meta": "seeed/grove-beginner-kit-for-arduino/grove-beginner-kit-for-arduino.meta.json",
+      "bbox_zup_mm": [
+        176.9,
+        116.37,
+        18.8
+      ],
+      "glb_size_kb": 120.96,
+      "glb_tris": 2304,
+      "materials": 12,
+      "ports": [
+        "USB_C",
+        "LOTUS_UART",
+        "LOTUS_D2",
+        "LOTUS_D3",
+        "LOTUS_D4",
+        "LOTUS_D5",
+        "LOTUS_D6",
+        "LOTUS_D7",
+        "LOTUS_A6",
+        "LOTUS_I2C_1",
+        "LOTUS_I2C_2",
+        "LOTUS_A0",
+        "LOTUS_A2",
+        "MOD_LED_GROVE",
+        "MOD_BUZZER_GROVE",
+        "MOD_OLED_GROVE",
+        "MOD_BUTTON_GROVE",
+        "MOD_ROTARY_GROVE",
+        "MOD_LIGHT_GROVE",
+        "MOD_SOUND_GROVE",
+        "MOD_DHT20_GROVE",
+        "MOD_BARO_GROVE",
+        "MOD_ACCEL_GROVE"
       ],
       "compliance_status": "PASS"
     },
@@ -715,6 +972,27 @@
       "compliance_status": "PASS"
     },
     {
+      "id": "grove-bme280",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "101020193",
+      "glb": "seeed/grove-bme280/grove-bme280.glb",
+      "meta": "seeed/grove-bme280/grove-bme280.meta.json",
+      "bbox_zup_mm": [
+        42.0,
+        23.94,
+        9.3
+      ],
+      "glb_size_kb": 25.73,
+      "glb_tris": 516,
+      "materials": 4,
+      "ports": [
+        "GROVE_I2C",
+        "SPI_PAD"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
       "id": "grove-bmp280",
       "name": "Grove Barometer Sensor (BMP280)",
       "vendor": "seeed",
@@ -750,7 +1028,9 @@
       "glb_size_kb": 57.49,
       "glb_tris": 2792,
       "materials": 4,
-      "ports": [],
+      "ports": [
+        "grove"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -768,7 +1048,9 @@
       "glb_size_kb": 33.13,
       "glb_tris": 1468,
       "materials": 5,
-      "ports": [],
+      "ports": [
+        "grove"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -786,7 +1068,9 @@
       "glb_size_kb": 143.76,
       "glb_tris": 7814,
       "materials": 5,
-      "ports": [],
+      "ports": [
+        "grove"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -808,6 +1092,26 @@
       "ports": [
         "GROVE_IN",
         "GROVE_OUT"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-circular-led",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "104030013",
+      "glb": "seeed/grove-circular-led/grove-circular-led.glb",
+      "meta": "seeed/grove-circular-led/grove-circular-led.meta.json",
+      "bbox_zup_mm": [
+        45.0,
+        45.0,
+        10.04
+      ],
+      "glb_size_kb": 44.18,
+      "glb_tris": 884,
+      "materials": 5,
+      "ports": [
+        "GROVE_LED"
       ],
       "compliance_status": "PASS"
     },
@@ -854,6 +1158,46 @@
       "compliance_status": "PASS"
     },
     {
+      "id": "grove-dual-button",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "111020103",
+      "glb": "seeed/grove-dual-button/grove-dual-button.glb",
+      "meta": "seeed/grove-dual-button/grove-dual-button.meta.json",
+      "bbox_zup_mm": [
+        42.0,
+        23.94,
+        12.6
+      ],
+      "glb_size_kb": 32.41,
+      "glb_tris": 648,
+      "materials": 6,
+      "ports": [
+        "GROVE_BTN"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-encoder",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "111020001",
+      "glb": "seeed/grove-encoder/grove-encoder.glb",
+      "meta": "seeed/grove-encoder/grove-encoder.meta.json",
+      "bbox_zup_mm": [
+        24.0,
+        20.0,
+        26.6
+      ],
+      "glb_size_kb": 25.59,
+      "glb_tris": 524,
+      "materials": 4,
+      "ports": [
+        "GROVE_ENC"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
       "id": "grove-flame-sensor",
       "name": "Grove - Flame Sensor",
       "vendor": "seeed",
@@ -872,6 +1216,65 @@
       "ports": [
         "GROVE"
       ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-gas-mq2",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "101020055",
+      "glb": "seeed/grove-gas-mq2/grove-gas-mq2.glb",
+      "meta": "seeed/grove-gas-mq2/grove-gas-mq2.meta.json",
+      "bbox_zup_mm": [
+        42.0,
+        23.94,
+        18.6
+      ],
+      "glb_size_kb": 36.11,
+      "glb_tris": 756,
+      "materials": 5,
+      "ports": [
+        "GROVE_SIG"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-gps-air530",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "109020022",
+      "glb": "seeed/grove-gps-air530/grove-gps-air530.glb",
+      "meta": "seeed/grove-gps-air530/grove-gps-air530.meta.json",
+      "bbox_zup_mm": [
+        42.0,
+        23.94,
+        9.3
+      ],
+      "glb_size_kb": 25.74,
+      "glb_tris": 516,
+      "materials": 4,
+      "ports": [
+        "GROVE_UART",
+        "ANT_IPEX"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-gps-air530__antenna",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "109020022",
+      "glb": "seeed/grove-gps-air530__antenna/grove-gps-air530__antenna.glb",
+      "meta": "seeed/grove-gps-air530__antenna/grove-gps-air530__antenna.meta.json",
+      "bbox_zup_mm": [
+        32.0,
+        28.0,
+        5.96
+      ],
+      "glb_size_kb": 4.14,
+      "glb_tris": 36,
+      "materials": 3,
+      "ports": [],
       "compliance_status": "PASS"
     },
     {
@@ -917,6 +1320,72 @@
       "compliance_status": "PASS"
     },
     {
+      "id": "grove-haptic-motor",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "105020011",
+      "glb": "seeed/grove-haptic-motor/grove-haptic-motor.glb",
+      "meta": "seeed/grove-haptic-motor/grove-haptic-motor.meta.json",
+      "bbox_zup_mm": [
+        42.0,
+        23.94,
+        9.3
+      ],
+      "glb_size_kb": 33.09,
+      "glb_tris": 680,
+      "materials": 5,
+      "ports": [
+        "GROVE_I2C"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-hm3301-pm25",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "101020613",
+      "glb": "seeed/grove-hm3301-pm25/grove-hm3301-pm25.glb",
+      "meta": "seeed/grove-hm3301-pm25/grove-hm3301-pm25.meta.json",
+      "bbox_zup_mm": [
+        60.0,
+        43.94,
+        17.1
+      ],
+      "glb_size_kb": 36.33,
+      "glb_tris": 752,
+      "materials": 5,
+      "ports": [
+        "GROVE_I2C",
+        "SET_RESET_PAD"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-i2c-hub-6port",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "103020272",
+      "glb": "seeed/grove-i2c-hub-6port/grove-i2c-hub-6port.glb",
+      "meta": "seeed/grove-i2c-hub-6port/grove-i2c-hub-6port.meta.json",
+      "bbox_zup_mm": [
+        42.0,
+        23.94,
+        9.3
+      ],
+      "glb_size_kb": 39.02,
+      "glb_tris": 780,
+      "materials": 3,
+      "ports": [
+        "GROVE_I2C_1",
+        "GROVE_I2C_2",
+        "GROVE_I2C_3",
+        "GROVE_I2C_4",
+        "GROVE_I2C_5",
+        "GROVE_I2C_6"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
       "id": "grove-i2c-motor-driver-tb6612",
       "name": "Grove - I2C Motor Driver (TB6612FNG)",
       "vendor": "seeed",
@@ -926,11 +1395,11 @@
       "meta": "seeed/grove-i2c-motor-driver-tb6612/grove-i2c-motor-driver-tb6612.meta.json",
       "bbox_zup_mm": [
         60.0,
-        43.95,
-        20.1
+        43.94,
+        11.8
       ],
-      "glb_size_kb": 50.7,
-      "glb_tris": 1048,
+      "glb_size_kb": 47.55,
+      "glb_tris": 988,
       "materials": 6,
       "ports": [
         "GROVE_I2C",
@@ -939,6 +1408,27 @@
         "MOTOR_A",
         "STEPPER_OUT",
         "SWD"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-imu9dof-lcm20600",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "101020585",
+      "glb": "seeed/grove-imu9dof-lcm20600/grove-imu9dof-lcm20600.glb",
+      "meta": "seeed/grove-imu9dof-lcm20600/grove-imu9dof-lcm20600.meta.json",
+      "bbox_zup_mm": [
+        42.0,
+        23.94,
+        9.5
+      ],
+      "glb_size_kb": 25.74,
+      "glb_tris": 516,
+      "materials": 4,
+      "ports": [
+        "GROVE_I2C",
+        "AUX_PAD"
       ],
       "compliance_status": "PASS"
     },
@@ -985,6 +1475,26 @@
       "compliance_status": "PASS"
     },
     {
+      "id": "grove-lcd-rgb-backlight",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "104030001",
+      "glb": "seeed/grove-lcd-rgb-backlight/grove-lcd-rgb-backlight.glb",
+      "meta": "seeed/grove-lcd-rgb-backlight/grove-lcd-rgb-backlight.meta.json",
+      "bbox_zup_mm": [
+        80.0,
+        40.0,
+        14.26
+      ],
+      "glb_size_kb": 9.9,
+      "glb_tris": 108,
+      "materials": 6,
+      "ports": [
+        "GROVE_I2C"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
       "id": "grove-led-bar",
       "name": "Grove LED Bar v2.0 (MY9221, 10 segments)",
       "vendor": "seeed",
@@ -1002,6 +1512,29 @@
       "materials": 4,
       "ports": [
         "GROVE"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-led-strip-driver",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "105020002",
+      "glb": "seeed/grove-led-strip-driver/grove-led-strip-driver.glb",
+      "meta": "seeed/grove-led-strip-driver/grove-led-strip-driver.meta.json",
+      "bbox_zup_mm": [
+        53.1,
+        20.4,
+        11.2
+      ],
+      "glb_size_kb": 30.25,
+      "glb_tris": 580,
+      "materials": 5,
+      "ports": [
+        "GROVE_IN",
+        "GROVE_OUT",
+        "POWER_IN",
+        "LED_OUT"
       ],
       "compliance_status": "PASS"
     },
@@ -1080,6 +1613,48 @@
       "materials": 4,
       "ports": [
         "GROVE"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-lora-e5",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "113020091",
+      "glb": "seeed/grove-lora-e5/grove-lora-e5.glb",
+      "meta": "seeed/grove-lora-e5/grove-lora-e5.meta.json",
+      "bbox_zup_mm": [
+        50.0,
+        23.94,
+        9.3
+      ],
+      "glb_size_kb": 28.29,
+      "glb_tris": 540,
+      "materials": 6,
+      "ports": [
+        "GROVE_UART",
+        "ANT_IPEX"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-lora-radio-433",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "113060007",
+      "glb": "seeed/grove-lora-radio-433/grove-lora-radio-433.glb",
+      "meta": "seeed/grove-lora-radio-433/grove-lora-radio-433.meta.json",
+      "bbox_zup_mm": [
+        50.0,
+        23.94,
+        9.3
+      ],
+      "glb_size_kb": 28.34,
+      "glb_tris": 540,
+      "materials": 6,
+      "ports": [
+        "GROVE_UART",
+        "ANT_MHF"
       ],
       "compliance_status": "PASS"
     },
@@ -1168,6 +1743,51 @@
       "compliance_status": "PASS"
     },
     {
+      "id": "grove-mosfet",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "103020008",
+      "glb": "seeed/grove-mosfet/grove-mosfet.glb",
+      "meta": "seeed/grove-mosfet/grove-mosfet.meta.json",
+      "bbox_zup_mm": [
+        42.0,
+        23.94,
+        11.1
+      ],
+      "glb_size_kb": 26.98,
+      "glb_tris": 528,
+      "materials": 5,
+      "ports": [
+        "GROVE_SIG",
+        "POWER_IN",
+        "LOAD_OUT"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-mp3-v3",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "107020069",
+      "glb": "seeed/grove-mp3-v3/grove-mp3-v3.glb",
+      "meta": "seeed/grove-mp3-v3/grove-mp3-v3.meta.json",
+      "bbox_zup_mm": [
+        42.0,
+        23.94,
+        11.1
+      ],
+      "glb_size_kb": 34.89,
+      "glb_tris": 700,
+      "materials": 6,
+      "ports": [
+        "GROVE_UART",
+        "AUDIO_3V5",
+        "SPK_JST",
+        "MICROSD"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
       "id": "grove-multicolor-flash-led",
       "name": "Grove - Multi Color Flash LED (5mm)",
       "vendor": "seeed",
@@ -1225,6 +1845,26 @@
       "materials": 4,
       "ports": [
         "GROVE"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-oled-1p12-sh1107",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "104020250",
+      "glb": "seeed/grove-oled-1p12-sh1107/grove-oled-1p12-sh1107.glb",
+      "meta": "seeed/grove-oled-1p12-sh1107/grove-oled-1p12-sh1107.meta.json",
+      "bbox_zup_mm": [
+        44.0,
+        43.96,
+        11.86
+      ],
+      "glb_size_kb": 25.77,
+      "glb_tris": 496,
+      "materials": 5,
+      "ports": [
+        "GROVE_I2C"
       ],
       "compliance_status": "PASS"
     },
@@ -1307,7 +1947,9 @@
       "glb_size_kb": 57.55,
       "glb_tris": 2872,
       "materials": 6,
-      "ports": [],
+      "ports": [
+        "grove"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -1346,7 +1988,9 @@
       "glb_size_kb": 51.88,
       "glb_tris": 1048,
       "materials": 5,
-      "ports": [],
+      "ports": [
+        "grove"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -1364,7 +2008,30 @@
       "glb_size_kb": 26.48,
       "glb_tris": 508,
       "materials": 6,
-      "ports": [],
+      "ports": [
+        "grove"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-rs485",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "103020193",
+      "glb": "seeed/grove-rs485/grove-rs485.glb",
+      "meta": "seeed/grove-rs485/grove-rs485.meta.json",
+      "bbox_zup_mm": [
+        42.0,
+        23.94,
+        11.1
+      ],
+      "glb_size_kb": 26.99,
+      "glb_tris": 528,
+      "materials": 5,
+      "ports": [
+        "GROVE_UART",
+        "RS485_BUS"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -1410,6 +2077,47 @@
       "compliance_status": "PASS"
     },
     {
+      "id": "grove-servo",
+      "name": "Seeed Grove - Servo (EMAX ES08A II 9g Analog)",
+      "vendor": "seeed",
+      "category": "actuator",
+      "sku": "316010005",
+      "glb": "seeed/grove-servo/grove-servo.glb",
+      "meta": "seeed/grove-servo/grove-servo.meta.json",
+      "bbox_zup_mm": [
+        32.0,
+        11.5,
+        27.5
+      ],
+      "glb_size_kb": 11.43,
+      "glb_tris": 224,
+      "materials": 2,
+      "ports": [
+        "SERVO_3P"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-sgp30",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "101020512",
+      "glb": "seeed/grove-sgp30/grove-sgp30.glb",
+      "meta": "seeed/grove-sgp30/grove-sgp30.meta.json",
+      "bbox_zup_mm": [
+        42.0,
+        23.94,
+        9.3
+      ],
+      "glb_size_kb": 24.48,
+      "glb_tris": 492,
+      "materials": 4,
+      "ports": [
+        "GROVE_I2C"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
       "id": "grove-shield-xiao",
       "vendor": "seeed",
       "category": "shield",
@@ -1424,7 +2132,81 @@
       "glb_size_kb": 140.56,
       "glb_tris": 7296,
       "materials": 6,
-      "ports": [],
+      "ports": [
+        "D0",
+        "D1",
+        "D2",
+        "I2C_2",
+        "I2C_1",
+        "UART",
+        "D8",
+        "D9",
+        "POWER_SW",
+        "GPIO_HDR_TOP",
+        "GPIO_HDR_BOT"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-sht31",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "101020212",
+      "glb": "seeed/grove-sht31/grove-sht31.glb",
+      "meta": "seeed/grove-sht31/grove-sht31.meta.json",
+      "bbox_zup_mm": [
+        42.0,
+        23.94,
+        9.3
+      ],
+      "glb_size_kb": 24.44,
+      "glb_tris": 492,
+      "materials": 4,
+      "ports": [
+        "GROVE_I2C"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-sht40",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "101021032",
+      "glb": "seeed/grove-sht40/grove-sht40.glb",
+      "meta": "seeed/grove-sht40/grove-sht40.meta.json",
+      "bbox_zup_mm": [
+        42.0,
+        23.94,
+        9.3
+      ],
+      "glb_size_kb": 24.46,
+      "glb_tris": 492,
+      "materials": 4,
+      "ports": [
+        "GROVE_I2C"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-smart-ir-gesture",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "101991067",
+      "glb": "seeed/grove-smart-ir-gesture/grove-smart-ir-gesture.glb",
+      "meta": "seeed/grove-smart-ir-gesture/grove-smart-ir-gesture.meta.json",
+      "bbox_zup_mm": [
+        46.0,
+        21.0,
+        17.6
+      ],
+      "glb_size_kb": 24.05,
+      "glb_tris": 408,
+      "materials": 8,
+      "ports": [
+        "GROVE_IIC",
+        "USB_C",
+        "XIAO_SPI"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -1470,6 +2252,47 @@
       "compliance_status": "PASS"
     },
     {
+      "id": "grove-speaker-plus",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "101020853",
+      "glb": "seeed/grove-speaker-plus/grove-speaker-plus.glb",
+      "meta": "seeed/grove-speaker-plus/grove-speaker-plus.meta.json",
+      "bbox_zup_mm": [
+        42.0,
+        23.94,
+        9.1
+      ],
+      "glb_size_kb": 34.27,
+      "glb_tris": 692,
+      "materials": 6,
+      "ports": [
+        "GROVE_AUDIO",
+        "SPK_JST"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-speaker-plus__speaker-box",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "101020853",
+      "glb": "seeed/grove-speaker-plus__speaker-box/grove-speaker-plus__speaker-box.glb",
+      "meta": "seeed/grove-speaker-plus__speaker-box/grove-speaker-plus__speaker-box.meta.json",
+      "bbox_zup_mm": [
+        49.0,
+        37.25,
+        18.0
+      ],
+      "glb_size_kb": 12.1,
+      "glb_tris": 224,
+      "materials": 3,
+      "ports": [
+        "SPK_IN"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
       "id": "grove-switch-p",
       "name": "Grove Switch (P) SPDT Slide",
       "vendor": "seeed",
@@ -1487,6 +2310,26 @@
       "materials": 5,
       "ports": [
         "GROVE"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "grove-temp-humidity-pro-dht22",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "101020019",
+      "glb": "seeed/grove-temp-humidity-pro-dht22/grove-temp-humidity-pro-dht22.glb",
+      "meta": "seeed/grove-temp-humidity-pro-dht22/grove-temp-humidity-pro-dht22.meta.json",
+      "bbox_zup_mm": [
+        42.0,
+        23.94,
+        11.1
+      ],
+      "glb_size_kb": 23.81,
+      "glb_tris": 492,
+      "materials": 3,
+      "ports": [
+        "GROVE_SIG"
       ],
       "compliance_status": "PASS"
     },
@@ -1554,6 +2397,26 @@
       "compliance_status": "PASS"
     },
     {
+      "id": "grove-tmg39931",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "101020580",
+      "glb": "seeed/grove-tmg39931/grove-tmg39931.glb",
+      "meta": "seeed/grove-tmg39931/grove-tmg39931.meta.json",
+      "bbox_zup_mm": [
+        42.0,
+        23.94,
+        9.3
+      ],
+      "glb_size_kb": 26.43,
+      "glb_tris": 516,
+      "materials": 5,
+      "ports": [
+        "GROVE_I2C"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
       "id": "grove-touch-sensor",
       "name": "Grove Touch Sensor (TTP223-BA6)",
       "vendor": "seeed",
@@ -1589,7 +2452,9 @@
       "glb_size_kb": 31.88,
       "glb_tris": 640,
       "materials": 6,
-      "ports": [],
+      "ports": [
+        "grove"
+      ],
       "compliance_status": "WARN"
     },
     {
@@ -1649,8 +2514,33 @@
       "glb_size_kb": 270.62,
       "glb_tris": 13562,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "CSI_CAM",
+        "XIAO_HDR",
+        "TF_SLOT"
+      ],
       "compliance_status": "WARN"
+    },
+    {
+      "id": "grove-vl53l0x-tof",
+      "vendor": "seeed",
+      "category": "grove",
+      "sku": "101020532",
+      "glb": "seeed/grove-vl53l0x-tof/grove-vl53l0x-tof.glb",
+      "meta": "seeed/grove-vl53l0x-tof/grove-vl53l0x-tof.meta.json",
+      "bbox_zup_mm": [
+        20.0,
+        20.0,
+        10.3
+      ],
+      "glb_size_kb": 8.05,
+      "glb_tris": 96,
+      "materials": 4,
+      "ports": [
+        "GROVE_I2C"
+      ],
+      "compliance_status": "PASS"
     },
     {
       "id": "grove-water-sensor",
@@ -1723,7 +2613,7 @@
       "id": "l76k-gnss-module-xiao",
       "vendor": "seeed",
       "category": "shield",
-      "sku": "",
+      "sku": "109100021",
       "glb": "seeed/l76k-gnss-module-xiao/l76k-gnss-module-xiao.glb",
       "meta": "seeed/l76k-gnss-module-xiao/l76k-gnss-module-xiao.meta.json",
       "bbox_zup_mm": [
@@ -1734,7 +2624,10 @@
       "glb_size_kb": 185.96,
       "glb_tris": 9613,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "XIAO_HDR",
+        "ANT_UFL"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -1752,7 +2645,16 @@
       "glb_size_kb": 157.25,
       "glb_tris": 7882,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "DC_JACK",
+        "PWR_TERM",
+        "LED_TERM",
+        "XIAO_HDR",
+        "GROVE_I2C",
+        "USER_HDR",
+        "BTN_D3",
+        "PWR_SW"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -1799,6 +2701,63 @@
       "compliance_status": "PASS"
     },
     {
+      "id": "mr24bsd1-sleep-breathing",
+      "name": "MR24BSD1 24GHz mmWave Sleep Breathing Monitoring Module",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "101990885",
+      "glb": "seeed/mr24bsd1-sleep-breathing/mr24bsd1-sleep-breathing.glb",
+      "meta": "seeed/mr24bsd1-sleep-breathing/mr24bsd1-sleep-breathing.meta.json",
+      "bbox_zup_mm": [
+        46.0,
+        27.5,
+        8.0
+      ],
+      "glb_size_kb": 9.2,
+      "glb_tris": 108,
+      "materials": 5,
+      "ports": [],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "mr24fdb1-fall-detection",
+      "name": "MR24FDB1 24GHz mmWave Fall Detection Module",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "101990884",
+      "glb": "seeed/mr24fdb1-fall-detection/mr24fdb1-fall-detection.glb",
+      "meta": "seeed/mr24fdb1-fall-detection/mr24fdb1-fall-detection.meta.json",
+      "bbox_zup_mm": [
+        35.0,
+        30.0,
+        8.0
+      ],
+      "glb_size_kb": 9.2,
+      "glb_tris": 108,
+      "materials": 5,
+      "ports": [],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "mr24hpb1-presence",
+      "name": "MR24HPB1 24GHz mmWave Human Static Presence Module",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "101990883",
+      "glb": "seeed/mr24hpb1-presence/mr24hpb1-presence.glb",
+      "meta": "seeed/mr24hpb1-presence/mr24hpb1-presence.meta.json",
+      "bbox_zup_mm": [
+        35.0,
+        30.0,
+        8.0
+      ],
+      "glb_size_kb": 9.18,
+      "glb_tris": 108,
+      "materials": 5,
+      "ports": [],
+      "compliance_status": "PASS"
+    },
+    {
       "id": "mr24hpc1-lite-presence",
       "name": "MR24HPC1 24GHz mmWave Human Static Presence Module Lite",
       "vendor": "seeed",
@@ -1817,6 +2776,94 @@
       "ports": [
         "J1_PWR_UART_S1S2",
         "J2_DEBUG_GPIO"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "mr60bha1-breathing-heartbeat",
+      "name": "MR60BHA1 60GHz mmWave Breathing and Heartbeat Module",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "101990886",
+      "glb": "seeed/mr60bha1-breathing-heartbeat/mr60bha1-breathing-heartbeat.glb",
+      "meta": "seeed/mr60bha1-breathing-heartbeat/mr60bha1-breathing-heartbeat.meta.json",
+      "bbox_zup_mm": [
+        30.0,
+        35.0,
+        8.0
+      ],
+      "glb_size_kb": 9.84,
+      "glb_tris": 108,
+      "materials": 6,
+      "ports": [],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "mr60bha2",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "114993387",
+      "glb": "seeed/mr60bha2/mr60bha2.glb",
+      "meta": "seeed/mr60bha2/mr60bha2.meta.json",
+      "bbox_zup_mm": [
+        30.0,
+        52.95,
+        13.3
+      ],
+      "glb_size_kb": 22.3,
+      "glb_tris": 376,
+      "materials": 6,
+      "ports": [
+        "PWR_IN",
+        "GROVE_IO",
+        "USB_UPLOAD",
+        "XIAO_IF",
+        "UART_TX",
+        "UART_RX"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "mr60fda1-fall-pro",
+      "name": "MR60FDA1 60GHz mmWave Fall Detection Module Pro",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "101990981",
+      "glb": "seeed/mr60fda1-fall-pro/mr60fda1-fall-pro.glb",
+      "meta": "seeed/mr60fda1-fall-pro/mr60fda1-fall-pro.meta.json",
+      "bbox_zup_mm": [
+        30.0,
+        35.0,
+        8.0
+      ],
+      "glb_size_kb": 9.82,
+      "glb_tris": 108,
+      "materials": 6,
+      "ports": [],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "mr60fda2",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "114993388",
+      "glb": "seeed/mr60fda2/mr60fda2.glb",
+      "meta": "seeed/mr60fda2/mr60fda2.meta.json",
+      "bbox_zup_mm": [
+        30.0,
+        52.95,
+        13.3
+      ],
+      "glb_size_kb": 22.3,
+      "glb_tris": 376,
+      "materials": 6,
+      "ports": [
+        "PWR_IN",
+        "GROVE_IO",
+        "USB_UPLOAD",
+        "XIAO_IF",
+        "UART_TX",
+        "UART_RX"
       ],
       "compliance_status": "PASS"
     },
@@ -1894,7 +2941,97 @@
       "glb_size_kb": 41.18,
       "glb_tris": 2186,
       "materials": 3,
-      "ports": [],
+      "ports": [
+        "CAM_FPC"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "respeaker-2mic-pi-hat",
+      "name": "Seeed ReSpeaker 2-Mics Pi HAT V2.0 (TLV320AIC3104)",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "107100001",
+      "glb": "seeed/respeaker-2mic-pi-hat/respeaker-2mic-pi-hat.glb",
+      "meta": "seeed/respeaker-2mic-pi-hat/respeaker-2mic-pi-hat.meta.json",
+      "bbox_zup_mm": [
+        66.96,
+        34.25,
+        17.6
+      ],
+      "glb_size_kb": 27.89,
+      "glb_tris": 512,
+      "materials": 5,
+      "ports": [
+        "MICRO_USB_PWR",
+        "JACK_HP",
+        "GROVE_I2C",
+        "GROVE_GPIO12",
+        "SPK_JST20",
+        "GPIO_40P"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "respeaker-flex-circular4-xiao",
+      "name": "respeaker-flex-circular4-xiao",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "100070894",
+      "glb": "seeed/respeaker-flex-circular4-xiao/respeaker-flex-circular4-xiao.glb",
+      "meta": "seeed/respeaker-flex-circular4-xiao/respeaker-flex-circular4-xiao.meta.json",
+      "bbox_zup_mm": [
+        72.5,
+        138.7,
+        12.16
+      ],
+      "glb_size_kb": 5891.9,
+      "glb_tris": 180124,
+      "materials": [],
+      "ports": [
+        "USB_C",
+        "FPC_MIC_24P",
+        "JACK_35",
+        "TERM_12V",
+        "SPK_JST",
+        "PH20_PWR",
+        "ARRAY_FPC",
+        "MIC_0",
+        "MIC_1",
+        "MIC_2",
+        "MIC_3"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "respeaker-flex-linear4-xiao",
+      "name": "respeaker-flex-linear4-xiao",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "100026178",
+      "glb": "seeed/respeaker-flex-linear4-xiao/respeaker-flex-linear4-xiao.glb",
+      "meta": "seeed/respeaker-flex-linear4-xiao/respeaker-flex-linear4-xiao.meta.json",
+      "bbox_zup_mm": [
+        110.0,
+        77.2,
+        12.16
+      ],
+      "glb_size_kb": 5492.6,
+      "glb_tris": 170572,
+      "materials": [],
+      "ports": [
+        "USB_C",
+        "FPC_MIC_24P",
+        "JACK_35",
+        "TERM_12V",
+        "SPK_JST",
+        "PH20_PWR",
+        "ARRAY_FPC",
+        "MIC_0",
+        "MIC_1",
+        "MIC_2",
+        "MIC_3"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -1906,13 +3043,13 @@
       "glb": "seeed/respeaker-lite-2mic/respeaker-lite-2mic.glb",
       "meta": "seeed/respeaker-lite-2mic/respeaker-lite-2mic.meta.json",
       "bbox_zup_mm": [
-        86.75,
+        88.75,
         37.12,
-        12.6
+        9.3
       ],
-      "glb_size_kb": 33.78,
+      "glb_size_kb": 34.41,
       "glb_tris": 640,
-      "materials": 8,
+      "materials": 9,
       "ports": [
         "USB_C_XU316",
         "JST_SPEAKER_2P",
@@ -1930,10 +3067,10 @@
       "meta": "seeed/respeaker-xvf3800-usb-4mic/respeaker-xvf3800-usb-4mic.meta.json",
       "bbox_zup_mm": [
         100.0,
-        102.08,
-        12.2
+        102.75,
+        8.9
       ],
-      "glb_size_kb": 91.4,
+      "glb_size_kb": 91.38,
       "glb_tris": 2004,
       "materials": 7,
       "ports": [
@@ -1953,10 +3090,10 @@
       "meta": "seeed/respeaker-xvf3800-xiao-4mic/respeaker-xvf3800-xiao-4mic.meta.json",
       "bbox_zup_mm": [
         100.0,
-        103.58,
-        12.2
+        104.25,
+        9.7
       ],
-      "glb_size_kb": 92.04,
+      "glb_size_kb": 92.02,
       "glb_tris": 2016,
       "materials": 7,
       "ports": [
@@ -1964,6 +3101,60 @@
         "USB_C_XMOS",
         "JACK_3P5_AUDIO",
         "JST_SPEAKER_2P"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "reterminal-e1001-epaper",
+      "name": "reterminal-e1001-epaper",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "100073581",
+      "glb": "seeed/reterminal-e1001-epaper/reterminal-e1001-epaper.glb",
+      "meta": "seeed/reterminal-e1001-epaper/reterminal-e1001-epaper.meta.json",
+      "bbox_zup_mm": [
+        175.0,
+        120.4,
+        53.3
+      ],
+      "glb_size_kb": 144.74,
+      "glb_tris": 8210,
+      "materials": 2,
+      "ports": [
+        "USB_C",
+        "MICROSD",
+        "EXP_8P",
+        "PWR_SW",
+        "BTN_1",
+        "BTN_2",
+        "BTN_3"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "reterminal-e1002-epaper",
+      "name": "reterminal-e1002-epaper",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "100017057",
+      "glb": "seeed/reterminal-e1002-epaper/reterminal-e1002-epaper.glb",
+      "meta": "seeed/reterminal-e1002-epaper/reterminal-e1002-epaper.meta.json",
+      "bbox_zup_mm": [
+        175.0,
+        120.4,
+        53.3
+      ],
+      "glb_size_kb": 144.74,
+      "glb_tris": 8210,
+      "materials": 2,
+      "ports": [
+        "USB_C",
+        "MICROSD",
+        "EXP_8P",
+        "PWR_SW",
+        "BTN_1",
+        "BTN_2",
+        "BTN_3"
       ],
       "compliance_status": "PASS"
     },
@@ -2035,7 +3226,12 @@
       "glb_size_kb": 115.56,
       "glb_tris": 5958,
       "materials": 7,
-      "ports": [],
+      "ports": [
+        "RS485_TERM",
+        "PWR_TERM",
+        "XIAO_HDR_L",
+        "XIAO_HDR_R"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -2047,15 +3243,74 @@
       "glb": "seeed/scs0009-servo/scs0009-servo.glb",
       "meta": "seeed/scs0009-servo/scs0009-servo.meta.json",
       "bbox_zup_mm": [
-        23.2,
-        16.13,
-        35.1
+        32.49,
+        12.1,
+        25.25
       ],
-      "glb_size_kb": 13.5,
-      "glb_tris": 236,
-      "materials": 4,
+      "glb_size_kb": 17.13,
+      "glb_tris": 312,
+      "materials": 5,
       "ports": [
         "SERVO_BUS"
+      ],
+      "compliance_status": "PASS",
+      "assembly_role": "primary_part"
+    },
+    {
+      "id": "scs0009-servo__jst-board",
+      "name": "FEETECH SCS0009 Companion JST Bus Interface Board",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "100067882",
+      "glb": "seeed/scs0009-servo__jst-board/scs0009-servo__jst-board.glb",
+      "meta": "seeed/scs0009-servo__jst-board/scs0009-servo__jst-board.meta.json",
+      "bbox_zup_mm": [
+        18.0,
+        12.0,
+        5.8
+      ],
+      "glb_size_kb": 4.16,
+      "glb_tris": 48,
+      "materials": 2,
+      "ports": [
+        "JST_IN",
+        "BUS_A",
+        "BUS_B"
+      ],
+      "compliance_status": "PASS",
+      "assembly_role": "companion_part",
+      "parent_id": "scs0009-servo"
+    },
+    {
+      "id": "seeeduino-lotus",
+      "name": "Seeeduino Lotus V1.1 / Beginner Kit MCU (ATmega328P + 12 Grove)",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "102010168",
+      "glb": "seeed/seeeduino-lotus/seeeduino-lotus.glb",
+      "meta": "seeed/seeeduino-lotus/seeeduino-lotus.meta.json",
+      "bbox_zup_mm": [
+        68.85,
+        53.4,
+        10.1
+      ],
+      "glb_size_kb": 50.44,
+      "glb_tris": 888,
+      "materials": 6,
+      "ports": [
+        "USB_C",
+        "GROVE_D2",
+        "GROVE_D3",
+        "GROVE_D4",
+        "GROVE_D5",
+        "GROVE_D6",
+        "GROVE_D7",
+        "GROVE_UART",
+        "GROVE_I2C_1",
+        "GROVE_I2C_2",
+        "GROVE_A0",
+        "GROVE_A2",
+        "GROVE_A6"
       ],
       "compliance_status": "PASS"
     },
@@ -2126,6 +3381,72 @@
       "compliance_status": "PASS"
     },
     {
+      "id": "sound-event-detection-d1",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "100049596",
+      "glb": "seeed/sound-event-detection-d1/sound-event-detection-d1.glb",
+      "meta": "seeed/sound-event-detection-d1/sound-event-detection-d1.meta.json",
+      "bbox_zup_mm": [
+        25.0,
+        46.75,
+        10.1
+      ],
+      "glb_size_kb": 15.26,
+      "glb_tris": 256,
+      "materials": 5,
+      "ports": [
+        "USB_C",
+        "PWR_BAT",
+        "XIAO_UART"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "st3215-c044-servo",
+      "name": "FEETECH ST-3215-C044 Heavy-Duty 7.4V 1:191 TTL Serial Bus Servo",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "101090141",
+      "glb": "seeed/st3215-c044-servo/st3215-c044-servo.glb",
+      "meta": "seeed/st3215-c044-servo/st3215-c044-servo.meta.json",
+      "bbox_zup_mm": [
+        45.2,
+        24.7,
+        39.1
+      ],
+      "glb_size_kb": 21.45,
+      "glb_tris": 412,
+      "materials": 5,
+      "ports": [
+        "SERVO_BUS_A",
+        "SERVO_BUS_B"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "st3215-c046-servo",
+      "name": "FEETECH ST-3215-C046 Standard-Torque 7.4V 1:147 TTL Serial Bus Servo",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "101090142",
+      "glb": "seeed/st3215-c046-servo/st3215-c046-servo.glb",
+      "meta": "seeed/st3215-c046-servo/st3215-c046-servo.meta.json",
+      "bbox_zup_mm": [
+        45.2,
+        24.7,
+        39.1
+      ],
+      "glb_size_kb": 21.45,
+      "glb_tris": 412,
+      "materials": 5,
+      "ports": [
+        "SERVO_BUS_A",
+        "SERVO_BUS_B"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
       "id": "stepper-28byj48",
       "vendor": "generic",
       "category": "actuator",
@@ -2159,14 +3480,36 @@
       "meta": "seeed/sts3215-19kg-servo/sts3215-19kg-servo.meta.json",
       "bbox_zup_mm": [
         45.2,
-        27.43,
-        45.1
+        24.7,
+        35.0
       ],
-      "glb_size_kb": 13.52,
-      "glb_tris": 236,
-      "materials": 4,
+      "glb_size_kb": 17.15,
+      "glb_tris": 312,
+      "materials": 5,
       "ports": [
         "SERVO_BUS"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "sts3215-30kg-servo",
+      "name": "FEETECH STS3215 30KG (ST-3215-C047) 12V TTL Serial Bus Servo",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "108090003",
+      "glb": "seeed/sts3215-30kg-servo/sts3215-30kg-servo.glb",
+      "meta": "seeed/sts3215-30kg-servo/sts3215-30kg-servo.meta.json",
+      "bbox_zup_mm": [
+        45.2,
+        24.7,
+        39.1
+      ],
+      "glb_size_kb": 21.46,
+      "glb_tris": 412,
+      "materials": 5,
+      "ports": [
+        "SERVO_BUS_A",
+        "SERVO_BUS_B"
       ],
       "compliance_status": "PASS"
     },
@@ -2250,7 +3593,10 @@
       "glb_size_kb": 124.91,
       "glb_tris": 6386,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "XIAO_HDR",
+        "ANT_IPEX"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -2268,6 +3614,25 @@
       "glb_size_kb": 133.35,
       "glb_tris": 7542,
       "materials": 1,
+      "ports": [],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "wio-lr1121-module",
+      "name": "Wio-LR1121 Wireless Module with IPEX (LR1121, sub-GHz/2.4GHz/S-band)",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "113991415",
+      "glb": "seeed/wio-lr1121-module/wio-lr1121-module.glb",
+      "meta": "seeed/wio-lr1121-module/wio-lr1121-module.meta.json",
+      "bbox_zup_mm": [
+        12.0,
+        17.0,
+        2.6
+      ],
+      "glb_size_kb": 12.09,
+      "glb_tris": 224,
+      "materials": 3,
       "ports": [],
       "compliance_status": "PASS"
     },
@@ -2322,31 +3687,91 @@
       "glb_size_kb": 140.12,
       "glb_tris": 7032,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7",
+        "UFL_ANT"
+      ],
       "compliance_status": "PASS"
     },
     {
       "id": "wio-terminal",
-      "name": "Wio Terminal (ATSAMD51 + RTL8720DN, 2.4in LCD dev terminal)",
+      "name": "Seeed Studio Wio Terminal (ATSAMD51 + RTL8720DN + 2.4 inch LCD)",
       "vendor": "seeed",
-      "category": "module",
+      "category": "display",
       "sku": "102991299",
       "glb": "seeed/wio-terminal/wio-terminal.glb",
       "meta": "seeed/wio-terminal/wio-terminal.meta.json",
       "bbox_zup_mm": [
-        74.0,
-        58.0,
-        21.1
+        72.6,
+        57.49,
+        15.6
       ],
-      "glb_size_kb": 50.12,
-      "glb_tris": 1004,
-      "materials": 8,
+      "glb_size_kb": 375.88,
+      "glb_tris": 13838,
+      "materials": 7,
       "ports": [
+        "GROVE_I2C",
         "USB_C",
-        "GROVE_A",
-        "GROVE_B",
-        "MICROSD"
+        "GROVE_D_A",
+        "GPIO_40PIN",
+        "MICROSD",
+        "BTN_A",
+        "BTN_B",
+        "BTN_C",
+        "JOYSTICK_5WAY",
+        "POWER_SW"
       ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "wio-wm1110-module",
+      "name": "Wio-WM1110 Module (LR1110 + nRF52840, 80-pin LGA)",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "114992865",
+      "glb": "seeed/wio-wm1110-module/wio-wm1110-module.glb",
+      "meta": "seeed/wio-wm1110-module/wio-wm1110-module.meta.json",
+      "bbox_zup_mm": [
+        20.0,
+        20.0,
+        2.46
+      ],
+      "glb_size_kb": 8.61,
+      "glb_tris": 120,
+      "materials": 3,
+      "ports": [],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "wio-wm6108-halow-minipcie",
+      "name": "Wio-WM6108 Wi-Fi HaLow mini PCIe Module (Quectel FGH100M-H)",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "109990565",
+      "glb": "seeed/wio-wm6108-halow-minipcie/wio-wm6108-halow-minipcie.glb",
+      "meta": "seeed/wio-wm6108-halow-minipcie/wio-wm6108-halow-minipcie.meta.json",
+      "bbox_zup_mm": [
+        50.95,
+        30.0,
+        3.16
+      ],
+      "glb_size_kb": 9.78,
+      "glb_tris": 148,
+      "materials": 4,
+      "ports": [],
       "compliance_status": "PASS"
     },
     {
@@ -2375,10 +3800,163 @@
       "compliance_status": "PASS"
     },
     {
+      "id": "xiao-2ch-wifi-ac-relay",
+      "name": "XIAO 2-Channel Wi-Fi AC Relay",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "114993526",
+      "glb": "seeed/xiao-2ch-wifi-ac-relay/xiao-2ch-wifi-ac-relay.glb",
+      "meta": "seeed/xiao-2ch-wifi-ac-relay/xiao-2ch-wifi-ac-relay.meta.json",
+      "bbox_zup_mm": [
+        58.0,
+        73.0,
+        38.0
+      ],
+      "glb_size_kb": 4.09,
+      "glb_tris": 48,
+      "materials": 2,
+      "ports": [
+        "AC_IN",
+        "AC_OUT_CH1",
+        "AC_OUT_CH2"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "xiao-6ch-wifi-dc-relay",
+      "name": "XIAO 6-Channel Wi-Fi 5V DC Relay",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "114993588",
+      "glb": "seeed/xiao-6ch-wifi-dc-relay/xiao-6ch-wifi-dc-relay.glb",
+      "meta": "seeed/xiao-6ch-wifi-dc-relay/xiao-6ch-wifi-dc-relay.meta.json",
+      "bbox_zup_mm": [
+        102.0,
+        95.95,
+        31.0
+      ],
+      "glb_size_kb": 14.96,
+      "glb_tris": 216,
+      "materials": 5,
+      "ports": [
+        "RELAY_CH1",
+        "RELAY_CH2",
+        "RELAY_CH3",
+        "RELAY_CH4",
+        "RELAY_CH5",
+        "RELAY_CH6",
+        "GROVE_IIC",
+        "GROVE_UART",
+        "USB_C"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "xiao-7p5-epaper-panel",
+      "vendor": "seeed",
+      "category": "display",
+      "sku": "114993635",
+      "glb": "seeed/xiao-7p5-epaper-panel/xiao-7p5-epaper-panel.glb",
+      "meta": "seeed/xiao-7p5-epaper-panel/xiao-7p5-epaper-panel.meta.json",
+      "bbox_zup_mm": [
+        178.2,
+        130.5,
+        20.25
+      ],
+      "glb_size_kb": 132.29,
+      "glb_tris": 7502,
+      "materials": 1,
+      "ports": [
+        "USB_C",
+        "PWR_SWITCH",
+        "FPC"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "xiao-bus-servo-adapter",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "114993612",
+      "glb": "seeed/xiao-bus-servo-adapter/xiao-bus-servo-adapter.glb",
+      "meta": "seeed/xiao-bus-servo-adapter/xiao-bus-servo-adapter.meta.json",
+      "bbox_zup_mm": [
+        25.48,
+        44.84,
+        14.7
+      ],
+      "glb_size_kb": 8.7,
+      "glb_tris": 96,
+      "materials": 5,
+      "ports": [
+        "PWR_DC",
+        "SERVO_BUS",
+        "XIAO_SOCKET"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "xiao-ch32x035",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "100093279",
+      "glb": "seeed/xiao-ch32x035/xiao-ch32x035.glb",
+      "meta": "seeed/xiao-ch32x035/xiao-ch32x035.meta.json",
+      "bbox_zup_mm": [
+        23.85,
+        17.8,
+        4.8
+      ],
+      "glb_size_kb": 31.64,
+      "glb_tris": 560,
+      "materials": 8,
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "xiao-debug-mate",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "109990585",
+      "glb": "seeed/xiao-debug-mate/xiao-debug-mate.glb",
+      "meta": "seeed/xiao-debug-mate/xiao-debug-mate.meta.json",
+      "bbox_zup_mm": [
+        100.13,
+        58.01,
+        20.0
+      ],
+      "glb_size_kb": 131.13,
+      "glb_tris": 7456,
+      "materials": 1,
+      "ports": [
+        "USB_C",
+        "GROVE_UART",
+        "XIAO_SOCKET",
+        "SWD"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
       "id": "xiao-epaper-display-board-esp32-s3-ee04",
       "vendor": "seeed",
       "category": "display",
-      "sku": "",
+      "sku": "100075670",
       "glb": "seeed/xiao-epaper-display-board-esp32-s3-ee04/xiao-epaper-display-board-esp32-s3-ee04.glb",
       "meta": "seeed/xiao-epaper-display-board-esp32-s3-ee04/xiao-epaper-display-board-esp32-s3-ee04.meta.json",
       "bbox_zup_mm": [
@@ -2389,7 +3967,19 @@
       "glb_size_kb": 1515.59,
       "glb_tris": 78427,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "BAT_JST",
+        "EPD_FPC_24",
+        "EPD_FPC_50",
+        "POWER_SW",
+        "RESET",
+        "KEY0",
+        "KEY1",
+        "KEY2",
+        "EPD_JUMPER",
+        "XIAO_MODULE"
+      ],
       "compliance_status": "WARN"
     },
     {
@@ -2407,8 +3997,66 @@
       "glb_size_kb": 684.54,
       "glb_tris": 34509,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "EPD_FPC_24",
+        "BAT_JST",
+        "POWER_SW",
+        "RESET",
+        "KEY1",
+        "KEY2",
+        "KEY3",
+        "XIAO_MODULE",
+        "EXT_IO"
+      ],
       "compliance_status": "WARN"
+    },
+    {
+      "id": "xiao-epaper-ee02-board",
+      "name": "Seeed XIAO ePaper Display Board ESP32-S3 EE02",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "100067144",
+      "glb": "seeed/xiao-epaper-ee02-board/xiao-epaper-ee02-board.glb",
+      "meta": "seeed/xiao-epaper-ee02-board/xiao-epaper-ee02-board.meta.json",
+      "bbox_zup_mm": [
+        80.0,
+        45.0,
+        7.1
+      ],
+      "glb_size_kb": 23.76,
+      "glb_tris": 444,
+      "materials": 5,
+      "ports": [
+        "USB_C",
+        "BAT_JST",
+        "EPD_FPC_60"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "xiao-epaper-en04-board",
+      "name": "Seeed XIAO ePaper Display Board nRF52840 EN04",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "100003489",
+      "glb": "seeed/xiao-epaper-en04-board/xiao-epaper-en04-board.glb",
+      "meta": "seeed/xiao-epaper-en04-board/xiao-epaper-en04-board.meta.json",
+      "bbox_zup_mm": [
+        80.0,
+        45.0,
+        7.1
+      ],
+      "glb_size_kb": 26.99,
+      "glb_tris": 504,
+      "materials": 5,
+      "ports": [
+        "USB_C",
+        "BAT_JST",
+        "EPD_FPC_50",
+        "EPD_FPC_24"
+      ],
+      "compliance_status": "PASS"
     },
     {
       "id": "xiao-esp32-c5",
@@ -2425,7 +4073,23 @@
       "glb_size_kb": 142.08,
       "glb_tris": 6435,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -2443,7 +4107,23 @@
       "glb_size_kb": 141.96,
       "glb_tris": 6429,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -2461,7 +4141,23 @@
       "glb_size_kb": 143.12,
       "glb_tris": 6601,
       "materials": 7,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -2479,7 +4175,23 @@
       "glb_size_kb": 154.73,
       "glb_tris": 7338,
       "materials": 7,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -2497,7 +4209,23 @@
       "glb_size_kb": 186.77,
       "glb_tris": 9563,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -2515,7 +4243,23 @@
       "glb_size_kb": 288.24,
       "glb_tris": 15058,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
       "compliance_status": "WARN"
     },
     {
@@ -2533,14 +4277,29 @@
       "glb_size_kb": 105.01,
       "glb_tris": 4950,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
       "compliance_status": "PASS"
     },
     {
       "id": "xiao-mg24",
       "vendor": "seeed",
       "category": "xiao",
-      "sku": "",
+      "sku": "102010590",
       "glb": "seeed/xiao-mg24/xiao-mg24.glb",
       "meta": "seeed/xiao-mg24/xiao-mg24.meta.json",
       "bbox_zup_mm": [
@@ -2551,7 +4310,23 @@
       "glb_size_kb": 170.98,
       "glb_tris": 8216,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -2569,7 +4344,46 @@
       "glb_size_kb": 173.89,
       "glb_tris": 8380,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "xiao-midi-synthesizer",
+      "name": "XIAO MIDI Synthesizer",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "107990333",
+      "glb": "seeed/xiao-midi-synthesizer/xiao-midi-synthesizer.glb",
+      "meta": "seeed/xiao-midi-synthesizer/xiao-midi-synthesizer.meta.json",
+      "bbox_zup_mm": [
+        76.25,
+        51.5,
+        32.5
+      ],
+      "glb_size_kb": 35.4,
+      "glb_tris": 712,
+      "materials": 7,
+      "ports": [
+        "AUDIO_OUT",
+        "USB_C",
+        "XIAO_SOCKET"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -2587,7 +4401,23 @@
       "glb_size_kb": 167.02,
       "glb_tris": 7880,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -2605,7 +4435,23 @@
       "glb_size_kb": 137.38,
       "glb_tris": 6926,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -2623,7 +4469,23 @@
       "glb_size_kb": 177.03,
       "glb_tris": 8364,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -2641,7 +4503,23 @@
       "glb_size_kb": 145.13,
       "glb_tris": 7282,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -2659,7 +4537,23 @@
       "glb_size_kb": 205.31,
       "glb_tris": 10954,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -2677,7 +4571,23 @@
       "glb_size_kb": 206.25,
       "glb_tris": 11018,
       "materials": 8,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -2695,7 +4605,23 @@
       "glb_size_kb": 143.12,
       "glb_tris": 7372,
       "materials": 7,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -2713,7 +4639,46 @@
       "glb_size_kb": 145.75,
       "glb_tris": 7520,
       "materials": 7,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "xiao-powerbread",
+      "name": "XIAO PowerBread",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "114993507",
+      "glb": "seeed/xiao-powerbread/xiao-powerbread.glb",
+      "meta": "seeed/xiao-powerbread/xiao-powerbread.meta.json",
+      "bbox_zup_mm": [
+        50.0,
+        29.08,
+        18.6
+      ],
+      "glb_size_kb": 14.82,
+      "glb_tris": 220,
+      "materials": 6,
+      "ports": [
+        "XIAO_SOCKET",
+        "OUT_3V3",
+        "OUT_5V"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -2731,7 +4696,23 @@
       "glb_size_kb": 147.82,
       "glb_tris": 6906,
       "materials": 6,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -2749,14 +4730,30 @@
       "glb_size_kb": 106.86,
       "glb_tris": 5612,
       "materials": 5,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
       "compliance_status": "PASS"
     },
     {
       "id": "xiao-rp2350",
       "vendor": "seeed",
       "category": "xiao",
-      "sku": "",
+      "sku": "102010550",
       "glb": "seeed/xiao-rp2350/xiao-rp2350.glb",
       "meta": "seeed/xiao-rp2350/xiao-rp2350.meta.json",
       "bbox_zup_mm": [
@@ -2767,7 +4764,23 @@
       "glb_size_kb": 140.49,
       "glb_tris": 6570,
       "materials": 6,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
       "compliance_status": "PASS"
     },
     {
@@ -2785,7 +4798,157 @@
       "glb_size_kb": 140.4,
       "glb_tris": 6082,
       "materials": 7,
-      "ports": [],
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "xiao-smart-ir-mate",
+      "name": "XIAO Smart IR Mate",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "109990586",
+      "glb": "seeed/xiao-smart-ir-mate/xiao-smart-ir-mate.glb",
+      "meta": "seeed/xiao-smart-ir-mate/xiao-smart-ir-mate.meta.json",
+      "bbox_zup_mm": [
+        65.0,
+        68.67,
+        19.0
+      ],
+      "glb_size_kb": 21.79,
+      "glb_tris": 464,
+      "materials": 3,
+      "ports": [
+        "USB_C"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "xiao-soil-sensor",
+      "name": "XIAO Soil Sensor",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "114993632",
+      "glb": "seeed/xiao-soil-sensor/xiao-soil-sensor.glb",
+      "meta": "seeed/xiao-soil-sensor/xiao-soil-sensor.meta.json",
+      "bbox_zup_mm": [
+        40.0,
+        99.0,
+        21.2
+      ],
+      "glb_size_kb": 15.29,
+      "glb_tris": 232,
+      "materials": 7,
+      "ports": [
+        "USB_C"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "xiao-stm32c5",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "100036669",
+      "glb": "seeed/xiao-stm32c5/xiao-stm32c5.glb",
+      "meta": "seeed/xiao-stm32c5/xiao-stm32c5.meta.json",
+      "bbox_zup_mm": [
+        23.85,
+        17.8,
+        4.8
+      ],
+      "glb_size_kb": 32.27,
+      "glb_tris": 572,
+      "materials": 8,
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "xiao-stm32c5-presoldered",
+      "vendor": "seeed",
+      "category": "module",
+      "sku": "100046902",
+      "glb": "seeed/xiao-stm32c5-presoldered/xiao-stm32c5-presoldered.glb",
+      "meta": "seeed/xiao-stm32c5-presoldered/xiao-stm32c5-presoldered.meta.json",
+      "bbox_zup_mm": [
+        23.85,
+        17.8,
+        13.3
+      ],
+      "glb_size_kb": 34.82,
+      "glb_tris": 620,
+      "materials": 8,
+      "ports": [
+        "USB_C",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "5V",
+        "GND",
+        "3V3",
+        "D10",
+        "D9",
+        "D8",
+        "D7"
+      ],
+      "compliance_status": "PASS"
+    },
+    {
+      "id": "xiao-w5500-ethernet",
+      "vendor": "seeed",
+      "category": "shield",
+      "sku": "113100042",
+      "glb": "seeed/xiao-w5500-ethernet/xiao-w5500-ethernet.glb",
+      "meta": "seeed/xiao-w5500-ethernet/xiao-w5500-ethernet.meta.json",
+      "bbox_zup_mm": [
+        85.51,
+        37.6,
+        14.87
+      ],
+      "glb_size_kb": 133.77,
+      "glb_tris": 4968,
+      "materials": 2,
+      "ports": [
+        "RJ45",
+        "XIAO_SOCKET",
+        "USB_C",
+        "ANT",
+        "POE_JUMPER"
+      ],
       "compliance_status": "PASS"
     }
   ]

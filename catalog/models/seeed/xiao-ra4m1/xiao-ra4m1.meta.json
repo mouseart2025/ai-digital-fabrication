@@ -4,7 +4,7 @@
   "sku": "102010551",
   "source_file": "Seeed Studio XIAO RA4M1 v3.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/seeed-studio-xiao-ra4m1-2",
   "generated_at": "2026-12-17T23:39:32Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -331,5 +331,9 @@
   "compliance": {
     "status": "PASS",
     "warnings": []
-  }
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "seeed-studio-xiao-ra4m1-2",
+  "raw_cad_archive": "grabcad_seeed_official/seeed-studio-xiao-ra4m1-2/seeed-studio-xiao-ra4m1-2.zip"
 }

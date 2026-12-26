@@ -4,7 +4,7 @@
   "sku": "101021112",
   "source_file": "Grove - Vision AI Module V2 .step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/grove-vision-ai-module-v2-2",
   "generated_at": "2026-12-17T23:36:12Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -243,5 +243,8 @@
       "GLB size 270.62 KB exceeds 250 KB soft budget",
       "Triangle count 13562 exceeds 12000 soft budget"
     ]
-  }
+  },
+  "source_trust": "official",
+  "grabcad_slug": "grove-vision-ai-module-v2-2",
+  "raw_cad_archive": "grabcad_seeed_official/grove-vision-ai-module-v2-2/grove-vision-ai-module-v2-2.zip"
 }

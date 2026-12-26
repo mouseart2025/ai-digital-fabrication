@@ -4,7 +4,7 @@
   "sku": "100079172",
   "source_file": "COB LED Driver Board for Seeed Studio XIAO.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/cob-led-driver-board-for-seeed-studio-xiao-1",
   "generated_at": "2026-12-17T23:35:50Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -130,12 +130,135 @@
     ],
     "unit_scale_applied": 1000.0
   },
-  "ports": [],
+  "ports": [
+    {
+      "id": "HP_TERM",
+      "label": "High-Power COB LED Screw Terminal (VCC 3V / D0 / D1 / GND)",
+      "kind": "terminal",
+      "pos_mm": [
+        -11.15,
+        -10.35,
+        7.75
+      ],
+      "axis": "-x",
+      "pin_axis": "y",
+      "note": "3 路大功率螺钉端子：VCC 常亮(3V)、D0、D1(GPIO 开关)，公共 GND；每路 max 300mA，仅开关无 PWM"
+    },
+    {
+      "id": "BAT_JST",
+      "label": "JST 2.0mm Battery (3.7V Li-Po)",
+      "kind": "terminal",
+      "pos_mm": [
+        -2.48,
+        13.57,
+        6.16
+      ],
+      "axis": "+y",
+      "corridor_mm": 18.0,
+      "note": "3.7V 锂电池座，经板载电源管理"
+    },
+    {
+      "id": "XIAO_HDR",
+      "label": "XIAO 2×7 2.54mm 排母",
+      "kind": "xiao_header",
+      "pos_mm": [
+        -1.37,
+        -14.11,
+        6.15
+      ],
+      "axis": "+z",
+      "note": "载板上的 XIAO 2×7 排母，行距 15.24mm；位置由 STEP 几何归组，待核验"
+    },
+    {
+      "id": "GROVE_I2C",
+      "label": "Grove I²C Port",
+      "kind": "grove",
+      "pos_mm": [
+        -1.44,
+        -14.45,
+        3.6
+      ],
+      "axis": "-y",
+      "corridor_mm": 18.0,
+      "note": "I²C Grove 座；位置由 STEP 几何归组，待核验"
+    },
+    {
+      "id": "PWR_SW",
+      "label": "Power Switch",
+      "kind": "switch",
+      "pos_mm": [
+        9.19,
+        10.09,
+        6.3
+      ],
+      "axis": "+x",
+      "note": "电源开关；位置由 STEP 几何归组，待核验"
+    },
+    {
+      "id": "LP_PADS",
+      "label": "Low-Power PWM Pads D2 / D3 / D8 / D9 (80mA/ch, active LOW)",
+      "kind": "gpio",
+      "pos_mm": [
+        0.0,
+        -2.0,
+        3.9
+      ],
+      "axis": "+z",
+      "note": "4 路底层焊盘 PWM 输出，每路 max 80mA，active LOW；引脚 D2/D3/D8/D9"
+    }
+  ],
   "compliance": {
     "status": "WARN",
     "warnings": [
       "GLB size 385.36 KB exceeds 250 KB soft budget",
       "Triangle count 19576 exceeds 12000 soft budget"
     ]
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "cob-led-driver-board-for-seeed-studio-xiao-1",
+  "raw_cad_archive": "grabcad_seeed_official/cob-led-driver-board-for-seeed-studio-xiao-1/cob-led-driver-board-for-seeed-studio-xiao-1.zip",
+  "mounting_holes": {
+    "coords_mm": [
+      [
+        -11.5,
+        18.5
+      ],
+      [
+        11.5,
+        18.5
+      ],
+      [
+        -11.5,
+        -18.5
+      ],
+      [
+        11.5,
+        -18.5
+      ]
+    ],
+    "diameter_mm": 2.0,
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "recommended_screw": "M2",
+    "type": "through_hole",
+    "notes": "4× Ø2.0mm 角部安装孔由 STEP 定位环归组，孔距/孔径实物卡尺复核"
+  },
+  "active_face": {
+    "axis": "+z",
+    "kind": "led",
+    "center_xy_mm": [
+      5.5,
+      -7.6
+    ],
+    "aperture_hint_mm": [
+      1.5,
+      1.5
+    ],
+    "z_mm": 4.3,
+    "keep_unobstructed": false,
+    "note": "电源指示 LED；位置由 STEP 几何归组，待核验"
   }
 }

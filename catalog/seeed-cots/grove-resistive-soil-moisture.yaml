@@ -1,0 +1,37 @@
+id: grove-resistive-soil-moisture
+name: "Grove - Moisture Sensor (Resistive Fork)"
+sku: "101020008"
+source_url: "https://wiki.seeedstudio.com/Grove-Moisture_Sensor/"
+verified_date: 2026-12-26
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 51.23
+  width: 23.94
+  height: 6.6
+  thickness_pcb: 1.6
+  notes: "Board + gold-plated fork electrodes; Wiki feature text 2.0x6.0cm is nominal, bound GLB 51.23x23.94x6.6 governs. Fork corrodes over time (vs capacitive)."
+mounting_holes:
+  count: 0
+  diameter_mm: 0.0
+  recommended_screw: "none"
+  z_range_mm: [0.0, 1.6]
+  coords_mm: []
+  notes: "Fork inserts into soil; board ears optional M2 (coords TODO)."
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports: ["grove"]
+  notes: "HY2.0-4P at -X end; >=18mm clearance; keep connector dry."
+electrical:
+  voltage: "3.3V / 5V"
+  peak_current_ma: 35
+  interface: "Analog SIG (SIG,VCC,GND,NC); dry 0-300 / moist 300-700 / wet 700-950 (ADC counts)"
+  weight_net_g: null
+  notes: "Working current 0-35mA; output is voltage-derived ADC counts, not calibrated %."
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: seeed/grove-resistive-soil-moisture/grove-resistive-soil-moisture.glb
+  meta: seeed/grove-resistive-soil-moisture/grove-resistive-soil-moisture.meta.json
+active_face:
+  axis: "+Z"
+  kind: "resistive_fork_electrodes"
+  keep_unobstructed: false

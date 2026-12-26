@@ -1,0 +1,228 @@
+{
+  "id": "grove-12key-touch-mpr121-v3",
+  "name": "Grove 12-Key Capacitive I2C Touch Sensor V3 (MPR121)",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "101020872",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    60.0,
+    22.0,
+    9.1
+  ],
+  "bounds_zup_min_mm": [
+    -30.0,
+    -11.0,
+    0.0
+  ],
+  "bounds_zup_max_mm": [
+    30.0,
+    11.0,
+    9.1
+  ],
+  "glb_size_kb": 42.26,
+  "glb_tris": 896,
+  "materials": 4,
+  "active_face": {
+    "kind": "capacitive_electrode_array",
+    "center_mm": [
+      0.0,
+      0.0,
+      1.9
+    ],
+    "size_mm": [
+      56.0,
+      19.0
+    ],
+    "axis": "+Z",
+    "keep_unobstructed": true,
+    "note": "12 路电容触摸电极感应面（8 大_pad Ø7.5 + 端列 4 小_pad Ø4.5），可隔非金属面板感应；面板厚度上限官方未公开不编造"
+  },
+  "ports": [
+    {
+      "id": "GROVE_I2C",
+      "pos_mm": [
+        -30.0,
+        0.0,
+        5.35
+      ],
+      "axis": "-X",
+      "dir": [
+        -1,
+        0,
+        0
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove",
+        "i2c"
+      ]
+    },
+    {
+      "id": "CH0",
+      "pos_mm": [
+        -13.5,
+        -6.0,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "CH1",
+      "pos_mm": [
+        -4.5,
+        -6.0,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "CH2",
+      "pos_mm": [
+        4.5,
+        -6.0,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "CH3",
+      "pos_mm": [
+        13.5,
+        -6.0,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "CH8",
+      "pos_mm": [
+        13.5,
+        6.0,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "CH9",
+      "pos_mm": [
+        4.5,
+        6.0,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "CH10",
+      "pos_mm": [
+        -4.5,
+        6.0,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "CH11",
+      "pos_mm": [
+        -13.5,
+        6.0,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    },
+    {
+      "id": "TOUCH_END_BANK",
+      "pos_mm": [
+        25.5,
+        0.0,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        -27.0,
+        7.5
+      ],
+      [
+        -27.0,
+        -7.5
+      ],
+      [
+        27.0,
+        7.5
+      ],
+      [
+        27.0,
+        -7.5
+      ]
+    ]
+  },
+  "compliance_status": "PASS"
+}

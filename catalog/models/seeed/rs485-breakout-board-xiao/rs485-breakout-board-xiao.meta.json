@@ -4,7 +4,7 @@
   "sku": "113991354",
   "source_file": "RS485 Breakout Board for Seeed Studio XIAO v1.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/rs485-breakout-board-for-seeed-studio-xiao-1",
   "generated_at": "2026-12-17T23:37:55Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -119,9 +119,105 @@
     ],
     "unit_scale_applied": 1000.0
   },
-  "ports": [],
+  "ports": [
+    {
+      "id": "RS485_TERM",
+      "label": "3P RS-485 Terminal — A / B / GND",
+      "kind": "terminal",
+      "pos_mm": [
+        -9.11,
+        -10.48,
+        7.93
+      ],
+      "axis": "-y",
+      "pin_axis": "x",
+      "plug_size_mm": [
+        6.8,
+        11.5
+      ],
+      "corridor_mm": 18.0,
+      "aliases": [
+        "RS485_A",
+        "RS485_B"
+      ]
+    },
+    {
+      "id": "PWR_TERM",
+      "label": "3P Power Terminal — INT / 5V / 12V (5V or 12V DC input; onboard 12V→5V)",
+      "kind": "power",
+      "pos_mm": [
+        9.06,
+        -10.48,
+        7.93
+      ],
+      "axis": "-y",
+      "pin_axis": "x",
+      "plug_size_mm": [
+        6.8,
+        11.5
+      ],
+      "corridor_mm": 18.0,
+      "aliases": [
+        "INT_5V_12V"
+      ]
+    },
+    {
+      "id": "XIAO_HDR_L",
+      "label": "XIAO 2×7 Female Header — left column",
+      "kind": "gpio_header",
+      "pos_mm": [
+        -11.31,
+        10.56,
+        2.91
+      ],
+      "axis": "+z"
+    },
+    {
+      "id": "XIAO_HDR_R",
+      "label": "XIAO 2×7 Female Header — right column",
+      "kind": "gpio_header",
+      "pos_mm": [
+        11.28,
+        10.56,
+        2.91
+      ],
+      "axis": "+z"
+    }
+  ],
   "compliance": {
     "status": "PASS",
     "warnings": []
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "rs485-breakout-board-for-seeed-studio-xiao-1",
+  "raw_cad_archive": "grabcad_seeed_official/rs485-breakout-board-for-seeed-studio-xiao-1/rs485-breakout-board-for-seeed-studio-xiao-1.zip",
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "coords_mm": [
+      [
+        -10.8,
+        -19.5
+      ],
+      [
+        10.6,
+        -19.5
+      ],
+      [
+        -10.9,
+        -1.9
+      ],
+      [
+        10.6,
+        -1.8
+      ]
+    ],
+    "z_range_mm": [
+      2.13,
+      3.73
+    ],
+    "notes": "4× Ø2.0mm M2 through-holes measured in GLB frame; PCB thickness 1.60mm. Board also carries a 5V OUT/IN slide switch and a 120Ω termination switch (SMD, not separately port-calibrated)."
   }
 }

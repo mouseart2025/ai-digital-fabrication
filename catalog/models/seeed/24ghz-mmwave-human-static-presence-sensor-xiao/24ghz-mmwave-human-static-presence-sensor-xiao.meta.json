@@ -4,7 +4,7 @@
   "sku": "",
   "source_file": "24Ghz mmwave Human Static Presence Sensor for  XIAO v1.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/24ghz-mmwave-human-static-presence-sensor-for-xiao-1",
   "generated_at": "2026-12-17T23:34:43Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -285,5 +285,9 @@
     "status": "PASS",
     "warnings": [],
     "calibration_source": "glb_submesh_measured"
-  }
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "24ghz-mmwave-human-static-presence-sensor-for-xiao-1",
+  "raw_cad_archive": "grabcad_seeed_official/24ghz-mmwave-human-static-presence-sensor-for-xiao-1/24ghz-mmwave-human-static-presence-sensor-for-xiao-1.zip"
 }

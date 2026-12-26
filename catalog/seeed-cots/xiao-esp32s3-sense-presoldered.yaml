@@ -1,0 +1,62 @@
+id: xiao-esp32s3-sense-presoldered
+name: Seeed Studio XIAO ESP32-S3 Sense (Pre-Soldered)
+sku: '102010635'
+verified_date: '2026-12-26'
+evidence_level: E2_cad_verified
+extends: bases/xiao-series-base.yaml
+envelope_mm:
+  length: 21.0
+  width: 17.5
+  thickness_pcb: 1.6
+  max_height_with_components: 14.0
+  usbc_protrusion_mm: 1.2
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: none (factory pre-soldered 2x7 2.54mm male headers on main board; camera expansion via B2B)
+  notes: 无独立安装孔；与未焊 Sense 版共享 PCBA 与外形。主板出厂已在底面焊接 2×7 2.54mm 公排针（针朝下），
+    摄像头扩展板经 B2B 连接器叠装。板载 Reset/Boot 按钮、User/Charge LED、SD 卡槽与散热片。
+connector_keepout:
+  type: USB-C
+  face: edge
+  orientation: rear_horizontal_flush
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 12.0
+  notes: USB-C 开孔宽 ≥11.0mm、高 ≥6.0mm，外侧预留 ≥18mm 胶壳直插净空；摄像头模组叠装在主板上方，
+    镜头面(+Z)必须开阔无遮挡，整机预留 ≥14mm 含件高度与镜头开孔；麦克风孔位勿被外壳覆盖。
+    预焊排针增量：官方随附排针同规格（附件 SKU 102010490，2.54mm 间距、针长 6mm、塑胶隔垫 2.43mm），
+    塑胶隔垫贴主板 PCB 底面、针尖朝下，PCB 底面以下增加约 8.4mm（2.43+6.0，工程推算）；面包板/母座插装须预留板底 ≥9mm
+    垂直净空，含摄像头整机堆叠高度约 22mm。复用 GLB 为未焊排针裸板+摄像头几何，不含排针。
+electrical:
+  voltage_v: 5V USB-C IN / 3.7V BAT / 3.3V Logic
+  peak_current_ma: 347
+  interface: ESP32-S3R8 dual-core Xtensa LX7 @240MHz, 8MB PSRAM + 8MB Flash; 2.4GHz Wi-Fi + BLE 5.0/Bluetooth Mesh;
+    1x UART, 1x I2C, 1x I2S, 1x SPI, 11x GPIO(PWM), 9x ADC; OV5640/OV3660 camera + digital microphone
+    + onboard SD card slot (B2B connector, 2 extra GPIOs)
+  recommended_trace_width_mm: 0.25
+  notes: Peak (image capture) 5V/~347mA; webcam avg 5V/~140mA; Wi-Fi active 110mA, BLE active 102mA;
+    modem-sleep 44mA / light-sleep 5mA / deep-sleep 3mA. Camera expansion board total height ~15mm.
+    与未焊 Sense 版 113991115 电气完全一致，仅排针焊接状态不同。
+kicad_footprint:
+  name: Mimosa:XIAO-2x7-2.54mm
+  standard_fallback: 2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical
+    (row_pitch=15.24mm)
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  drill_mm: 1.0
+  pad_mm: 1.7
+model_3d:
+  id: xiao-esp32s3-sense
+  reuse_model_id: xiao-esp32s3-sense
+  glb: seeed/xiao-esp32s3-sense/xiao-esp32s3-sense.glb
+  meta: seeed/xiao-esp32s3-sense/xiao-esp32s3-sense.meta.json
+  bbox_zup_mm:
+  - 24.36
+  - 17.78
+  - 13.96
+  glb_size_kb: 288.24
+  glb_tris: 15058
+  source: Seeed Studio Official GrabCAD (normalized Z-Up -> glTF Y-Up)
+  reuse_note: 复用未焊 Sense 版 E2_cad_verified GLB（SKU 113991115，含摄像头扩展板，manifest 合规状态 WARN 沿用）；
+    预焊版仅排针焊接状态不同。GLB 不含底面朝下排针（约 +8.4mm 板底增量见 connector_keepout.notes）。
+source_url: https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32S3-Sense-Pre-Soldered-p-6335.html

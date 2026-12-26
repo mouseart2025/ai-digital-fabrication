@@ -1,0 +1,47 @@
+id: ov5640-camera-xiao-esp32s3-sense
+name: "Seeed Studio OV5640 Camera for XIAO ESP32S3 Sense (auto-focus, 5MP)"
+sku: "114993115"
+source_url: https://wiki.seeedstudio.com/xiao_esp32s3_camera_usage/
+verified_date: "2026-12-26"
+evidence_level: E2_cad_verified
+
+envelope_mm:
+  length: 69.6
+  width: 28.37
+  thickness_pcb: 1.6
+  max_height_with_components: 7.08
+  notes: "官方 STEP 实测包络 69.6×28.37×7.08mm（含 FPC 排线全长）；AF 摄像头模组 + 红色 FPC 排线，插接 XIAO ESP32S3 Sense 板对板座。"
+
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: none (FPC/B2B retention only)
+  coords_mm: []
+  notes: "摄像头模组无独立安装孔，靠 FPC 排线与板对板连接器固定。"
+
+connector_keepout:
+  type: "FPC ribbon to XIAO ESP32S3 Sense B2B connector"
+  orientation: "ribbon tail -Y"
+  face: "edge"
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 10.0
+  notes: "FPC 排线弯曲半径 ≥2.0mm；镜头正面 (+Z) 须保持无遮挡，避免外壳压住 AF 镜头与散热片。"
+
+electrical:
+  voltage_v: "via FPC from XIAO ESP32S3 Sense"
+  peak_current_ma: 待核验
+  interface: "8-bit DVP: XMCLK, PCLK, VSYNC, HREF, D[7:2], CAM_SCL, CAM_SDA (I2C config); OV5640 2592×1944 (5MP) AF, 8/10-bit RGB RAW"
+  recommended_trace_width_mm: 0.25
+  notes: "自动对焦版本，带散热片；FPC 引脚数与峰值电流官方资料未逐项列出，标待核验。"
+
+kicad_footprint:
+  name: "FPC_OV5640_AF_to_XIAO_ESP32S3_Sense_B2B"
+  pitch_mm: 0.5
+  notes: "Camera module mates through FPC to the XIAO ESP32S3 Sense board-to-board connector; no carrier PCB footprint on camera side."
+
+model_3d:
+  id: ov5640-camera-xiao-esp32s3-sense
+  glb: seeed/ov5640-camera-xiao-esp32s3-sense/ov5640-camera-xiao-esp32s3-sense.glb
+  meta: seeed/ov5640-camera-xiao-esp32s3-sense/ov5640-camera-xiao-esp32s3-sense.meta.json
+  bbox_zup_mm: [28.37, 69.6, 7.08]
+  source: "Seeed Studio Official GrabCAD STEP (E2_cad_verified)"

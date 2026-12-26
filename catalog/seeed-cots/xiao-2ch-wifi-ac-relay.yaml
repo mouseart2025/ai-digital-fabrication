@@ -1,0 +1,65 @@
+id: xiao-2ch-wifi-ac-relay
+name: XIAO 2-Channel Wi-Fi AC Relay
+sku: '114993526'
+source_url: https://wiki.seeedstudio.com/2_channel_wifi_ac_relay/
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 58.0
+  width: 73.0
+  thickness_pcb: 1.6
+  max_height_with_components: 38.0
+  notes: '功能代理包络(含连接器 protrusion) 与 GLB bbox_zup_mm 三轴对齐: X=58.0, Y=73.0, Z=38.0.
+    尺寸源官方商城/Wiki(P1)+实拍(P2), ±1.5mm.'
+mounting_holes:
+  dia_mm: 0.0
+  coords_mm: []
+  z_range_mm:
+  - 0
+  - 38
+  enabled: false
+connector_keepout:
+  type: '3x 螺钉端子(-Y): AC_IN/OUT1/OUT2'
+  orientation: terminals_minus_y
+  face: edge
+  plug_and_bend_clearance_mm: 20.0
+  clearance_mm: 20.0
+  notes: 强电端子面-Y; 接线净空≥20mm; 爬电见creepage
+electrical:
+  voltage_v: AC 100-240V 50/60Hz
+  peak_current_ma: 10000
+  interface: XIAO ESP32-C3 + BL0942计量(0.1%,4000:1); 2路AC继电器10A/路 max2400W@240V; 单面6螺钉端子
+    N/L + N1/L1 + N2/L2
+  recommended_trace_width_mm: 1.5
+  notes: 强电! 爬电/电气净空见creepage_clearance; 接线与USB勿同时带电
+kicad_footprint:
+  name: Seeed_XIAO:XIAO_2ch_AC_Relay
+  standard_fallback: 3x TerminalBlock:TerminalBlock_bornier-2_P7.5mm
+  pitch_mm: 7.5
+  row_spacing_mm: 0
+  notes: 强电端子P7.5; 爬电净空见creepage_clearance
+active_face:
+  kind: none
+  normal: +z
+  center_mm:
+  - 0
+  - 0
+  - 38
+  size_mm:
+  - 58
+  - 70
+model_3d:
+  id: xiao-2ch-wifi-ac-relay
+  glb: seeed/xiao-2ch-wifi-ac-relay/xiao-2ch-wifi-ac-relay.glb
+  meta: seeed/xiao-2ch-wifi-ac-relay/xiao-2ch-wifi-ac-relay.meta.json
+  bbox_zup_mm:
+  - 58.0
+  - 73.0
+  - 38.0
+  source: 官方商城/Wiki/实拍标定功能代理 (E1_photo_proxy, ±1.5mm)
+creepage_clearance:
+  ac_mains_v: 100-240VAC
+  terminal_pitch_mm: 7.5
+  creepage_min_mm: 6.0
+  clearance_min_mm: 5.0
+  note: 强电端子间/对低压侧爬电≥6mm、电气净空≥5mm(功能代理估值, 以官方SCH/安规为准); 接线与USB勿同时带电

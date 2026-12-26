@@ -1,0 +1,157 @@
+{
+  "id": "xiao-debug-mate",
+  "category": "module",
+  "sku": "109990585",
+  "source_file": "official 3D-printed case STEP (Lower+Upper Housing+Keycap, shared assembly frame)",
+  "source_format": "step",
+  "source_url": "https://wiki.seeedstudio.com/getting_started_with_xiao_debug_mate/",
+  "generated_at": "2026-12-26T02:46:21Z",
+  "coordinate_system": {
+    "glb": "gltf_y_up_bottom_center_mm",
+    "zup_transform": "(x, y, z)_zup = (x, -z, y)_gltf"
+  },
+  "files": {
+    "glb": "xiao-debug-mate.glb",
+    "envelope_stl": "xiao-debug-mate.envelope.stl"
+  },
+  "bbox_zup_mm": [
+    100.13,
+    58.01,
+    20.0
+  ],
+  "bbox_gltf_xyz_mm": [
+    100.13,
+    20.0,
+    58.01
+  ],
+  "glb_size_kb": 131.13,
+  "glb_tris": 7456,
+  "raw_tris": 7476,
+  "envelope_stl_kb": 359.75,
+  "envelope_stl_tris": 7366,
+  "materials": 1,
+  "has_native_color": true,
+  "material_breakdown": [
+    {
+      "name": "Mat_0",
+      "hex": "#666666",
+      "rgba": [
+        102,
+        102,
+        102,
+        255
+      ],
+      "tris": 7456
+    }
+  ],
+  "orientation": {
+    "auto_flat": true,
+    "auto_flat_rot": "rx=-90",
+    "rotate_deg": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "unit_scale_applied": 1000.0
+  },
+  "ports": [
+    {
+      "id": "USB_C",
+      "pos_mm": [
+        -50.0,
+        -10.0,
+        10.0
+      ],
+      "axis": "-x",
+      "kind": "connector",
+      "note": "USB-C 5V/1A 侧口"
+    },
+    {
+      "id": "GROVE_UART",
+      "pos_mm": [
+        50.0,
+        10.0,
+        10.0
+      ],
+      "axis": "+x",
+      "kind": "connector",
+      "note": "UART Grove 口"
+    },
+    {
+      "id": "XIAO_SOCKET",
+      "pos_mm": [
+        -25.0,
+        0.0,
+        20.0
+      ],
+      "axis": "+z",
+      "kind": "connector",
+      "note": "XIAO 14 标准脚插座(正面左开口)"
+    },
+    {
+      "id": "SWD",
+      "pos_mm": [
+        -25.0,
+        -18.0,
+        20.0
+      ],
+      "axis": "+z",
+      "kind": "pad",
+      "note": "4 SWD 调试脚"
+    }
+  ],
+  "compliance": {
+    "status": "PASS",
+    "warnings": []
+  },
+  "name": "Seeed Studio XIAO Debug Mate",
+  "evidence_level": "E2_cad_verified",
+  "source_trust": "official",
+  "net": [
+    "wi-fi",
+    "ble"
+  ],
+  "notes": "官方外壳 STEP 分件按共享装配坐标系组合(E2), 合并包络 100.13x58.01x20.0mm(官方规格 100x20x56). ESP32-S3 多用途调试器: 2.01\" TFT 240x296(正面右窗), 36-LED 矩阵(背面), 14 XIAO 标准脚+8 扩展+4 SWD+1 UART Grove, USB-C 5V/1A 侧口, 滚轮+用户键+复位. 本资产为官方外壳几何; 内部 PCB(KiCad 另附)未建模. 端口由 Wiki+外壳开口功能标定. PROXY-SCOPE-01: 因找到官方 STEP 走 E2, 不挂起.",
+  "mounting_holes": {
+    "dia_mm": 2.5,
+    "coords_mm": [
+      [
+        -45.0,
+        -25.0
+      ],
+      [
+        45.0,
+        -25.0
+      ],
+      [
+        45.0,
+        25.0
+      ],
+      [
+        -45.0,
+        25.0
+      ]
+    ],
+    "z_range_mm": [
+      0,
+      20.0
+    ],
+    "pattern": "rect_4",
+    "note": "外壳背面装配孔"
+  },
+  "active_face": {
+    "kind": "lcd_screen",
+    "normal": "+z",
+    "center_mm": [
+      25.0,
+      0.0,
+      20.0
+    ],
+    "size_mm": [
+      47.0,
+      38.0
+    ],
+    "note": "2.01\" TFT 240x296 显示窗朝 +Z"
+  },
+  "proxy_scope_01": "resolved_official_step"
+}

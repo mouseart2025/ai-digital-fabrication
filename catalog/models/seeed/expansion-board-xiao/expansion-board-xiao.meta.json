@@ -4,7 +4,7 @@
   "sku": "",
   "source_file": "Seeeduino XIAO Expansion board_v2.0.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/expansion-board-for-seeed-studio-xiao-1",
   "generated_at": "2026-12-17T23:36:05Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -224,5 +224,9 @@
     "status": "PASS",
     "warnings": [],
     "calibration_source": "bbox_datasheet_calibrated"
-  }
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "expansion-board-for-seeed-studio-xiao-1",
+  "raw_cad_archive": "grabcad_seeed_official/expansion-board-for-seeed-studio-xiao-1/expansion-board-for-seeed-studio-xiao-1.zip"
 }

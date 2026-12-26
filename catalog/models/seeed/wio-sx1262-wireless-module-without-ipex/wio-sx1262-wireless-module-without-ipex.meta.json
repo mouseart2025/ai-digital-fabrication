@@ -4,7 +4,7 @@
   "sku": "",
   "source_file": "Wio-SX1262 Wireless Module without IPEX_.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/wio-sx1262-wireless-module-without-ipex-1",
   "generated_at": "2026-12-17T23:39:51Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -101,5 +101,9 @@
   "compliance": {
     "status": "PASS",
     "warnings": []
-  }
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "wio-sx1262-wireless-module-without-ipex-1",
+  "raw_cad_archive": "grabcad_seeed_official/wio-sx1262-wireless-module-without-ipex-1/wio-sx1262-wireless-module-without-ipex-1.zip"
 }

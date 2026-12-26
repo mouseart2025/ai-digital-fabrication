@@ -1,0 +1,58 @@
+id: xiao-esp32c3-presoldered
+name: Seeed Studio XIAO ESP32-C3 (Pre-Soldered)
+sku: '102010633'
+verified_date: '2026-12-26'
+evidence_level: E2_cad_verified
+extends: bases/xiao-series-base.yaml
+envelope_mm:
+  length: 21.0
+  width: 17.8
+  thickness_pcb: 1.6
+  max_height_with_components: 5.0
+  usbc_protrusion_mm: 1.2
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: none (factory pre-soldered 2x7 2.54mm male headers, plug into breadboard or female sockets)
+  notes: 无独立安装孔；与未焊版共享 PCBA 与外形。出厂已在底面焊接 2×7 2.54mm 公排针（针朝下）。
+    尾部带 U.FL/IPEX 外置天线座，外壳内须预留天线贴片粘贴面（非金属区）。
+connector_keepout:
+  type: USB-C + U.FL Antenna
+  face: edge
+  orientation: rear_horizontal_flush
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 12.0
+  notes: USB-C 开孔宽 ≥11.0mm、高 ≥6.0mm，外侧预留 ≥18mm 胶壳直插净空；板尾 U.FL 天线座上方留 ≥4.0mm 垂直净空，
+    天线远离大面积铺铜与金属支架。预焊排针增量：官方随附排针同规格（附件 SKU 102010490，2.54mm 间距、针长 6mm、
+    塑胶隔垫 2.43mm），塑胶隔垫贴 PCB 底面、针尖朝下，PCB 底面以下增加约 8.4mm（2.43+6.0，工程推算）；
+    面包板/母座插装须预留板底 ≥9mm 垂直净空，含顶部元件整机堆叠高度约 13mm。复用 GLB 为未焊排针裸板几何，不含排针。
+electrical:
+  voltage_v: 5V USB-C IN / 3.3V Logic (Max 500mA 3.3V out; LiPo charge 380mA)
+  peak_current_ma: 350
+  interface: 1x UART, 1x I2C (D4/D5), 1x SPI, 11x GPIO(PWM), 4x ADC, Wi-Fi 2.4GHz + BLE 5.0,
+    Deep Sleep ~43uA
+  recommended_trace_width_mm: 0.25
+  notes: 与未焊版 113991054 电气完全一致，仅排针焊接状态不同。
+kicad_footprint:
+  name: FabPCB:Seeed_XIAO_DIP14
+  standard_fallback: 2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical
+    (row_pitch=15.24mm)
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  drill_mm: 1.0
+  pad_mm: 1.65
+model_3d:
+  id: xiao-esp32c3
+  reuse_model_id: xiao-esp32c3
+  glb: seeed/xiao-esp32c3/xiao-esp32c3.glb
+  meta: seeed/xiao-esp32c3/xiao-esp32c3.meta.json
+  bbox_zup_mm:
+  - 22.46
+  - 17.78
+  - 4.21
+  glb_size_kb: 141.96
+  glb_tris: 6429
+  source: Seeed Studio Official GrabCAD (normalized Z-Up -> glTF Y-Up)
+  reuse_note: 复用未焊版 E2_cad_verified GLB（SKU 113991054）；预焊版仅排针焊接状态不同。
+    GLB 不含底面朝下排针（约 +8.4mm 板底增量见 connector_keepout.notes）。
+source_url: https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32C3-Pre-Soldered-p-6331.html

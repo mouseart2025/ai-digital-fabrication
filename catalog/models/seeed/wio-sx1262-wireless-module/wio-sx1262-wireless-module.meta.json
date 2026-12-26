@@ -4,7 +4,7 @@
   "sku": "114993390",
   "source_file": "Wio-SX1262_.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/wio-sx1262-wireless-module-1",
   "generated_at": "2026-12-17T23:39:50Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -123,5 +123,9 @@
   "compliance": {
     "status": "PASS",
     "warnings": []
-  }
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "wio-sx1262-wireless-module-1",
+  "raw_cad_archive": "grabcad_seeed_official/wio-sx1262-wireless-module-1/wio-sx1262-wireless-module-1.zip"
 }

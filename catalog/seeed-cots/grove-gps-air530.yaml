@@ -1,0 +1,75 @@
+id: "grove-gps-air530"
+name: "Grove - GPS (Air530)"
+sku: "109020022"
+source_url: "https://wiki.seeedstudio.com/Grove-GPS-Air530/"
+verified_date: "2026-12-26"
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 42.0
+  width: 23.94
+  height: 9.3
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 3
+  diameter_mm: 2.0
+  recommended_screw: M2
+  z_range_mm:
+  - 0.0
+  - 1.6
+  coords_mm:
+  -
+    - -10.0
+    - -10.0
+  -
+    - -10.0
+    - 10.0
+  -
+    - 20.0
+    - 0.0
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports:
+  - GROVE_UART
+  - ANT_IPEX
+electrical:
+  voltage: 3.3V / 5V
+  interface: UART (TX/RX)
+  i2c_address: null
+  peak_current_ma: 60
+  protocol: UART 9600 NMEA
+  weight_net_g: null
+kicad_footprint: Seeed_Grove_Module_Generic
+model_3d:
+  glb: "seeed/grove-gps-air530/grove-gps-air530.glb"
+  meta: "seeed/grove-gps-air530/grove-gps-air530.meta.json"
+notes: 外接有源陶瓷天线(分体__antenna)经 IPEX 同轴；天线面+Z 朝天空无金属遮挡。
+assembly_type: tethered_multi_part
+sub_parts:
+-
+  id: "grove-gps-air530__antenna"
+  role: companion_part
+  description: "active ceramic patch antenna, coax to ANT_IPEX"
+  envelope_mm:
+    length: 32.0
+    width: 28.0
+    height: 5.96
+  active_face:
+    axis: +Z
+    kind: ceramic_patch_antenna
+    keep_unobstructed: true
+    aperture_hint_mm:
+    - 25.0
+    - 25.0
+    center_xy_mm:
+    - 0.0
+    - 0.0
+  model_3d:
+    glb: "seeed/grove-gps-air530__antenna/grove-gps-air530__antenna.glb"
+    meta: "seeed/grove-gps-air530__antenna/grove-gps-air530__antenna.meta.json"
+internal_harnesses:
+-
+  id: GPS_ANT_COAX
+  from_port: ANT_IPEX
+  to_part: "grove-gps-air530__antenna"
+  max_length_mm: 120.0
+  kind: coax_ipex

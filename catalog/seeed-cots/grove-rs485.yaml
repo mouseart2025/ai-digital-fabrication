@@ -1,0 +1,45 @@
+id: "grove-rs485"
+name: "Grove RS485"
+sku: "103020193"
+source_url: "https://wiki.seeedstudio.com/Grove-RS485/"
+verified_date: "2026-12-26"
+evidence_level: "E1_photo_proxy"
+accuracy_class: "functional_proxy_±1.5mm"
+envelope_mm:
+  length: 42.0
+  width: 23.94
+  height: 11.1
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 3
+  diameter_mm: 2.0
+  recommended_screw: "M2"
+  z_range_mm: [0.0, 1.6]
+  coords_mm:
+    - [-10.0, -10.0]
+    - [-10.0, 10.0]
+    - [20.0, 0.0]
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports: ["GROVE_UART", "RS485_BUS"]
+ports:
+  - id: "GROVE_UART"
+    pos_mm: [-16.0, 0.0, 9.3]
+    axis: "+Z"
+    pins: ["TX", "RX", "VCC", "GND"]
+    aliases: ["grove", "uart"]
+  - id: "RS485_BUS"
+    pos_mm: [0.0, 11.0, 6.35]
+    axis: "+Y"
+    pins: ["GND", "A", "B"]
+electrical:
+  voltage: [3.3, 5.0]
+  interface: "Grove UART <-> RS485 half-duplex (MAX13487E auto-direction)"
+  i2c_address: null
+  weight_net_g: 4.9
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: "seeed/grove-rs485/grove-rs485.glb"
+  meta: "seeed/grove-rs485/grove-rs485.meta.json"
+notes: "Wiki 官方 40x20x12mm、净重 4.9g（毛重 11g）。左缘 Grove UART 竖插；顶缘绿色 3P 螺丝端子 GND/A/B 出线 +Y；右缘 TX/RX 测试_pad。TERMINAL 原语相对真 3P(3.5mm pitch, 约10.5x7.6x10) 每边偏差≤1.4mm。"
+doc_hygiene_issues: ["Wiki Getting Started 正文误植 'The Grove - NFC supports I2C and UART' 及 NFC 库链接（复制粘贴错误），本品为 UART/RS485"]

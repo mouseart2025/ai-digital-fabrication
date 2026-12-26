@@ -1,0 +1,100 @@
+{
+  "id": "grove-125khz-rfid",
+  "name": "Grove - 125KHz RFID Reader (main board)",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "113020002",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    24.0,
+    44.0,
+    9.3
+  ],
+  "bounds_zup_min_mm": [
+    -12.0,
+    -22.0,
+    0.0
+  ],
+  "bounds_zup_max_mm": [
+    12.0,
+    22.0,
+    9.3
+  ],
+  "glb_size_kb": 10.53,
+  "glb_tris": 120,
+  "materials": 6,
+  "active_face": null,
+  "ports": [
+    {
+      "id": "GROVE_UART",
+      "pos_mm": [
+        0.0,
+        -16.0,
+        9.3
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove",
+        "grove_4p",
+        "uart"
+      ]
+    },
+    {
+      "id": "COIL_2P",
+      "pos_mm": [
+        0.0,
+        18.25,
+        3.7
+      ],
+      "axis": "+Y",
+      "dir": [
+        0,
+        1,
+        0
+      ],
+      "pin_axis": "x"
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.2,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        -10.0,
+        0.0
+      ],
+      [
+        10.0,
+        0.0
+      ]
+    ]
+  },
+  "compliance_status": "PASS",
+  "assembly_type": "tethered_multi_part",
+  "companion_parts": [
+    "grove-125khz-rfid__coil"
+  ],
+  "internal_harnesses": [
+    {
+      "id": "COIL_LEADS",
+      "from_port": "COIL_2P",
+      "to_part": "grove-125khz-rfid__coil",
+      "max_length_mm": 150.0,
+      "kind": "2wire"
+    }
+  ]
+}

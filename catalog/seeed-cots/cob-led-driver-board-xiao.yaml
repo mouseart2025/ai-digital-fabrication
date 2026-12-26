@@ -1,0 +1,55 @@
+id: cob-led-driver-board-xiao
+name: "Seeed Studio COB LED Driver Board for XIAO (3V COB strip, 3×300mA + 4×80mA)"
+sku: "100079172"
+source_url: https://wiki.seeedstudio.com/getting_started_with_cob_led_dirver_board/
+verified_date: "2026-12-26"
+evidence_level: E2_cad_verified
+extends: bases/xiao-series-base.yaml
+
+envelope_mm:
+  length: 41.98
+  width: 28.77
+  thickness_pcb: 1.6
+  max_height_with_components: 12.1
+  notes: "官方 STEP 实测包络 28.77×41.98×12.1mm；含 XIAO 实装后官方整机尺寸约 30×41×16mm。"
+
+mounting_holes:
+  pitch_mm: 37.0
+  diameter_mm: 2.0
+  recommended_screw: M2
+  coords_mm:
+  - [-11.5, 18.5]
+  - [11.5, 18.5]
+  - [-11.5, -18.5]
+  - [11.5, -18.5]
+  z_range_mm: [0.0, 1.6]
+  notes: "4× Ø2.0mm 角部安装孔由 STEP 定位环归组，孔距/孔径实物卡尺复核。"
+
+connector_keepout:
+  type: "3-channel High-Power Screw Terminal + JST 2.0mm Battery + Grove I²C + Power Switch + XIAO 2×7 Header + 4 Low-Power Bottom Pads"
+  orientation: "high-power terminal -X edge, battery JST +Y edge, Grove -Y edge, switch +X edge"
+  face: "edge"
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 12.0
+  notes: "大功率螺钉端子朝 -X 接线，外侧留 ≥18mm 剥线/锁拧净空；JST 电池线与侧壁开关拨柱须对齐；4 路低功耗通道为板底焊盘。"
+
+electrical:
+  voltage_v: "COB LED DC 3V; power input 5V/1A USB (via XIAO) or 3.7V Li-Po (JST 2.0mm)"
+  peak_current_ma: 300
+  interface: "3× high-power screw channels (VCC always-on / D0 / D1, GPIO on-off only, no PWM, max 300mA/ch) + 4× low-power bottom pads (D2/D3/D8/D9, PWM dimmable, active LOW, max 80mA/ch) + Grove I²C"
+  recommended_trace_width_mm: 0.5
+  notes: "COB 灯带供电 DC 3V；单端推荐 <100mA、双端推荐 <300mA；高功率通道仅开关无 PWM，低功率通道 active LOW 可调光。"
+
+kicad_footprint:
+  name: Seeed_XIAO:COB_LED_Driver_Board_for_XIAO
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  drill_mm: 1.0
+  notes: "载板 XIAO 2×7 2.54mm 排母（行距 15.24mm）；大功率 4-pin 螺钉端子，低功耗 4 路底层焊盘。"
+
+model_3d:
+  id: cob-led-driver-board-xiao
+  glb: seeed/cob-led-driver-board-xiao/cob-led-driver-board-xiao.glb
+  meta: seeed/cob-led-driver-board-xiao/cob-led-driver-board-xiao.meta.json
+  bbox_zup_mm: [28.77, 41.98, 12.1]
+  source: "Seeed Studio Official GrabCAD STEP (E2_cad_verified)"

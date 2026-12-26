@@ -1,0 +1,69 @@
+id: xiao-bus-servo-adapter
+name: XIAO Bus Servo Adapter
+sku: '114993612'
+source_url: https://www.seeedstudio.com/XIAO-Bus-Servo-Adapter-for-XIAO-p-6397.html
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+extends: bases/xiao-series-base.yaml
+envelope_mm:
+  length: 25.48
+  width: 44.84
+  thickness_pcb: 1.66
+  max_height_with_components: 14.7
+  notes: 与 105990190(Bus Servo Driver Board)同 PCB 25.48×43.68mm; 差异=预装 XIAO ESP32-C3 主控 + 3D 打印外壳. 裸板含 XIAO 模组总高约 14.7mm; 官方外壳(top 31×48.5×20 / bottom 46×48.5×4)合并包络约 46×48.5×22mm. 端口坐标复用 105990190 官方 STEP(E2).
+mounting_holes:
+  pitch_x_mm: 19.0
+  pitch_y_mm: 37.0
+  diameter_mm: 2.5
+  recommended_screw: M2
+  coords_mm:
+  - - -9.5
+    - -18.5
+  - - 9.5
+    - -18.5
+  - - 9.5
+    - 18.5
+  - - -9.5
+    - 18.5
+  notes: 4×Ø2.5mm 安装孔(复用兄弟款 E2 实测分布).
+connector_keepout:
+  type: 2P 3.5mm power screw terminal + 3P servo bus + XIAO 2×7 socket
+  orientation: edge_terminals_minus_y
+  face: edge
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 18.0
+  notes: '-Y 边: 2P 3.5mm 电源螺丝端子(5–12V DC, 须匹配 ST/SC 舵机电压)与 3P 舵机总线口(GND/VCC/DATA), 各 ≥18mm 接线净空. XIAO 插座 +Z 叠装(预装 ESP32-C3). Wiki 适配器页另述 5.5×2.1mm DC 输入(指配套电源适配器).'
+electrical:
+  voltage_v: 5–12V DC (2P 3.5mm 螺丝端子, 匹配 ST 9V/SC 12V 舵机); 逻辑侧由预装 XIAO ESP32-C3 供电
+  peak_current_ma: 待核验 (取决于所接舵机数量/堵转电流之和)
+  interface: UART(RX/TX) ST/SC 串行总线舵机控制; 跳线选 USB/XIAO(UART)模式; 预装 XIAO ESP32-C3 主控
+  recommended_trace_width_mm: 0.5
+  notes: '舵机口引脚 GND/VCC(舵机电源同 5–12V rail)/DATA. 板级峰值电流取决于所接舵机堵转电流之和, 待核验. 与 105990190 差异: 预装 ESP32-C3 + 3D 打印外壳.'
+kicad_footprint:
+  name: Seeed_XIAO:Bus_Servo_Adapter
+  standard_fallback: 2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical (row_pitch=15.24mm)
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  notes: 官方 Wiki/工程图标定; 非官方 STEP 时为功能代理封装.
+included_accessories:
+- name: 3D printed case top
+  url: https://files.seeedstudio.com/wiki/bus_servo_driver_board/xiao_bus_servo_adapter_top.stl
+  bbox_mm:
+  - 31
+  - 48.5
+  - 20
+- name: 3D printed case bottom
+  url: https://files.seeedstudio.com/wiki/bus_servo_driver_board/xiao_bus_servo_adapter_bottom.stl
+  bbox_mm:
+  - 46
+  - 48.5
+  - 4
+model_3d:
+  id: xiao-bus-servo-adapter
+  glb: seeed/xiao-bus-servo-adapter/xiao-bus-servo-adapter.glb
+  meta: seeed/xiao-bus-servo-adapter/xiao-bus-servo-adapter.meta.json
+  bbox_zup_mm:
+  - 25.48
+  - 44.84
+  - 14.7
+  source: 官方 Wiki/工程图/数据手册标定功能代理 (E1_photo_proxy, ±1.5mm)

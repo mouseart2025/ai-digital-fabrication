@@ -1,0 +1,61 @@
+id: xiao-powerbread
+name: XIAO PowerBread
+sku: '114993507'
+source_url: https://wiki.seeedstudio.com/xiao_powerbread/
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 50.0
+  width: 29.08
+  thickness_pcb: 1.6
+  max_height_with_components: 18.6
+  notes: '功能代理包络(含连接器 protrusion) 与 GLB bbox_zup_mm 三轴对齐: X=50.0, Y=29.08, Z=18.6.
+    尺寸源官方商城/Wiki(P1)+实拍(P2), ±1.5mm.'
+mounting_holes:
+  dia_mm: 0.0
+  coords_mm: []
+  z_range_mm:
+  - 0
+  - 1.6
+  enabled: false
+connector_keepout:
+  type: XIAO 2x7 socket +Z / 面包板插针 -Z
+  orientation: socket_plus_z_pins_minus_z
+  face: top+bottom
+  plug_and_bend_clearance_mm: 12.0
+  clearance_mm: 12.0
+  notes: +Z XIAO母座叠装; -Z 面包板插针插入面包板; 顶部扩展焊盘
+electrical:
+  voltage_v: 输入经所插XIAO的USB-C 5V; 输出3.3V@1.5A + 5V@1.5A
+  peak_current_ma: 1500
+  interface: RP2040 + INA3221(双通道电压/电流监测) + 0.96" ST7735 160x80 SPI LCD; MT9700负载开关;
+    TPS54302降压; 过流保护2.0A; 滑开关ON/OFF+拨轮UI
+  recommended_trace_width_mm: 0.5
+  notes: 面包板电源+监测; 背面插针入面包板; 顶部2x2/2x3扩展焊盘IO0/IO1/5V/3V3/GND
+kicad_footprint:
+  name: Seeed_XIAO:XIAO_PowerBread
+  standard_fallback: 2x Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical
+    (面包板) + XIAO 2x07 socket
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  notes: 功能代理封装; 官方无KiCad lib, 以商城尺寸+实拍标定
+active_face:
+  kind: lcd_screen
+  normal: +z
+  center_mm:
+  - -12
+  - 0
+  - 3.6
+  size_mm:
+  - 20
+  - 15
+  note: 0.96" ST7735 监测屏朝+Z
+model_3d:
+  id: xiao-powerbread
+  glb: seeed/xiao-powerbread/xiao-powerbread.glb
+  meta: seeed/xiao-powerbread/xiao-powerbread.meta.json
+  bbox_zup_mm:
+  - 50.0
+  - 29.08
+  - 18.6
+  source: 官方商城/Wiki/实拍标定功能代理 (E1_photo_proxy, ±1.5mm)

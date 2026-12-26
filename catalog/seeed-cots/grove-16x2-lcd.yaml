@@ -1,27 +1,68 @@
 id: grove-16x2-lcd
-name: "Grove - 16 x 2 LCD (White on Blue, JHD1802)"
-sku: "104020111"
-source_url: "https://wiki.seeedstudio.com/Grove-16x2_LCD_Series/"
-verified_date: 2026-12-26
+name: Grove - 16 x 2 LCD Series (JHD1802; Black on Yellow / Black on Red / White on Blue)
+sku: '104020113'
+source_url: https://wiki.seeedstudio.com/Grove-16x2_LCD_Series/
+verified_date: '2026-12-26'
 evidence_level: E1_photo_proxy
 envelope_mm:
   length: 80.5
   width: 40.0
-  height: 17.26
   thickness_pcb: 1.6
+  max_height_with_components: 17.26
+  notes: '官方 Outline: PCB 80.00±0.3 × 40.0±0.3mm, 4-Ø2.5 安装孔(4-Ø3.5 焊盘), 孔距 76.00 ×(2.00/2.40 边距); 官方侧视总高标称 13.50mm. 既有 GLB bbox 80.5×40.0×17.26(含背面 Grove 卧式座 proxy 深度与 JST 过hang 0.5mm), 本批按"不重复覆盖"保留既有 GLB/meta/spec, envelope 与 GLB bbox 对齐; 13.50 vs 17.26 差异 TODO_VERIFY(侧视 13.50/8.90/5.00/1.60 尺寸链待复核). 大板非标准 Grove 网格.'
 mounting_holes:
-  count: 0
-  diameter_mm: 0.0
-  recommended_screw: "none"
+  count: 4
+  pitch_x_mm: 76.0
+  pitch_y_mm: 35.6
+  diameter_mm: 2.5
+  pad_diameter_mm: 3.5
+  recommended_screw: M2
   z_range_mm: [0.0, 1.6]
-  coords_mm: []
+  coords_mm:
+  - [-38.0, 17.6]
+  - [38.0, 17.6]
+  - [-38.0, -18.0]
+  - [38.0, -18.0]
+  notes: '官方 Outline 图: 4-Ø2.5 HOLE / 4-Ø3.5 PAD; X 孔距 76.00(边距 2.00), Y 上边距 2.40/下边距 2.00 → +17.6/-18.0. 修正旧卡 count=0 的缺口; 既有 GLB meta.mounting_holes 为 null, 待下次允许重建时补齐(本批不覆盖).'
 connector_keepout:
+  type: Grove HY2.0-4P 卧式 (I2C), 背面左下
+  orientation: connectors_minus_x
+  face: rear
   plug_and_bend_clearance_mm: 18.0
-  ports: ["GROVE_I2C"]
+  clearance_mm: 18.0
+  ports: [GROVE_I2C]
+  notes: 'J1 @(-36,-12) 朝 -X 出线; GND黑/VCC红/SDA白/SCL黄; 弯折净空≥18mm. LCD 屏朝 +Z, 屏面禁遮挡.'
 electrical:
-  voltage: "3.3V / 5V (see Seeed Wiki/PDF)"
-  weight_net_g: null
-kicad_footprint: "Seeed_Grove_Module_Generic"
+  voltage_v: 3.3V / 5V
+  peak_current_ma: 待核验 (官方未公布电流; 背光为主要负载)
+  interface: I2C, 地址 0x3E; 16 字符×2 行 STN; 板载 MCU; 英/日字库
+  recommended_trace_width_mm: 0.3
+  notes: '工作 0–50℃. 旧版无内置 I2C 上拉, 需背面手焊 10kΩ(VCC-SCL / VCC-SDA); 新版已内置. 库复用 Grove_LCD_RGB_Backlight master(未锁版); ArduPy seeed-ardupy-lcd1602. 净重→NET_WEIGHT_TODO.'
+kicad_footprint:
+  name: Seeed_Grove:Grove_16x2_LCD_JHD1802_80x40
+  standard_fallback: Connector_PinHeader_2.54mm 不适用; Grove HY2.0-4P 卧式 (JST SH 4P 2.0mm) + 4x MountingHole_2.5mm
+  pitch_mm: 2.0
+  row_spacing_mm: 0.0
+  notes: 非标准 Grove 1x2 网格(80×40 大板); 封装按官方 Outline 孔位自定义.
+active_face:
+  kind: char_lcd_screen
+  normal: +z
+  center: [4.0, 0.0, 9.6]
+  size: [57.7, 18.0]
+  note: 16x2 字符屏 AA 57.7×18.0 / VA 64.5×24.0 朝 +Z
+antenna_keepout:
+  antenna_region:
+    center_mm: [4.0, 0.0, 9.6]
+    size_mm: [64.5, 24.0, 2.0]
+    rule: 显示面禁遮挡/压迫; 非射频器件, 无天线净空需求
+  radome_note: 不适用(无射频)
+variant_skus:
+  '104020113': Black on Yellow (主表/商品页 Grove-16-x-2-LCD-Black-on-Yellow; 本卡主 SKU)
+  '104020112': Black on Red (按 Wiki 三配色顺序推定, TODO_VERIFY 商城确认)
+  '104020111': White on Blue (旧卡 SKU; 既有 GLB/spec 外观即白字蓝底板)
 model_3d:
+  id: grove-16x2-lcd
   glb: seeed/grove-16x2-lcd/grove-16x2-lcd.glb
   meta: seeed/grove-16x2-lcd/grove-16x2-lcd.meta.json
+  bbox_zup_mm: [80.5, 40.0, 17.26]
+  source: 既有 E1_photo_proxy(官方 Outline+实拍标定); 本批仅核验对齐与补齐 YAML 孔位/变体/电气字段, 未覆盖 GLB/meta/spec

@@ -1,0 +1,37 @@
+id: grove-rotary-angle-sensor
+name: "Grove - Rotary Angle Sensor (10k Linear Potentiometer)"
+sku: "101020017"
+source_url: "https://wiki.seeedstudio.com/Grove-Rotary_Angle_Sensor/"
+verified_date: 2026-12-26
+evidence_level: E2_cad_verified
+envelope_mm:
+  length: 24.4
+  width: 20.0
+  height: 23.0
+  thickness_pcb: 1.6
+  notes: "Grove 1x1 base + 300-deg pot shaft; bound CAD GLB 24.4x20x23. Panel shaft hole Ø7.0-7.5; custom knob bore +0.15mm interference (verify D-shaft)."
+mounting_holes:
+  count: 2
+  diameter_mm: 2.0
+  recommended_screw: "M2"
+  z_range_mm: [0.0, 1.6]
+  coords_mm: [[-10.0, 0.0], [10.0, 0.0]]
+  notes: "Lock PCB with 2x M2 (do not rely on shaft alone) so module does not rotate with knob."
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports: ["grove"]
+  notes: "HY2.0-4P; >=18mm clearance; v1.2 front-horizontal vs v1.2(P) rear-vertical - confirm batch."
+electrical:
+  voltage: "3.3V / 5V (ratiometric pot; legacy wiki lists 4.75-5.25VDC)"
+  peak_current_ma: 1
+  interface: "Analog SIG 0..VCC linear over 0-300 deg (GND,VCC,NC,SIG)"
+  weight_net_g: null
+  notes: "10kOhm linear; official current/net weight not published."
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: seeed/grove-rotary-angle-sensor/grove-rotary-angle-sensor.glb
+  meta: seeed/grove-rotary-angle-sensor/grove-rotary-angle-sensor.meta.json
+active_face:
+  axis: "+Z"
+  kind: "rotary_knob_shaft"
+  keep_unobstructed: true

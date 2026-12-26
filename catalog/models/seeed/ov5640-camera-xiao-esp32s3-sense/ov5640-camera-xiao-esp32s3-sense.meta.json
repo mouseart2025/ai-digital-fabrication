@@ -4,7 +4,7 @@
   "sku": "114993115",
   "source_file": "OV5640 Camera for XIAO ESP32S3 Sense.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/ov5640-camera-for-xiao-esp32s3-sense-1",
   "generated_at": "2026-12-17T23:37:52Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -75,9 +75,51 @@
     ],
     "unit_scale_applied": 1000.0
   },
-  "ports": [],
+  "ports": [
+    {
+      "id": "CAM_FPC",
+      "label": "FPC 排线 (接 XIAO ESP32S3 Sense B2B)",
+      "kind": "fpc",
+      "pos_mm": [
+        8.09,
+        -34.8,
+        0.25
+      ],
+      "axis": "-y",
+      "corridor_mm": 18.0,
+      "note": "排线另一端为板对板插接端，pin 数待核验"
+    }
+  ],
   "compliance": {
     "status": "PASS",
     "warnings": []
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "ov5640-camera-for-xiao-esp32s3-sense-1",
+  "raw_cad_archive": "grabcad_seeed_official/ov5640-camera-for-xiao-esp32s3-sense-1/ov5640-camera-for-xiao-esp32s3-sense-1.zip",
+  "mounting_holes": {
+    "coords_mm": [],
+    "diameter_mm": 2.0,
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "recommended_screw": "M2",
+    "note": "摄像头模组无独立安装孔，靠 FPC/B2B 固定"
+  },
+  "active_face": {
+    "axis": "+z",
+    "kind": "camera",
+    "aperture_hint_mm": [
+      1.23,
+      1.23
+    ],
+    "center_xy_mm": [
+      8.08,
+      30.55
+    ],
+    "z_mm": 4.64,
+    "keep_unobstructed": true
   }
 }

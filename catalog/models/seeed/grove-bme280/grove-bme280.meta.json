@@ -1,0 +1,103 @@
+{
+  "id": "grove-bme280",
+  "name": "Grove - Barometer Sensor (BME280)",
+  "vendor": "seeed",
+  "category": "grove",
+  "sku": "101020193",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": 3.2,
+  "bbox_zup_mm": [
+    42.0,
+    23.94,
+    9.3
+  ],
+  "bounds_zup_min_mm": [
+    -20.0,
+    -11.97,
+    0.0
+  ],
+  "bounds_zup_max_mm": [
+    22.0,
+    11.97,
+    9.3
+  ],
+  "glb_size_kb": 25.73,
+  "glb_tris": 516,
+  "materials": 4,
+  "active_face": {
+    "axis": "+Z",
+    "kind": "vented_pressure_port",
+    "keep_unobstructed": true,
+    "aperture_hint_mm": [
+      4.0,
+      4.0
+    ],
+    "center_xy_mm": [
+      12.0,
+      2.0
+    ]
+  },
+  "ports": [
+    {
+      "id": "GROVE_I2C",
+      "pos_mm": [
+        -16.0,
+        0.0,
+        9.3
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y",
+      "aliases": [
+        "grove",
+        "grove_4p",
+        "i2c"
+      ]
+    },
+    {
+      "id": "SPI_PAD",
+      "pos_mm": [
+        17.5,
+        0.0,
+        1.7
+      ],
+      "axis": "+Z",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "pin_axis": "y"
+    }
+  ],
+  "mounting_holes": {
+    "type": "through_hole",
+    "diameter_mm": 2.0,
+    "recommended_screw": "M2",
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "coords_mm": [
+      [
+        -10.0,
+        -10.0
+      ],
+      [
+        -10.0,
+        10.0
+      ],
+      [
+        20.0,
+        0.0
+      ]
+    ]
+  },
+  "compliance_status": "PASS"
+}

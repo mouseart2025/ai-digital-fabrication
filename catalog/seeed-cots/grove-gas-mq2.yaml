@@ -1,0 +1,54 @@
+id: "grove-gas-mq2"
+name: "Grove - Gas Sensor (MQ2)"
+sku: "101020055"
+source_url: "https://wiki.seeedstudio.com/Grove-Gas_Sensor-MQ2/"
+verified_date: "2026-12-26"
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 42.0
+  width: 23.94
+  height: 18.6
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 3
+  diameter_mm: 2.0
+  recommended_screw: M2
+  z_range_mm:
+  - 0.0
+  - 1.6
+  coords_mm:
+  -
+    - -10.0
+    - -10.0
+  -
+    - -10.0
+    - 10.0
+  -
+    - 20.0
+    - 0.0
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports:
+  - GROVE_SIG
+electrical:
+  voltage: "5V only (4.9-5.1V)"
+  interface: Analog (SIG)
+  i2c_address: null
+  peak_current_ma: 151
+  protocol: Analog
+  weight_net_g: null
+kicad_footprint: Seeed_Grove_Module_Generic
+model_3d:
+  glb: "seeed/grove-gas-mq2/grove-gas-mq2.glb"
+  meta: "seeed/grove-gas-mq2/grove-gas-mq2.meta.json"
+notes: "加热丝33Ω@5V≈151mA/≤800mW，发热！网罩+Z 须透气并留散热净空、远离易燃/封闭腔。"
+active_face:
+  axis: +Z
+  kind: gas_mesh_cap_hot
+  keep_unobstructed: true
+  aperture_hint_mm:
+  - 16.8
+  - 16.8
+  center_xy_mm:
+  - 4.0
+  - 0.0

@@ -310,6 +310,45 @@ class TestWiring3D(unittest.TestCase):
             self.assertIn('data-w3d-qa="conflict"', html_err)
             self.assertIn("1 处端口冲突", html_err)
 
+    def test_tethered_multi_part_auto_expansion_harness_reach_and_single_sku_bom(self) -> None:
+        # 1) Auto-expand SCS0009 companion JST board & route internal harness within 150mm limit
+        manifest = {
+            "title": "SCS0009 Multi-Part Servo Test",
+            "mcu": {"id": "mcu", "name": "XIAO ESP32-C3", "model": "xiao-esp32c3"},
+            "right_modules": [
+                {"id": "servo1", "name": "SCS0009 Servo", "model": "scs0009-servo", "sku": "100067882"}
+            ],
+            "nets": [
+                {"from": "mcu.d6", "to": "servo1__jst_board.BUS_A", "kind": "uart", "label": "TTL Bus"}
+            ],
+            "layout_3d": {
+                "modules": {
+                    "mcu": {"model": "xiao-esp32c3", "position_mm": [0, 0, 0]},
+                    "servo1": {"model": "scs0009-servo", "position_mm": [50, 0, 0]},
+                }
+            },
+        }
+        w3d = compile_wiring_3d(manifest)
+        comp_mods = [m for m in w3d["modules"] if m["role"] == "companion_part"]
+        self.assertEqual(len(comp_mods), 1)
+        self.assertEqual(comp_mods[0]["id"], "servo1__jst_board")
+        self.assertEqual(comp_mods[0]["model"], "scs0009-servo__jst-board")
+        # BOM cards must NOT double-count the companion board (1x procurement SKU)
+        self.assertEqual(len(w3d["cards"]), 1)
+        self.assertEqual(w3d["cards"][0]["sku"], "100067882")
+        # Internal harness between servo1.SERVO_BUS and servo1__jst_board.JST_IN must be routed
+        internal_wires = [w for w in w3d["wires"] if w.get("included_in_sku")]
+        self.assertEqual(len(internal_wires), 1)
+        self.assertEqual(w3d["qa"]["harness_reach_warning_count"], 0)
+
+        # 2) Place companion board 220mm away (>150mm max_length_mm) -> HARNESS-REACH-01 warning
+        manifest["layout_3d"]["modules"]["servo1__jst_board"] = {
+            "model": "scs0009-servo__jst-board",
+            "position_mm": [270, 0, 0],
+        }
+        w3d_far = compile_wiring_3d(manifest)
+        self.assertEqual(w3d_far["qa"]["harness_reach_warning_count"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

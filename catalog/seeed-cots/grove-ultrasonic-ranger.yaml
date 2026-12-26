@@ -1,0 +1,37 @@
+id: grove-ultrasonic-ranger
+name: "Grove - Ultrasonic Ranger v2.0"
+sku: "101020010"
+source_url: "https://wiki.seeedstudio.com/Grove-Ultrasonic_Ranger/"
+verified_date: 2026-12-26
+evidence_level: E2_cad_verified
+envelope_mm:
+  length: 50.0
+  width: 26.0
+  height: 13.55
+  thickness_pcb: 1.6
+  notes: "Dual Ø16mm transducers pitch 26mm; bound CAD GLB 26x50x13.55. Panel twin holes Ø16.6 (+0.3/side), transducer face flush/slightly proud, no front obstruction."
+mounting_holes:
+  count: 2
+  diameter_mm: 2.0
+  recommended_screw: "M2"
+  z_range_mm: [0.0, 1.6]
+  coords_mm: [[0.0, -22.0], [0.0, 22.0]]
+  notes: "Rear M2 standoffs or twin-hole panel + rear clamp."
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports: ["grove"]
+  notes: "HY2.0-4P at +X edge; >=18mm clearance; no hot-plug; measurement area >=0.5m2 smooth surface."
+electrical:
+  voltage: "3.2-5.2V (v2.0 supports 3.3V; legacy v1.0 5V only)"
+  peak_current_ma: 15
+  interface: "Single-pin Digital SIG (Trigger+Echo multiplexed), 10us TTL trigger"
+  weight_net_g: 13.0
+  notes: "Working ~8mA; range 2-350cm, resolution 1cm, angle 15deg; 40kHz. Lock v2.0 for 3.3V XIAO. Net 13g."
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: seeed/grove-ultrasonic-ranger/grove-ultrasonic-ranger.glb
+  meta: seeed/grove-ultrasonic-ranger/grove-ultrasonic-ranger.meta.json
+active_face:
+  axis: "+Z"
+  kind: "dual_ultrasonic_transducers"
+  keep_unobstructed: true

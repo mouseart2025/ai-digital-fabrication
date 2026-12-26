@@ -1,0 +1,70 @@
+{
+  "id": "xiao-soil-sensor",
+  "name": "XIAO Soil Sensor",
+  "vendor": "seeed",
+  "category": "module",
+  "sku": "114993632",
+  "evidence_level": "E1_photo_proxy",
+  "accuracy_class": "functional_proxy_±1.5mm",
+  "assembly_role": "standalone",
+  "weight_net_g": null,
+  "bbox_zup_mm": [
+    40.0,
+    99.0,
+    21.2
+  ],
+  "bounds_zup_min_mm": [
+    -20.0,
+    -47.5,
+    0.0
+  ],
+  "bounds_zup_max_mm": [
+    20.0,
+    51.5,
+    21.2
+  ],
+  "glb_size_kb": 15.29,
+  "glb_tris": 232,
+  "materials": 7,
+  "active_face": {
+    "kind": "capacitive_probe",
+    "normal": "+z",
+    "center_mm": [
+      0,
+      -15,
+      1.9
+    ],
+    "size_mm": [
+      8,
+      55
+    ],
+    "note": "探头电容迹线朝+Z, 插入土壤; MAX刻度线以上勿浸"
+  },
+  "ports": [
+    {
+      "id": "USB_C",
+      "pos_mm": [
+        0.0,
+        47.0,
+        3.2
+      ],
+      "axis": "+Y",
+      "dir": [
+        0,
+        1,
+        0
+      ],
+      "pin_axis": "y"
+    }
+  ],
+  "mounting_holes": {
+    "dia_mm": 0.0,
+    "coords_mm": [],
+    "z_range_mm": [
+      0,
+      1.6
+    ],
+    "enabled": false
+  },
+  "compliance_status": "PASS"
+}

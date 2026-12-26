@@ -1,0 +1,58 @@
+id: xiao-samd21-presoldered
+name: Seeed Studio XIAO SAMD21 (Pre-Soldered)
+sku: '102010388'
+verified_date: '2026-12-26'
+evidence_level: E2_cad_verified
+extends: bases/xiao-series-base.yaml
+envelope_mm:
+  length: 21.0
+  width: 17.8
+  thickness_pcb: 1.6
+  max_height_with_components: 4.5
+  usbc_protrusion_mm: 1.2
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: none (factory pre-soldered 2x7 2.54mm male headers, plug into breadboard or female sockets)
+  notes: 无独立安装孔；与未焊版共享 PCBA 与 21x17.8mm 外形。出厂已在底面焊接 2×7 2.54mm 公排针（针朝下），
+    免焊接直插面包板/母座。板载 User/Power LED 与 TX/RX 串口指示灯；无 Wi-Fi/BLE，无板载锂电充电（现行 Wiki 明确标准版 BAT 输入不支持）。
+connector_keepout:
+  type: USB-C
+  face: edge
+  orientation: rear_horizontal_flush
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 12.0
+  notes: USB-C 开孔宽 ≥11.0mm、高 ≥6.0mm，外侧预留 ≥18mm 胶壳直插净空。预焊排针增量：官方随附排针同规格
+    （附件 SKU 102010490，2.54mm 间距、针长 6mm、塑胶隔垫 2.43mm），塑胶隔垫贴 PCB 底面、针尖朝下，
+    PCB 底面以下增加约 8.4mm（2.43+6.0，工程推算）；面包板/母座插装须预留板底 ≥9mm 垂直净空，
+    含顶部元件整机堆叠高度约 13mm。复用 GLB 为未焊排针裸板几何，不含排针。
+electrical:
+  voltage_v: 5V USB-C IN / 3.3V Logic (no onboard LiPo charging; BAT input not supported per current Wiki)
+  peak_current_ma: 待核验
+  interface: Microchip SAMD21G18 ARM Cortex-M0+ @48MHz, 256KB Flash, 32KB SRAM; 11x Digital,
+    11x Analog, 1x DAC (D0/A0), 1x I2C, 1x UART, 1x SPI; native USB; no Wi-Fi/BLE
+  recommended_trace_width_mm: 0.25
+  notes: 板级峰值电流官方未公布 - 待核验。与未焊版 102010328 电气完全一致，仅排针焊接状态不同。
+kicad_footprint:
+  name: FabPCB:Seeed_XIAO_DIP14
+  standard_fallback: 2x Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical
+    (row_pitch=15.24mm)
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  drill_mm: 1.0
+  pad_mm: 1.65
+model_3d:
+  id: xiao-samd21-aka-seeeduino-xiao
+  reuse_model_id: xiao-samd21-aka-seeeduino-xiao
+  glb: seeed/xiao-samd21-aka-seeeduino-xiao/xiao-samd21-aka-seeeduino-xiao.glb
+  meta: seeed/xiao-samd21-aka-seeeduino-xiao/xiao-samd21-aka-seeeduino-xiao.meta.json
+  bbox_zup_mm:
+  - 22.6
+  - 17.9
+  - 4.51
+  glb_size_kb: 140.4
+  glb_tris: 6082
+  source: Seeed Studio Official CAD (normalized Z-Up -> glTF Y-Up)
+  reuse_note: 复用未焊版 E2_cad_verified GLB（SKU 102010328）；预焊版仅排针焊接状态不同，PCBA 外形一致。
+    GLB 不含底面朝下排针（约 +8.4mm 板底增量见 connector_keepout.notes）。
+source_url: https://www.seeedstudio.com/Seeeduino-XIAO-Pre-Soldered-p-4747.html

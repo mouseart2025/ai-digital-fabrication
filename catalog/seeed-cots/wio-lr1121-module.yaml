@@ -1,0 +1,56 @@
+id: wio-lr1121-module
+name: Wio-LR1121 Wireless Module with IPEX (LR1121, sub-GHz/2.4GHz/S-band)
+sku: '113991415'
+source_url: https://www.seeedstudio.com/Wio-LR1121-with-IPEX-antenna-connector-p-6479.html
+verified_date: '2026-12-26'
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 12.0
+  width: 17.0
+  thickness_pcb: 0.8
+  max_height_with_components: 2.6
+  notes: 'Datasheet §4.4/§5.1: 17(L)×12(W)×2.6(H)mm, 24pin SMT 半孔模组; 本卡长轴=Y. 顶面金属屏蔽罩(带标签), 底端两角 IPEX4 天线座(OD1.5mm). 本版含 IPEX 座; -N 版无座(SMT pin). 商品页标称 3mm 高与 datasheet 2.6mm 差异以 datasheet 为准. 与 GLB bbox 对齐.'
+mounting_holes:
+  count: 0
+  diameter_mm: 0.0
+  recommended_screw: none
+  z_range_mm: [0.0, 0.8]
+  coords_mm: []
+  notes: SMT 邮票孔模组无安装孔; 靠 24pin 半孔焊盘回流贴装(12pin/侧).
+connector_keepout:
+  type: 2x IPEX4 (OD1.5mm) + 24pin 半孔焊盘
+  orientation: ipex_plus_z_castellated_edges
+  face: front
+  plug_and_bend_clearance_mm: 8.0
+  clearance_mm: 8.0
+  notes: 'IPEX4 sub-GHz @(-3.5,-6.6)、2.4G/S-band @(3.5,-6.6), 朝 +Z, 天线线弯折净空≥8mm; 半孔焊盘位于 X=±6 边缘(12pin/侧, 间距估读 1.27mm, TODO_VERIFY Allegro 库). 射频 50Ω, 宿主建议留 π 匹配网络; 屏蔽罩顶面勿压接.'
+electrical:
+  voltage_v: 3.3V typ (VDD 1.8–3.6V); TCXO 1.6–3.3V
+  peak_current_ma: 124.5 (915MHz TX 22dBm; 868MHz 14dBm 31mA; 2.4G 13dBm 30.7mA)
+  interface: SPI (NSS/SCK/MOSI/MISO) + BUSY + DIO9(INT) + DIO8; sub-GHz 863–928MHz / 2.4–2.5GHz / S-band
+  recommended_trace_width_mm: 0.3
+  notes: sleep 1.35µA; RX 7.8mA(sub-G)/6.7mA(2.4G); TX 20.33dBm@sub-G / 11.23dBm@2.4G. 净重官方未公布→NET_WEIGHT_TODO.
+kicad_footprint:
+  name: Seeed_Wio:Wio-LR1121_24pin_castellated
+  standard_fallback: 2x Connector_PinHeader_1.27mm:PinHeader_1x12_P1.27mm_Vertical (row_spacing=11.5mm, 半孔等效)
+  pitch_mm: 1.27
+  row_spacing_mm: 11.5
+  notes: 官方提供 Allegro 库(未随附解析); 间距按封装图估读, TODO_VERIFY.
+active_face:
+  kind: shield_can_rf_module_ipex_ports
+  normal: +z
+  center: [0, 1.0, 2.6]
+  size: [10.5, 13.5]
+  note: 模组无板载天线; 射频经底端两 IPEX4 外接, 屏蔽罩顶面勿压
+antenna_keepout:
+  antenna_region:
+    center_mm: [0, -6.6, 2.0]
+    size_mm: [10, 4, 4]
+    rule: IPEX4 座上方留天线线插拔/弯折空间; 宿主天线走线 50Ω 并留 π 匹配
+  radome_note: 外壳天线窗口对应 sub-GHz 与 2.4G/S-band 两路, 勿共用金属遮挡区
+model_3d:
+  id: wio-lr1121-module
+  glb: seeed/wio-lr1121-module/wio-lr1121-module.glb
+  meta: seeed/wio-lr1121-module/wio-lr1121-module.meta.json
+  bbox_zup_mm: [12.0, 17.0, 2.6]
+  source: 官方 Datasheet 尺寸/封装图+商品页实拍标定功能代理 (E1_photo_proxy, ±1.5mm)

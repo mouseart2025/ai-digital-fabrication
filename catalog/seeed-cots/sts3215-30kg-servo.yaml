@@ -1,0 +1,64 @@
+id: "sts3215-30kg-servo"
+name: "FEETECH STS3215 30KG (ST-3215-C047) 12V TTL Serial Bus Servo"
+sku: "108090003"
+source_url: "https://wiki.seeedstudio.com/feetech_servo/"
+verified_date: "2026-12-26"
+evidence_level: "E1_photo_proxy"
+envelope_mm:
+  length: 45.2
+  width: 24.7
+  height: 39.1
+  thickness_pcb: null
+  notes: "官方 datasheet 型号 ST-3215-C047：12V 堵转 30kg·cm@2.7A、额定 10kg·cm/900mA、0.222s/60°、1:345、55±1g、线 20cm。双轴：底 stub Ø6x4.1 计入背面。双总线口 Y±3.6 为端视图估读。"
+mounting_holes:
+  count: 4
+  diameter_mm: 2.2
+  recommended_screw: "M2"
+  z_range_mm: [22.0, 24.5]
+  coords_mm: [[-21.1, -6.0], [-21.1, 6.0], [21.1, -6.0], [21.1, 6.0]]
+connector_keepout:
+  type: "TTL 串口总线 5264-3P x2 (GND/VCC/SIG), 磁编码 12bit"
+  orientation: "edge_and_face"
+  plug_and_bend_clearance_mm: 18.0
+  notes: "-X 端双 5264-3P 总线口出线 20cm + ≥20mm 插拔净空；顶部 25T 花键轴 horn 净空 Ø16"
+electrical:
+  voltage_v: "4-14V (典型 12V)"
+  interface: "TTL 串口总线 5264-3P x2 (GND/VCC/SIG), 磁编码 12bit"
+  weight_net_g: 55.0
+  notes: "官方 datasheet 型号 ST-3215-C047：12V 堵转 30kg·cm@2.7A、额定 10kg·cm/900mA、0.222s/60°、1:345、55±1g、线 20cm。双轴：底 stub Ø6x4.1 计入背面。双总线口 Y±3.6 为端视图估读。"
+kicad_footprint:
+  name: "Panel/cable-mount bus servo - no PCB footprint; 4x M2 flange + 25T horn"
+  pitch_mm: null
+  notes: "安装耳 4xØ2.2 @Z22-24.5 跨 45.2；horn 螺丝 M3X6。"
+model_3d:
+  id: "sts3215-30kg-servo"
+  glb: "seeed/sts3215-30kg-servo/sts3215-30kg-servo.glb"
+  meta: "seeed/sts3215-30kg-servo/sts3215-30kg-servo.meta.json"
+  bbox_zup_mm: [45.2, 24.7, 39.1]
+  glb_size_kb: 21.46
+  glb_tris: 412
+  source: "Seeed official Wiki/Eagle/datasheet photo proxy (build_proxy_glb.py)"
+mechanical_outputs:
+  - id: "MAIN_SHAFT"
+    kind: "rotary_spline_shaft"
+    origin_mm: [10, 0, 35]
+    axis: "+Z"
+    diameter_mm: 5.9
+    interface: "25T_OD5.9mm"
+    range_deg: [0, 360]
+    torque_kg_cm: 30.0
+    dir: [0, 0, 1]
+  - id: "REAR_SHAFT"
+    kind: "rotary_stub_dual_shaft"
+    origin_mm: [10, 0, -4.1]
+    axis: "-Z"
+    diameter_mm: 6.0
+    interface: "plain_O6_dual_shaft"
+    range_deg: [0, 360]
+    torque_kg_cm: 30.0
+    dir: [0, 0, -1]
+active_face:
+  axis: "+Z"
+  kind: "servo_output_shaft"
+  keep_unobstructed: true
+  aperture_hint_mm: [16.0, 16.0]

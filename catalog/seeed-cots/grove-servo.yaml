@@ -1,0 +1,36 @@
+id: grove-servo
+name: "Seeed Grove - Servo (EMAX ES08A II 9g Analog)"
+sku: "316010005"
+source_url: "https://wiki.seeedstudio.com/cn/Grove-Servo/"
+verified_date: 2026-12-26
+evidence_level: E1_photo_proxy
+envelope_mm:
+  length: 32.0
+  width: 11.5
+  height: 27.5
+  thickness_pcb: 2.0
+mounting_holes:
+  count: 2
+  diameter_mm: 2.0
+  recommended_screw: "M2"
+  z_range_mm: [15.5, 17.5]
+  coords_mm: [[-13.75, 0.0], [13.75, 0.0]]
+connector_keepout:
+  plug_and_bend_clearance_mm: 8.0
+  ports: ["SERVO_3P"]
+electrical:
+  voltage: "3.3V / 5V (see Seeed Wiki/PDF)"
+  weight_net_g: 8.5
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: seeed/grove-servo/grove-servo.glb
+  meta: seeed/grove-servo/grove-servo.meta.json
+included_accessories: ["Servo horn x3", "Screw x2", "3-wire to Grove HY2.0-4P adapter cable"]
+mechanical_outputs:
+  - id: "MAIN_SHAFT"
+    kind: "rotary_spline_shaft"
+    origin_mm: [5.7, 0.0, 27.5]
+    axis: "+Z"
+    interface: "20T_OD4.8mm"
+    range_deg: [0, 180]
+    torque_kg_cm: 1.8

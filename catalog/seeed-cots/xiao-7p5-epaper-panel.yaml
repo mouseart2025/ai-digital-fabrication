@@ -1,0 +1,59 @@
+id: xiao-7p5-epaper-panel
+name: XIAO 7.5-inch ePaper Panel
+sku: '114993635'
+source_url: https://www.seeedstudio.com/XIAO-7-5-ePaper-Panel-p-6416.html
+verified_date: '2026-12-26'
+evidence_level: E2_cad_verified
+envelope_mm:
+  length: 178.2
+  width: 130.5
+  thickness_pcb: 0.0
+  max_height_with_components: 20.25
+  notes: 官方外壳 STEP 分件(front_board+back_board+bracket+button)组合 E2, 合并包络 178.2×130.5×20.25mm(官方规格 178×131×19, 218g). 7.5" 单色 800×480 墨水屏+驱动板+XIAO ESP32-C3+2000mAh 电池+FPC 延长线. 正面=墨水屏可视窗(active_face); 背面折叠支架已含; 电源键在底边; Boot/Reset 在支架后. press_board(158×122)为独立压板/壁挂件未并入主体.
+mounting_holes:
+  pitch_x_mm: 0.0
+  pitch_y_mm: 0.0
+  diameter_mm: 3.0
+  recommended_screw: M3
+  coords_mm: []
+  notes: 含折叠支架(bracket); 壁挂另见 press_board.
+connector_keepout:
+  type: USB-C + ON/OFF switch + FPC
+  orientation: usbc_bottom_edge
+  face: edge
+  plug_and_bend_clearance_mm: 18.0
+  clearance_mm: 18.0
+  notes: 底边 USB-C 供电/烧录 ≥18mm 净空 + ON/OFF 电源键. 墨水屏 FPC 排线口在内部接驱动板. 支架后 Boot/Reset.
+electrical:
+  voltage_v: USB-C 5V; 内置 2000mAh 锂电
+  peak_current_ma: 待核验 (墨水屏刷新瞬时 + ESP32-C3)
+  interface: 7.5" 单色 800×480 墨水屏(SPI 驱动板) + XIAO ESP32-C3 Wi-Fi/BLE; FPC 延长线; 2000mAh 电池
+  recommended_trace_width_mm: 0.25
+  notes: 墨水屏可视区 active_face 朝 +Z(约 163×98mm). 端口由 Wiki+外壳开口功能标定(几何 E2).
+kicad_footprint:
+  name: Seeed_XIAO:7p5_ePaper_Panel
+  standard_fallback: Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical
+  pitch_mm: 2.54
+  row_spacing_mm: 15.24
+  notes: 官方 Wiki/工程图标定; 非官方 STEP 时为功能代理封装.
+active_face:
+  kind: epaper_display
+  normal: +z
+  center:
+  - 0
+  - 15
+  - 20.25
+  size:
+  - 163
+  - 98
+  note: 7.5" 800×480 单色墨水屏可视区朝 +Z
+bracket_status: included_foldable_stand
+model_3d:
+  id: xiao-7p5-epaper-panel
+  glb: seeed/xiao-7p5-epaper-panel/xiao-7p5-epaper-panel.glb
+  meta: seeed/xiao-7p5-epaper-panel/xiao-7p5-epaper-panel.meta.json
+  bbox_zup_mm:
+  - 178.2
+  - 130.5
+  - 20.25
+  source: 官方 STEP 转换 (E2_cad_verified)

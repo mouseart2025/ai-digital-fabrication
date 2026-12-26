@@ -4,7 +4,7 @@
   "sku": "308030049",
   "source_file": "2.9 in Quadruple Color ePaper 128x296px.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/2-9-quadruple-color-epaper-display-128x296px-1",
   "generated_at": "2026-12-17T23:34:43Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -134,5 +134,9 @@
   "compliance": {
     "status": "PASS",
     "warnings": []
-  }
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "2-9-quadruple-color-epaper-display-128x296px-1",
+  "raw_cad_archive": "grabcad_seeed_official/2-9-quadruple-color-epaper-display-128x296px-1/2-9-quadruple-color-epaper-display-128x296px-1.zip"
 }

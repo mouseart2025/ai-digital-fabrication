@@ -1,0 +1,64 @@
+id: "grove-ads1115-adc"
+name: "Grove 16-bit ADC (ADS1115)"
+sku: "109020041"
+source_url: "https://wiki.seeedstudio.com/Grove-16-bit-ADC-ADS1115/"
+verified_date: "2026-12-26"
+evidence_level: "E1_photo_proxy"
+accuracy_class: "functional_proxy_±1.5mm"
+envelope_mm:
+  length: 42.0
+  width: 23.94
+  height: 11.56
+  thickness_pcb: 1.6
+mounting_holes:
+  count: 3
+  diameter_mm: 2.0
+  recommended_screw: "M2"
+  z_range_mm: [0.0, 1.6]
+  coords_mm:
+    - [-10.0, -10.0]
+    - [-10.0, 10.0]
+    - [20.0, 0.0]
+connector_keepout:
+  plug_and_bend_clearance_mm: 18.0
+  ports: ["GROVE_I2C", "GROVE_ANALOG", "AIN_TERMINAL"]
+ports:
+  - id: "GROVE_I2C"
+    pos_mm: [-16.0, 0.0, 9.3]
+    axis: "+Z"
+    pins: ["SCL", "SDA", "VCC", "GND"]
+    aliases: ["grove", "i2c"]
+  - id: "GROVE_ANALOG"
+    pos_mm: [16.0, 0.0, 9.3]
+    axis: "+Z"
+    pins: ["A0", "A1", "VCC", "GND"]
+    aliases: ["grove", "grove_4p"]
+  - id: "AIN_TERMINAL"
+    pos_mm: [0.0, -10.0, 6.35]
+    axis: "-Y"
+    pins: ["VCC", "GND", "A0", "A1", "A2", "A3"]
+electrical:
+  voltage: [2.0, 5.5]
+  interface: "I2C"
+  i2c_address: "0x48 default (ADDR jumper 0x48-0x4B)"
+  weight_net_g: null
+kicad_footprint: "Seeed_Grove_Module_Generic"
+model_3d:
+  glb: "seeed/grove-ads1115-adc/grove-ads1115-adc.glb"
+  meta: "seeed/grove-ads1115-adc/grove-ads1115-adc.meta.json"
+terminal_pinout:
+  AIN_TERMINAL:
+    pitch_mm: 3.5
+    pins_xy_mm:
+      VCC: [-8.75, -5.0]
+      GND: [-5.25, -5.0]
+      A0: [-1.75, -5.0]
+      A1: [1.75, -5.0]
+      A2: [5.25, -5.0]
+      A3: [8.75, -5.0]
+  breakout_2x5:
+    top_row: ["ALRT", "A3", "A2", "A1", "A0"]
+    bottom_row: ["ADDR", "SCL", "SDA", "VCC", "GND"]
+    pitch_mm: 2.54
+    center_mm: [0.0, 6.0]
+notes: "40x20 三耳（尺测照片）。左 Grove I2C 竖插、右 Grove 模拟竖插(A0/A1/VCC/GND)、底缘绿色 6P 3.5mm 螺丝端子(VCC GND A0 A1 A2 A3，出线 -Y)、顶中 2x5 芯片引脚破出焊盘(未贴排针)。6P 真尺寸盒+内嵌 TERMINAL 锚点。净重未公开→null。"

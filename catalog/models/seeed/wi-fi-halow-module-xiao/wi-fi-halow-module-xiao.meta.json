@@ -4,7 +4,7 @@
   "sku": "109100041",
   "source_file": "Wi-Fi HaLow Module for Seeed Studio XIAO v3.step",
   "source_format": "step",
-  "source_url": "https://grabcad.com/seeed.studio-2/models",
+  "source_url": "https://grabcad.com/library/wi-fi-halow-module-for-seeed-studio-xiao-1",
   "generated_at": "2026-12-17T23:39:49Z",
   "coordinate_system": {
     "glb": "gltf_y_up_bottom_center_mm",
@@ -130,9 +130,83 @@
     ],
     "unit_scale_applied": 1000.0
   },
-  "ports": [],
+  "ports": [
+    {
+      "id": "XIAO_HDR",
+      "label": "XIAO 2×7 2.54mm 排母",
+      "kind": "xiao_header",
+      "pos_mm": [
+        -0.11,
+        10.64,
+        2.05
+      ],
+      "axis": "-z",
+      "note": "XIAO 主控从此侧插入；SPI/5V/3V3/GND 信号经此排母"
+    },
+    {
+      "id": "ANT_IPEX",
+      "label": "IPEX/U.FL 外置天线座",
+      "kind": "antenna_ipex",
+      "pos_mm": [
+        -1.32,
+        -18.75,
+        4.4
+      ],
+      "axis": "+z",
+      "plug_size_mm": [
+        2.0,
+        2.0
+      ],
+      "corridor_mm": 18.0
+    }
+  ],
   "compliance": {
     "status": "PASS",
     "warnings": []
+  },
+  "source_trust": "official",
+  "evidence_level": "E2_cad_verified",
+  "grabcad_slug": "wi-fi-halow-module-for-seeed-studio-xiao-1",
+  "raw_cad_archive": "grabcad_seeed_official/wi-fi-halow-module-for-seeed-studio-xiao-1/wi-fi-halow-module-for-seeed-studio-xiao-1.zip",
+  "mounting_holes": {
+    "coords_mm": [
+      [
+        -10.6,
+        -19.2
+      ],
+      [
+        10.7,
+        -19.3
+      ],
+      [
+        -10.6,
+        -1.6
+      ],
+      [
+        10.6,
+        -1.6
+      ]
+    ],
+    "diameter_mm": 2.0,
+    "z_range_mm": [
+      0.0,
+      1.6
+    ],
+    "recommended_screw": "M2",
+    "type": "through_hole"
+  },
+  "active_face": {
+    "axis": "+z",
+    "kind": "antenna",
+    "aperture_hint_mm": [
+      2.0,
+      2.0
+    ],
+    "center_xy_mm": [
+      -1.32,
+      -18.75
+    ],
+    "z_mm": 4.4,
+    "keep_unobstructed": true
   }
 }
