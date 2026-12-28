@@ -278,7 +278,7 @@
         <button class="lang-btn active" id="btnZh" type="button">中文</button>
         <button class="lang-btn" id="btnEn" type="button">English</button>
       </div>
-      <div class="kicker">Chaihuo Makerspace × Seeed Studio · AI Digital Fabrication v0.21.0</div>
+      <div class="kicker">Chaihuo Makerspace × Seeed Studio · AI Digital Fabrication v0.22.0</div>
       <h1 data-en="AI Digital Fabrication Showcase">AI 数字制造成果陈列馆</h1>
       <p class="sub" data-en="These are not concept renders—they are real engineering deliverables built by human makers and AI Agents on our Fab Academy hard-gate foundation: interactive offline WebGL 3D assemblies, one-click Parts Matrix, step-by-step assembly guides, native KiCad 9 schematics, and 2-layer copper-pour PCB blueprints.">
         这里展示的不是概念渲染图，而是由人类创客与 AI Agent 基于同一套 Fab Academy 硬门禁底座生成的真实工程交付包：
@@ -292,7 +292,8 @@
         <span class="pill amber" data-en="Open Co-Creation for Educators">面向创客教师开放共创</span>
       </div>
       <div class="hero-actions">
-        <a class="btn btn-primary" data-href-zh="../" data-href-en="../README.en/" data-en="Back to Docs Home" href="../">返回文档站首页</a>
+        <a class="btn btn-primary" data-en="Back to GitHub Repo ↗" href="https://github.com/mouseart2025/ai-digital-fabrication" target="_blank" rel="noopener">返回 GitHub 仓库 ↗</a>
+        <a class="btn btn-secondary" data-href-zh="../" data-href-en="../README.en/" data-en="Back to Docs Home" href="../">返回文档站首页</a>
         <a class="btn btn-secondary" data-href-zh="../CONTRIBUTING/" data-href-en="../CONTRIBUTING.en/" data-en="Educator Co-Creation Guide" href="../CONTRIBUTING/">创客教师共创指南</a>
         <a class="btn btn-secondary" data-href-zh="../docs/START-YOUR-PROJECT/" data-href-en="../docs/START-YOUR-PROJECT.en/" data-en="3-Minute Quick Start" href="../docs/START-YOUR-PROJECT/">3 分钟上手指南</a>
       </div>
@@ -310,10 +311,10 @@
             <img class="thumb-render" src="thumbs/thumb-minecraft-smart-sword.jpg" alt="Minecraft Pixel-Sensing Light Sword (Selected ID Render)" loading="lazy" />
             <img class="thumb-cad" src="thumbs/thumb-minecraft-smart-sword-3d.png" alt="Minecraft Pixel-Sensing Light Sword (3D Clay Massing)" loading="lazy" />
             <span class="thumb-badge render-label" data-en="ID Render · Hover for 3D Massing">选定效果图 · 悬停看 3D 体量</span>
-            <span class="thumb-badge cad-label" data-en="v0.21.0 4-Color Flush 3MF + COTS">v0.21.0 四色平嵌 3MF + 免焊 COTS</span>
+            <span class="thumb-badge cad-label" data-en="v0.22.0 4-Color Flush 3MF + Cockpit v2.4">v0.22.0 四色平嵌 3MF + 驾驶舱 v2.4</span>
           </a>
           <div class="tag-row">
-            <span class="tag ok" data-en="First v0.21.0 4-Color Flush 3MF · Real A1 Verified">首个 v0.21.0 四色平嵌 3MF · A1 实测开打</span>
+            <span class="tag ok" data-en="v0.22.0 4-Color Flush 3MF · Real A1 Verified">v0.22.0 四色平嵌 3MF · A1 实测开打</span>
             <span class="tag v12" data-en="12 Swaps · 3.46 g Waste · 0-Solder Grove">12 次换料 · 3.46 g 废料 · 0 焊接 Grove</span>
           </div>
           <h3 data-en="Minecraft Pixel-Sensing Light Sword">Minecraft 像素感应光剑（单盘四色 3MF 范例）</h3>
@@ -321,12 +322,38 @@
           <ul class="metrics">
             <li data-en="&lt;strong&gt;4-Color 3MF (Real A1)&lt;/strong&gt;: 12 swaps (down from 78) · 3.46 g waste (2.32 g flush + 1.14 g tower) · 95.76 g total · 8h6m · separate flat LED cover"><strong>四色平嵌 3MF（A1 实测）</strong>：12 次换料（78→12）· 3.46 g 废料（冲刷 2.32 g + 擦料塔 1.14 g）· 总耗材 95.76 g · 8h6m · 含独立平放盖板</li>
             <li data-en="&lt;strong&gt;Mechanics &amp; COTS&lt;/strong&gt;: 55 watertight STLs · dual-side 0.35 mm LED clamping (cots_mount_gate PASS) · 0-solder Grove Shield + MMA7660 + WS2813 · SIL 21/21 PASS"><strong>结构与电控</strong>：55 件水密 STL · 灯槽前后 0.35 mm 双侧夹持（<code>cots_mount_gate</code> PASS）· 0 焊接 Grove 方案 · 真编译固件 + SIL 21 断言</li>
-            <li data-en="&lt;strong&gt;Interactive &amp; Docs&lt;/strong&gt;: v2.3 Printer Profile &amp; Plate Workbench + 3D Wiring · 5 pages (&lt;a href=&quot;minecraft-smart-sword/manufacturing.html&quot;&gt;MFG&lt;/a&gt; · &lt;a href=&quot;minecraft-smart-sword/doc-prd.html&quot;&gt;PRD&lt;/a&gt; · &lt;a href=&quot;minecraft-smart-sword/doc-firmware.html&quot;&gt;FW&lt;/a&gt;)"><strong>交互与多页文档</strong>：v2.3 打印机料盘画像与按盘工作台 + 3D 接线 · 内置离线子页（<a href="minecraft-smart-sword/manufacturing.html">制造计划</a> · <a href="minecraft-smart-sword/doc-prd.html">需求书</a> · <a href="minecraft-smart-sword/doc-firmware.html">固件指引</a>）</li>
+            <li data-en="&lt;strong&gt;Interactive &amp; Docs&lt;/strong&gt;: v2.4 Cockpit UX + Printer Profile &amp; Plate Workbench + 3D Wiring · 5 pages (&lt;a href=&quot;minecraft-smart-sword/manufacturing.html&quot;&gt;MFG&lt;/a&gt; · &lt;a href=&quot;minecraft-smart-sword/doc-prd.html&quot;&gt;PRD&lt;/a&gt; · &lt;a href=&quot;minecraft-smart-sword/doc-firmware.html&quot;&gt;FW&lt;/a&gt;)"><strong>交互与多页文档</strong>：v2.4 驾驶舱全新交互 + 打印机料盘画像与按盘工作台 + 3D 接线 · 内置离线子页（<a href="minecraft-smart-sword/manufacturing.html">制造计划</a> · <a href="minecraft-smart-sword/doc-prd.html">需求书</a> · <a href="minecraft-smart-sword/doc-firmware.html">固件指引</a>）</li>
           </ul>
         </div>
         <div class="card-foot">
-          <a class="open-link cockpit-link" data-base="minecraft-smart-sword/index.html" data-en="Open v2.3 Cockpit →" href="minecraft-smart-sword/index.html">打开 v2.3 驾驶舱 →</a>
-          <span class="meta-note" data-en="08-minecraft-smart-sword · v0.21.0 4-Color 3MF">08-minecraft-smart-sword · v0.21.0 四色 3MF</span>
+          <a class="open-link cockpit-link" data-base="minecraft-smart-sword/index.html" data-en="Open v2.4 Cockpit →" href="minecraft-smart-sword/index.html">打开 v2.4 驾驶舱 →</a>
+          <span class="meta-note" data-en="08-minecraft-smart-sword · v0.22.0 4-Color 3MF">08-minecraft-smart-sword · v0.22.0 四色 3MF</span>
+        </div>
+      </article>
+
+      <article class="card featured">
+        <div>
+          <a class="card-thumb dual cockpit-link" data-base="minecraft-smart-sword-pcb/index.html" href="minecraft-smart-sword-pcb/index.html">
+            <img class="thumb-render" src="thumbs/thumb-minecraft-smart-sword-pcb.jpg" alt="Minecraft Smart Pixel Sword Custom PCB Edition (Lit Render)" loading="lazy" />
+            <img class="thumb-cad" src="thumbs/thumb-minecraft-smart-sword-pcb-3d.png" alt="Minecraft Smart Pixel Sword Custom PCB Edition (3D Clay Massing)" loading="lazy" />
+            <span class="thumb-badge render-label" data-en="Lit Render · Hover for 3D Massing">亮灯效果图 · 悬停看 3D 体量</span>
+            <span class="thumb-badge cad-label" data-en="36.9 mm Sandwich + 3 Custom PCBs">36.9 mm 薄型三明治 + 三块定制 PCB</span>
+          </a>
+          <div class="tag-row">
+            <span class="tag ok" data-en="Dual-Side 168-LED Custom PCB · 3×2L DRC 0">双面 168 LED 定制 PCB · 三板 DRC 0 错</span>
+            <span class="tag v12" data-en="v2.4 Smart Sandwich Explode · 6/6 Gate PASS">v2.4 智能分层爆炸 · 6/6 驾驶舱门禁</span>
+          </div>
+          <h3 data-en="Minecraft Smart Pixel Sword (Dual-Side 168-LED Custom PCB)">Minecraft 像素智能宝剑（双面 168 LED 定制 PCB 版）</h3>
+          <p data-en="Dual-side 168-LED WS2812B-5050 pixel-addressable custom-PCB edition: 231.2×36.9×231.2 mm thin Y-axis symmetric sandwich (hollow core + front/back LED PCBs + cutout panels + 3-color bridged pixel tiles), 45°-inscribed 4000 mAh 5V battery with direct USB-C wall window, and XIAO ESP32-C6 + LIS3DHTR swing FX.">双面 168 颗 WS2812B-5050 逐像素可寻址定制载板版：231.2×36.9×231.2 mm 沿 Y 轴对称薄型三明治结构（中空核心框 + 前/后双面灯板 + 镂空面板 + 三色连筋像素块），4000 mAh 5V 电池 45° 斜置内接与侧壁 USB-C 直插窗，搭配 XIAO ESP32-C6 + LIS3DHTR 挥砍光流。</p>
+          <ul class="metrics">
+            <li data-en="&lt;strong&gt;Mechanics &amp; Explode&lt;/strong&gt;: 11 watertight STLs (298 g · 36.9 mm thin) · 22° pyramidal LED pockets (0 supports) · v2.4 auto-layered 3D sandwich explode"><strong>结构与三明治爆炸</strong>：11 件水密 STL（总重 298 g · 36.9 mm 薄型）· LED 避让窝 22° 攒尖零支撑 · v2.4 同向三明治自动分层爆炸</li>
+            <li data-en="&lt;strong&gt;3 Custom 2L PCBs&lt;/strong&gt;: Front/back 84-LED boards + grip carrier board (KiCad 9 DRC 0 errors / 0 unrouted) · 45° battery-fit verified"><strong>定制三板 PCB</strong>：前/后双面 84 颗 LED 载板 + 握柄控制载板（共 3 块 2 层 FR-4，KiCad 9 DRC 0 错 0 未连）· 45° 电池落位校验 PASS</li>
+            <li data-en="&lt;strong&gt;Firmware &amp; Docs&lt;/strong&gt;: XIAO ESP32-C6 5-state swing FX (Flash 25.8% · SIL 1161/1161 PASS) · offline subpages (&lt;a href=&quot;minecraft-smart-sword-pcb/manufacturing.html&quot;&gt;MFG&lt;/a&gt; · &lt;a href=&quot;minecraft-smart-sword-pcb/doc-prd.html&quot;&gt;PRD&lt;/a&gt;)"><strong>固件与多页文档</strong>：XIAO ESP32-C6 五态挥砍灯效 + 真编译 PASS（Flash 25.8% / SIL 1161 断言）· 内置离线子页（<a href="minecraft-smart-sword-pcb/manufacturing.html">制造计划</a> · <a href="minecraft-smart-sword-pcb/doc-prd.html">需求书</a>）</li>
+          </ul>
+        </div>
+        <div class="card-foot">
+          <a class="open-link cockpit-link" data-base="minecraft-smart-sword-pcb/index.html" data-en="Open v2.4 Cockpit →" href="minecraft-smart-sword-pcb/index.html">打开 v2.4 驾驶舱 →</a>
+          <span class="meta-note" data-en="09-minecraft-smart-sword-pcb · v0.22.0 3-Board PCB">09-minecraft-smart-sword-pcb · v0.22.0 三板 PCB</span>
         </div>
       </article>
 
@@ -428,26 +455,6 @@
         </div>
       </article>
 
-      <article class="card featured">
-        <div>
-          <a class="card-thumb contain cockpit-link" data-base="../projects/01-fab-genome/guide/index.html" href="../projects/01-fab-genome/guide/index.html"><img src="thumbs/thumb-mimosa.svg" alt="Mechanical Mimosa Desk Lamp" loading="lazy" /></a>
-          <div class="tag-row">
-            <span class="tag ok" data-en="Human + AI Benchmark · Project 01">人机协作标杆 · Project 01</span>
-            <span class="tag" data-en="Dual-Variant Genome">双变体 Genome</span>
-          </div>
-          <h3 data-en="Mechanical Mimosa Desk Lamp">机械含羞草桌面小灯</h3>
-          <p data-en="Full-stack Project 01 benchmark: Ø78 mm circular structural 2-layer FR-4 PCB, 1218-N20 self-locking worm gear drive, ISO-53 involute gears, and 12-step animated assembly.">项目 01 全栈标杆：Ø78mm 圆形结构化 2 层 FR-4 PCB、1218-N20 蜗轮自锁传动、ISO-53 渐开线齿轮与 12 步可动装配引导。</p>
-          <ul class="metrics">
-            <li data-en="&lt;strong&gt;Mechanics&lt;/strong&gt;: 9 watertight STLs + Wood / Origami dual canopy variants"><strong>结构</strong>：9 件水密 STL + 木片/折纸双花冠变体</li>
-            <li data-en="&lt;strong&gt;Electronics&lt;/strong&gt;: Circular 2L PCB (9/9 DRC PASS) + 4×M3 sandwich stack"><strong>电子</strong>：圆形 2 层 PCB（9/9 DRC PASS）+ 4×M3 三明治堆叠</li>
-            <li data-en="&lt;strong&gt;Interactive&lt;/strong&gt;: Live proximity sim + 12-step assembly + Parts Matrix"><strong>交互</strong>：实时距离模拟 + 12 步装配引导 + 零件矩阵</li>
-          </ul>
-        </div>
-        <div class="card-foot">
-          <a class="open-link cockpit-link" data-base="../projects/01-fab-genome/guide/index.html" data-en="Open 3D Cockpit →" href="../projects/01-fab-genome/guide/index.html">打开 3D 驾驶舱 →</a>
-          <span class="meta-note" data-en="Human + AI Benchmark">人机协作原型</span>
-        </div>
-      </article>
 
       <article class="card featured">
         <div>
@@ -673,6 +680,27 @@
           <span class="meta-note" data-en="pilot-03 · Hybrid Process">pilot-03 · 混合工艺示例</span>
         </div>
       </article>
+
+      <article class="card featured">
+        <div>
+          <a class="card-thumb contain cockpit-link" data-base="../projects/01-fab-genome/guide/index.html" href="../projects/01-fab-genome/guide/index.html"><img src="thumbs/thumb-mimosa.svg" alt="Mechanical Mimosa Desk Lamp" loading="lazy" /></a>
+          <div class="tag-row">
+            <span class="tag ok" data-en="Origin Story · Project 01">一切的起点 · Project 01</span>
+            <span class="tag" data-en="Dual-Variant Genome">双变体 Genome</span>
+          </div>
+          <h3 data-en="Mechanical Mimosa Desk Lamp">机械含羞草桌面小灯</h3>
+          <p data-en="Full-stack Project 01 benchmark: Ø78 mm circular structural 2-layer FR-4 PCB, 1218-N20 self-locking worm gear drive, ISO-53 involute gears, and 12-step animated assembly.">项目 01 全栈标杆：Ø78mm 圆形结构化 2 层 FR-4 PCB、1218-N20 蜗轮自锁传动、ISO-53 渐开线齿轮与 12 步可动装配引导。</p>
+          <ul class="metrics">
+            <li data-en="&lt;strong&gt;Mechanics&lt;/strong&gt;: 9 watertight STLs + Wood / Origami dual canopy variants"><strong>结构</strong>：9 件水密 STL + 木片/折纸双花冠变体</li>
+            <li data-en="&lt;strong&gt;Electronics&lt;/strong&gt;: Circular 2L PCB (9/9 DRC PASS) + 4×M3 sandwich stack"><strong>电子</strong>：圆形 2 层 PCB（9/9 DRC PASS）+ 4×M3 三明治堆叠</li>
+            <li data-en="&lt;strong&gt;Interactive&lt;/strong&gt;: Live proximity sim + 12-step assembly + Parts Matrix"><strong>交互</strong>：实时距离模拟 + 12 步装配引导 + 零件矩阵</li>
+          </ul>
+        </div>
+        <div class="card-foot">
+          <a class="open-link cockpit-link" data-base="../projects/01-fab-genome/guide/index.html" data-en="Open 3D Cockpit →" href="../projects/01-fab-genome/guide/index.html">打开 3D 驾驶舱 →</a>
+          <span class="meta-note" data-en="Human + AI Benchmark">人机协作原型</span>
+        </div>
+      </article>
     </section>
 
     <section class="cocreate">
@@ -705,8 +733,8 @@
       </div>
     </section>
 
-    <footer data-en="Chaihuo Makerspace × Seeed Studio · AI Digital Fabrication Open Co-Creation Foundation (MIT + CC BY-SA 4.0)">
-      柴火创客空间 × Seeed Studio · AI Digital Fabrication 开源共创底座（MIT + CC BY-SA 4.0）
+    <footer data-en="Chaihuo Makerspace × Seeed Studio · AI Digital Fabrication Open Co-Creation Foundation (MIT + CC BY-SA 4.0) · &lt;a href=&quot;https://github.com/mouseart2025/ai-digital-fabrication&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;GitHub Repository ↗&lt;/a&gt;">
+      柴火创客空间 × Seeed Studio · AI Digital Fabrication 开源共创底座（MIT + CC BY-SA 4.0）· <a href="https://github.com/mouseart2025/ai-digital-fabrication" target="_blank" rel="noopener">返回 GitHub 仓库 ↗</a>
     </footer>
   </div>
 
